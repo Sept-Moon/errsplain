@@ -10,3 +10,4 @@ env/
 .mypy_cache/
 *.log
 .DS_Store
+.preview/

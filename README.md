@@ -372,6 +372,16 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 
 > **平台说明**：`clip` / `watch` 目前仅支持 Windows（macOS / Linux 可用管道：`命令 2>&1 | errsplain`，或用剪贴板工具把内容喂给 stdin：`pbpaste | errsplain`）。判断「像不像报错」用关键词 + 错误码（如 `TS2322`、`EACCES`、`ModuleNotFoundError`）识别，复制普通文本不会误触发。
 
+## 桌面版（图形界面，Windows）
+
+`desktop/` 是同一套词库的图形客户端：选中报错或框选屏幕，译文以悬浮卡贴在鼠标旁，不打开主窗口也能用。
+
+- 热键：`Ctrl+Alt+E` 划词翻译，`Ctrl+Alt+S` 截图框选识别
+- 直接复用本仓库的词库与匹配引擎，两边判断一致，升级词库同时生效
+- 纯离线，图片不出本机；页面、OCR 纠错与自检说明见 [desktop/README.md](desktop/README.md)
+
+桌面版依赖 PySide6 / Pillow / Windows 自带 OCR 绑定，仅 Windows。
+
 ## 收录的报错
 
 目前 **283 条**，覆盖 **66 个分类**，仍在持续增加：
