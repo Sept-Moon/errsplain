@@ -47,6 +47,9 @@ class PaletteLike(Protocol):
     info: str
     magenta: str
     bright: str
+    accent_fg: str
+    panel: str
+    rule_bg: str
 
     def paint(self, text: str, color: str) -> str: ...
 
@@ -220,66 +223,99 @@ def _confidence_color(p: PaletteLike, confidence: str) -> str:
 # ---------------- 第 1 页：候选列表 ----------------
 
 def _list_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
-    lines: list[str] = []
+    """候选之间留一行；选中项用整行浅底，而不是再多画一个框。"""
+    lines: list[str] = [""]
     for index, match in enumerate(state.results):
+        if index:
+            lines.append("")
         selected = index == state.selected
-        mark = p.paint("▌", p.bold + p.accent_fg) if selected else " "
         entry = match.entry
-        right = p.paint(entry.category, p.info) + p.paint(
+        right = _badge(entry.category.upper(), p.info, p.panel) + p.paint(
             f"  {match.score:.0%}", _confidence_color(p, match.confidence)
         )
-        title = truncate(entry.title, max(12, width - 4 - disp_width(right)))
-        left = mark + " " + (p.paint(title, p.bold + p.bright) if selected else title)
-        lines.append(" " + _columns(left, right, width - 2))
+        title = truncate(entry.title, max(12, width - 8 - disp_width(right)))
+        marker = p.paint("▌", p.bold + p.accent_fg) if selected else " "
+        title_text = p.paint(title, p.bold + p.bright) if selected else p.paint(title, p.muted)
+        row = "  " + marker + " " + _columns(title_text, right, width - 6) + "  "
+        lines.append(_background(row, p.panel) if selected else row)
     return lines
 
 
 # ---------------- 第 2 页：单条详情 ----------------
 
+def _background(text: str, color: str) -> str:
+    """铺背景色，并在内层 reset 后补回背景，保证整行色块不断裂。"""
+    if not color:
+        return text
+    return color + text.replace("\033[0m", "\033[0m" + color) + "\033[0m"
+
+
+def _badge(text: str, foreground: str, background: str) -> str:
+    """深色小标签：复制时只留下文字和空格，不带装饰符号。"""
+    return _background(f" {text} ", background + foreground)
+
+
 def _detail_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
-    """详情页刻意做减法：不设区块标题，靠空行分段，一屏读完。
-
-    默认只给「一句话 + 前 3 条修法 + 一句提醒」；原因和剩余步骤留给 E。
-    """
+    """左栏标签、右栏内容；默认仍然一屏读完，E 才展开全部。"""
     entry = state.current.entry
-    lines: list[str] = [""]  # 标题和正文之间留一行，别贴在分隔线上
-    text_width = max(20, width - 2)
+    lines: list[str] = [""]
+    text_width = max(24, width - 2)
+    gutter = 8  # 两个外边距 + 四列标签 + 两个间隔
 
-    # 解释：最多 3 行，超出截断，别让一句话占掉半屏
     meaning = entry.meaning
     if disp_width(meaning) > text_width * 3:
         meaning = truncate(meaning, text_width * 3 - 2)
-    # 左侧橙色细轨 + 亮色文字：整屏最该先读的一段
-    lines += [
-        "  " + p.paint("▌ ", p.accent_fg) + p.paint(ln, p.info)
-        for ln in wrap(meaning, text_width - 2)
-    ]
+    lines += _code_lines(
+        wrap(
+            meaning,
+            text_width,
+            first_prefix="  " + _badge("含义", p.info, p.panel) + "  ",
+            sub_prefix=" " * gutter,
+        ),
+        p,
+    )
 
     if state.deep and entry.causes:
         lines.append("")
-        lines.append(p.paint("  为什么会这样", p.muted))
-        for cause in entry.causes:
-            lines.append("  " + p.paint("· ", p.muted) + truncate(cause, text_width - 2))
+        for index, cause in enumerate(entry.causes):
+            label = _badge("原因", p.muted, p.panel) if index == 0 else "    "
+            lines += _code_lines(
+                _clamp(
+                    cause,
+                    text_width,
+                    2,
+                    first="  " + label + "  " + p.paint("·", p.muted) + " ",
+                    rest=" " * (gutter + 2),
+                ),
+                p,
+            )
 
     if entry.fixes:
         fixes = entry.fixes if state.deep else entry.fixes[:3]
         lines.append("")
         for index, fix in enumerate(fixes, 1):
-            first = "  " + p.paint(str(index), p.bold + p.ok) + "   "
-            lead = 2 + len(str(index)) + 3
-            lines += _clamp(fix, text_width, 2, first=first, rest=" " * lead)
+            label = _badge("修复", p.ok, p.panel) if index == 1 else "    "
+            number = p.paint(f"{index:02}", p.bold + p.ok)
+            first = "  " + label + "  " + number + "  "
+            lines += _code_lines(
+                _clamp(fix, text_width, 2, first=first, rest=" " * (gutter + 4)),
+                p,
+            )
         hidden = len(entry.fixes) - len(fixes)
         if hidden > 0:
-            lines.append(p.paint(f"    还有 {hidden} 条 · E 展开", p.muted))
+            lines.append(" " * (gutter + 4) + p.paint(f"+{hidden} 条 · E 展开", p.muted))
 
     if entry.note:
         lines.append("")
-        lines += _clamp(
-            strip_note_prefix(entry.note),
-            text_width,
-            2,
-            first=p.paint("  注意  ", p.warn),
-            rest=" " * 8,
+        lines += _code_lines(
+            _clamp(
+                strip_note_prefix(entry.note),
+                text_width,
+                2,
+                first="  " + _badge("注意", p.warn, p.panel) + "  ",
+                rest=" " * gutter,
+            ),
+            p,
         )
     return lines
 
@@ -287,8 +323,8 @@ def _detail_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
 def _detail_meta(state: BrowserState, p: PaletteLike) -> str:
     match = state.current
     return (
-        p.paint(match.entry.category + "  ", p.info)
-        + p.paint(f"{match.score:.0%}", _confidence_color(p, match.confidence))
+        _badge(match.entry.category.upper(), p.info, p.panel)
+        + p.paint(f"  {match.score:.0%}", _confidence_color(p, match.confidence))
     )
 
 
@@ -333,6 +369,25 @@ def _clamp(
     return kept
 
 
+def _inline_code(line: str, p: PaletteLike) -> str:
+    """把词条里的 `code` 渲染成深色行内代码块，宽度和原标记保持一致。"""
+    if "`" not in line:
+        return line
+    if not p.panel:
+        return line.replace("`", "")
+    parts = line.split("`")
+    if len(parts) % 2 == 0:  # 奇数个反引号时按普通文本处理，避免吞掉后半行
+        return line
+    rendered = parts[0]
+    for index, part in enumerate(parts[1:], 1):
+        rendered += _background(" " + part + " ", p.panel + p.info) if index % 2 else part
+    return rendered
+
+
+def _code_lines(lines: list[str], p: PaletteLike) -> list[str]:
+    return [_inline_code(line, p) for line in lines]
+
+
 def _plain_value(text: str) -> str:
     """诊断结果里自带 ❌ / ⚠️ 这类符号；界面上已经有 ✓×• 图标，重复了就去掉。"""
     return text.lstrip(_LEAD_SYMBOLS).strip()
@@ -341,18 +396,20 @@ def _plain_value(text: str) -> str:
 def _diagnosis_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
     if state.diagnosis_loading:
         return [
-            p.paint("▍ 正在检查本机环境…", p.bold + p.info),
             "",
-            "  所有检查均为只读；慢 DNS 或外部命令会在超时后跳过。",
+            "  " + _badge("检查中", p.info, p.panel) + p.paint("  正在读取本机环境…", p.info),
+            "",
+            p.paint("  所有检查均为只读；慢 DNS 或外部命令会在超时后跳过。", p.muted),
         ]
     if not state.findings:
         return [
-            p.paint("▍ 现场诊断", p.bold + p.info),
             "",
-            "  没有从这段报错中识别出可检查的模块、端口、路径或命令。",
+            "  " + _badge("诊断", p.accent_fg, p.panel),
+            "",
+            p.paint("  没有从这段报错中识别出可检查的模块、端口、路径或命令。", p.muted),
         ]
 
-    lines: list[str] = []
+    lines: list[str] = [""]
     for finding in state.findings:
         if finding.ok is True:
             icon, color = "✓", p.ok
@@ -368,9 +425,14 @@ def _diagnosis_body(state: BrowserState, p: PaletteLike, width: int) -> list[str
         )
         lines.append("    " + p.paint(_one_line(_plain_value(finding.value), width - 4), p.muted))
         if finding.hint:
-            lines.append(
-                "    " + p.paint("→ ", p.ok) + _one_line(_plain_value(finding.hint), width - 6)
-            )
+            hint = _one_line(_plain_value(finding.hint), width - 6)
+            # “安装它：python -m pip install …”里的命令也用行内代码块，
+            # 但只有冒号后全是 ASCII 时才认定它是命令，避免误伤中文提示。
+            if "：" in hint:
+                lead, command = hint.split("：", 1)
+                if command.strip() and all(ord(char) < 128 for char in command):
+                    hint = f"{lead}：`{command.strip()}`"
+            lines.append("    " + p.paint("→ ", p.ok) + _inline_code(hint, p))
     return lines
 
 
@@ -389,22 +451,22 @@ def _help_body(p: PaletteLike) -> list[str]:
         ("?", "打开 / 关闭这份帮助"),
         ("Q", "退出交互界面"),
     ]
-    lines = [p.paint("▍ 页面与按键", p.bold + p.info), ""]
+    lines = ["", "  " + _badge("页面与按键", p.info, p.panel), ""]
     for key, description in rows:
-        lines.append("  " + p.paint(_pad(key, 14), p.bold + p.ok) + description)
-    lines += ["", p.paint("▍ 页面", p.bold + p.info), ""]
-    lines.append("  列表 ──Enter──▶ 详情 ──Esc──▶ 列表，任意页按 D 进诊断")
+        lines.append("  " + p.paint(_pad(key, 14), p.bold + p.ok) + p.paint(description, p.muted))
+    lines += ["", "  " + _badge("页面", p.info, p.panel), ""]
+    lines.append(p.paint("  列表  → Enter →  详情  → Esc →  列表；任意页按 D 进诊断", p.muted))
     return lines
 
 
 def _keycap(label: str, p: PaletteLike) -> str:
-    if not p.reverse:
+    if not p.rule_bg:
         return f"[{label}]"
-    return p.paint(f" {label} ", p.reverse + p.bold)
+    return _background(p.paint(f" {label} ", p.bold + p.bright), p.rule_bg)
 
 
 def _actions(items: list[tuple[str, str]], p: PaletteLike) -> str:
-    return "  ".join(_keycap(key, p) + " " + text for key, text in items)
+    return "   ".join(_keycap(key, p) + p.paint(" " + text, p.muted) for key, text in items)
 
 
 _PAGE_ACTIONS = {
@@ -422,39 +484,38 @@ def render_frame(
     width: int = 100,
     height: int = 30,
 ) -> str:
-    """绘制一帧；不包含清屏、隐藏光标等终端控制序列。"""
+    """无外框的编辑器式布局；背景色块只由空格构成，复制不带装饰字符。"""
     width = max(40, width)
     height = max(10, height)
     inner = width - 4
-    current = state.current
-    entry = current.entry
+    entry = state.current.entry
 
-    top = p.paint("╭" + "─" * (width - 2) + "╮", p.muted)
     brand = (
-        p.paint("▌ ", p.accent_fg)
+        p.paint("● ", p.accent_fg)
         + p.paint("ERRSPLAIN", p.bold + p.accent_fg)
-        + p.paint("  ·  报错导航", p.muted)
+        + p.paint("  /  报错导航", p.muted)
     )
     page_no = PAGES.index(state.page) + 1 if state.page in PAGES else 1
-    position = p.paint(f"第 {page_no}/3 页", p.muted)
-    header = [top, _row(_columns(brand, position, inner), width, p), _separator(width, p)]
+    position = p.paint(f"{page_no:02} / 03", p.muted)
+    header = ["  " + _columns(brand, position, inner)]
+    header.append("  " + p.paint("─" * inner, p.muted))
 
-    # 标题和状态并成一行：多一行标题就少一行正文
     if state.page == DETAIL:
         right = _detail_meta(state, p)
-        left = truncate("› " + entry.title, max(12, inner - disp_width(right) - 1))
-        left = p.paint(left, p.bold + p.bright)
+        left = p.paint(
+            truncate(entry.title, max(12, inner - disp_width(right) - 1)),
+            p.bold + p.bright,
+        )
     elif state.page == LIST:
-        left = p.paint("› 候选列表", p.bold + p.info)
+        left = p.paint("候选列表", p.bold + p.info)
         right = p.paint(f"{len(state.results)} 条", p.muted)
     elif state.page == DIAGNOSIS:
-        left = p.paint("› 现场诊断", p.bold + p.accent_fg)
-        right = p.paint("只读", p.muted)
+        left = p.paint("现场诊断", p.bold + p.accent_fg)
+        right = _badge("只读", p.muted, p.panel)
     else:
-        left = p.paint("› 键盘帮助", p.bold + p.warn)
+        left = p.paint("键盘帮助", p.bold + p.warn)
         right = ""
-    header.append(_row(_columns(left, right, inner), width, p))
-    header.append(_separator(width, p))
+    header.append("  " + _columns(left, right, inner))
 
     if state.page == DETAIL:
         body = _detail_body(state, p, inner)
@@ -471,16 +532,15 @@ def render_frame(
     start = state.scroll
     visible = body[start : start + body_height]
     visible += [""] * (body_height - len(visible))
-    frame = header + [_row(line, width, p) for line in visible]
+    frame = header + [truncate(line, width) for line in visible]
 
     actions = _actions(_PAGE_ACTIONS[state.page], p)
     scroll_text = p.paint(
         f"{start + 1}-{min(start + body_height, len(body))}/{len(body)}" if max_scroll else "",
         p.muted,
     )
-    footer = _columns(actions, scroll_text, width - 2)
-    frame.append(p.paint("╰" + "─" * (width - 2) + "╯", p.muted))
-    frame.append(truncate(footer, width - 2))
+    frame.append("  " + p.paint("─" * inner, p.muted))
+    frame.append("  " + truncate(_columns(actions, scroll_text, inner), inner))
     return "\n".join(frame)
 
 

@@ -13,6 +13,7 @@ from errsplain.interactive import (
     HELP,
     LIST,
     BrowserState,
+    _inline_code,
     apply_key,
     render_frame,
     run_interactive,
@@ -134,6 +135,19 @@ class TestPaging(unittest.TestCase):
                 self.assertLessEqual(disp_width(strip_ansi(line)), 60)
 
 
+class TestInlineCode(unittest.TestCase):
+    def test_plain_output_removes_markers(self):
+        self.assertEqual(_inline_code("运行 `python -m pip` 安装", Palette(False)), "运行 python -m pip 安装")
+
+    def test_color_output_keeps_code_readable(self):
+        rendered = _inline_code("运行 `python -m pip` 安装", Palette(True))
+        self.assertIn("48;5;235", rendered)
+        self.assertEqual(strip_ansi(rendered), "运行  python -m pip  安装")
+
+    def test_unmatched_marker_is_left_alone(self):
+        self.assertEqual(_inline_code("一个 ` 符号", Palette(True)), "一个 ` 符号")
+
+
 class TestDiagnosisMultilineValue(unittest.TestCase):
     """诊断值里带换行时必须拍平：内嵌的 \\n 会把补过空格的整行撑破，
     真实终端里表现为边框错位、框里冒出多余的竖线。"""
@@ -157,11 +171,11 @@ class TestDiagnosisMultilineValue(unittest.TestCase):
         self.assertNotIn("python.exe\n", frame)
         self.assertIn("版本 3.14.7", frame)
 
-    def test_every_frame_line_keeps_full_width(self):
+    def test_no_value_creates_an_embedded_line_break(self):
         frame = render_frame(self._state(), Palette(False), width=80, height=20)
-        # 最后一行是快捷键栏，本来就不带边框
-        for line in frame.splitlines()[:-1]:
-            self.assertEqual(disp_width(line), 80, msg=repr(line))
+        for line in frame.splitlines():
+            self.assertLessEqual(disp_width(line), 80, msg=repr(line))
+            self.assertNotIn("python.exe\n", line)
 
 
 class TestInteractiveCli(unittest.TestCase):

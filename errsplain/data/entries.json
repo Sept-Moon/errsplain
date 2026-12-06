@@ -291,19 +291,19 @@
         "ModuleNotFoundError: No module named",
         "ImportError: No module named"
       ],
-      "meaning": "Python 解释器在它的搜索路径里找不到你要 import 的包。注意：装包的那个 Python 和运行的这个 Python 常常不是同一个。",
+      "meaning": "当前 Python 在模块搜索路径中找不到这个包。最常见的原因是：装包和运行程序用了两个不同的 Python。",
       "causes": [
-        "包根本没装，或装到了另一个 Python 环境（系统 Python vs 虚拟环境 vs conda）",
-        "虚拟环境没激活就运行了脚本",
-        "包名和 import 名不一样（如装 Pillow 但要 import PIL）",
-        "自己写的模块不在当前工作目录或 PYTHONPATH 里"
+        "包没有安装，或装进了另一个 Python 环境",
+        "虚拟环境没有激活，脚本用了系统 Python",
+        "安装名和导入名不同，例如安装 `Pillow`，代码里写 `import PIL`",
+        "本地模块不在当前目录或 `PYTHONPATH` 中"
       ],
       "fixes": [
-        "先确认你用的是哪个 Python：which python（Windows: where python），以及 python -c 'import sys; print(sys.executable)'",
-        "激活虚拟环境再装再跑：source venv/bin/activate（Windows: venv\\Scripts\\activate）",
-        "用同一个解释器安装：python -m pip install <包名>，而不是裸 pip install",
-        "核对安装名与 import 名是否一致",
-        "是本地模块的话，检查目录结构和 __init__.py，或把项目根目录加入 PYTHONPATH"
+        "先确认解释器位置：Windows 用 `where python`，macOS / Linux 用 `which python`",
+        "查看正在运行的解释器：`python -c 'import sys; print(sys.executable)'`",
+        "用同一个解释器安装：`python -m pip install <包名>`",
+        "激活虚拟环境后重新安装并运行：Windows 用 `venv\\Scripts\\activate`，macOS / Linux 用 `source venv/bin/activate`",
+        "核对安装名与导入名，例如安装 `Pillow`，代码里写 `import PIL`"
       ],
       "tags": [
         "python",
@@ -313,7 +313,7 @@
         "模块",
         "虚拟环境"
       ],
-      "note": "「明明装了还是找不到」十有八九是解释器和 pip 不是一套，python -m pip 是最稳的习惯。"
+      "note": "已经安装却仍找不到时，优先检查 pip 和 Python 是否属于同一环境；不要混用系统 Python 与虚拟环境。"
     },
     {
       "id": "python-nosuchfile",
