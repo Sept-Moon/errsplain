@@ -5,8 +5,9 @@ import unittest
 from contextlib import redirect_stderr
 from unittest.mock import patch
 
-from errsplain.cli import _read_query, build_parser
+from errsplain.cli import Palette, _code_style, _read_query, build_parser
 from errsplain.clipboard import ClipboardError
+from errsplain.layout import disp_width, strip_ansi
 
 
 class TestThresholdArgument(unittest.TestCase):
@@ -73,6 +74,30 @@ class TestBareRunReadsClipboard(unittest.TestCase):
             "sys.stdin.isatty", return_value=True
         ):
             self.assertEqual(_read_query(args), "fatal: not a git repository")
+
+
+class TestStaticInlineCode(unittest.TestCase):
+    """静态输出（es "原文"）也要把 `命令` 渲染成行内代码，别把反引号漏出来。"""
+
+    def test_plain_text_loses_backticks(self):
+        out = _code_style("运行 `where python` 看位置", None)
+        self.assertEqual(out, "运行 where python 看位置")
+        self.assertNotIn("`", out)
+
+    def test_color_mode_wraps_span_in_panel(self):
+        p = Palette(enabled=True)
+        out = _code_style("运行 `pip install` 安装", p)
+        self.assertIn(p.panel, out)
+        self.assertNotIn("`", out)
+        self.assertIn("pip install", strip_ansi(out))
+        # 行内代码左右各补一个空格，显示宽度只涨 2，不破坏对齐
+        self.assertEqual(disp_width(out), disp_width("运行  pip install  安装"))
+
+    def test_split_span_drops_marker_instead_of_leaking(self):
+        p = Palette(enabled=True)
+        out = _code_style("`python -m pip", p)  # 折行把一组反引号切开了
+        self.assertNotIn("`", out)
+        self.assertEqual(strip_ansi(out), "python -m pip")
 
 
 if __name__ == "__main__":

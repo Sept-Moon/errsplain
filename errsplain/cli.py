@@ -86,24 +86,46 @@ def _vw(text: str) -> int:
     return disp_width(_ANSI_RE.sub("", text))
 
 
-def _text_block(label: str, text: str, p: Palette, color: str, width: int, pre: str = "") -> list[str]:
+def _code_style(line: str, p: "Palette | None") -> str:
+    """把词条里的 `命令` 渲染成行内代码块。
+
+    宽度不变（左右各补一个空格），复制出去只是空格；行内代码恰好被折行
+    切开时（本行反引号是奇数个）直接去掉标记，别让反引号漏在正文里。
+    """
+    if "`" not in line:
+        return line
+    if p is None or not p.enabled or line.count("`") % 2:
+        return line.replace("`", "")
+    parts = line.split("`")
+    out = [parts[0]]
+    for index, part in enumerate(parts[1:], 1):
+        out.append(f"{p.panel}{p.info} {part} {p.reset}" if index % 2 else part)
+    return "".join(out)
+
+
+def _text_block(
+    label: str, text: str, p: "Palette | None", color: str, width: int, pre: str = ""
+) -> list[str]:
     """「标签  正文」块：续行与正文对齐（悬挂缩进），按宽度折行。"""
     lead = pre + " " * disp_width(label) + "  "
     wrapped = wrap(text, max(12, width - disp_width(lead)))
-    lines = [pre + p.paint(label, color) + "  " + wrapped[0]]
-    lines += [" " * disp_width(lead) + ln for ln in wrapped[1:]]
+    first = p.paint(label, color) if p is not None else label
+    lines = [pre + first + "  " + _code_style(wrapped[0], p)]
+    lines += [" " * disp_width(lead) + _code_style(ln, p) for ln in wrapped[1:]]
     return lines
 
 
-def _item_list(items: list[str], width: int, pre: str = "  ", color: str = "") -> list[str]:
+def _item_list(
+    items: list[str], width: int, pre: str = "  ", color: str = "", p: Palette | None = None
+) -> list[str]:
     """编号列表：续行与正文对齐。"""
     out: list[str] = []
     num_w = len(str(len(items)))
     for i, item in enumerate(items, 1):
         prefix = f"{i}. "
         wrapped = wrap(item, max(12, width - len(pre) - len(prefix)))
-        out.append(pre + p_text(prefix, color) + wrapped[0])
-        out += [pre + " " * len(prefix) + ln for ln in wrapped[1:]]
+        out.append(pre + p_text(prefix, color) + _code_style(wrapped[0], p))
+        out += [pre + " " * len(prefix) + _code_style(ln, p) for ln in wrapped[1:]]
     return out
 
 
@@ -166,12 +188,12 @@ def _render_a(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     if full and e.causes:
         lines.append("")
         lines.append(p.paint("原因", p.bold + p.magenta))
-        lines += _item_list(e.causes, W)
+        lines += _item_list(e.causes, W, p=p)
     if e.fixes:
         shown = e.fixes if full else e.fixes[:3]
         lines.append("")
         lines.append(p.paint("修法", p.bold + p.green))
-        lines += _item_list(shown, W, color=p.bold + p.green)
+        lines += _item_list(shown, W, color=p.bold + p.green, p=p)
         extra = _extra_hint(len(e.fixes), len(shown), full)
         if extra:
             lines.append(p.paint("  " + extra, p.dim))
@@ -202,12 +224,12 @@ def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     if full and e.causes:
         lines.append("")
         lines.append(p.paint("原因", p.bold + p.magenta))
-        lines += _item_list(e.causes, inner)
+        lines += _item_list(e.causes, inner, p=p)
     if e.fixes:
         shown = e.fixes if full else e.fixes[:3]
         lines.append("")
         lines.append(p.paint("修法", p.bold + p.green))
-        lines += _item_list(shown, inner, color=p.bold + p.green)
+        lines += _item_list(shown, inner, color=p.bold + p.green, p=p)
         extra = _extra_hint(len(e.fixes), len(shown), full)
         if extra:
             lines.append(p.paint("  " + extra, p.dim))
@@ -245,12 +267,12 @@ def _render_c(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     if full and e.causes:
         lines.append("")
         lines.append(p.paint("▸ 原因", p.bold + p.magenta))
-        lines += _item_list(e.causes, W, pre="   ")
+        lines += _item_list(e.causes, W, pre="   ", p=p)
     if e.fixes:
         shown = e.fixes if full else e.fixes[:3]
         lines.append("")
         lines.append(p.paint("▸ 修法", p.bold + p.green))
-        lines += _item_list(shown, W, pre="   ", color=p.green)
+        lines += _item_list(shown, W, pre="   ", color=p.green, p=p)
         extra = _extra_hint(len(e.fixes), len(shown), full)
         if extra:
             lines.append(p.paint("   " + extra, p.dim))
@@ -283,12 +305,12 @@ def _render_d(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     if full and e.causes:
         lines.append("")
         lines.append(p.paint("  原因", p.bold + p.accent_fg))
-        lines += _item_list(e.causes, inner, pre="    ")
+        lines += _item_list(e.causes, inner, pre="    ", p=p)
     if e.fixes:
         shown = e.fixes if full else e.fixes[:3]
         lines.append("")
         lines.append(p.paint("  修法", p.bold + p.accent_fg))
-        lines += _item_list(shown, inner, pre="    ", color=p.dim)
+        lines += _item_list(shown, inner, pre="    ", color=p.dim, p=p)
         extra = _extra_hint(len(e.fixes), len(shown), full)
         if extra:
             lines.append(p.paint("    " + extra, p.dim))
@@ -494,12 +516,12 @@ def _render_hook(m: Match, p: Palette) -> str:
     head = truncate(f"errsplain → [{e.category}] {e.title}  ({m.confidence})", W - 2)
     lines = ["  " + p.paint(head, p.bold + p.red)]
     for ln in wrap(e.meaning, W - 4):
-        lines.append("    " + ln)
+        lines.append("    " + _code_style(ln, p))
     if e.fixes:
         for i, ln in enumerate(wrap(e.fixes[0], W - 10)):
             lines.append(
                 (p.paint("    试试：", p.bold + p.green) if i == 0 else "          ")
-                + ln
+                + _code_style(ln, p)
             )
     return "\n".join(lines)
 
