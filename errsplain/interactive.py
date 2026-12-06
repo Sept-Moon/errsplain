@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from typing import Callable, Protocol, Sequence
 
 from .diagnose import Finding
-from .layout import disp_width, strip_note_prefix, truncate, wrap
+from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
 from .matcher import Match
 from .models import Entry
 
@@ -209,7 +209,7 @@ def _separator(width: int, p: PaletteLike | None = None) -> str:
 def _wrapped_item(
     lines: list[str], text: str, width: int, first: str, rest: str
 ) -> None:
-    lines.extend(wrap(text, width, first_prefix=first, sub_prefix=rest))
+    lines.extend(wrap(protect_code(text), width, first_prefix=first, sub_prefix=rest))
 
 
 def _confidence_color(p: PaletteLike, confidence: str) -> str:
@@ -361,7 +361,7 @@ def _clamp(
 
     宁可多给一行，也不要把一条命令切在半个参数上——那样的截断读不懂。
     """
-    lines = wrap(text, width, first_prefix=first, sub_prefix=rest)
+    lines = wrap(protect_code(text), width, first_prefix=first, sub_prefix=rest)
     if len(lines) <= max_lines:
         return lines
     kept = lines[:max_lines]
@@ -371,13 +371,14 @@ def _clamp(
 
 def _inline_code(line: str, p: PaletteLike) -> str:
     """把词条里的 `code` 渲染成深色行内代码块，宽度和原标记保持一致。"""
+    line = line.replace(NBSP, " ")
     if "`" not in line:
         return line
     if not p.panel:
         return line.replace("`", "")
     parts = line.split("`")
-    if len(parts) % 2 == 0:  # 奇数个反引号时按普通文本处理，避免吞掉后半行
-        return line
+    if len(parts) % 2 == 0:  # 奇数个反引号：这段命令被折行劈开了，去掉标记别漏出来
+        return line.replace("`", "")
     rendered = parts[0]
     for index, part in enumerate(parts[1:], 1):
         rendered += _background(" " + part + " ", p.panel + p.info) if index % 2 else part
@@ -470,9 +471,9 @@ def _actions(items: list[tuple[str, str]], p: PaletteLike) -> str:
 
 
 _PAGE_ACTIONS = {
-    LIST: [("↑↓", "选择"), ("Enter", "详情"), ("D", "诊断"), ("Q", "退出")],
-    DETAIL: [("Esc", "返回"), ("E", "全部"), ("←→", "切换"), ("Q", "退出")],
-    DIAGNOSIS: [("Esc", "返回"), ("↑↓", "滚动"), ("Q", "退出")],
+    LIST: [("↑↓", "选择"), ("Enter", "详情"), ("D", "诊断"), ("?", "帮助"), ("Q", "退出")],
+    DETAIL: [("Esc", "返回"), ("E", "全部"), ("←→", "切换"), ("?", "帮助"), ("Q", "退出")],
+    DIAGNOSIS: [("Esc", "返回"), ("↑↓", "滚动"), ("?", "帮助"), ("Q", "退出")],
     HELP: [("Esc", "返回"), ("Q", "退出")],
 }
 

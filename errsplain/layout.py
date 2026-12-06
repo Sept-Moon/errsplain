@@ -13,8 +13,22 @@ import unicodedata
 
 _ANSI_RE = re.compile(r"\033\[[0-9;]*m")
 
+# 行内代码里的空格换成不断行空格：折行时整段命令不会被从中间劈开，
+# 渲染前再换回普通空格。宽度同样是 1 列，不影响排版计算。
+NBSP = "\u2002"
+
 # 行首禁则字符：右括号/引号/标点不应出现在行首，宁可轻微超宽
 _NO_LINE_START = set("）】」』〕〉”’！？。，、；：…％·")
+
+
+def protect_code(text: str) -> str:
+    """把 `命令` 段内的空格替换成不断行空格，让整段命令成为不可分割的单元。"""
+    if "`" not in text:
+        return text
+    parts = text.split("`")
+    return "`".join(
+        part.replace(" ", NBSP) if index % 2 else part for index, part in enumerate(parts)
+    )
 
 
 def strip_ansi(text: str) -> str:

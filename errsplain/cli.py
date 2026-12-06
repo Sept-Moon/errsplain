@@ -14,7 +14,7 @@ from pathlib import Path
 from . import __version__
 from .clipboard import ClipboardError, get_text
 from .database import DatasetError, categories, load_entries
-from .layout import disp_width, strip_note_prefix, truncate, wrap
+from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
 from .matcher import Match, match, pick_best_line
 from .models import Entry
 
@@ -92,6 +92,7 @@ def _code_style(line: str, p: "Palette | None") -> str:
     宽度不变（左右各补一个空格），复制出去只是空格；行内代码恰好被折行
     切开时（本行反引号是奇数个）直接去掉标记，别让反引号漏在正文里。
     """
+    line = line.replace(NBSP, " ")
     if "`" not in line:
         return line
     if p is None or not p.enabled or line.count("`") % 2:
@@ -108,7 +109,7 @@ def _text_block(
 ) -> list[str]:
     """「标签  正文」块：续行与正文对齐（悬挂缩进），按宽度折行。"""
     lead = pre + " " * disp_width(label) + "  "
-    wrapped = wrap(text, max(12, width - disp_width(lead)))
+    wrapped = wrap(protect_code(text), max(12, width - disp_width(lead)))
     first = p.paint(label, color) if p is not None else label
     lines = [pre + first + "  " + _code_style(wrapped[0], p)]
     lines += [" " * disp_width(lead) + _code_style(ln, p) for ln in wrapped[1:]]
@@ -123,7 +124,7 @@ def _item_list(
     num_w = len(str(len(items)))
     for i, item in enumerate(items, 1):
         prefix = f"{i}. "
-        wrapped = wrap(item, max(12, width - len(pre) - len(prefix)))
+        wrapped = wrap(protect_code(item), max(12, width - len(pre) - len(prefix)))
         out.append(pre + p_text(prefix, color) + _code_style(wrapped[0], p))
         out += [pre + " " * len(prefix) + _code_style(ln, p) for ln in wrapped[1:]]
     return out
@@ -169,6 +170,14 @@ def _extra_hint(total: int, shown: int, full: bool) -> str | None:
     if full or total <= shown:
         return None
     return f"另有 {total - shown} 条（--full）"
+
+
+def _footer_hint(p: Palette, *, diagnosed: bool) -> str:
+    """静态输出末尾的一行去处提示：让人知道还能翻页看、还能现场诊断。"""
+    bits = ['逐页查看：es -i "报错"']
+    if not diagnosed:
+        bits.append("现场诊断：加 --diagnose")
+    return "  " + p.paint("  ·  ".join(bits), p.muted)
 
 
 # ---------------- 方案 A：gh 官方风 ----------------
@@ -251,7 +260,7 @@ def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
         head = pad + _chip(label, p, color) + "  "
         return [
             _code_style(line, p)
-            for line in wrap(text, inner, first_prefix=head, sub_prefix=" " * _GUTTER)
+            for line in wrap(protect_code(text), inner, first_prefix=head, sub_prefix=" " * _GUTTER)
         ]
 
     lines.append("")
@@ -264,7 +273,7 @@ def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
             lines += [
                 _code_style(line, p)
                 for line in wrap(
-                    cause,
+                    protect_code(cause),
                     inner,
                     first_prefix=pad + label + "  " + p.paint("·", p.muted) + " ",
                     sub_prefix=" " * (_GUTTER + 2),
@@ -280,7 +289,7 @@ def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
             lines += [
                 _code_style(line, p)
                 for line in wrap(
-                    fix,
+                    protect_code(fix),
                     inner,
                     first_prefix=pad + label + "  " + number + "  ",
                     sub_prefix=" " * (_GUTTER + 4),
@@ -560,10 +569,10 @@ def _render_hook(m: Match, p: Palette) -> str:
     W = _term_width()
     head = truncate(f"errsplain → [{e.category}] {e.title}  ({m.confidence})", W - 2)
     lines = ["  " + p.paint(head, p.bold + p.red)]
-    for ln in wrap(e.meaning, W - 4):
+    for ln in wrap(protect_code(e.meaning), W - 4):
         lines.append("    " + _code_style(ln, p))
     if e.fixes:
-        for i, ln in enumerate(wrap(e.fixes[0], W - 10)):
+        for i, ln in enumerate(wrap(protect_code(e.fixes[0]), W - 10)):
             lines.append(
                 (p.paint("    试试：", p.bold + p.green) if i == 0 else "          ")
                 + _code_style(ln, p)
@@ -784,6 +793,9 @@ def main(argv: list[str] | None = None) -> int:
             print(_render_collapsed(results[1:], p, start=2, style=args.style))
     if args.diagnose:
         _print_diagnosis(query, p)
+    # 只在真终端里提示，管道/重定向出去不该多这两行字
+    if sys.stdout.isatty():
+        print(_footer_hint(p, diagnosed=args.diagnose))
     print()
     return 0
 

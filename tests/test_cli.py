@@ -6,7 +6,7 @@ import unittest
 from contextlib import redirect_stderr
 from unittest.mock import patch
 
-from errsplain.cli import Palette, _code_style, _read_query, build_parser
+from errsplain.cli import Palette, _code_style, _footer_hint, _read_query, build_parser
 from errsplain.clipboard import ClipboardError
 from errsplain.layout import disp_width, strip_ansi
 
@@ -149,6 +149,20 @@ class TestStaticEditorLayout(unittest.TestCase):
         out = self._render(enabled=False)
         self.assertNotIn("\033[", out)
         self.assertNotIn("`", out)
+
+
+class TestDiscoveryHints(unittest.TestCase):
+    """静态输出末尾要告诉用户还能翻页看、还能现场诊断，否则这些功能没人知道。"""
+
+    def test_footer_points_to_interactive_and_diagnose(self):
+        text = _footer_hint(Palette(enabled=False), diagnosed=False)
+        self.assertIn("-i", text)
+        self.assertIn("--diagnose", text)
+
+    def test_footer_drops_diagnose_when_already_used(self):
+        text = _footer_hint(Palette(enabled=False), diagnosed=True)
+        self.assertIn("-i", text)
+        self.assertNotIn("--diagnose", text)
 
 
 if __name__ == "__main__":

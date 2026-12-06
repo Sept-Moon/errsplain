@@ -14,11 +14,12 @@ from errsplain.interactive import (
     LIST,
     BrowserState,
     _inline_code,
+    _PAGE_ACTIONS,
     apply_key,
     render_frame,
     run_interactive,
 )
-from errsplain.layout import disp_width, strip_ansi
+from errsplain.layout import disp_width, protect_code, strip_ansi, wrap
 from errsplain.matcher import Match
 from errsplain.models import Entry
 
@@ -135,6 +136,23 @@ class TestPaging(unittest.TestCase):
                 self.assertLessEqual(disp_width(strip_ansi(line)), 60)
 
 
+class TestDiscoveryHints(unittest.TestCase):
+    """? 能打开帮助页，底部键帽就必须写出这一项，否则没人发现。"""
+
+    def setUp(self):
+        self.results = [Match(_entry("python-demo-one", "第一个错误解释"), 0.90, ())]
+
+    def test_help_key_is_advertised(self):
+        for page in (LIST, DETAIL, DIAGNOSIS):
+            keys = [key for key, _ in _PAGE_ACTIONS[page]]
+            self.assertIn("?", keys, f"{page} 页没提示 ? 帮助")
+
+    def test_frame_footer_fits_with_help_key(self):
+        state = BrowserState(self.results, page=DETAIL)
+        frame = render_frame(state, Palette(True), width=70, height=16)
+        self.assertIn("?", strip_ansi(frame.splitlines()[-1]))
+
+
 class TestInlineCode(unittest.TestCase):
     def test_plain_output_removes_markers(self):
         self.assertEqual(_inline_code("运行 `python -m pip` 安装", Palette(False)), "运行 python -m pip 安装")
@@ -144,8 +162,21 @@ class TestInlineCode(unittest.TestCase):
         self.assertIn("48;5;235", rendered)
         self.assertEqual(strip_ansi(rendered), "运行  python -m pip  安装")
 
-    def test_unmatched_marker_is_left_alone(self):
-        self.assertEqual(_inline_code("一个 ` 符号", Palette(True)), "一个 ` 符号")
+    def test_unmatched_marker_never_leaks(self):
+        """一段命令被折行劈开时反引号成了奇数个：宁可退化成纯文本，也不能漏出标记。"""
+        self.assertEqual(_inline_code("一个 ` 符号", Palette(True)), "一个  符号")
+
+    def test_protected_code_is_not_broken_by_wrapping(self):
+        """`source venv/bin/activate` 这种带空格的命令要整段落到一行，不被劈开。"""
+        text = "激活虚拟环境后重新安装并运行：Windows 用 `venv\\Scripts\\activate`，macOS / Linux 用 `source venv/bin/activate`"
+        lines = wrap(protect_code(text), 60)
+        joined = [_inline_code(line, Palette(True)) for line in lines]
+        for line in joined:
+            self.assertNotIn("`", strip_ansi(line))
+        self.assertTrue(
+            any("source venv/bin/activate" in strip_ansi(line) for line in joined),
+            [strip_ansi(line) for line in joined],
+        )
 
 
 class TestDiagnosisMultilineValue(unittest.TestCase):
