@@ -36,6 +36,23 @@ _NOISE_RE = re.compile(
     r")"
 )
 
+# 中日韩统一表意文字。中文没有空格分词，`_tokens` 的 [a-z0-9_]+ 一个也抓不到，
+# 所以这里单独按「双字组（bigram）」切分，专门用于中文查询。
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]+")
+
+# 中文双字组的重合度换算成得分的基准：jaccard 达到 0.5 即视为满分信号。
+_CJK_FULL_JACCARD = 0.5
+_CJK_MAX_BONUS = 0.55
+
+# 中文泛词：几乎每条词条的标题里都会出现，留住它们只会让所有条目一起涨分。
+# 这份表是按基准用例（20 条中文查询）调出来的，加词之前请先跑 tests/test_cjk.py。
+_CJK_STOPWORDS = frozenset(
+    {
+        "报错", "错误", "失败", "问题", "无法", "不能", "导致",
+        "出现", "一个", "这个", "什么", "怎么", "解决",
+    }
+)
+
 
 @dataclass
 class Match:
@@ -44,6 +61,10 @@ class Match:
     entry: Entry
     score: float
     reasons: tuple[str, ...]
+    # 是否命中了词条的原文片段（含 `.*` 通配）。命中的结果不受阈值过滤，
+    # 因为它已经是比分数更硬的证据。由 `_score_entry` 在打分时顺手记下，
+    # 避免调用方为了这一位信息把全部 pattern 再遍历一遍。
+    exact: bool = False
 
     @property
     def confidence(self) -> str:
@@ -61,6 +82,23 @@ def _tokens(text: str) -> set[str]:
 
 def _strip_noise(text: str) -> str:
     return _NOISE_RE.sub(" ", text)
+
+
+def _cjk_tokens(text: str) -> set[str]:
+    """按双字组切分中文片段，得到可与英文关键词同样比对的特征集合。
+
+    选择 bigram 而不是单字：单字（"内""存""权""限"）在任何中文句子里都极易撞上，
+    会让所有词条都微弱命中；双字组（"内存""权限""占用"）才具备区分度。
+    单字成段时保留该字，避免"我"这类单字查询被直接丢弃。
+    """
+    tokens: set[str] = set()
+    for segment in _CJK_RE.findall(text):
+        if len(segment) == 1:
+            tokens.add(segment)
+            continue
+        for i in range(len(segment) - 1):
+            tokens.add(segment[i : i + 2])
+    return tokens
 
 
 # ------------------------------------------------------------------ 词条缓存
@@ -100,11 +138,28 @@ def _entry_tokens(entry: Entry) -> frozenset[str]:
     return frozenset(_tokens(entry.searchable_text()))
 
 
+@lru_cache(maxsize=4096)
+def _entry_cjk(entry: Entry) -> frozenset[str]:
+    """词条的中文特征：tags + title，并剔除到处都有的泛词双字组。
+
+    只用 tags 不够——188 条词条的 tags 里一个中文词都没有，中文查询会全部落空
+    （实测基准只有 9/20 命中）。title 是中文写的一句话说明，覆盖面最广。
+
+    但 title 里也混着"错误""失败""无法"这类在任何条目里都成立的词，直接切进来
+    会让分母膨胀、区分度塌陷。所以维护一张泛词表按双字组剔除。
+
+    meaning 仍然排除：它是整段中文解释，长度是 title 的五六倍，噪声远大于信息。
+    """
+    raw = " ".join(entry.tags) + " " + entry.title
+    return frozenset(t for t in _cjk_tokens(raw) if t not in _CJK_STOPWORDS)
+
+
 def _score_entry(
     query_norm: str,
     query_compact: str,
     query_clean: str,
     query_tokens: set[str],
+    query_cjk: set[str],
     entry: Entry,
 ) -> Match | None:
     """对单条词条打分。返回 None 表示完全不相关。"""
@@ -141,10 +196,24 @@ def _score_entry(
             if jaccard >= 0.12:
                 reasons.append(f"{overlap} 个关键词吻合")
 
+    # 2b) 中文特征重叠。中文查询没有英文 token 可用，这里用双字组与标签比对。
+    #     换算方式：jaccard 到 0.5 就算满信号（0.55 分），再往上不再加分，
+    #     免得"端口被占用"这类短句因为标签少而虚高。
+    cjk_overlap = 0
+    if query_cjk:
+        entry_cjk = _entry_cjk(entry)
+        if entry_cjk:
+            cjk_overlap = len(query_cjk & entry_cjk)
+            if cjk_overlap:
+                cjk_jaccard = cjk_overlap / len(query_cjk | entry_cjk)
+                score += _CJK_MAX_BONUS * min(1.0, cjk_jaccard / _CJK_FULL_JACCARD)
+                if cjk_jaccard >= 0.12:
+                    reasons.append(f"{cjk_overlap} 个中文关键词吻合")
+
     # 3) 模糊相似度：对每个 pattern 与 query 做序列比对，取最高。
     #    这是最贵的一步——没有任何原文命中、且关键词零重合时直接跳过，
     #    这类输入即便算模糊分也基本不可能过阈值，跳过不影响召回。
-    if best_pattern or overlap:
+    if best_pattern or overlap or cjk_overlap:
         fuzzy = 0.0
         if query_clean:
             for pn in _clean_patterns(entry):
@@ -163,7 +232,12 @@ def _score_entry(
         return None
 
     # 得分上限保护
-    return Match(entry=entry, score=min(score, 1.0), reasons=tuple(reasons))
+    return Match(
+        entry=entry,
+        score=min(score, 1.0),
+        reasons=tuple(reasons),
+        exact=best_pattern >= 0.95,
+    )
 
 
 # 超长输入的截断上限。日志动辄几十上百 KB，而真正要看的报错通常在末尾；
@@ -194,20 +268,18 @@ def match(
     query_compact = query_norm.replace(" ", "")
     query_clean = normalize(_strip_noise(query_norm))
     query_tokens = _tokens(query_norm)
+    query_cjk = _cjk_tokens(query_norm)
     if category:
         entries = [e for e in entries if e.category == category]
 
     matches: list[Match] = []
     for entry in entries:
-        m = _score_entry(query_norm, query_compact, query_clean, query_tokens, entry)
+        m = _score_entry(
+            query_norm, query_compact, query_clean, query_tokens, query_cjk, entry
+        )
         if m is None:
             continue
-        exact = any(
-            pn in query_norm
-            or (_pattern_regex(pn) is not None and _pattern_regex(pn).search(query_norm))
-            for pn in _norm_patterns(entry)
-        )
-        if exact or m.score >= threshold:
+        if m.exact or m.score >= threshold:
             matches.append(m)
 
     matches.sort(key=lambda m: (-m.score, m.entry.id))
@@ -219,4 +291,5 @@ def clear_cache() -> None:
     _norm_patterns.cache_clear()
     _clean_patterns.cache_clear()
     _entry_tokens.cache_clear()
+    _entry_cjk.cache_clear()
     _pattern_regex.cache_clear()

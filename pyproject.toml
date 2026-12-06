@@ -36,10 +36,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/syh-student/errsplain"
-Repository = "https://github.com/syh-student/errsplain"
-Issues = "https://github.com/syh-student/errsplain/issues"
-Changelog = "https://github.com/syh-student/errsplain/releases"
+Homepage = "https://github.com/Sept-Moon/errsplain"
+Repository = "https://github.com/Sept-Moon/errsplain"
+Issues = "https://github.com/Sept-Moon/errsplain/issues"
+Changelog = "https://github.com/Sept-Moon/errsplain/releases"
 
 [project.optional-dependencies]
 # 本项目的测试全部基于标准库 unittest，无需额外依赖：

@@ -41,17 +41,17 @@ $ errsplain diagnose "ModuleNotFoundError: No module named 'flask'"
 
 ```bash
 # 方式一：从 GitHub 直接安装（推荐，需要 Git）
-python -m pip install "git+https://github.com/syh-student/errsplain.git"
+python -m pip install "git+https://github.com/Sept-Moon/errsplain.git"
 errsplain "你的报错"
 
 # 方式二：克隆源码后安装
-git clone https://github.com/syh-student/errsplain.git
+git clone https://github.com/Sept-Moon/errsplain.git
 cd errsplain
 python -m pip install .
 errsplain "你的报错"
 
 # 方式三：直接跑，零安装
-git clone https://github.com/syh-student/errsplain.git
+git clone https://github.com/Sept-Moon/errsplain.git
 cd errsplain
 python -m errsplain "你的报错"
 ```
@@ -123,6 +123,18 @@ git push 2>&1 | errsplain --category git
 ```bash
 errsplain --file build.log
 ```
+
+### 用中文问
+
+不记得英文原文也能查。中文按**双字组**与词条的标题、关键词比对，不依赖分词库，仍是零依赖：
+
+```bash
+$ errsplain "内存溢出"      # → Java 堆内存溢出
+$ errsplain "端口被占用"    # → 端口占用那一组词条
+$ errsplain "磁盘空间不足"  # → 磁盘写满
+```
+
+夹着数字的说法同样能命中，`"端口 8080 被占用"` 里的 `8080` 不会把中文切碎。
 
 ### 其他
 

@@ -113,7 +113,7 @@ def _render_no_match(p: Palette) -> str:
             "    · 只贴报错的关键那一行（去掉路径、时间戳等噪声）",
             "    · 用 --list 看看目前收录了哪些报错",
             "    · 这个报错值得收录？欢迎按 CONTRIBUTING.md 提一个词条 PR",
-            "      https://github.com/syh-student/errsplain",
+            "      https://github.com/Sept-Moon/errsplain",
         ]
     )
 
