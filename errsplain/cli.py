@@ -203,52 +203,97 @@ def _render_a(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     return "\n".join(lines)
 
 
-# ---------------- 方案 B：面板风 ----------------
-# 整块浅底色 + 左侧强调条，全部用背景色画，复制出去只剩空格。
+# ---------------- 方案 B：编辑器风（默认） ----------------
+# 和交互界面同一套语言：细分隔线、左栏标签、编号步骤，不画外框、不铺整块底色。
+def _columns(left: str, right: str, width: int) -> str:
+    """左右对齐的一行；空间不足时优先保住右侧状态。"""
+    if disp_width(left) + disp_width(right) + 1 > width:
+        left = truncate(left, max(1, width - disp_width(right) - 1))
+    gap = max(1, width - disp_width(left) - disp_width(right))
+    return left + " " * gap + right
+
+
+def _chip(text: str, p: Palette, color: str) -> str:
+    """左栏小标签：深底彩字；没有颜色时退化成等宽的两个空格夹住。"""
+    if not p.enabled:
+        return f" {text} "
+    return f"{p.panel}{color} {text} {p.reset}"
+
+
+_CHIP_COLS = 6  # 「 含义 」的显示宽度，左栏对齐全靠它
+_GUTTER = 2 + _CHIP_COLS + 2  # 左边距 + 标签 + 间隔
+
+
 def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> str:
     e = m.entry
     W = _term_width()
-    inner = max(24, W - 7)  # 面板两侧留白 + 强调条占位
+    inner = max(30, W - 4)
+    pad = "  "
     lines: list[str] = []
 
-    head = p.paint(_head_title(m, index), p.bold + p.bright)
-    if show_meta:
-        tail = e.category
-        gap = inner - _vw(head) - disp_width(tail) - 2
-        head += " " * max(2, gap) + p.paint(tail, p.dim)
-    lines.append(head)
+    brand = (
+        p.paint("● ", p.accent_fg)
+        + p.paint("ERRSPLAIN", p.bold + p.accent_fg)
+        + p.paint("  /  报错导航", p.muted)
+    )
+    lines.append(pad + brand)
+    # 没有颜色时这条线只剩一串 ─，复制出去是乱字符，干脆不画
+    if p.enabled:
+        lines.append(pad + p.paint("─" * inner, p.muted))
+
+    meta = _chip(e.category.upper(), p, p.info) if show_meta else ""
+    lines.append(pad + _columns(p.paint(_head_title(m, index), p.bold + p.bright), meta, inner))
     if show_meta and e.patterns:
-        lines.append(p.paint(truncate(e.patterns[0], inner - 6) + "   " + _meta_dots(m), p.dim))
+        tail = p.paint("   " + _meta_dots(m), p.muted)
+        lines.append(pad + p.paint(truncate(e.patterns[0], inner - 8), p.muted) + tail)
+
+    def block(label: str, color: str, text: str) -> list[str]:
+        head = pad + _chip(label, p, color) + "  "
+        return [
+            _code_style(line, p)
+            for line in wrap(text, inner, first_prefix=head, sub_prefix=" " * _GUTTER)
+        ]
+
     lines.append("")
-    lines += _text_block("意思", e.meaning, p, p.bold + p.blue, inner)
+    lines += block("含义", p.info, e.meaning)
+
     if full and e.causes:
         lines.append("")
-        lines.append(p.paint("原因", p.bold + p.magenta))
-        lines += _item_list(e.causes, inner, p=p)
+        for i, cause in enumerate(e.causes):
+            label = _chip("原因", p, p.muted) if i == 0 else " " * _CHIP_COLS
+            lines += [
+                _code_style(line, p)
+                for line in wrap(
+                    cause,
+                    inner,
+                    first_prefix=pad + label + "  " + p.paint("·", p.muted) + " ",
+                    sub_prefix=" " * (_GUTTER + 2),
+                )
+            ]
+
     if e.fixes:
-        shown = e.fixes if full else e.fixes[:3]
+        fixes = e.fixes if full else e.fixes[:3]
         lines.append("")
-        lines.append(p.paint("修法", p.bold + p.green))
-        lines += _item_list(shown, inner, color=p.bold + p.green, p=p)
-        extra = _extra_hint(len(e.fixes), len(shown), full)
-        if extra:
-            lines.append(p.paint("  " + extra, p.dim))
+        for i, fix in enumerate(fixes, 1):
+            label = _chip("修复", p, p.ok) if i == 1 else " " * _CHIP_COLS
+            number = p.paint(f"{i:02}", p.bold + p.ok)
+            lines += [
+                _code_style(line, p)
+                for line in wrap(
+                    fix,
+                    inner,
+                    first_prefix=pad + label + "  " + number + "  ",
+                    sub_prefix=" " * (_GUTTER + 4),
+                )
+            ]
+        hidden = len(e.fixes) - len(fixes)
+        if hidden > 0:
+            lines.append(" " * (_GUTTER + 4) + p.paint(f"+{hidden} 条 · --full 展开", p.muted))
+
     if e.note:
         lines.append("")
-        lines += _text_block("提示", _note_text(e.note), p, p.bold + p.yellow, inner)
-    return "\n".join(_panelize(lines, p, inner))
-
-
-def _panelize(lines: list[str], p: Palette, inner: int) -> list[str]:
-    if not p.enabled:
-        return ["   " + ln for ln in lines]
-    out = []
-    for ln in lines:
-        # 行内的 \033[0m 会把面板底色一并重置，所以每次复位后都要重新铺一次底色
-        ln = ln.replace(p.reset, p.reset + p.panel)
-        pad = " " * max(0, inner - _vw(ln))
-        out.append(p.panel + "  " + p.accent + " " + p.panel + " " + ln + pad + "   " + p.reset)
-    return out
+        lines += block("注意", p.warn, _note_text(e.note))
+    return "\n".join(lines)
 
 
 # ---------------- 方案 C：徽章风 ----------------
@@ -343,7 +388,7 @@ def _render_match(
     show_meta: bool = True,
     style: str = "b",
 ) -> str:
-    """渲染一条解释。四种版式见 `--style`，默认面板风。"""
+    """渲染一条解释。四种版式见 `--style`，默认编辑器风。"""
     return _RENDERERS.get(style, _render_b)(m, p, index=index, full=full, show_meta=show_meta)
 
 
@@ -491,7 +536,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--style",
         choices=STYLES,
         default=os.environ.get("ERRSPLAIN_STYLE", "b"),
-        help="输出样式：a=纯缩进 b=面板 c=徽章 d=细轨（默认 b）",
+        help="输出样式：a=纯缩进 b=编辑器 c=徽章 d=细轨（默认 b）",
     )
     parser.add_argument("--stats", action="store_true", help="显示词库统计")
     parser.add_argument("--validate", action="store_true", help="校验词库并返回状态码")

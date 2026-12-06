@@ -1,6 +1,7 @@
 """命令行参数边界测试。"""
 
 import io
+import os
 import unittest
 from contextlib import redirect_stderr
 from unittest.mock import patch
@@ -98,6 +99,56 @@ class TestStaticInlineCode(unittest.TestCase):
         out = _code_style("`python -m pip", p)  # 折行把一组反引号切开了
         self.assertNotIn("`", out)
         self.assertEqual(strip_ansi(out), "python -m pip")
+
+
+class TestStaticEditorLayout(unittest.TestCase):
+    """默认版式（b）与交互界面同一套语言：左栏标签 + 编号步骤，不用区块标题。"""
+
+    QUERY = "ModuleNotFoundError: No module named 'requests'"
+
+    def _render(self, *, full=False, enabled=True, width=100):
+        from errsplain.cli import _render_b
+        from errsplain.database import load_entries
+        from errsplain.matcher import match
+
+        results = match(self.QUERY, load_entries())
+        with patch("shutil.get_terminal_size", return_value=os.terminal_size((width, 40))):
+            return _render_b(
+                results[0], Palette(enabled=enabled), index=None, full=full, show_meta=True
+            )
+
+    def test_labels_replace_block_headers(self):
+        out = strip_ansi(self._render())
+        self.assertIn("含义", out)
+        self.assertIn("修复", out)
+        self.assertIn("注意", out)
+        for old in ("意思", "修法", "提示  "):
+            self.assertNotIn(old, out)
+
+    def test_steps_are_numbered(self):
+        out = strip_ansi(self._render())
+        self.assertIn("01", out)
+        self.assertIn("02", out)
+
+    def test_full_shows_causes_and_all_fixes(self):
+        out = strip_ansi(self._render(full=True))
+        self.assertIn("原因", out)
+        self.assertNotIn("--full 展开", out)
+
+    def test_collapsed_hint_points_to_full(self):
+        self.assertIn("--full 展开", strip_ansi(self._render()))
+
+    def test_lines_never_exceed_terminal_width(self):
+        for width in (56, 80, 120):
+            for full in (False, True):
+                out = self._render(full=full, width=width)
+                for line in out.splitlines():
+                    self.assertLessEqual(disp_width(line), width, f"{width} 列时超宽：{line!r}")
+
+    def test_no_ansi_when_disabled(self):
+        out = self._render(enabled=False)
+        self.assertNotIn("\033[", out)
+        self.assertNotIn("`", out)
 
 
 if __name__ == "__main__":
