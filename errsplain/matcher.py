@@ -65,6 +65,9 @@ class Match:
     # 因为它已经是比分数更硬的证据。由 `_score_entry` 在打分时顺手记下，
     # 避免调用方为了这一位信息把全部 pattern 再遍历一遍。
     exact: bool = False
+    # 中文双字组里，命中的那几个有多少落在 tags 上（而不是标题上）。
+    # 同分时用它排序：tags 是人工维护的关键词，标题是会偶然撞词的叙述句。
+    tag_hits: int = 0
 
     @property
     def confidence(self) -> str:
@@ -154,6 +157,13 @@ def _entry_cjk(entry: Entry) -> frozenset[str]:
     return frozenset(t for t in _cjk_tokens(raw) if t not in _CJK_STOPWORDS)
 
 
+@lru_cache(maxsize=4096)
+def _entry_cjk_tags(entry: Entry) -> frozenset[str]:
+    """只要 tags 里的中文特征，用于同分时的次序判断（见 `Match.tag_hits`）。"""
+    raw = " ".join(entry.tags)
+    return frozenset(t for t in _cjk_tokens(raw) if t not in _CJK_STOPWORDS)
+
+
 def _score_entry(
     query_norm: str,
     query_compact: str,
@@ -202,11 +212,13 @@ def _score_entry(
     #     试过 Dice 系数，它对一侧极小的集合过于宽容——"文件被占用"会被
     #     "端口被占用"抢走，基准 Top1 从 17/20 掉到 13/20，所以保留 Jaccard。
     cjk_overlap = 0
+    tag_hits = 0
     if query_cjk:
         entry_cjk = _entry_cjk(entry)
         if entry_cjk:
             cjk_overlap = len(query_cjk & entry_cjk)
             if cjk_overlap:
+                tag_hits = len(query_cjk & _entry_cjk_tags(entry))
                 cjk_jaccard = cjk_overlap / len(query_cjk | entry_cjk)
                 score += _CJK_MAX_BONUS * min(1.0, cjk_jaccard / _CJK_FULL_JACCARD)
                 if cjk_jaccard >= 0.12:
@@ -239,6 +251,7 @@ def _score_entry(
         score=min(score, 1.0),
         reasons=tuple(reasons),
         exact=best_pattern >= 0.95,
+        tag_hits=tag_hits,
     )
 
 
@@ -284,7 +297,9 @@ def match(
         if m.exact or m.score >= threshold:
             matches.append(m)
 
-    matches.sort(key=lambda m: (-m.score, m.entry.id))
+    # 同分时的次序：先看有多少个中文词命中的是 tags（人工维护）而不是标题
+    # （叙述句，容易偶然撞词），再按 id 兜底，保证结果稳定可复现。
+    matches.sort(key=lambda m: (-m.score, -m.tag_hits, m.entry.id))
     return matches[:top_k]
 
 
@@ -294,4 +309,5 @@ def clear_cache() -> None:
     _clean_patterns.cache_clear()
     _entry_tokens.cache_clear()
     _entry_cjk.cache_clear()
+    _entry_cjk_tags.cache_clear()
     _pattern_regex.cache_clear()

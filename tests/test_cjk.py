@@ -12,6 +12,7 @@ import unittest
 
 from errsplain.database import load_entries
 from errsplain.matcher import _CJK_STOPWORDS, _cjk_tokens, match
+from errsplain.models import Entry
 
 
 class TestCjkTokens(unittest.TestCase):
@@ -138,6 +139,34 @@ class TestChinesePermissionFamily(unittest.TestCase):
     def test_category_filter_still_applies(self):
         results = match("内存溢出", self.entries, category="not-a-real-category")
         self.assertEqual(results, [])
+
+
+class TestChineseTieBreak(unittest.TestCase):
+    """同分时的次序：命中 tags 的排在只靠标题撞词的条目前面。
+
+    两个词条的中文特征完全相同（都只有"权限"这一组），所以分数严格相等；
+    区别只在于一个把"权限"写在人工维护的 tags 里，另一个写在叙述性的标题里。
+    用 zzz / aaa 的 id 让字母序与期望顺序相反，确保验的是排序规则本身。
+    """
+
+    def _entry(self, eid, *, tags=(), title="x"):
+        return Entry(
+            id=eid,
+            category="general",
+            title=title,
+            patterns=("zzz-no-such-pattern",),
+            meaning="测试用",
+            tags=tags,
+        )
+
+    def test_tag_hit_wins_over_title_hit(self):
+        tag_entry = self._entry("zzz-tag", tags=("权限",))
+        title_entry = self._entry("aaa-title", title="权限")
+        results = match("权限", [tag_entry, title_entry])
+        self.assertEqual(len(results), 2)
+        self.assertAlmostEqual(results[0].score, results[1].score, places=6)
+        self.assertEqual(results[0].entry.id, "zzz-tag")
+        self.assertGreater(results[0].tag_hits, results[1].tag_hits)
 
 
 class TestChineseNoiseTolerance(unittest.TestCase):
