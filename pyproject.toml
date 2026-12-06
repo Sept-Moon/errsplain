@@ -49,6 +49,8 @@ dev = ["pytest>=7", "build>=1.2"]
 
 [project.scripts]
 errsplain = "errsplain.cli:main"
+# 短别名：errsplain 要敲 11 个字母，日常用 es 就够了
+es = "errsplain.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["errsplain*"]

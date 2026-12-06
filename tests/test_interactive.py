@@ -134,6 +134,36 @@ class TestPaging(unittest.TestCase):
                 self.assertLessEqual(disp_width(strip_ansi(line)), 60)
 
 
+class TestDiagnosisMultilineValue(unittest.TestCase):
+    """诊断值里带换行时必须拍平：内嵌的 \\n 会把补过空格的整行撑破，
+    真实终端里表现为边框错位、框里冒出多余的竖线。"""
+
+    def _state(self) -> BrowserState:
+        state = BrowserState(
+            [Match(_entry("python-demo", "Demo"), 1.0, ())], page=DIAGNOSIS
+        )
+        state.findings = [
+            Finding(
+                title="当前 Python",
+                value="D:\\Python314\\python.exe\n版本 3.14.7（可能是系统/全局 Python）",
+                hint="",
+                ok=True,
+            )
+        ]
+        return state
+
+    def test_newlines_are_collapsed(self):
+        frame = render_frame(self._state(), Palette(False), width=80, height=20)
+        self.assertNotIn("python.exe\n", frame)
+        self.assertIn("版本 3.14.7", frame)
+
+    def test_every_frame_line_keeps_full_width(self):
+        frame = render_frame(self._state(), Palette(False), width=80, height=20)
+        # 最后一行是快捷键栏，本来就不带边框
+        for line in frame.splitlines()[:-1]:
+            self.assertEqual(disp_width(line), 80, msg=repr(line))
+
+
 class TestInteractiveCli(unittest.TestCase):
     def test_parser_accepts_short_option(self):
         args = build_parser().parse_args(["-i", "demo error"])

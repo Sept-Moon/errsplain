@@ -399,7 +399,18 @@ def _read_query(args: argparse.Namespace) -> str:
         parts.append(Path(args.file).read_text(encoding="utf-8-sig", errors="replace"))
     if args.stdin:
         parts.append(sys.stdin.read())
-    return "\n".join(parts).strip()
+    text = "\n".join(parts).strip()
+    if text:
+        return text
+    # 裸跑（一个输入都没给）时，把剪贴板里现成的内容当报错——刚复制完报错
+    # 就敲命令，这才是最短路径。同时这也避免了 `errsplain` 停在 stdin 上
+    # 等粘贴、看起来像卡死。
+    if not (args.error or args.file or args.stdin) and sys.stdin.isatty():
+        try:
+            return get_text().strip()
+        except ClipboardError:
+            return ""
+    return text
 
 
 def _positive_int(value: str) -> int:
@@ -614,13 +625,16 @@ def main(argv: list[str] | None = None) -> int:
         print(p.paint(f"读取报错文件失败：{exc}", p.red), file=sys.stderr)
         return 2
     if not query:
-        if sys.stdin.isatty():
-            print("请提供报错文本。示例: errsplain 'Module not found'")
-            print("或用 --help 查看全部用法。")
-            return 1
-        query = sys.stdin.read().strip()
-        if not query:
-            return 1
+        # 不管 stdin 是不是终端，都别静默退出：用户看到空白只会以为程序坏了
+        print("请提供报错文本，或先复制报错再运行（会自动读剪贴板）。")
+        print("示例: errsplain 'Module not found'    全部用法: errsplain --help")
+        return 1
+
+    # 裸跑（没给任何输入）取到内容时直接进交互界面：剪贴板里的报错通常
+    # 需要先看有几条候选、再挑一条展开，静态输出反而要多敲一次命令。
+    bare_run = not (args.error or args.clip or args.file or args.stdin)
+    if bare_run and not args.json and sys.stdin.isatty():
+        args.interactive = True
 
     # 整段日志/堆栈贴进来时，先挑出最像报错的那一行再匹配：时间戳和 INFO 行
     # 会把重合度稀释到门槛之下（hook 模式于是完全静默）。单行输入不走这一步。

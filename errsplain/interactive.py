@@ -302,8 +302,10 @@ def _one_line(text: str, width: int) -> str:
     """压成一行：优先在句号处收尾，实在不行才按宽度截断。
 
     直接按宽度切会把一句话切在半截（“…是最稳的习”），读起来更累。
+    诊断结果的值里常带换行（路径 + 版本各占一行），必须先拍平成空格，
+    否则内嵌的 \\n 会把补了空格的整行撑破、边框错位。
     """
-    text = text.strip()
+    text = " ".join(text.split())
     if disp_width(text) <= width:
         return text
     cut = -1
