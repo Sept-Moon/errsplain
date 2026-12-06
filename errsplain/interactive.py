@@ -1,8 +1,16 @@
-"""零依赖的交互式终端结果浏览器。
+"""零依赖的交互式终端浏览器（分页导航）。
 
 只在用户显式指定 ``--interactive`` 且 stdin/stdout 都是真实终端时启动。
-普通输出、管道与 JSON 输出不受影响。绘制与按键状态更新分离，便于在
-没有真实 TTY 的 CI 中测试。
+普通输出、管道与 JSON 输出不受影响。
+
+页面结构：
+
+    list  ──Enter──▶  detail ──Esc──▶ list
+      │                   │
+      └──D──▶ diagnosis ◀──┘
+
+绘制（``render_frame``）与按键状态更新（``apply_key``）分离，
+便于在没有真实 TTY 的 CI 中测试。
 """
 
 from __future__ import annotations
@@ -14,9 +22,12 @@ from dataclasses import dataclass, field
 from typing import Callable, Protocol, Sequence
 
 from .diagnose import Finding
-from .layout import disp_width, truncate, wrap
+from .layout import disp_width, strip_note_prefix, truncate, wrap
 from .matcher import Match
 from .models import Entry
+
+LIST, DETAIL, DIAGNOSIS, HELP = "list", "detail", "diagnosis", "help"
+PAGES = (LIST, DETAIL, DIAGNOSIS, HELP)
 
 
 class PaletteLike(Protocol):
@@ -29,7 +40,13 @@ class PaletteLike(Protocol):
     yellow: str
     blue: str
     cyan: str
+    muted: str
+    danger: str
+    ok: str
+    warn: str
+    info: str
     magenta: str
+    bright: str
 
     def paint(self, text: str, color: str) -> str: ...
 
@@ -40,10 +57,9 @@ class BrowserState:
 
     results: Sequence[Match]
     selected: int = 0
-    expanded: bool = False
-    show_diagnosis: bool = False
-    help_visible: bool = False
+    page: str = LIST
     scroll: int = 0
+    deep: bool = False
     findings: list[Finding] = field(default_factory=list)
     diagnosis_loaded: bool = False
     diagnosis_loading: bool = False
@@ -54,53 +70,111 @@ class BrowserState:
             raise ValueError("交互浏览器至少需要一条匹配结果")
         return self.results[self.selected]
 
+    def go(self, page: str) -> None:
+        """切换页面：换页一律回到顶部，避免沿用上一页的滚动位置。"""
+        self.page = page
+        self.scroll = 0
+
+
+def _open_diagnosis(state: BrowserState) -> None:
+    state.go(DIAGNOSIS)
+    if not state.diagnosis_loaded:
+        state.diagnosis_loading = True
+
+
+def _move(state: BrowserState, step: int) -> None:
+    count = len(state.results)
+    if count <= 1:
+        return
+    state.selected = (state.selected + step) % count
+    state.scroll = 0
+    state.deep = False
+
+
+def _scroll(state: BrowserState, delta: int) -> None:
+    state.scroll = max(0, state.scroll + delta)
+
 
 def apply_key(state: BrowserState, key: str) -> str:
     """更新状态；返回 ``quit`` 或空字符串，不接触真实终端。"""
     if len(key) == 1:
         key = key.lower()
-    if key in ("q", "esc"):
-        return "quit"
-    if state.help_visible:
-        if key in ("?", "enter"):
-            state.help_visible = False
-            state.scroll = 0
-        return ""
-    if key == "?":
-        state.help_visible = True
-        state.scroll = 0
-        return ""
-    if key in ("enter", "f"):
-        state.expanded = not state.expanded
-        state.show_diagnosis = False
-        state.scroll = 0
-        return ""
-    if key in ("d", "tab"):
-        state.show_diagnosis = not state.show_diagnosis
-        state.scroll = 0
-        if state.show_diagnosis and not state.diagnosis_loaded:
-            state.diagnosis_loading = True
+
+    if state.page == HELP:
+        if key == "q":
+            return "quit"
+        if key in ("?", "enter", "esc", "h"):
+            state.go(LIST)
         return ""
 
-    count = len(state.results)
-    if key in ("up", "left", "down", "right") and count > 1:
-        step = -1 if key in ("up", "left") else 1
-        state.selected = (state.selected + step) % count
-        state.scroll = 0
+    if key == "?":
+        state.go(HELP)
         return ""
-    if key == "up":
-        state.scroll -= 1
-    elif key == "down":
-        state.scroll += 1
-    elif key == "pgup":
-        state.scroll -= 10
-    elif key == "pgdn":
-        state.scroll += 10
-    elif key == "home":
-        state.scroll = 0
-    elif key == "end":
-        state.scroll = 1_000_000
-    state.scroll = max(0, state.scroll)
+
+    if state.page == LIST:
+        if key in ("q", "esc"):
+            return "quit"
+        if key == "enter":
+            state.go(DETAIL)
+        elif key in ("d", "diagnosis"):
+            _open_diagnosis(state)
+        elif key in ("up", "left"):
+            _move(state, -1)
+        elif key in ("down", "right"):
+            _move(state, 1)
+        return ""
+
+    if state.page == DETAIL:
+        if key == "q":
+            return "quit"
+        if key in ("esc", "h", "backspace"):
+            state.go(LIST)
+        elif key == "enter":
+            _move(state, 1)  # 详情页里 Enter = 看下一条
+            if len(state.results) == 1:
+                state.go(LIST)
+        elif key in ("d", "diagnosis"):
+            _open_diagnosis(state)
+        elif key in ("e", "expand"):
+            state.deep = not state.deep
+            state.scroll = 0
+        elif key == "left":
+            _move(state, -1)
+        elif key == "right":
+            _move(state, 1)
+        elif key == "up":
+            _scroll(state, -1)
+        elif key == "down":
+            _scroll(state, 1)
+        elif key == "pgup":
+            _scroll(state, -10)
+        elif key == "pgdn":
+            _scroll(state, 10)
+        elif key == "home":
+            state.scroll = 0
+        elif key == "end":
+            state.scroll = 1_000_000
+        return ""
+
+    if state.page == DIAGNOSIS:
+        if key == "q":
+            return "quit"
+        if key in ("esc", "d", "enter", "h", "backspace", "diagnosis"):
+            state.go(LIST)
+        elif key == "up":
+            _scroll(state, -1)
+        elif key == "down":
+            _scroll(state, 1)
+        elif key == "pgup":
+            _scroll(state, -10)
+        elif key == "pgdn":
+            _scroll(state, 10)
+        elif key == "home":
+            state.scroll = 0
+        elif key == "end":
+            state.scroll = 1_000_000
+        return ""
+
     return ""
 
 
@@ -120,21 +194,13 @@ def _row(text: str, width: int, p: PaletteLike | None = None) -> str:
     inner = width - 4
     if disp_width(text) > inner:
         text = truncate(text, inner)
-    pipe = p.paint("│", p.dim) if p else "│"
+    pipe = p.paint("│", p.muted) if p else "│"
     return pipe + " " + _pad(text, inner) + " " + pipe
 
 
 def _separator(width: int, p: PaletteLike | None = None) -> str:
     line = "├" + "─" * (width - 2) + "┤"
-    return p.paint(line, p.dim) if p else line
-
-
-def _section(
-    lines: list[str], label: str, p: PaletteLike, color: str | None = None
-) -> None:
-    if lines:
-        lines.append("")
-    lines.append(p.paint("▍ " + label, p.bold + (color or p.cyan)))
+    return p.paint(line, p.muted) if p else line
 
 
 def _wrapped_item(
@@ -143,50 +209,143 @@ def _wrapped_item(
     lines.extend(wrap(text, width, first_prefix=first, sub_prefix=rest))
 
 
-def _entry_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
-    match = state.current
-    entry = match.entry
+def _confidence_color(p: PaletteLike, confidence: str) -> str:
+    if confidence == "高":
+        return p.ok
+    if confidence == "中":
+        return p.warn
+    return p.muted
+
+
+# ---------------- 第 1 页：候选列表 ----------------
+
+def _list_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
     lines: list[str] = []
+    for index, match in enumerate(state.results):
+        selected = index == state.selected
+        mark = p.paint("▌", p.bold + p.accent_fg) if selected else " "
+        entry = match.entry
+        right = p.paint(entry.category, p.info) + p.paint(
+            f"  {match.score:.0%}", _confidence_color(p, match.confidence)
+        )
+        title = truncate(entry.title, max(12, width - 4 - disp_width(right)))
+        left = mark + " " + (p.paint(title, p.bold + p.bright) if selected else title)
+        lines.append(" " + _columns(left, right, width - 2))
+    return lines
 
-    _section(lines, "这是什么意思", p, p.cyan)
-    _wrapped_item(lines, entry.meaning, width, "  ", "  ")
 
-    if state.expanded and entry.causes:
-        _section(lines, "常见原因", p, p.magenta)
-        for index, cause in enumerate(entry.causes, 1):
-            _wrapped_item(lines, cause, width, f"  {index}. ", "     ")
+# ---------------- 第 2 页：单条详情 ----------------
+
+def _detail_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
+    """详情页刻意做减法：不设区块标题，靠空行分段，一屏读完。
+
+    默认只给「一句话 + 前 3 条修法 + 一句提醒」；原因和剩余步骤留给 E。
+    """
+    entry = state.current.entry
+    lines: list[str] = [""]  # 标题和正文之间留一行，别贴在分隔线上
+    text_width = max(20, width - 2)
+
+    # 解释：最多 3 行，超出截断，别让一句话占掉半屏
+    meaning = entry.meaning
+    if disp_width(meaning) > text_width * 3:
+        meaning = truncate(meaning, text_width * 3 - 2)
+    # 左侧橙色细轨 + 亮色文字：整屏最该先读的一段
+    lines += [
+        "  " + p.paint("▌ ", p.accent_fg) + p.paint(ln, p.info)
+        for ln in wrap(meaning, text_width - 2)
+    ]
+
+    if state.deep and entry.causes:
+        lines.append("")
+        lines.append(p.paint("  为什么会这样", p.muted))
+        for cause in entry.causes:
+            lines.append("  " + p.paint("· ", p.muted) + truncate(cause, text_width - 2))
 
     if entry.fixes:
-        _section(lines, "修复步骤" if state.expanded else "先试试这一步", p, p.green)
-        fixes = entry.fixes if state.expanded else entry.fixes[:1]
+        fixes = entry.fixes if state.deep else entry.fixes[:3]
+        lines.append("")
         for index, fix in enumerate(fixes, 1):
-            prefix = f"  {index}. " if state.expanded else "  ❯ "
-            _wrapped_item(lines, fix, width, prefix, "     ")
-        if not state.expanded and len(entry.fixes) > 1:
-            lines.append(
-                p.paint(
-                    f"  还有 {len(entry.fixes) - 1} 条修复 · Enter 展开",
-                    p.dim,
-                )
-            )
+            first = "  " + p.paint(str(index), p.bold + p.ok) + "   "
+            lead = 2 + len(str(index)) + 3
+            lines += _clamp(fix, text_width, 2, first=first, rest=" " * lead)
+        hidden = len(entry.fixes) - len(fixes)
+        if hidden > 0:
+            lines.append(p.paint(f"    还有 {hidden} 条 · E 展开", p.muted))
 
     if entry.note:
-        _section(lines, "注意", p, p.yellow)
-        _wrapped_item(lines, entry.note, width, "  ", "  ")
-
+        lines.append("")
+        lines += _clamp(
+            strip_note_prefix(entry.note),
+            text_width,
+            2,
+            first=p.paint("  注意  ", p.warn),
+            rest=" " * 8,
+        )
     return lines
+
+
+def _detail_meta(state: BrowserState, p: PaletteLike) -> str:
+    match = state.current
+    return (
+        p.paint(match.entry.category + "  ", p.info)
+        + p.paint(f"{match.score:.0%}", _confidence_color(p, match.confidence))
+    )
+
+
+# ---------------- 第 3 页：现场诊断 ----------------
+
+_LEAD_SYMBOLS = "❌⚠✅⛔🔴🟡🟢❗❓✔✖×✓⚠️ "
+_SENTENCE_ENDS = "。！？；"
+
+
+def _one_line(text: str, width: int) -> str:
+    """压成一行：优先在句号处收尾，实在不行才按宽度截断。
+
+    直接按宽度切会把一句话切在半截（“…是最稳的习”），读起来更累。
+    """
+    text = text.strip()
+    if disp_width(text) <= width:
+        return text
+    cut = -1
+    for mark in _SENTENCE_ENDS:
+        pos = text.find(mark)
+        if pos != -1 and (cut == -1 or pos < cut):
+            cut = pos
+    if cut != -1 and disp_width(text[: cut + 1]) <= width:
+        return text[: cut + 1]
+    return truncate(text, width)
+
+
+def _clamp(
+    text: str, width: int, max_lines: int, first: str = "  ", rest: str = "  "
+) -> list[str]:
+    """按宽度折行，但最多给 max_lines 行；超出时在最后一行收尾。
+
+    宁可多给一行，也不要把一条命令切在半个参数上——那样的截断读不懂。
+    """
+    lines = wrap(text, width, first_prefix=first, sub_prefix=rest)
+    if len(lines) <= max_lines:
+        return lines
+    kept = lines[:max_lines]
+    kept[-1] = truncate(kept[-1], max(8, width - 1))
+    return kept
+
+
+def _plain_value(text: str) -> str:
+    """诊断结果里自带 ❌ / ⚠️ 这类符号；界面上已经有 ✓×• 图标，重复了就去掉。"""
+    return text.lstrip(_LEAD_SYMBOLS).strip()
 
 
 def _diagnosis_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
     if state.diagnosis_loading:
         return [
-            p.paint("▍ 正在检查本机环境…", p.bold + p.cyan),
+            p.paint("▍ 正在检查本机环境…", p.bold + p.info),
             "",
             "  所有检查均为只读；慢 DNS 或外部命令会在超时后跳过。",
         ]
     if not state.findings:
         return [
-            p.paint("▍ 现场诊断", p.bold + p.cyan),
+            p.paint("▍ 现场诊断", p.bold + p.info),
             "",
             "  没有从这段报错中识别出可检查的模块、端口、路径或命令。",
         ]
@@ -194,78 +353,46 @@ def _diagnosis_body(state: BrowserState, p: PaletteLike, width: int) -> list[str
     lines: list[str] = []
     for finding in state.findings:
         if finding.ok is True:
-            icon, color = "✓", p.green
+            icon, color = "✓", p.ok
         elif finding.ok is False:
-            icon, color = "×", p.red
+            icon, color = "×", p.danger
         else:
-            icon, color = "•", p.yellow
+            icon, color = "•", p.warn
         if lines:
             lines.append("")
-        _wrapped_item(
-            lines,
-            finding.title,
-            width,
-            p.paint(f"{icon} ", color),
-            "  ",
+        # 一条检查压成两行：标题一行、结论一行，长值截断——诊断页是速览，不是日志
+        lines.append(
+            "  " + p.paint(f"{icon} ", color) + _one_line(finding.title, width - 4)
         )
-        _wrapped_item(lines, finding.value, width, "  ", "  ")
+        lines.append("    " + p.paint(_one_line(_plain_value(finding.value), width - 4), p.muted))
         if finding.hint:
-            _wrapped_item(
-                lines,
-                finding.hint,
-                width,
-                p.paint("  → ", p.green),
-                "    ",
+            lines.append(
+                "    " + p.paint("→ ", p.ok) + _one_line(_plain_value(finding.hint), width - 6)
             )
     return lines
 
 
+# ---------------- 第 4 页：帮助 ----------------
+
 def _help_body(p: PaletteLike) -> list[str]:
     rows = [
-        ("↑ / ↓", "选择上一条 / 下一条结果；只有一条时滚动正文"),
-        ("← / →", "切换匹配结果"),
-        ("Enter", "展开 / 收起全部原因、修复和注意事项"),
-        ("D / Tab", "切换只读现场诊断"),
-        ("PgUp / PgDn", "向上 / 向下滚动正文"),
+        ("↑ / ↓", "列表页选择候选；正文页滚动"),
+        ("← / →", "详情页直接看上一条 / 下一条"),
+        ("Enter", "列表页进入详情"),
+        ("Esc", "详情页、诊断页返回列表；列表页直接退出"),
+        ("E", "详情页展开全部原因和剩余步骤"),
+        ("D", "从任意页面跳到现场诊断，再按 D 或 Esc 回来"),
+        ("PgUp / PgDn", "整屏滚动正文"),
         ("Home / End", "跳到正文开头 / 末尾"),
         ("?", "打开 / 关闭这份帮助"),
-        ("Q / Esc", "退出交互界面"),
+        ("Q", "退出交互界面"),
     ]
-    lines = [p.paint("▍ 键盘操作", p.bold + p.cyan), ""]
+    lines = [p.paint("▍ 页面与按键", p.bold + p.info), ""]
     for key, description in rows:
-        lines.append("  " + p.paint(_pad(key, 14), p.bold + p.green) + description)
+        lines.append("  " + p.paint(_pad(key, 14), p.bold + p.ok) + description)
+    lines += ["", p.paint("▍ 页面", p.bold + p.info), ""]
+    lines.append("  列表 ──Enter──▶ 详情 ──Esc──▶ 列表，任意页按 D 进诊断")
     return lines
-
-
-def _confidence_color(p: PaletteLike, confidence: str) -> str:
-    if confidence == "高":
-        return p.green
-    if confidence == "中":
-        return p.yellow
-    return p.dim
-
-
-def _meter(score: float, p: PaletteLike, width: int = 10) -> str:
-    filled = max(0, min(width, round(score * width)))
-    return p.paint("█" * filled, p.cyan) + p.paint("░" * (width - filled), p.blue)
-
-
-def _entry_meta(
-    entry: Entry, current: Match, p: PaletteLike, expanded: bool
-) -> str:
-    confidence = current.confidence
-    return "".join(
-        [
-            p.paint(entry.category, p.cyan),
-            p.paint("  ·  ", p.dim),
-            p.paint(confidence, _confidence_color(p, confidence)),
-            p.paint("相关 ", p.dim),
-            p.paint(f"{current.score:.0%}", p.dim),
-            "  ",
-            _meter(current.score, p),
-            p.paint("  ·  " + ("完整" if expanded else "摘要"), p.dim),
-        ]
-    )
 
 
 def _keycap(label: str, p: PaletteLike) -> str:
@@ -276,6 +403,14 @@ def _keycap(label: str, p: PaletteLike) -> str:
 
 def _actions(items: list[tuple[str, str]], p: PaletteLike) -> str:
     return "  ".join(_keycap(key, p) + " " + text for key, text in items)
+
+
+_PAGE_ACTIONS = {
+    LIST: [("↑↓", "选择"), ("Enter", "详情"), ("D", "诊断"), ("Q", "退出")],
+    DETAIL: [("Esc", "返回"), ("E", "全部"), ("←→", "切换"), ("Q", "退出")],
+    DIAGNOSIS: [("Esc", "返回"), ("↑↓", "滚动"), ("Q", "退出")],
+    HELP: [("Esc", "返回"), ("Q", "退出")],
+}
 
 
 def render_frame(
@@ -291,48 +426,42 @@ def render_frame(
     inner = width - 4
     current = state.current
     entry = current.entry
-    position = (
-        p.paint(f"{state.selected + 1:02d}", p.bold + p.red)
-        + p.paint(f" / {len(state.results):02d}", p.dim)
-    )
 
-    top = p.paint("╭" + "─" * (width - 2) + "╮", p.dim)
+    top = p.paint("╭" + "─" * (width - 2) + "╮", p.muted)
     brand = (
-        p.paint("▌ ", p.cyan)
-        + p.paint("ERRSPLAIN", p.bold + p.cyan)
-        + p.paint("  ·  报错导航", p.dim)
+        p.paint("▌ ", p.accent_fg)
+        + p.paint("ERRSPLAIN", p.bold + p.accent_fg)
+        + p.paint("  ·  报错导航", p.muted)
     )
-    header = [
-        top,
-        _row(_columns(brand, position, inner), width, p),
-        _separator(width, p),
-    ]
-    if state.help_visible:
-        title = "键盘帮助"
-        meta = p.paint("随时按 Q 或 Esc 退出", p.dim)
-        title_color = p.cyan
-    elif state.show_diagnosis:
-        title = "现场诊断"
-        meta = p.paint("只读检查 · 不修改文件、不安装软件、不更改配置", p.dim)
-        title_color = p.cyan
-    else:
-        title = entry.title
-        meta = _entry_meta(entry, current, p, state.expanded)
-        title_color = p.red
-    header.extend(
-        [
-            _row(p.paint(truncate("› " + title, inner), p.bold + title_color), width, p),
-            _row(meta, width, p),
-            _separator(width, p),
-        ]
-    )
+    page_no = PAGES.index(state.page) + 1 if state.page in PAGES else 1
+    position = p.paint(f"第 {page_no}/3 页", p.muted)
+    header = [top, _row(_columns(brand, position, inner), width, p), _separator(width, p)]
 
-    if state.help_visible:
-        body = _help_body(p)
-    elif state.show_diagnosis:
-        body = _diagnosis_body(state, p, inner)
+    # 标题和状态并成一行：多一行标题就少一行正文
+    if state.page == DETAIL:
+        right = _detail_meta(state, p)
+        left = truncate("› " + entry.title, max(12, inner - disp_width(right) - 1))
+        left = p.paint(left, p.bold + p.bright)
+    elif state.page == LIST:
+        left = p.paint("› 候选列表", p.bold + p.info)
+        right = p.paint(f"{len(state.results)} 条", p.muted)
+    elif state.page == DIAGNOSIS:
+        left = p.paint("› 现场诊断", p.bold + p.accent_fg)
+        right = p.paint("只读", p.muted)
     else:
-        body = _entry_body(state, p, inner)
+        left = p.paint("› 键盘帮助", p.bold + p.warn)
+        right = ""
+    header.append(_row(_columns(left, right, inner), width, p))
+    header.append(_separator(width, p))
+
+    if state.page == DETAIL:
+        body = _detail_body(state, p, inner)
+    elif state.page == DIAGNOSIS:
+        body = _diagnosis_body(state, p, inner)
+    elif state.page == HELP:
+        body = _help_body(p)
+    else:
+        body = _list_body(state, p, inner)
 
     body_height = max(1, height - len(header) - 2)
     max_scroll = max(0, len(body) - body_height)
@@ -342,29 +471,13 @@ def render_frame(
     visible += [""] * (body_height - len(visible))
     frame = header + [_row(line, width, p) for line in visible]
 
-    if state.help_visible:
-        actions = _actions([("? / Enter", "返回"), ("Q", "退出")], p)
-    elif state.show_diagnosis:
-        actions = _actions(
-            [("D", "返回"), ("PgUp/PgDn", "滚动"), ("?", "帮助"), ("Q", "退出")], p
-        )
-    else:
-        actions = _actions(
-            [
-                ("↑↓", "选择"),
-                ("Enter", "收起" if state.expanded else "展开"),
-                ("D", "诊断"),
-                ("?", "帮助"),
-                ("Q", "退出"),
-            ],
-            p,
-        )
+    actions = _actions(_PAGE_ACTIONS[state.page], p)
     scroll_text = p.paint(
-        f"{start + 1}-{min(start + body_height, len(body))}/{len(body)}",
-        p.dim,
+        f"{start + 1}-{min(start + body_height, len(body))}/{len(body)}" if max_scroll else "",
+        p.muted,
     )
-    footer = _columns(actions, scroll_text if max_scroll else "", width - 2)
-    frame.append(p.paint("╰" + "─" * (width - 2) + "╯", p.dim))
+    footer = _columns(actions, scroll_text, width - 2)
+    frame.append(p.paint("╰" + "─" * (width - 2) + "╯", p.muted))
     frame.append(truncate(footer, width - 2))
     return "\n".join(frame)
 
@@ -458,7 +571,10 @@ def run_interactive(
     show_diagnosis: bool = False,
     expanded: bool = False,
 ) -> int:
-    """运行交互界面；非真实终端明确拒绝，避免污染管道输出。"""
+    """运行交互界面；非真实终端明确拒绝，避免污染管道输出。
+
+    ``expanded`` 现在只影响进入时停在列表页还是详情页——详情页本身就是完整卡片。
+    """
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         print(
             "交互模式需要真实终端；脚本或管道请使用普通输出或 --json。",
@@ -466,12 +582,12 @@ def run_interactive(
         )
         return 2
 
-    state = BrowserState(
-        results=results,
-        expanded=expanded,
-        show_diagnosis=show_diagnosis,
-        diagnosis_loading=show_diagnosis,
-    )
+    state = BrowserState(results=results, page=DIAGNOSIS if show_diagnosis else LIST)
+    if show_diagnosis:
+        state.diagnosis_loading = True
+    elif expanded:
+        state.page = DETAIL
+
     size = shutil.get_terminal_size(fallback=(100, 30))
     card_width = max(40, min(size.columns, 110))
     margin = max(0, (size.columns - card_width) // 2)
@@ -483,9 +599,7 @@ def run_interactive(
         card_width = max(40, min(current_size.columns, 110))
         margin = max(0, (current_size.columns - card_width) // 2)
         prefix = " " * margin
-        frame = render_frame(
-            state, p, width=card_width, height=current_size.lines
-        )
+        frame = render_frame(state, p, width=card_width, height=current_size.lines)
         body = "\n".join(prefix + line for line in frame.splitlines())
         sys.stdout.write("\033[H\033[2J" + body)
         sys.stdout.flush()

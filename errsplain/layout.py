@@ -21,6 +21,15 @@ def strip_ansi(text: str) -> str:
     return _ANSI_RE.sub("", text)
 
 
+def strip_note_prefix(note: str) -> str:
+    """词条备注常自带「提示：」前缀；已经有标签的地方要剥掉，避免说两遍。"""
+    note = note.lstrip()
+    for prefix in ("提示：", "提示:", "注意：", "注意:"):
+        if note.startswith(prefix):
+            return note[len(prefix) :]
+    return note
+
+
 def char_width(ch: str) -> int:
     if unicodedata.combining(ch):
         return 0

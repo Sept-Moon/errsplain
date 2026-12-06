@@ -14,7 +14,7 @@ from pathlib import Path
 from . import __version__
 from .clipboard import ClipboardError, get_text
 from .database import DatasetError, categories, load_entries
-from .layout import disp_width, truncate, wrap
+from .layout import disp_width, strip_note_prefix, truncate, wrap
 from .matcher import Match, match, pick_best_line
 from .models import Entry
 
@@ -41,12 +41,24 @@ class Palette:
             self.accent = "\033[48;5;33m"
             self.on_accent = "\033[38;5;16m"
             self.bar = "\033[100m \033[0m"
+            # 克莱德风用：暖橙点缀 + 左侧细轨，正文不填底色
+            self.accent_fg = "\033[38;5;173m"
+            self.mark = "\033[48;5;173m"
+            self.rail_bg = "\033[48;5;173m"
+            # 可读性优先的一组：不用 SGR 2（dim 在多数深色终端里等于看不见）
+            self.muted = "\033[38;5;245m"
+            self.danger = "\033[38;5;203m"
+            self.ok = "\033[38;5;114m"
+            self.warn = "\033[38;5;222m"
+            self.info = "\033[38;5;81m"
         else:
             self.reset = self.bold = self.dim = self.reverse = ""
             self.red = self.green = self.yellow = self.blue = self.cyan = ""
             self.magenta = self.bright = ""
             self.panel = self.accent = self.on_accent = ""
             self.rule_bg = ""
+            self.accent_fg = self.mark = self.rail_bg = ""
+            self.muted = self.danger = self.ok = self.warn = self.info = ""
             self.bar = ""
         self.enabled = enabled
 
@@ -115,16 +127,12 @@ def p_text(text: str, color: str) -> str:
 # 置信度用点心表示，比 55% / 44% 这种数字好读——没人会去比两个百分数。
 _CONFIDENCE_DOTS = {"高": "●●●", "中": "●●○", "低": "●○○"}
 
-STYLES = ("a", "b", "c")
+STYLES = ("a", "b", "c", "d")
 
 
 def _note_text(note: str) -> str:
-    """词条里的备注常以「提示：」开头，已经有标签了就别再说一遍。"""
-    note = note.lstrip()
-    for prefix in ("提示：", "提示:", "注意：", "注意:"):
-        if note.startswith(prefix):
-            return note[len(prefix):]
-    return note
+    """兼容旧调用：实现已挪到 layout，静态输出和交互界面共用一份。"""
+    return strip_note_prefix(note)
 
 
 def _head_title(m: Match, index: int | None) -> str:
@@ -252,7 +260,56 @@ def _render_c(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     return "\n".join(lines)
 
 
-_RENDERERS = {"a": _render_a, "b": _render_b, "c": _render_c}
+# ---------------- 方案 D：暖橙细轨风 ----------------
+# 参考 Claude Code 的终端：正文不填底色，靠一条细轨划出归属，
+# 暖橙只出现在“标记点”和区块标签上，其余信息一律退到灰。
+def _render_d(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> str:
+    e = m.entry
+    W = _term_width()
+    inner = max(24, W - 4)
+    lines: list[str] = []
+
+    # 左侧细轨已经标明“这一块属于谁”，标题就不再额外加标记点
+    head = p.paint(_head_title(m, index), p.bold + p.bright)
+    lines.append(head)
+    if show_meta:
+        bits = [e.category]
+        if e.patterns:
+            bits.append(truncate(e.patterns[0], max(16, inner - 26)))
+        bits.append(_meta_dots(m))
+        lines.append(p.paint("  " + " · ".join(b for b in bits if b), p.dim))
+    lines.append("")
+    lines += _text_block("意思", e.meaning, p, p.bold + p.accent_fg, inner, pre="  ")
+    if full and e.causes:
+        lines.append("")
+        lines.append(p.paint("  原因", p.bold + p.accent_fg))
+        lines += _item_list(e.causes, inner, pre="    ")
+    if e.fixes:
+        shown = e.fixes if full else e.fixes[:3]
+        lines.append("")
+        lines.append(p.paint("  修法", p.bold + p.accent_fg))
+        lines += _item_list(shown, inner, pre="    ", color=p.dim)
+        extra = _extra_hint(len(e.fixes), len(shown), full)
+        if extra:
+            lines.append(p.paint("    " + extra, p.dim))
+    if e.note:
+        lines.append("")
+        lines += _text_block("提示", _note_text(e.note), p, p.bold + p.accent_fg, inner, pre="  ")
+    return "\n".join(_railize(lines, p))
+
+
+def _railize(lines: list[str], p: Palette) -> list[str]:
+    """左侧细轨：一格背景色空格 + 一个空格。
+
+    背景色只铺在轨道那一格上，正文保持终端原底色——所以要先用 reset 把
+    底色截断，不能让它顺着行尾的空格铺满一整行。
+    """
+    if not p.enabled:
+        return ["  " + ln for ln in lines]
+    return [p.rail_bg + " " + p.reset + " " + ln for ln in lines]
+
+
+_RENDERERS = {"a": _render_a, "b": _render_b, "c": _render_c, "d": _render_d}
 
 
 def _render_match(
@@ -264,7 +321,7 @@ def _render_match(
     show_meta: bool = True,
     style: str = "b",
 ) -> str:
-    """渲染一条解释。三种版式见 `--style`，默认面板风。"""
+    """渲染一条解释。四种版式见 `--style`，默认面板风。"""
     return _RENDERERS.get(style, _render_b)(m, p, index=index, full=full, show_meta=show_meta)
 
 
@@ -281,11 +338,16 @@ def _render_collapsed(rest: list[Match], p: Palette, start: int = 2, style: str 
         pad = " " * max(2, row - 6 - disp_width(title) - disp_width(cat) - disp_width(dots) - len(str(i)) + 2)
         if style == "c":
             rows.append(f" {p.badge(str(i))} {title}{pad}{p.paint(cat + ' ' + dots, p.dim)}")
+        elif style == "d":
+            rows.append(f"  {p.paint(str(i), p.dim)}  {title}{pad}{p.paint(cat + '  ' + dots, p.dim)}")
         else:
             rows.append(f"  {i}  {title}{pad}{p.paint(cat + '  ' + dots, p.dim)}")
 
     if style == "a":
         head = p.paint(f"另外 {len(rest)} 条", p.bold) + p.paint("   --full 展开", p.dim)
+        return "\n".join([head] + rows)
+    if style == "d":
+        head = "   " + p.paint(f"另外 {len(rest)} 条", p.dim) + p.paint(" · --full 展开", p.dim)
         return "\n".join([head] + rows)
     if style == "c":
         head = p.paint(f" 另外 {len(rest)} 条  ", p.bold) + p.paint("--full 展开", p.dim)
@@ -396,7 +458,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--style",
         choices=STYLES,
         default=os.environ.get("ERRSPLAIN_STYLE", "b"),
-        help="输出样式：a=纯缩进 b=面板 c=徽章（默认 b）",
+        help="输出样式：a=纯缩进 b=面板 c=徽章 d=细轨（默认 b）",
     )
     parser.add_argument("--stats", action="store_true", help="显示词库统计")
     parser.add_argument("--validate", action="store_true", help="校验词库并返回状态码")
