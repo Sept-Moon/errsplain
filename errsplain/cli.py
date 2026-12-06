@@ -795,6 +795,7 @@ def main(argv: list[str] | None = None) -> int:
         _print_diagnosis(query, p)
     # 只在真终端里提示，管道/重定向出去不该多这两行字
     if sys.stdout.isatty():
+        print()
         print(_footer_hint(p, diagnosed=args.diagnose))
     print()
     return 0
