@@ -117,7 +117,9 @@
         "permission",
         "github",
         "密钥",
-        "权限"
+        "权限",
+        "公钥",
+        "认证"
       ],
       "note": ""
     },
@@ -212,7 +214,10 @@
         "eacces",
         "permission",
         "权限",
-        "sudo"
+        "sudo",
+        "拒绝",
+        "被拒",
+        "写入"
       ],
       "note": "别用 chmod 777 图省事，那会带来安全问题。"
     },
@@ -658,7 +663,8 @@
         "space",
         "enospc",
         "磁盘",
-        "空间"
+        "空间",
+        "写满"
       ],
       "note": ""
     },
@@ -1873,7 +1879,10 @@
         "password",
         "auth",
         "认证",
-        "密码"
+        "密码",
+        "拒绝",
+        "密码错误",
+        "认证失败"
       ],
       "note": ""
     },
@@ -1903,7 +1912,11 @@
         "access",
         "denied",
         "权限",
-        "密码"
+        "密码",
+        "认证",
+        "拒绝",
+        "密码错误",
+        "认证失败"
       ],
       "note": ""
     },
@@ -2960,7 +2973,12 @@
         "确认 URL 是否需要特定 Referer",
         "被封 IP 时换网络或降低请求频率"
       ],
-      "tags": [],
+      "tags": [
+        "禁止",
+        "拒绝",
+        "权限",
+        "禁止访问"
+      ],
       "note": "curl 对应的是 HTTP 403 响应，wget 会直接报 ERROR 403。"
     },
     {
@@ -3010,7 +3028,12 @@
         "确认公钥已加入服务端 authorized_keys",
         "调试：ssh -v user@host 看认证过程"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "公钥",
+        "认证",
+        "密钥"
+      ],
       "note": "Windows 上注意 OpenSSH 客户端路径（C:\\Users\\你\\.ssh\\）。"
     },
     {
@@ -3202,7 +3225,12 @@
         "需要登录的先拿 cookie/token",
         "确认不是被 IP 封禁"
       ],
-      "tags": [],
+      "tags": [
+        "禁止",
+        "拒绝",
+        "权限",
+        "禁止访问"
+      ],
       "note": "401 vs 403：前者问「你是谁」，后者说「你不配」。"
     },
     {
@@ -3463,7 +3491,12 @@
         "确认没有程序占用该文件",
         "系统目录/Program Files 下的操作基本都要管理员权限"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "拒绝",
+        "被拒",
+        "访问"
+      ],
       "note": ""
     },
     {
@@ -3668,7 +3701,12 @@
         "Windows 以管理员身份运行终端",
         "别用 sudo pip，容易弄坏系统环境"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "拒绝",
+        "安装",
+        "写入"
+      ],
       "note": ""
     },
     {
@@ -3822,7 +3860,11 @@
         "确保后端正确处理 OPTIONS 预检请求",
         "开发期可用代理（webpack/vite proxy）绕过，别在生产用 * 放行所有来源"
       ],
-      "tags": [],
+      "tags": [
+        "跨域",
+        "拦截",
+        "浏览器"
+      ],
       "note": "CORS 是浏览器行为，用 curl 直接请求通常是成功的——别误判成后端挂了。"
     },
     {
@@ -4359,7 +4401,13 @@
         "检查用户角色：db.getUser(用户名)",
         "连接串检查特殊字符是否要 URL 编码"
       ],
-      "tags": [],
+      "tags": [
+        "认证",
+        "密码",
+        "拒绝",
+        "密码错误",
+        "认证失败"
+      ],
       "note": "最常见坑：用户建在 admin 库，连接串却指向业务库又没写 authSource。"
     },
     {
@@ -4941,7 +4989,11 @@
         "检查 S3 bucket policy / KMS key policy",
         "跨账号配置 sts:AssumeRole"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "拒绝",
+        "授权"
+      ],
       "note": "报错里那句 not authorized to perform: xxx on resource: yyy 就是精确答案。"
     },
     {
@@ -5571,7 +5623,14 @@
         "查现有授权：SELECT user,host FROM mysql.user",
         "删匿名用户：DROP USER ''@'localhost'"
       ],
-      "tags": [],
+      "tags": [
+        "认证",
+        "拒绝",
+        "密码",
+        "权限",
+        "密码错误",
+        "认证失败"
+      ],
       "note": "MariaDB 的 host 匹配很严格，'u'@'localhost' 和 'u'@'%' 是两个不同账户。"
     },
     {
@@ -5594,7 +5653,13 @@
         "命令行改：cypher-shell -u neo4j -p 旧密码 然后 CALL dbms.security.changePassword('新密码')",
         "检查 dbms.security.auth_enabled 配置"
       ],
-      "tags": [],
+      "tags": [
+        "认证",
+        "密码",
+        "拒绝",
+        "密码错误",
+        "认证失败"
+      ],
       "note": ""
     },
     {
@@ -5725,7 +5790,12 @@
         "确认 DirectoryIndex 指向存在的文件",
         "看错误日志：tail /var/log/httpd/error_log"
       ],
-      "tags": [],
+      "tags": [
+        "禁止",
+        "拒绝",
+        "权限",
+        "禁止访问"
+      ],
       "note": "Linux 上 403 十有八九是文件系统权限或 SELinux，不是 Apache 配置。"
     },
     {
@@ -6434,7 +6504,12 @@
         "改属主：chown -R www-data:www-data storage bootstrap/cache",
         "清缓存：php artisan cache:clear && php artisan view:clear"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "拒绝",
+        "目录",
+        "写入"
+      ],
       "note": ""
     },
     {
@@ -6994,7 +7069,12 @@
         "修上下文：restorecon -Rv 目录",
         "非标准端口要注册：semanage port -a -t http_port_t -p tcp 8081"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "拒绝",
+        "禁止",
+        "访问"
+      ],
       "note": "别用 setenforce 0 关掉 SELinux 了事，应该修上下文或加策略。"
     },
     {
@@ -7075,7 +7155,13 @@
         "用 587(STARTTLS) 或 465(SSL) 端口",
         "确认账号已开启 SMTP 服务"
       ],
-      "tags": [],
+      "tags": [
+        "认证",
+        "密码",
+        "拒绝",
+        "密码错误",
+        "认证失败"
+      ],
       "note": "Gmail 现在必须用 App Password，直接用账号密码会 535。"
     },
     {
@@ -7178,7 +7264,12 @@
         "Windows 上在属性→安全里移除继承并只保留自己",
         "确认属主是自己"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "私钥",
+        "过松",
+        "拒绝"
+      ],
       "note": "Windows 上 Git Bash 的 chmod 可能无效，要在文件属性里改 ACL。"
     },
     {
@@ -7484,7 +7575,13 @@
         "需要提权时用 sudo（谨慎）",
         "查权限：ls -l 文件；查属主：stat 文件"
       ],
-      "tags": [],
+      "tags": [
+        "权限",
+        "被拒",
+        "拒绝",
+        "没权限",
+        "权限被拒绝"
+      ],
       "note": "提示：如果报错里带了具体工具名（如 npm/pip/docker），按那个工具的方式处理更准确。"
     },
     {
@@ -7789,7 +7886,8 @@
         "docker",
         "镜像",
         "拉取",
-        "权限"
+        "权限",
+        "拒绝"
       ],
       "note": "pull access denied 也可能是镜像根本不存在，Docker 为了安全不区分“不存在”和“没权限”。"
     }

@@ -199,6 +199,8 @@ def _score_entry(
     # 2b) 中文特征重叠。中文查询没有英文 token 可用，这里用双字组与标签比对。
     #     换算方式：jaccard 到 0.5 就算满信号（0.55 分），再往上不再加分，
     #     免得"端口被占用"这类短句因为标签少而虚高。
+    #     试过 Dice 系数，它对一侧极小的集合过于宽容——"文件被占用"会被
+    #     "端口被占用"抢走，基准 Top1 从 17/20 掉到 13/20，所以保留 Jaccard。
     cjk_overlap = 0
     if query_cjk:
         entry_cjk = _entry_cjk(entry)

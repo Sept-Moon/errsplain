@@ -86,6 +86,55 @@ class TestChineseQuery(unittest.TestCase):
     def test_segmentation_fault(self):
         self.assertEqual(self._top("段错误"), "cpp-segmentation-fault")
 
+
+class TestChinesePermissionFamily(unittest.TestCase):
+    """权限 / 认证这一族词条曾经完全查不到：它们的标题写的是"公开密钥认证失败"、
+    "访问被拒绝"，与"权限被拒绝"没有共同双字组，只能靠补中文标签解决。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def _top(self, query, **kwargs):
+        results = match(query, self.entries, **kwargs)
+        self.assertTrue(results, f"{query!r} 没有命中任何词条")
+        return results[0].entry.id
+
+    def _top_ids(self, query, k=3):
+        return {m.entry.id for m in match(query, self.entries, top_k=k)}
+
+    def test_permission_denied_generic(self):
+        self.assertEqual(self._top("权限被拒绝"), "general-permission-denied")
+
+    def test_permission_denied_variants(self):
+        """口语化的几种说法都要落到权限族里，不能落到端口/连接那类词条。"""
+        for query in ("权限不足", "没权限", "拒绝访问"):
+            with self.subTest(query=query):
+                top3 = self._top_ids(query)
+                self.assertTrue(
+                    any("permission" in i or "access-denied" in i or "403" in i for i in top3),
+                    f"{query!r} 命中了 {top3}",
+                )
+
+    def test_publickey_denied(self):
+        self.assertEqual(
+            self._top("公钥认证失败"), "net-ssh-permission-denied-publickey"
+        )
+
+    def test_password_error(self):
+        self._top("密码错误")
+        self.assertTrue(
+            any("auth" in i or "password" in i for i in self._top_ids("密码错误")),
+            "密码错误 应当落到认证类词条",
+        )
+
+    def test_forbidden(self):
+        top3 = self._top_ids("403 禁止访问")
+        self.assertTrue(any("403" in i for i in top3), top3)
+
+    def test_write_denied_to_directory(self):
+        self.assertEqual(self._top("目录不可写"), "laravel-permission-denied")
+
     def test_category_filter_still_applies(self):
         results = match("内存溢出", self.entries, category="not-a-real-category")
         self.assertEqual(results, [])
