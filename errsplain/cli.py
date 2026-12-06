@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -33,13 +34,30 @@ class Palette:
             self.blue = "\033[34m"
             self.magenta = "\033[35m"
             self.cyan = "\033[36m"
+            self.bright = "\033[97m"
+            # 面板风用：整块底色、左侧强调条、徽章
+            self.panel = "\033[48;5;235m"
+            self.rule_bg = "\033[48;5;240m"
+            self.accent = "\033[48;5;33m"
+            self.on_accent = "\033[38;5;16m"
+            self.bar = "\033[100m \033[0m"
         else:
             self.reset = self.bold = self.dim = self.reverse = ""
             self.red = self.green = self.yellow = self.blue = self.cyan = ""
-            self.magenta = ""
+            self.magenta = self.bright = ""
+            self.panel = self.accent = self.on_accent = ""
+            self.rule_bg = ""
+            self.bar = ""
+        self.enabled = enabled
 
     def paint(self, text: str, color: str) -> str:
         return f"{color}{text}{self.reset}" if color else text
+
+    def badge(self, text: str) -> str:
+        """小徽章：蓝底深字。没有颜色时退化成 [text]，信息不丢。"""
+        if not self.enabled:
+            return f"[{text}]"
+        return f"{self.accent}{self.on_accent} {text} {self.reset}"
 
 
 def _term_width() -> int:
@@ -48,60 +66,234 @@ def _term_width() -> int:
     return max(cols, 46)
 
 
-def _label_block(label: str, text: str, p: Palette, color: str) -> list[str]:
-    """「标签  正文」块：续行与正文对齐（悬挂缩进），按终端宽度折行。"""
-    lead = 2 + disp_width(label) + 2  # "  标签  " 的显示宽度
-    wrapped = wrap(text, _term_width() - lead)
-    lines = ["  " + p.paint(label, color) + "  " + wrapped[0]]
-    lines += [" " * lead + ln for ln in wrapped[1:]]
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _vw(text: str) -> int:
+    """去掉 ANSI 转义后的显示宽度。"""
+    return disp_width(_ANSI_RE.sub("", text))
+
+
+def _text_block(label: str, text: str, p: Palette, color: str, width: int, pre: str = "") -> list[str]:
+    """「标签  正文」块：续行与正文对齐（悬挂缩进），按宽度折行。"""
+    lead = pre + " " * disp_width(label) + "  "
+    wrapped = wrap(text, max(12, width - disp_width(lead)))
+    lines = [pre + p.paint(label, color) + "  " + wrapped[0]]
+    lines += [" " * disp_width(lead) + ln for ln in wrapped[1:]]
     return lines
 
 
-def _render_match(
-    m: Match, p: Palette, *, index: int, full: bool = False, show_meta: bool = True
-) -> str:
-    """渲染一条解释。默认精简（意思 + 前 3 条修法 + 注意）；full 显示全部。"""
+def _item_list(items: list[str], width: int, pre: str = "  ", color: str = "") -> list[str]:
+    """编号列表：续行与正文对齐。"""
+    out: list[str] = []
+    num_w = len(str(len(items)))
+    for i, item in enumerate(items, 1):
+        prefix = f"{i}. "
+        wrapped = wrap(item, max(12, width - len(pre) - len(prefix)))
+        out.append(pre + p_text(prefix, color) + wrapped[0])
+        out += [pre + " " * len(prefix) + ln for ln in wrapped[1:]]
+    return out
+
+
+def _rule(p: Palette, width: int, pre: str = "  ") -> str | None:
+    """横向分隔条。
+
+    不用 `─` 这类制表符：复制输出时它们会变成一串怪字符。
+    改成「背景色的空格」——终端里是一条实心细线，复制走只是空格。
+    没有颜色时干脆不画，靠空行分隔。
+    """
+    if not p.enabled:
+        return None
+    return pre + p.paint(" " * max(8, width), p.rule_bg)
+
+
+def p_text(text: str, color: str) -> str:
+    """给片段上色（color 为空时原样返回，省得每处都判断）。"""
+    return f"{color}{text}\033[0m" if color else text
+
+
+# 置信度用点心表示，比 55% / 44% 这种数字好读——没人会去比两个百分数。
+_CONFIDENCE_DOTS = {"高": "●●●", "中": "●●○", "低": "●○○"}
+
+STYLES = ("a", "b", "c")
+
+
+def _note_text(note: str) -> str:
+    """词条里的备注常以「提示：」开头，已经有标签了就别再说一遍。"""
+    note = note.lstrip()
+    for prefix in ("提示：", "提示:", "注意：", "注意:"):
+        if note.startswith(prefix):
+            return note[len(prefix):]
+    return note
+
+
+def _head_title(m: Match, index: int | None) -> str:
+    return f"{index}. {m.entry.title}" if index is not None else m.entry.title
+
+
+def _meta_dots(m: Match) -> str:
+    return _CONFIDENCE_DOTS.get(m.confidence, "")
+
+
+def _extra_hint(total: int, shown: int, full: bool) -> str | None:
+    if full or total <= shown:
+        return None
+    return f"另有 {total - shown} 条（--full）"
+
+
+# ---------------- 方案 A：gh 官方风 ----------------
+# 层级只靠字重和缩进，不画任何框线（gh 的设计规范就是这么定的）。
+def _render_a(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> str:
     e = m.entry
     W = _term_width()
-    lines: list[str] = []
-    lines.append("  " + p.paint(f"[{index}] {e.title}", p.bold + p.red))
+    lines = [p.paint(_head_title(m, index), p.bold + p.red)]
     if show_meta:
-        lines.append(
-            "      "
-            + p.paint(f"分类 {e.category} · 相关度 {m.score:.0%}", p.dim)
-        )
+        bits = [e.category]
+        if e.patterns:
+            bits.append(truncate(e.patterns[0], max(16, W - 32)))
+        bits.append(_meta_dots(m))
+        lines.append(p.paint("  " + "   ".join(b for b in bits if b), p.dim))
     lines.append("")
-
-    lines += _label_block("这是什么意思", e.meaning, p, p.bold + p.blue)
+    lines += _text_block("意思", e.meaning, p, p.bold + p.blue, W, pre="  ")
     if full and e.causes:
         lines.append("")
-        lines.append("  " + p.paint("最常见的原因", p.bold + p.magenta))
-        lines += _numbered(e.causes, W)
+        lines.append(p.paint("原因", p.bold + p.magenta))
+        lines += _item_list(e.causes, W)
     if e.fixes:
         shown = e.fixes if full else e.fixes[:3]
         lines.append("")
-        lines.append("  " + p.paint("怎么修", p.bold + p.green))
-        lines += _numbered(shown, W)
-        if not full and len(e.fixes) > 3:
-            lines.append(
-                p.paint(f"    … 另有 {len(e.fixes) - 3} 条（--full）", p.dim)
-            )
+        lines.append(p.paint("修法", p.bold + p.green))
+        lines += _item_list(shown, W, color=p.bold + p.green)
+        extra = _extra_hint(len(e.fixes), len(shown), full)
+        if extra:
+            lines.append(p.paint("  " + extra, p.dim))
     if e.note:
         lines.append("")
-        lines += _label_block("注意", e.note, p, p.bold + p.yellow)
+        lines += _text_block("提示", _note_text(e.note), p, p.bold + p.yellow, W)
     return "\n".join(lines)
 
 
-def _numbered(items: list[str], width: int) -> list[str]:
-    """编号列表：每条按显示宽度折行，续行与正文对齐。"""
-    out: list[str] = []
-    for i, item in enumerate(items, 1):
-        prefix = f"    {i}. "
-        indent = " " * disp_width(prefix)
-        wrapped = wrap(item, width - disp_width(prefix))
-        out.append(prefix + wrapped[0])
-        out += [indent + ln for ln in wrapped[1:]]
+# ---------------- 方案 B：面板风 ----------------
+# 整块浅底色 + 左侧强调条，全部用背景色画，复制出去只剩空格。
+def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> str:
+    e = m.entry
+    W = _term_width()
+    inner = max(24, W - 7)  # 面板两侧留白 + 强调条占位
+    lines: list[str] = []
+
+    head = p.paint(_head_title(m, index), p.bold + p.bright)
+    if show_meta:
+        tail = e.category
+        gap = inner - _vw(head) - disp_width(tail) - 2
+        head += " " * max(2, gap) + p.paint(tail, p.dim)
+    lines.append(head)
+    if show_meta and e.patterns:
+        lines.append(p.paint(truncate(e.patterns[0], inner - 6) + "   " + _meta_dots(m), p.dim))
+    lines.append("")
+    lines += _text_block("意思", e.meaning, p, p.bold + p.blue, inner)
+    if full and e.causes:
+        lines.append("")
+        lines.append(p.paint("原因", p.bold + p.magenta))
+        lines += _item_list(e.causes, inner)
+    if e.fixes:
+        shown = e.fixes if full else e.fixes[:3]
+        lines.append("")
+        lines.append(p.paint("修法", p.bold + p.green))
+        lines += _item_list(shown, inner, color=p.bold + p.green)
+        extra = _extra_hint(len(e.fixes), len(shown), full)
+        if extra:
+            lines.append(p.paint("  " + extra, p.dim))
+    if e.note:
+        lines.append("")
+        lines += _text_block("提示", _note_text(e.note), p, p.bold + p.yellow, inner)
+    return "\n".join(_panelize(lines, p, inner))
+
+
+def _panelize(lines: list[str], p: Palette, inner: int) -> list[str]:
+    if not p.enabled:
+        return ["   " + ln for ln in lines]
+    out = []
+    for ln in lines:
+        # 行内的 \033[0m 会把面板底色一并重置，所以每次复位后都要重新铺一次底色
+        ln = ln.replace(p.reset, p.reset + p.panel)
+        pad = " " * max(0, inner - _vw(ln))
+        out.append(p.panel + "  " + p.accent + " " + p.panel + " " + ln + pad + "   " + p.reset)
     return out
+
+
+# ---------------- 方案 C：徽章风 ----------------
+def _render_c(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> str:
+    e = m.entry
+    W = _term_width()
+    lines = []
+    head = p.paint("▌ ", p.bold + p.red) + p.paint(_head_title(m, index), p.bold + p.bright)
+    if show_meta:
+        head += "  " + p.badge(e.category) + " " + p.paint(_meta_dots(m), p.dim)
+    lines.append(head)
+    if show_meta and e.patterns:
+        lines.append(p.paint("  " + truncate(e.patterns[0], W - 8), p.dim))
+    lines.append("")
+    lines += _text_block("▸ 意思", e.meaning, p, p.bold + p.blue, W)
+    if full and e.causes:
+        lines.append("")
+        lines.append(p.paint("▸ 原因", p.bold + p.magenta))
+        lines += _item_list(e.causes, W, pre="   ")
+    if e.fixes:
+        shown = e.fixes if full else e.fixes[:3]
+        lines.append("")
+        lines.append(p.paint("▸ 修法", p.bold + p.green))
+        lines += _item_list(shown, W, pre="   ", color=p.green)
+        extra = _extra_hint(len(e.fixes), len(shown), full)
+        if extra:
+            lines.append(p.paint("   " + extra, p.dim))
+    if e.note:
+        lines.append("")
+        lines += _text_block("▸ 提示", _note_text(e.note), p, p.bold + p.yellow, W)
+    return "\n".join(lines)
+
+
+_RENDERERS = {"a": _render_a, "b": _render_b, "c": _render_c}
+
+
+def _render_match(
+    m: Match,
+    p: Palette,
+    *,
+    index: int | None = None,
+    full: bool = False,
+    show_meta: bool = True,
+    style: str = "b",
+) -> str:
+    """渲染一条解释。三种版式见 `--style`，默认面板风。"""
+    return _RENDERERS.get(style, _render_b)(m, p, index=index, full=full, show_meta=show_meta)
+
+
+def _render_collapsed(rest: list[Match], p: Palette, start: int = 2, style: str = "b") -> str:
+    """其余候选折成单行：标题够看就行，想看细节用 --full。"""
+    width = _term_width()
+    row = min(width, 76)
+    rows: list[str] = []
+    for i, m in enumerate(rest, start):
+        dots = _meta_dots(m)
+        room = row - 6 - disp_width(dots) - len(str(i))
+        title = truncate(m.entry.title, max(12, room))
+        cat = m.entry.category
+        pad = " " * max(2, row - 6 - disp_width(title) - disp_width(cat) - disp_width(dots) - len(str(i)) + 2)
+        if style == "c":
+            rows.append(f" {p.badge(str(i))} {title}{pad}{p.paint(cat + ' ' + dots, p.dim)}")
+        else:
+            rows.append(f"  {i}  {title}{pad}{p.paint(cat + '  ' + dots, p.dim)}")
+
+    if style == "a":
+        head = p.paint(f"另外 {len(rest)} 条", p.bold) + p.paint("   --full 展开", p.dim)
+        return "\n".join([head] + rows)
+    if style == "c":
+        head = p.paint(f" 另外 {len(rest)} 条  ", p.bold) + p.paint("--full 展开", p.dim)
+        sep = _rule(p, min(width - 4, 56), pre=" ")
+        return "\n".join(([sep] if sep else []) + [head] + rows)
+    head = "  " + p.paint(f"另外 {len(rest)} 条", p.bold) + p.paint("   --full 展开", p.dim)
+    sep = _rule(p, min(width - 8, 52))
+    return "\n".join(([sep] if sep else []) + [head] + rows)
 
 
 def _render_no_match(p: Palette) -> str:
@@ -200,6 +392,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="交互式浏览：方向键选择、Enter 展开、D 诊断、Q 退出（需真实终端）",
     )
     parser.add_argument("--list", action="store_true", help="列出所有词条")
+    parser.add_argument(
+        "--style",
+        choices=STYLES,
+        default=os.environ.get("ERRSPLAIN_STYLE", "b"),
+        help="输出样式：a=纯缩进 b=面板 c=徽章（默认 b）",
+    )
     parser.add_argument("--stats", action="store_true", help="显示词库统计")
     parser.add_argument("--validate", action="store_true", help="校验词库并返回状态码")
     parser.add_argument(
@@ -426,16 +624,21 @@ def main(argv: list[str] | None = None) -> int:
             expanded=args.full,
         )
 
+    print()
     if len(results) == 1:
         # 单条结果不需要「找到 1 条」这种废话，直接上正文
-        print()
-        print(_render_match(results[0], p, index=1, full=args.full, show_meta=False))
-    else:
-        print(p.paint(f"\n  找到 {len(results)} 条相关解释：\n", p.bold))
+        print(_render_match(results[0], p, full=args.full, style=args.style))
+    elif args.full:
         for i, m in enumerate(results, 1):
-            print(_render_match(m, p, index=i, full=args.full))
+            print(_render_match(m, p, index=i, full=True, style=args.style))
             if i != len(results):
                 print()
+    else:
+        # 只展开第一条，其余折成单行：三条全展开等于没有重点
+        print(_render_match(results[0], p, full=False, style=args.style))
+        if len(results) > 1:
+            print()
+            print(_render_collapsed(results[1:], p, start=2, style=args.style))
     if args.diagnose:
         _print_diagnosis(query, p)
     print()

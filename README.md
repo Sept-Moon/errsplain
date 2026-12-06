@@ -148,8 +148,19 @@ errsplain --json --diagnose "你的报错"  # JSON 同时包含翻译与诊断
 errsplain diagnose "你的报错"      # 只做现场诊断
 errsplain -i --clip               # 从剪贴板读报错，直接进交互导航（适合 IDE）
 errsplain "你的报错" --full       # 完整卡片（默认精简：意思 + 前 3 条修法）
+errsplain "你的报错" --style a    # 版式：a=纯缩进 b=面板（默认） c=徽章
 errsplain --validate              # 校验词库
 ```
+
+三种版式只影响观感，内容一致：
+
+- `a` 纯缩进：只用字重和缩进分层次，最像素的终端工具；
+- `b` 面板（默认）：整块浅底 + 左侧强调条，底色全部由 ANSI 背景色绘制；
+- `c` 徽章：标题带标记、分类做徽章，但 `▌` `▸` 是实体字符，复制时会跟着走。
+
+想固定成某一版，不用每次敲参数：`setx ERRSPLAIN_STYLE a`（Windows）或
+`export ERRSPLAIN_STYLE=a`（Bash/Zsh）。配色和强调条都是背景色，复制输出不会带进乱字符；
+`--no-color` 时版式自动退化成纯文本，竖线和分隔条消失，信息一条不少。
 
 普通 `--json` 返回匹配结果数组；与 `--diagnose` 同用时返回
 `{"matches": [...], "diagnosis": [...]}`，诊断字段为 `title / value / hint / ok`。
