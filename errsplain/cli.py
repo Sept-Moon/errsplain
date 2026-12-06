@@ -14,7 +14,7 @@ from . import __version__
 from .clipboard import ClipboardError, get_text
 from .database import DatasetError, categories, load_entries
 from .layout import disp_width, truncate, wrap
-from .matcher import Match, match
+from .matcher import Match, match, pick_best_line
 from .models import Entry
 
 
@@ -361,6 +361,13 @@ def main(argv: list[str] | None = None) -> int:
         query = sys.stdin.read().strip()
         if not query:
             return 1
+
+    # 整段日志/堆栈贴进来时，先挑出最像报错的那一行再匹配：时间戳和 INFO 行
+    # 会把重合度稀释到门槛之下（hook 模式于是完全静默）。单行输入不走这一步。
+    if "\n" in query:
+        narrowed = pick_best_line(query, entries, category=category)
+        if narrowed:
+            query = narrowed
 
     # 自动模式：只用最相关的一条，静默处理未命中（命令失败时不想被"没找到"刷屏）
     if args.hook:

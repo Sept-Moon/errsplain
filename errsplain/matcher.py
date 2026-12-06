@@ -311,6 +311,58 @@ def match(
     return matches[:top_k]
 
 
+# 多行输入的逐行打分上限：几百行的构建日志没必要全算，报错通常在末尾附近，
+# 但这里不假设位置，只按行序截断，避免极端输入把启动时间拖长。
+_MAX_CANDIDATE_LINES = 200
+
+# 先按"这行像不像报错"粗筛，把 INFO/DEBUG 之类的进度行挡在打分之外。
+# 不筛的话 200 行日志要 198 ms，而 hook 是在每次命令失败后跑的，这个延迟很明显；
+# 筛完通常只剩个位数行，耗时降到几毫秒。筛不到任何候选时退回全量，避免漏判。
+_ERROR_LINE_RE = re.compile(
+    r"error|fail|fatal|exception|traceback|panic|warn|"
+    r"cannot|can't|can’t|unable|invalid|denied|refused|forbidden|"
+    r"timeout|timed out|not found|no such|missing|oom|out of memory|"
+    r"失败|错误|异常|无法|不能|拒绝|占用|超时|溢出|不足|找不到|不存在|崩溃|报错|非法",
+    re.IGNORECASE,
+)
+
+
+def pick_best_line(
+    text: str,
+    entries: list[Entry],
+    *,
+    category: str | None = None,
+    limit: int = _MAX_CANDIDATE_LINES,
+    min_score: float = 0.22,
+) -> str | None:
+    """从整段日志里挑出最像报错的那一行；单行输入返回 None（不介入）。
+
+    原因：整段文本直接算重合度会被噪声稀释。实测同一段三行日志，
+    `端口 8080 被占用` 单独打分是 0.55，混上两行 INFO 掉到 0.33，
+    而 `--hook` 的门槛是 0.45 —— 于是它判定"不值得打扰"，一句不说就退出。
+    逐行打分取最高，分数回到单行水平；单行输入保持原样，行为不变。
+
+    `min_score` 是"值得挑出来"的下限（沿用常规查询的默认阈值）：
+    全是 `INFO 服务启动` 这类进度行时，弱命中会低于它，此时返回 None，
+    调用方按整段原样处理，不要凭空挑一行出来。
+    """
+    lines = [ln.strip() for ln in text.splitlines()]
+    lines = [ln for ln in lines if len(ln) >= 4][:limit]
+    if len(lines) < 2:
+        return None
+
+    candidates = [ln for ln in lines if _ERROR_LINE_RE.search(ln)] or lines
+
+    best_line = None
+    best_score = 0.0
+    for line in candidates:
+        hits = match(line, entries, category=category, top_k=1, threshold=min_score)
+        if hits and hits[0].score > best_score:
+            best_line = line
+            best_score = hits[0].score
+    return best_line
+
+
 def clear_cache() -> None:
     """清空词条缓存（词库热重载/测试时用）。"""
     _norm_patterns.cache_clear()
