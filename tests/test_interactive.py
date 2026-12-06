@@ -152,6 +152,13 @@ class TestDiscoveryHints(unittest.TestCase):
         frame = render_frame(state, Palette(True), width=70, height=16)
         self.assertIn("?", strip_ansi(frame.splitlines()[-1]))
 
+    def test_help_page_has_no_bogus_page_number(self):
+        """帮助页是附加页，不能显示成 04 / 03。"""
+        state = BrowserState(self.results, page=HELP)
+        frame = strip_ansi(render_frame(state, Palette(True), width=70, height=20))
+        self.assertNotIn("04 / 03", frame)
+        self.assertIn("帮助", frame)
+
 
 class TestInlineCode(unittest.TestCase):
     def test_plain_output_removes_markers(self):

@@ -497,7 +497,12 @@ def render_frame(
         + p.paint("  /  报错导航", p.muted)
     )
     page_no = PAGES.index(state.page) + 1 if state.page in PAGES else 1
-    position = p.paint(f"{page_no:02} / 03", p.muted)
+    # 帮助页是随时可开的附加页，不占页码，否则会显示成 04 / 03
+    position = (
+        p.paint("帮助", p.muted)
+        if state.page == HELP
+        else p.paint(f"{page_no:02} / {len(PAGES) - 1:02}", p.muted)
+    )
     header = ["  " + _columns(brand, position, inner)]
     header.append("  " + p.paint("─" * inner, p.muted))
 
