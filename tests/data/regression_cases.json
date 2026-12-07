@@ -1,0 +1,458 @@
+{
+  "说明": "真实报错回归基准集。每条都是从实际终端/构建输出里摘的原文，带路径、行号、多行堆栈这类噪声，不是干净的 pattern。expect 是人工核对过的正确词条，允许多个表示「这几种解释都成立」。改词库后必须全部通过。",
+  "cases": [
+    {
+      "name": "C51 未定义标识符",
+      "error": "main.c(12): error C202: 'i': undefined identifier",
+      "expect": [
+        "mcu-c202-undefined-identifier"
+      ]
+    },
+    {
+      "name": "C51 缺分号",
+      "error": "lcd.c(45): error C129: missing ';' before 'delay'",
+      "expect": [
+        "mcu-c129-missing-semicolon"
+      ]
+    },
+    {
+      "name": "ARM 未解析符号",
+      "error": "Error: L6218E: Undefined symbol _sbrk (referred from syscalls.o).",
+      "expect": [
+        "arm-l6218e-undefined-symbol"
+      ]
+    },
+    {
+      "name": "ARM 重复定义",
+      "error": "Error: L6200E: Symbol SystemInit multiply defined (by system_stm32f10x.o and main.o).",
+      "expect": [
+        "arm-l6200e-multiply-defined"
+      ]
+    },
+    {
+      "name": "ARM 执行域空间不足",
+      "error": "Error: L6406E: No space in execution regions with .ANY selector matching startup_stm32f10x_md.o(.text).",
+      "expect": [
+        "arm-l6406e-no-space"
+      ]
+    },
+    {
+      "name": "ARM 半主机冲突",
+      "error": "Error: L6915E: Library reports error: __use_no_semihosting was requested, but _ttywrch was referenced",
+      "expect": [
+        "arm-l6915e-semihosting"
+      ]
+    },
+    {
+      "name": "Python 模块没有该属性",
+      "error": "AttributeError: module 'random' has no attribute 'randint'",
+      "expect": [
+        "python-attribute-error"
+      ]
+    },
+    {
+      "name": "Python 模块不存在",
+      "error": "ModuleNotFoundError: No module named 'numpy'",
+      "expect": [
+        "python-modulenotfound"
+      ]
+    },
+    {
+      "name": "Python 缩进错误",
+      "error": "  File \"main.py\", line 3\n    print(x)\n    ^\nIndentationError: unexpected indent",
+      "expect": [
+        "python-indentation"
+      ]
+    },
+    {
+      "name": "Python 语法错误",
+      "error": "  File \"main.py\", line 1\n    if x = 1:\n          ^\nSyntaxError: invalid syntax",
+      "expect": [
+        "python-syntax-error"
+      ]
+    },
+    {
+      "name": "Python 不可调用",
+      "error": "TypeError: 'int' object is not callable",
+      "expect": [
+        "py-callable-none"
+      ]
+    },
+    {
+      "name": "Python 运算类型不匹配",
+      "error": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+      "expect": [
+        "py-unsupported-operand"
+      ]
+    },
+    {
+      "name": "C 隐式声明",
+      "error": "main.c:5:5: warning: implicit declaration of function 'printf' [-Wimplicit-function-declaration]",
+      "expect": [
+        "c-implicit-declaration"
+      ]
+    },
+    {
+      "name": "C 缺分号",
+      "error": "main.c:8:5: error: expected ';' before '}' token",
+      "expect": [
+        "c-expected-semicolon"
+      ]
+    },
+    {
+      "name": "C 参数太少",
+      "error": "main.c:9:5: error: too few arguments to function 'printf'",
+      "expect": [
+        "c-too-few-arguments"
+      ]
+    },
+    {
+      "name": "C 赋值类型不兼容",
+      "error": "main.c:11:9: error: incompatible types when assigning to type 'char *' from type 'int'",
+      "expect": [
+        "c-incompatible-types"
+      ]
+    },
+    {
+      "name": "C 左值不可赋值",
+      "error": "main.c:13:5: error: lvalue required as left operand of assignment",
+      "expect": [
+        "c-lvalue-required"
+      ]
+    },
+    {
+      "name": "C++ 无匹配的调用",
+      "error": "main.cpp:8:15: error: no matching function for call to 'max(int, double)'",
+      "expect": [
+        "cpp-no-matching-function"
+      ]
+    },
+    {
+      "name": "C++ 类没有该成员",
+      "error": "main.cpp:6:7: error: 'class Student' has no member named 'grade'",
+      "expect": [
+        "cpp-no-member"
+      ]
+    },
+    {
+      "name": "C++ 找不到 cout 定义",
+      "error": "undefined reference to `std::cout'",
+      "expect": [
+        "cpp-undef-cout"
+      ]
+    },
+    {
+      "name": "Java 找不到符号",
+      "error": "Main.java:8: error: cannot find symbol\n        System.out.println(total);\n                           ^\n  symbol:   variable total",
+      "expect": [
+        "java-cannot-find-symbol"
+      ]
+    },
+    {
+      "name": "Java 类版本过高",
+      "error": "java.lang.UnsupportedClassVersionError: com/example/Main has been compiled by a more recent version of the Java Runtime",
+      "expect": [
+        "java-unsupported-class-version"
+      ]
+    },
+    {
+      "name": "JS 读取未定义的属性",
+      "error": "Uncaught TypeError: Cannot read properties of undefined (reading 'map')",
+      "expect": [
+        "js-type-error"
+      ]
+    },
+    {
+      "name": "JS 变量未定义",
+      "error": "Uncaught ReferenceError: foo is not defined",
+      "expect": [
+        "js-reference-not-defined"
+      ]
+    },
+    {
+      "name": "JS 不是函数",
+      "error": "Uncaught TypeError: arr.foo is not a function",
+      "expect": [
+        "js-type-error"
+      ]
+    },
+    {
+      "name": "MySQL 语法错误",
+      "error": "ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version near 'from users' at line 1",
+      "expect": [
+        "mysql-syntax-error"
+      ]
+    },
+    {
+      "name": "MySQL 拒绝访问",
+      "error": "ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)",
+      "expect": [
+        "mysql-access-denied",
+        "mariadb-access-denied"
+      ]
+    },
+    {
+      "name": "SQL 表不存在",
+      "error": "ERROR 1146 (42S02): Table 'shop.users' doesn't exist",
+      "expect": [
+        "sql-table-doesnt-exist"
+      ]
+    },
+    {
+      "name": "SQL 列不存在",
+      "error": "ERROR 1054 (42S22): Unknown column 'naem' in 'field list'",
+      "expect": [
+        "mysql-unknown-column",
+        "sql-unknown-column"
+      ]
+    },
+    {
+      "name": "Linux 执行格式不对",
+      "error": "bash: ./a.out: cannot execute binary file: Exec format error",
+      "expect": [
+        "linux-exec-format-error"
+      ]
+    },
+    {
+      "name": "Linux 解释器带 CRLF",
+      "error": "-bash: ./run.sh: /bin/bash^M: bad interpreter: No such file or directory",
+      "expect": [
+        "linux-bad-interpreter-crlf"
+      ]
+    },
+    {
+      "name": "Linux 命令不存在",
+      "error": "bash: cmake: command not found",
+      "expect": [
+        "linux-command-not-found"
+      ]
+    },
+    {
+      "name": "Linux 段错误",
+      "error": "Segmentation fault (core dumped)",
+      "expect": [
+        "cpp-segmentation-fault"
+      ]
+    },
+    {
+      "name": "Git 不在仓库里",
+      "error": "fatal: not a git repository (or any of the parent directories): .git",
+      "expect": [
+        "git-not-a-repo"
+      ]
+    },
+    {
+      "name": "npm 脚本不存在",
+      "error": "npm ERR! Missing script: \"dev\"",
+      "expect": [
+        "npm-missing-script"
+      ]
+    },
+    {
+      "name": "pip 找不到匹配版本",
+      "error": "ERROR: Could not find a version that satisfies the requirement torch==99.0.0",
+      "expect": [
+        "pip-no-matching-distribution"
+      ]
+    },
+    {
+      "name": "Docker 端口已分配",
+      "error": "Error response from daemon: driver failed programming external connectivity on endpoint web: Bind for 0.0.0.0:80 failed: port is already allocated",
+      "expect": [
+        "compose-port-conflict",
+        "docker-port-in-use"
+      ]
+    },
+    {
+      "name": "CUDA 显存不足",
+      "error": "RuntimeError: CUDA out of memory. Tried to allocate 2.00 GiB (GPU 0; 6.00 GiB total capacity)",
+      "expect": [
+        "cuda-out-of-memory",
+        "torch-cuda-oom"
+      ]
+    },
+    {
+      "name": "pandas 列名不存在",
+      "error": "KeyError: 'user_id'",
+      "expect": [
+        "python-key-error",
+        "pandas-key-error-col"
+      ]
+    },
+    {
+      "name": "sklearn 样本数不一致",
+      "error": "ValueError: Found input variables with inconsistent numbers of samples: [100, 90]",
+      "expect": [
+        "sklearn-inconsistent-samples"
+      ]
+    },
+    {
+      "name": "OJ 超时",
+      "error": "Time Limit Exceeded",
+      "expect": [
+        "oj-time-limit"
+      ]
+    },
+    {
+      "name": "OJ 内存超限",
+      "error": "Memory Limit Exceeded",
+      "expect": [
+        "oj-memory-limit"
+      ]
+    },
+    {
+      "name": "C# 名称不存在",
+      "error": "Program.cs(9,17): error CS0103: The name 'total' does not exist in the current context",
+      "expect": [
+        "csharp-cs0103"
+      ]
+    },
+    {
+      "name": "Kotlin 未解析引用",
+      "error": "Main.kt:6:5: error: unresolved reference: printlnx",
+      "expect": [
+        "kotlin-unresolved-reference"
+      ]
+    },
+    {
+      "name": "Go 标识符未定义",
+      "error": "# command-line-arguments\n./main.go:5:2: undefined: fmt",
+      "expect": [
+        "go-undefined"
+      ]
+    },
+    {
+      "name": "Rust 移动后借用",
+      "error": "error[E0382]: borrow of moved value: `s`",
+      "expect": [
+        "rust-moved-value"
+      ]
+    },
+    {
+      "name": "Maven 依赖解析失败",
+      "error": "[ERROR] Failed to execute goal on project demo: Could not resolve dependencies for project com.example:demo:jar:1.0",
+      "expect": [
+        "maven-dependency-not-found"
+      ]
+    },
+    {
+      "name": "Vue 组件未注册",
+      "error": "[Vue warn]: Failed to resolve component: my-button",
+      "expect": [
+        "vue-component-not-found"
+      ]
+    },
+    {
+      "name": "React 列表缺 key",
+      "error": "Warning: Each child in a list should have a unique \"key\" prop.",
+      "expect": [
+        "fe-react-missing-key"
+      ]
+    },
+    {
+      "name": "Express 路由 404",
+      "error": "Cannot GET /api/users",
+      "expect": [
+        "express-cannot-get"
+      ]
+    },
+    {
+      "name": "Spring 数据源未配置",
+      "error": "Failed to configure a DataSource: 'url' attribute is not specified and no embedded datasource could be configured.",
+      "expect": [
+        "spring-datasource-config"
+      ]
+    },
+    {
+      "name": "Rails 迁移未执行",
+      "error": "Migrations are pending. To resolve this issue, run: bin/rails db:migrate RAILS_ENV=development",
+      "expect": [
+        "rails-pending-migration"
+      ]
+    },
+    {
+      "name": "Android SDK 路径未配置",
+      "error": "SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable",
+      "expect": [
+        "android-sdk-not-found"
+      ]
+    },
+    {
+      "name": "adb 设备离线",
+      "error": "error: device offline",
+      "expect": [
+        "android-adb-device-offline"
+      ]
+    },
+    {
+      "name": "Ansible 主机不可达",
+      "error": "fatal: [web1]: UNREACHABLE! => {\"changed\": false, \"msg\": \"Failed to connect to the host via ssh: Permission denied\"}",
+      "expect": [
+        "ansible-unreachable"
+      ]
+    },
+    {
+      "name": "K8s PVC 未绑定",
+      "error": "pod has unbound immediate PersistentVolumeClaims",
+      "expect": [
+        "k8s-pvc-unbound"
+      ]
+    },
+    {
+      "name": "Nginx 端口被占用",
+      "error": "nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)",
+      "expect": [
+        "nginx-address-in-use"
+      ]
+    },
+    {
+      "name": "Redis 未认证",
+      "error": "NOAUTH Authentication required.",
+      "expect": [
+        "redis-noauth"
+      ]
+    },
+    {
+      "name": "MongoDB 认证失败",
+      "error": "MongoServerError: Authentication failed.",
+      "expect": [
+        "mongo-auth-failed"
+      ]
+    },
+    {
+      "name": "Oracle 服务名不存在",
+      "error": "ORA-12514: TNS:listener does not currently know of service requested in connect descriptor",
+      "expect": [
+        "oracle-ora-12514"
+      ]
+    },
+    {
+      "name": "SQL Server 登录失败",
+      "error": "Login failed for user 'sa'.",
+      "expect": [
+        "mssql-login-failed"
+      ]
+    },
+    {
+      "name": "Swift 找不到类型",
+      "error": "main.swift:4:12: error: cannot find type 'Foo' in scope",
+      "expect": [
+        "swift-cannot-find-type"
+      ]
+    },
+    {
+      "name": "Scala 类型不匹配",
+      "error": "error: type mismatch;\n found   : Int(1)\n required: String",
+      "expect": [
+        "scala-type-mismatch"
+      ]
+    },
+    {
+      "name": "Perl 裸字",
+      "error": "Bareword \"foo\" not allowed while \"strict subs\" in use at test.pl line 3.",
+      "expect": [
+        "perl-bareword"
+      ]
+    }
+  ]
+}

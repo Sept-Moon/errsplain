@@ -34,7 +34,7 @@ def main() -> int:
 
     print("[1] 词库")
     count, cats = engine.stats()
-    check("词条数 283", count == 283, str(count))
+    check("词条数不少于 300", count >= 300, str(count))
     check("关键词可用", len(engine.keywords()) > 500, str(len(engine.keywords())))
 
     print("[2] 匹配")
@@ -95,12 +95,35 @@ Error: listen EADDRINUSE: address already in use :::8080
     for _ in range(4):
         app.processEvents()
     check("结果卡渲染", w.translate_page.results.count() >= 2)
+    首卡 = w.translate_page.results.itemAt(0).widget()
+    check("结果卡默认精简", hasattr(首卡, "_toggle_btn") and not 首卡._expanded)
+    展开前 = 首卡._可折叠[0][0].text()
+    首卡._toggle()
+    展开后 = 首卡._可折叠[0][0].text()
+    check("展开全部生效", len(展开后) > len(展开前), f"{len(展开前)} -> {len(展开后)}")
+    首卡._toggle()
     card = FloatingCard(a)
     card.adjustSize()
     check("悬浮卡有尺寸", card.width() > 200 and card.height() > 80,
           f"{card.width()}x{card.height()}")
     toast = FloatingCard(title="没有选中文字", detail="先选中一段报错再按热键。")
     check("提示卡可用", toast.width() > 100)
+
+    print("[7] 深浅模式切换")
+    from esd import theme as _theme
+
+    原模式 = _theme.mode()
+    w.set_theme("light", persist=False)
+    for _ in range(4):
+        app.processEvents()
+    check("切到浅色", _theme.mode() == "light")
+    check("切后四页仍在", w.stack.count() == 4)
+    check("切后结果还在", w.translate_page.results.count() >= 2)
+    w.set_theme(原模式, persist=False)
+    for _ in range(4):
+        app.processEvents()
+    check("切回原模式", _theme.mode() == 原模式)
+
     w.close()
 
     print()

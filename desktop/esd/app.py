@@ -8,6 +8,9 @@
     Ctrl+Alt+E  划词翻译（选中一段字，按下就翻）
     Ctrl+Alt+S  框选截图（圈住画面上的报错，识别后翻）
 两条都不需要打开这个窗口，结果用悬浮卡贴在鼠标旁边显示。
+
+外观：深色默认，浅色压暗，可在「设置」里切换；切换时整块界面重建，
+所以部件里只管「用到时读 theme.X」，不用各自维护刷新逻辑。
 """
 
 from __future__ import annotations
@@ -15,23 +18,31 @@ from __future__ import annotations
 import ctypes
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from html import escape as html_escape
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QAction, QColor, QFont, QIcon, QKeySequence, QPainter, QPixmap, QShortcut
+from PySide6.QtCore import QObject, QSize, Qt, QThread, QTimer, Signal
+from PySide6.QtGui import (
+    QAction,
+    QColor,
+    QFont,
+    QIcon,
+    QKeySequence,
+    QPainter,
+    QPixmap,
+    QShortcut,
+)
 from PySide6.QtWidgets import (
     QApplication,
-    QCheckBox,
     QFrame,
+    QGraphicsDropShadowEffect,
     QHBoxLayout,
     QLabel,
     QMenu,
     QPlainTextEdit,
     QPushButton,
     QScrollArea,
-    QSizePolicy,
     QStackedWidget,
     QSystemTrayIcon,
     QVBoxLayout,
@@ -39,21 +50,37 @@ from PySide6.QtWidgets import (
 )
 
 from . import capture, engine, hotkey, ocr, selection, theme
-from .widgets import Badge, ClickableFrame, ResultCard, inline_html
+from .widgets import (
+    ClickableFrame,
+    MetricCard,
+    ResultCard,
+    card,
+    chip,
+    divider,
+    ghost_button,
+    inline_html,
+    keycap,
+    label,
+    make_icon,
+    primary_button,
+    status_badge,
+)
 
 APP_NAME = "报错翻译"
 APP_VERSION = "0.1.0"
 HISTORY_FILE = Path.home() / ".errsplain" / "desktop_history.json"
 
+透明 = "background:transparent; border:none;"
+
 
 # ---------------------------------------------------------------------- 工具
 
 
-def apply_dark_title_bar(widget: QWidget) -> None:
-    """让 Windows 自带的标题栏变暗，跟窗口底色接上（Win10 1809+ 支持）。"""
+def apply_title_bar(widget: QWidget, dark: bool) -> None:
+    """让 Windows 自带的标题栏跟随深浅模式（Win10 1809+ 支持）。"""
     try:
         hwnd = int(widget.winId())
-        value = ctypes.c_int(1)
+        value = ctypes.c_int(1 if dark else 0)
         ctypes.WinDLL("dwmapi").DwmSetWindowAttribute(
             ctypes.c_void_p(hwnd), 20, ctypes.byref(value), ctypes.sizeof(value)
         )
@@ -70,12 +97,35 @@ def app_icon() -> QIcon:
     painter.setBrush(QColor(theme.ACCENT))
     painter.setPen(Qt.NoPen)
     painter.drawRoundedRect(2, 2, 60, 60, 14, 14)
-    painter.setPen(QColor("#17171A"))
+    painter.setPen(QColor("#FFFFFF"))
     font = QFont(theme.MONO_FONT, 30, QFont.Bold)
     painter.setFont(font)
     painter.drawText(pixmap.rect(), Qt.AlignCenter, "E!")
     painter.end()
     return QIcon(pixmap)
+
+
+def page_header(layout: QVBoxLayout, title: str, desc: str, right: QWidget | None = None) -> None:
+    """页头：大标题 + 一行说明，右上角可以挂一个状态徽章。"""
+    行 = QHBoxLayout()
+    文字块 = QVBoxLayout()
+    文字块.setSpacing(4)
+    文字块.addWidget(label(title, size=22, color="TEXT", bold=700))
+    文字块.addWidget(label(desc, size=13, color="TEXT_DIM"))
+    行.addLayout(文字块, 1)
+    if right is not None:
+        行.addWidget(right, alignment=Qt.AlignTop)
+    layout.addLayout(行)
+
+
+def clear_layout(layout) -> None:
+    """把一个布局里的控件清空（重建胶囊行时用）。"""
+    while layout.count():
+        item = layout.takeAt(0)
+        widget = item.widget()
+        if widget is not None:
+            widget.setParent(None)
+            widget.deleteLater()
 
 
 class Worker(QThread):
@@ -101,6 +151,10 @@ class Worker(QThread):
 class FloatingCard(QWidget):
     """贴在鼠标旁边的结果卡，不抢焦点、不说话、几秒后自己走。"""
 
+    停留毫秒 = 9000
+    卡片宽 = 432
+    提示卡宽 = 360
+
     def __init__(
         self,
         analysis: engine.Analysis | None = None,
@@ -110,89 +164,138 @@ class FloatingCard(QWidget):
     ) -> None:
         super().__init__(None, Qt.ToolTip | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_ShowWithoutActivating, True)
-        self.setStyleSheet(
-            f"QWidget {{ background:{theme.PANEL}; border:1px solid {theme.BORDER};"
-            f"border-radius:10px; }}"
-            f"QLabel {{ border:none; background:transparent; color:{theme.TEXT}; }}"
-        )
+        self.setAttribute(Qt.WA_TranslucentBackground, True)  # 让投影能透出来
         self._analysis = analysis
+        self._elapsed = 0
+        self._timer: QTimer | None = None
 
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(14, 12, 14, 12)
-        outer.setSpacing(7)
+        外框 = QVBoxLayout(self)
+        # 四周留出投影的位置：模糊半径 28 + 向下偏移 8
+        外框.setContentsMargins(24, 18, 24, 30)
+        外框.setSpacing(0)
+
+        卡片 = QFrame()
+        卡片.setFixedWidth(self.卡片宽 if analysis is not None else self.提示卡宽)
+        卡片.setStyleSheet(
+            f"background:{theme.PANEL}; border:1px solid {theme.BORDER}; "
+            f"border-radius:14px;"
+        )
+        阴影 = QGraphicsDropShadowEffect(卡片)
+        阴影.setBlurRadius(28)
+        阴影.setOffset(0, 8)
+        阴影颜色 = QColor(theme.SHADOW)
+        阴影颜色.setAlpha(120 if theme.is_dark() else 42)
+        阴影.setColor(阴影颜色)
+        卡片.setGraphicsEffect(阴影)
+        外框.addWidget(卡片)
+
+        布局 = QVBoxLayout(卡片)
+        布局.setContentsMargins(18, 16, 18, 12)
+        布局.setSpacing(10)
 
         if analysis is None:
-            # 单纯的一句话提示（比如「没有选中文字」），不做卡片样式
-            head = QLabel(title)
-            head.setStyleSheet(f"color:{theme.ACCENT}; font-size:13px; font-weight:600;")
-            outer.addWidget(head)
-            body = QLabel(detail)
-            body.setWordWrap(True)
-            body.setMaximumWidth(360)
-            body.setStyleSheet(f"color:{theme.TEXT_SOFT}; font-size:12px;")
-            outer.addWidget(body)
-            self.setMaximumWidth(420)
+            # 单纯的一句话提示（比如「没有选中文字」），不做完整卡片
+            布局.addWidget(label(title, size=13, color="ACCENT", bold=600))
+            布局.addWidget(label(detail, size=12, wrap=True))
             self.adjustSize()
             return
 
         best = analysis.best
-        head = QHBoxLayout()
-        head.setSpacing(8)
+        顶行 = QHBoxLayout()
+        顶行.setSpacing(8)
         if best is not None:
-            color = theme.CATEGORY_COLORS.get(
-                best.entry.category.lower(), theme.CATEGORY_COLORS["general"]
-            )
-            head.addWidget(Badge(best.entry.category, color))
+            顶行.addWidget(chip(best.entry.category, theme.ACCENT_TINT, theme.ACCENT))
         else:
-            none_label = QLabel("没有匹配到词条")
-            none_label.setStyleSheet(f"color:{theme.TEXT_SOFT};")
-            head.addWidget(none_label)
-        head.addStretch(1)
-        source = QLabel(analysis.source)
-        source.setStyleSheet(f"color:{theme.TEXT_DIM}; font-size:10px;")
-        head.addWidget(source)
-        outer.addLayout(head)
+            顶行.addWidget(
+                chip("未匹配", theme.LINE, theme.TEXT_DIM, mono=False, upper=False)
+            )
+        顶行.addStretch(1)
+        顶行.addWidget(label(analysis.source, size=10, color="TEXT_DIM"))
+        布局.addLayout(顶行)
 
         if best is None:
-            hint = QLabel("换一两行完整的报错再试，或把报错贴进主窗口。")
-            hint.setWordWrap(True)
-            hint.setStyleSheet(f"color:{theme.TEXT_SOFT}; font-size:12px;")
-            outer.addWidget(hint)
+            布局.addWidget(label("没有匹配到词条", size=14, color="TEXT", bold=600))
+            布局.addWidget(
+                label("换一两行完整的报错再试，或把报错贴进主窗口。", size=12, wrap=True)
+            )
         else:
-            title = QLabel(best.entry.title)
-            title.setWordWrap(True)
-            title.setStyleSheet("font-size:14px; font-weight:600;")
-            outer.addWidget(title)
-
-            meaning = QLabel(inline_html(_shorten(best.entry.meaning, 56)))
-            meaning.setWordWrap(True)
-            meaning.setTextFormat(Qt.RichText)
-            meaning.setStyleSheet(f"color:{theme.TEXT_SOFT}; font-size:12px;")
-            meaning.setMaximumWidth(460)
-            outer.addWidget(meaning)
+            布局.addWidget(
+                label(best.entry.title, size=15, color="TEXT", bold=600, wrap=True)
+            )
+            含义 = label(
+                inline_html(_shorten(best.entry.meaning, 56)), wrap=True, rich=True
+            )
+            含义.setStyleSheet(
+                f"{透明} color:{theme.TEXT_SOFT}; font-size:12px; line-height:160%;"
+            )
+            布局.addWidget(含义)
 
             if best.entry.fixes:
-                first = _shorten(best.entry.fixes[0], 34)
-                fix = QLabel(
-                    f'<span style="color:{theme.TEXT_DIM}; font-size:11px;">修复</span>'
-                    f"&nbsp;&nbsp;"
-                    f'<span style="color:{theme.ACCENT}; font-family:{theme.MONO_FONT};">01</span>'
-                    f"&nbsp;&nbsp;{inline_html(first)}"
+                修复条 = QFrame()
+                修复条.setStyleSheet(
+                    f"background:{theme.CODE_BG}; border:none; border-radius:9px;"
                 )
-                fix.setWordWrap(True)
-                fix.setTextFormat(Qt.RichText)
-                fix.setStyleSheet(f"color:{theme.TEXT_SOFT}; font-size:12px;")
-                fix.setMaximumWidth(460)
-                outer.addWidget(fix)
+                修复布局 = QHBoxLayout(修复条)
+                修复布局.setContentsMargins(10, 8, 10, 8)
+                修复布局.setSpacing(8)
+                修复布局.addWidget(
+                    label("修复 01", size=11, color="ACCENT", bold=600),
+                    alignment=Qt.AlignTop,
+                )
+                修复文本 = label(
+                    inline_html(_shorten(best.entry.fixes[0], 34)), wrap=True, rich=True
+                )
+                修复文本.setStyleSheet(
+                    f"{透明} color:{theme.CODE_FG}; font-size:12px;"
+                )
+                修复布局.addWidget(修复文本, 1)
+                布局.addWidget(修复条)
 
-        foot = QLabel("点卡片复制全文 · 9 秒后自动消失")
-        foot.setStyleSheet(f"color:{theme.TEXT_DIM}; font-size:10px;")
-        outer.addWidget(foot)
+        布局.addSpacing(2)
+        布局.addWidget(divider())
 
-        self.setFixedWidth(432)
+        底栏 = QHBoxLayout()
+        底栏.addWidget(label("点击卡片复制全文", size=10, color="TEXT_DIM"))
+        底栏.addStretch(1)
+        底栏.addWidget(label("9 秒后自动消失", size=10, color="TEXT_FAINT"))
+        布局.addLayout(底栏)
+
+        # 倒计时进度条：还剩多久一眼看得到
+        进度槽 = QFrame()
+        进度槽.setFixedHeight(2)
+        进度槽.setStyleSheet(
+            f"background:{theme.LINE}; border:none; border-radius:1px;"
+        )
+        进度布局 = QHBoxLayout(进度槽)
+        进度布局.setContentsMargins(0, 0, 0, 0)
+        进度布局.setSpacing(0)
+        self._进度条 = QFrame()
+        self._进度条.setFixedWidth(self.卡片宽 - 36)
+        self._进度条.setStyleSheet(
+            f"background:{theme.ACCENT}; border:none; border-radius:1px;"
+        )
+        进度布局.addWidget(self._进度条)
+        进度布局.addStretch(1)
+        布局.addWidget(进度槽)
+
+        self._timer = QTimer(self)
+        self._timer.setInterval(100)
+        self._timer.timeout.connect(self._tick)
         self.adjustSize()
 
     # ------------------------------------------------------------------
+    def _tick(self) -> None:
+        self._elapsed += 100
+        比例 = max(0.0, 1 - self._elapsed / self.停留毫秒)
+        self._进度条.setFixedWidth(int((self.卡片宽 - 36) * 比例))
+        if self._elapsed >= self.停留毫秒:
+            self._stop()
+            self.close()
+
+    def _stop(self) -> None:
+        if self._timer is not None:
+            self._timer.stop()
+
     def show_near_cursor(self) -> None:
         from PySide6.QtGui import QCursor
 
@@ -206,16 +309,23 @@ class FloatingCard(QWidget):
             y = pos.y() - height - 20
         self.move(x, y)
         self.show()
-        QTimer.singleShot(9000, self.close)
+        if self._timer is not None:
+            self._elapsed = 0
+            self._进度条.setFixedWidth(self.卡片宽 - 36)
+            self._timer.start()
+        else:
+            QTimer.singleShot(self.停留毫秒, self.close)
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
         if event.key() == Qt.Key_Escape:
+            self._stop()
             self.close()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
         # 点一下就把结果留在剪贴板里，然后收起
         if self._analysis is not None and self._analysis.best is not None:
             QApplication.clipboard().setText(_plain(self._analysis.best))
+        self._stop()
         self.close()
 
 
@@ -246,100 +356,72 @@ def _plain(match) -> str:
 # ---------------------------------------------------------------------- 页面
 
 
-class SectionTitle(QWidget):
-    """页面标题 + 一行说明（自绘）。
-
-    为什么自绘：QLabel 上「全局样式表 13px + 自身样式表 20px」会被叠加两次，
-    在 125% 缩放下出现重影，20px 的文字还会被 34px 的行高竖向切掉。
-    QPainter 直接按字号画，位置和大小都是确定的。
-    """
-
-    def __init__(self, title: str, subtitle: str = "") -> None:
-        super().__init__()
-        self._title = title
-        self._subtitle = subtitle
-        self.setFixedHeight(56)
-
-    def paintEvent(self, event) -> None:  # noqa: N802
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing)
-        painter.setRenderHint(QPainter.TextAntialiasing)
-
-        title_font = QFont(theme.UI_FONT)
-        title_font.setPixelSize(20)
-        title_font.setBold(True)
-        painter.setFont(title_font)
-        painter.setPen(QColor(theme.TEXT))
-        painter.drawText(0, 4, self.width(), 28, Qt.AlignLeft | Qt.AlignVCenter, self._title)
-
-        if self._subtitle:
-            sub_font = QFont(theme.UI_FONT)
-            sub_font.setPixelSize(12)
-            painter.setFont(sub_font)
-            painter.setPen(QColor(theme.TEXT_DIM))
-            painter.drawText(
-                0, 34, self.width(), 20, Qt.AlignLeft | Qt.AlignVCenter, self._subtitle
-            )
-        painter.end()
-
-
 class TranslatePage(QWidget):
     analyze_requested = Signal(str, str)   # 文本, 来源
-    history_hit = Signal(object)           # engine.Analysis
 
     def __init__(self) -> None:
         super().__init__()
-        self._last: engine.Analysis | None = None
+        self.last_analysis: engine.Analysis | None = None
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(28, 22, 28, 22)
-        layout.setSpacing(14)
+        layout.setContentsMargins(28, 26, 28, 26)
+        layout.setSpacing(16)
 
-        layout.addWidget(
-            SectionTitle("报错翻译", "贴一段报错进来。多行堆栈会自动挑出最关键的那一行。")
+        page_header(
+            layout,
+            "报错翻译",
+            "贴一段报错进来，多行堆栈会自动挑出最关键的那一行。",
+            status_badge("● 离线可用", "ok"),
         )
 
+        # ---- 输入卡
+        输入卡, 输入布局 = card()
+        输入布局.addWidget(label("报错原文 · 自动识别", size=11, color="TEXT_DIM"))
         self.input = QPlainTextEdit()
-        self.input.setObjectName("Input")
         self.input.setPlaceholderText(
             "粘贴报错…\n\n例：\nModuleNotFoundError: No module named 'requests'\n\nCtrl+Enter 分析"
         )
-        self.input.setFixedHeight(150)
-        layout.addWidget(self.input)
+        self.input.setFixedHeight(132)
+        输入布局.addWidget(self.input)
 
-        row = QHBoxLayout()
-        row.setSpacing(8)
-        self.btn_analyze = QPushButton("分析")
-        self.btn_analyze.setObjectName("Primary")
-        self.btn_analyze.setCursor(Qt.PointingHandCursor)
+        行 = QHBoxLayout()
+        行.setSpacing(10)
+        self.btn_analyze = primary_button("分析")
         self.btn_analyze.clicked.connect(self._submit)
-        row.addWidget(self.btn_analyze)
-
-        self.btn_paste = QPushButton("粘贴剪贴板")
-        self.btn_paste.setObjectName("Ghost")
-        self.btn_paste.setCursor(Qt.PointingHandCursor)
+        行.addWidget(self.btn_analyze)
+        self.btn_paste = ghost_button("粘贴剪贴板")
         self.btn_paste.clicked.connect(self._paste)
-        row.addWidget(self.btn_paste)
-
-        self.btn_clear = QPushButton("清空")
-        self.btn_clear.setObjectName("Ghost")
-        self.btn_clear.setCursor(Qt.PointingHandCursor)
+        行.addWidget(self.btn_paste)
+        self.btn_clear = ghost_button("清空")
         self.btn_clear.clicked.connect(self._clear)
-        row.addWidget(self.btn_clear)
+        行.addWidget(self.btn_clear)
+        行.addStretch(1)
+        self.status = label("", size=12, color="TEXT_DIM")
+        行.addWidget(self.status)
+        输入布局.addLayout(行)
+        layout.addWidget(输入卡)
 
-        row.addStretch(1)
-        self.status = QLabel("")
-        self.status.setObjectName("Meta")
-        row.addWidget(self.status)
-        layout.addLayout(row)
+        # ---- 指标行：有结果才出现
+        self.metrics = QWidget()
+        指标布局 = QHBoxLayout(self.metrics)
+        指标布局.setContentsMargins(0, 0, 0, 0)
+        指标布局.setSpacing(14)
+        self.metric_hits = MetricCard("命中词条", "0", "—")
+        self.metric_millis = MetricCard("匹配耗时", "0 ms", "本地离线计算")
+        self.metric_score = MetricCard("置信度", "—", "—")
+        for 指标 in (self.metric_hits, self.metric_millis, self.metric_score):
+            指标布局.addWidget(指标)
+        self.metrics.hide()
+        layout.addWidget(self.metrics)
 
+        # ---- 结果区
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.results_host = QWidget()
         self.results = QVBoxLayout(self.results_host)
-        self.results.setContentsMargins(0, 4, 6, 4)
-        self.results.setSpacing(10)
+        self.results.setContentsMargins(0, 2, 6, 2)
+        self.results.setSpacing(12)
         self.results.addStretch(1)
         self.scroll.setWidget(self.results_host)
         layout.addWidget(self.scroll, 1)
@@ -351,11 +433,13 @@ class TranslatePage(QWidget):
 
     # ------------------------------------------------------------------
     def _show_empty(self) -> None:
-        empty = QLabel("还没有结果。贴一段报错，或者按 Ctrl+Alt+E 在任何程序里划词翻译。")
-        empty.setObjectName("Empty")
+        empty = label(
+            "还没有结果。贴一段报错，或者按 Ctrl+Alt+E 在任何程序里划词翻译。",
+            size=13,
+            color="TEXT_DIM",
+        )
         empty.setAlignment(Qt.AlignCenter)
         self.results.insertWidget(0, empty)
-        self._empty_label = empty
 
     def _clear_results(self) -> None:
         while self.results.count() > 1:
@@ -385,20 +469,38 @@ class TranslatePage(QWidget):
         self._clear_results()
         self._show_empty()
         self.status.clear()
+        self.metrics.hide()
+        self.last_analysis = None
 
     def show_analysis(self, analysis: engine.Analysis) -> None:
-        self._last = analysis
+        self.last_analysis = analysis
         self._clear_results()
         self.status.setText(
             f"{analysis.source} · {analysis.millis} ms · 命中 {len(analysis.matches)} 条"
         )
-        if not analysis.matches:
-            empty = QLabel(
-                "没有匹配到词条。换个更完整的一行试试（带错误类型名的那行最有用）。"
+
+        best = analysis.best
+        self.metric_hits.update_values(
+            str(len(analysis.matches)),
+            f"输入 {analysis.raw_lines or 1} 行",
+        )
+        self.metric_millis.update_values(f"{analysis.millis} ms", "本地离线计算")
+        if best is not None:
+            self.metric_score.update_values(
+                f"{best.score:.2f}", f"{best.confidence} · 首选词条"
             )
-            empty.setObjectName("Empty")
+        else:
+            self.metric_score.update_values("—", "没有命中词条")
+        self.metrics.show()
+
+        if not analysis.matches:
+            empty = label(
+                "没有匹配到词条。换个更完整的一行试试（带错误类型名的那行最有用）。",
+                size=13,
+                color="TEXT_DIM",
+                wrap=True,
+            )
             empty.setAlignment(Qt.AlignCenter)
-            empty.setWordWrap(True)
             self.results.insertWidget(0, empty)
             return
         for i, match in enumerate(analysis.matches):
@@ -415,57 +517,91 @@ class CapturePage(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(28, 22, 28, 22)
-        layout.setSpacing(14)
+        self.last_payload: tuple | None = None   # (analysis, 识别文本, 耗时)
 
-        layout.addWidget(
-            SectionTitle(
-                "截图翻译",
-                "拖一个框圈住画面上的报错。文字在本机识别，图片不出这台电脑。",
-            )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(28, 26, 28, 26)
+        layout.setSpacing(16)
+
+        page_header(
+            layout,
+            "截图翻译",
+            "拖一个框圈住画面上的报错。文字在本机识别，图片不出这台电脑。",
+            status_badge("● 离线识别", "ok"),
         )
 
-        box = QFrame()
-        box.setObjectName("Card")
-        box_layout = QVBoxLayout(box)
-        box_layout.setContentsMargins(20, 18, 20, 18)
-        box_layout.setSpacing(10)
-
-        btn_row = QHBoxLayout()
-        self.btn = QPushButton("框选屏幕区域")
-        self.btn.setObjectName("Primary")
-        self.btn.setCursor(Qt.PointingHandCursor)
-        self.btn.setFixedSize(150, 36)
+        # ---- 操作卡：主按钮 + 键帽 + 引擎状态条
+        操作卡, 操作布局 = card()
+        按钮行 = QHBoxLayout()
+        按钮行.setSpacing(10)
+        self.btn = primary_button("框选屏幕区域")
         self.btn.clicked.connect(self.capture_requested.emit)
-        btn_row.addWidget(self.btn)
+        按钮行.addWidget(self.btn)
+        按钮行.addSpacing(4)
+        for 序, 键 in enumerate(("Ctrl", "Alt", "S")):
+            if 序:
+                按钮行.addWidget(label("+", size=12, color="TEXT_DIM"))
+            按钮行.addWidget(keycap(键))
+        按钮行.addSpacing(6)
+        按钮行.addWidget(
+            label("不用打开本窗口 · Esc 取消", size=12, color="TEXT_DIM")
+        )
+        按钮行.addStretch(1)
+        操作布局.addLayout(按钮行)
 
-        hint = QLabel("快捷键 Ctrl+Alt+S · 不用打开本窗口 · Esc 取消")
-        hint.setObjectName("Hint")
-        btn_row.addWidget(hint, 1)
-        box_layout.addLayout(btn_row)
+        self.engine_hint = QFrame()
+        self.engine_hint.setStyleSheet(
+            f"background:{theme.OK_TINT}; border:none; border-radius:10px;"
+        )
+        引擎布局 = QHBoxLayout(self.engine_hint)
+        引擎布局.setContentsMargins(12, 9, 12, 9)
+        引擎布局.setSpacing(8)
+        self.engine_dot = label("●", size=10, color="OK")
+        self.engine_text = label("", size=12, color="OK", wrap=True)
+        引擎布局.addWidget(self.engine_dot, alignment=Qt.AlignTop)
+        引擎布局.addWidget(self.engine_text, 1)
+        操作布局.addWidget(self.engine_hint)
+        layout.addWidget(操作卡)
 
-        self.engine_hint = QLabel("")
-        self.engine_hint.setObjectName("Meta")
-        self.engine_hint.setWordWrap(True)
-        box_layout.addWidget(self.engine_hint)
-        layout.addWidget(box)
+        # ---- 识别原文卡：识别完才出现
+        识别卡, 识别布局 = card(margins=(20, 16, 20, 16), spacing=10)
+        识别头 = QHBoxLayout()
+        识别头.setSpacing(8)
+        识别头.addWidget(label("识别到的报错", size=12, color="TEXT_SOFT", bold=600))
+        self.ocr_chips = QHBoxLayout()
+        self.ocr_chips.setSpacing(6)
+        识别头.addLayout(self.ocr_chips)
+        识别头.addStretch(1)
+        识别头.addWidget(label("英文误认已自动纠正", size=11, color="TEXT_DIM"))
+        识别布局.addLayout(识别头)
 
-        # 识别原文：等宽小字，最多露三行，避免一坨乱码占满整页
-        self.ocr_label = QLabel("")
-        self.ocr_label.setObjectName("OcrBox")
-        self.ocr_label.setWordWrap(True)
-        self.ocr_label.setTextFormat(Qt.RichText)
-        self.ocr_label.hide()
-        layout.addWidget(self.ocr_label)
+        代码框 = QFrame()
+        代码框.setStyleSheet(
+            f"background:{theme.CODE_BG}; border:none; border-radius:12px;"
+        )
+        代码布局 = QVBoxLayout(代码框)
+        代码布局.setContentsMargins(14, 12, 14, 12)
+        self.ocr_text = QLabel("")
+        self.ocr_text.setWordWrap(True)
+        self.ocr_text.setTextFormat(Qt.RichText)
+        self.ocr_text.setStyleSheet(
+            f"{透明} color:{theme.TEXT_SOFT}; font-family:{theme.MONO_FONT}; "
+            f"font-size:13px; line-height:165%;"
+        )
+        代码布局.addWidget(self.ocr_text)
+        识别布局.addWidget(代码框)
+        self.ocr_card = 识别卡
+        self.ocr_card.hide()
+        layout.addWidget(self.ocr_card)
 
+        # ---- 结果区
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         host = QWidget()
         self.results = QVBoxLayout(host)
-        self.results.setContentsMargins(0, 4, 6, 4)
-        self.results.setSpacing(10)
+        self.results.setContentsMargins(0, 2, 6, 2)
+        self.results.setSpacing(12)
         self.results.addStretch(1)
         self.scroll.setWidget(host)
         layout.addWidget(self.scroll, 1)
@@ -483,35 +619,66 @@ class CapturePage(QWidget):
 
     def set_ocr_state(self, ok: bool, name: str) -> None:
         if ok:
-            self.engine_hint.setText("识别引擎：本机离线 · 图片不出这台电脑 · 英文误认可自动纠正")
+            self.engine_hint.setStyleSheet(
+                f"background:{theme.OK_TINT}; border:none; border-radius:10px;"
+            )
+            self.engine_dot.setStyleSheet(f"{透明} color:{theme.OK}; font-size:10px;")
+            self.engine_text.setStyleSheet(
+                f"{透明} color:{theme.OK}; font-size:12px;"
+            )
+            self.engine_text.setText(
+                "识别引擎：本机离线 · 图片不出这台电脑 · 英文误认可自动纠正"
+            )
             self.btn.setEnabled(True)
         else:
-            self.engine_hint.setText("这台电脑上没有可用的识别引擎，截图翻译暂时不可用。")
+            self.engine_hint.setStyleSheet(
+                f"background:{theme.WARN_TINT}; border:none; border-radius:10px;"
+            )
+            self.engine_dot.setStyleSheet(f"{透明} color:{theme.WARN}; font-size:10px;")
+            self.engine_text.setStyleSheet(
+                f"{透明} color:{theme.WARN}; font-size:12px;"
+            )
+            self.engine_text.setText(
+                "这台电脑上没有可用的识别引擎，截图翻译暂时不可用。"
+            )
             self.btn.setEnabled(False)
 
+    def _render_ocr(self) -> None:
+        if self.last_payload is None:
+            return
+        _, recognized, millis = self.last_payload
+        # 只露前三行：OCR 原文常常带着界面上的按钮字，全列出来反而看不清重点。
+        # 这里显示的是纠错后的文本 —— 也就是真正拿去匹配的那一份。
+        lines = [ln.strip() for ln in recognized.splitlines() if ln.strip()]
+        clear_layout(self.ocr_chips)
+        self.ocr_chips.addWidget(
+            chip(f"{len(lines)} 行", theme.ACCENT_TINT, theme.ACCENT, mono=False, upper=False)
+        )
+        self.ocr_chips.addWidget(
+            chip(f"{millis} ms", theme.ACCENT_TINT, theme.ACCENT, mono=False, upper=False)
+        )
+        预览 = "<br>".join(html_escape(ln) for ln in lines[:3])
+        if len(lines) > 3:
+            预览 += f'<br><span style="color:{theme.TEXT_DIM};">…… 其余 {len(lines) - 3} 行</span>'
+        self.ocr_text.setText(预览)
+        self.ocr_card.show()
+
     def show_captured(self, analysis: engine.Analysis, recognized: str, millis: int) -> None:
+        self.last_payload = (analysis, recognized, millis)
+        self._render_ocr()
+
         while self.results.count() > 1:
             item = self.results.takeAt(0)
             widget = item.widget()
             if widget is not None:
                 widget.deleteLater()
 
-        # 只露前三行：OCR 原文常常带着界面上的按钮字，全列出来反而看不清重点
-        # 这里显示的是纠错后的文本 —— 也就是真正拿去匹配的那一份，
-        # 否则用户会看到 Modu1e / 1ine 这种误认，以为程序没认对。
-        lines = [ln.strip() for ln in recognized.splitlines() if ln.strip()]
-        preview = "<br>".join(html_escape(ln) for ln in lines[:3])
-        if len(lines) > 3:
-            preview += f'<br><span style="color:{theme.TEXT_DIM};">…… 其余 {len(lines) - 3} 行</span>'
-        self.ocr_label.setText(
-            f'<span style="color:{theme.TEXT_DIM}; font-size:11px;">'
-            f"识别到的报错 · {len(lines)} 行 · {millis} ms · 英文误认已自动纠正</span><br>{preview}"
-        )
-        self.ocr_label.show()
-
         if not analysis.matches:
-            empty = QLabel("框里的文字没匹配到词条。试试只框住报错那一两行。")
-            empty.setObjectName("Empty")
+            empty = label(
+                "框里的文字没匹配到词条。试试只框住报错那一两行。",
+                size=13,
+                color="TEXT_DIM",
+            )
             empty.setAlignment(Qt.AlignCenter)
             self.results.insertWidget(0, empty)
             return
@@ -525,9 +692,20 @@ class HistoryPage(QWidget):
     def __init__(self) -> None:
         super().__init__()
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(28, 22, 28, 22)
-        layout.setSpacing(12)
-        layout.addWidget(SectionTitle("历史", "最近分析过的 30 条，点一条重新打开。"))
+        layout.setContentsMargins(28, 26, 28, 26)
+        layout.setSpacing(14)
+
+        页头行 = QHBoxLayout()
+        文字块 = QVBoxLayout()
+        文字块.setSpacing(4)
+        文字块.addWidget(label("历史", size=22, color="TEXT", bold=700))
+        文字块.addWidget(
+            label("最近分析过的 30 条，点一条重新打开。", size=13, color="TEXT_DIM")
+        )
+        页头行.addLayout(文字块, 1)
+        self.count_badge = status_badge("共 0 条 · 上限 30", "accent")
+        页头行.addWidget(self.count_badge, alignment=Qt.AlignTop)
+        layout.addLayout(页头行)
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -535,10 +713,46 @@ class HistoryPage(QWidget):
         self.host = QWidget()
         self.list_layout = QVBoxLayout(self.host)
         self.list_layout.setContentsMargins(0, 2, 6, 2)
-        self.list_layout.setSpacing(6)
+        self.list_layout.setSpacing(8)
         self.list_layout.addStretch(1)
         self.scroll.setWidget(self.host)
         layout.addWidget(self.scroll, 1)
+
+    # ------------------------------------------------------------------
+    def _row(self, item: dict, index: int) -> QWidget:
+        来源 = item.get("source", "") or "输入"
+        底色, 字色 = {
+            "划词": (theme.ACCENT_TINT, theme.ACCENT),
+            "截图": (theme.WARN_TINT, theme.WARN),
+            "输入": (theme.LINE, theme.TEXT_DIM),
+        }.get(来源, (theme.LINE, theme.TEXT_DIM))
+
+        行 = ClickableFrame()
+        行.setObjectName("HistoryRow")
+        行.setStyleSheet(
+            f"#HistoryRow {{ background:{theme.PANEL}; "
+            f"border:1px solid {theme.BORDER}; border-radius:12px; }}"
+            f"#HistoryRow:hover {{ background:{theme.PANEL_HOVER}; "
+            f"border:1px solid {theme.ACCENT_SOFT}; }}"
+        )
+        布局 = QHBoxLayout(行)
+        布局.setContentsMargins(14, 11, 14, 11)
+        布局.setSpacing(12)
+        布局.addWidget(chip(来源, 底色, 字色, mono=False, upper=False))
+
+        文字块 = QVBoxLayout()
+        文字块.setSpacing(3)
+        标题 = item.get("title") or item.get("query", "")[:60]
+        文字块.addWidget(label(标题, size=13, color="TEXT"))
+        片段 = " ".join(item.get("query", "").split())[:80]
+        if 片段:
+            文字块.addWidget(label(片段, size=11, color="TEXT_DIM", mono=True))
+        布局.addLayout(文字块, 1)
+
+        布局.addWidget(label(item.get("time", ""), size=12, color="TEXT_DIM", mono=True))
+        布局.addWidget(label("›", size=16, color="TEXT_FAINT"))
+        行.clicked.connect(lambda i=index: self.open_requested.emit(i))
+        return 行
 
     def set_items(self, items: list[dict]) -> None:
         while self.list_layout.count() > 1:
@@ -548,111 +762,174 @@ class HistoryPage(QWidget):
                 widget.setParent(None)
                 widget.deleteLater()
 
+        self.count_badge.setText(f"共 {len(items)} 条 · 上限 30")
+
         if not items:
-            empty = QLabel("还没有记录。")
-            empty.setObjectName("Empty")
+            empty = label("还没有记录。", size=13, color="TEXT_DIM")
             empty.setAlignment(Qt.AlignCenter)
             self.list_layout.insertWidget(0, empty)
             return
 
+        # 按天分组：今天 / 昨天 / 更早。旧记录没有日期字段，统一归到「更早」。
+        今天 = datetime.now().strftime("%Y-%m-%d")
+        昨天 = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+        分组: dict[str, list[tuple[int, dict]]] = {}
         for index, item in enumerate(items):
-            row = ClickableFrame()
-            row.setObjectName("HistoryRow")
-            inner = QHBoxLayout(row)
-            inner.setContentsMargins(14, 10, 14, 10)
-            inner.setSpacing(10)
+            日期 = str(item.get("date", ""))
+            组名 = "今天" if 日期 == 今天 else "昨天" if 日期 == 昨天 else "更早"
+            分组.setdefault(组名, []).append((index, item))
 
-            title = QLabel(item.get("title") or item.get("query", "")[:60])
-            title.setStyleSheet(f"color:{theme.TEXT}; font-size:13px;")
-            title.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-            inner.addWidget(title, 1)
-
-            meta = QLabel(f"{item.get('source', '')} · {item.get('time', '')}")
-            meta.setObjectName("Meta")
-            inner.addWidget(meta)
-
-            row.clicked.connect(lambda i=index: self.open_requested.emit(i))
-            self.list_layout.insertWidget(index, row)
+        位置 = 0
+        for 组名 in ("今天", "昨天", "更早"):
+            条目 = 分组.get(组名)
+            if not 条目:
+                continue
+            self.list_layout.insertWidget(
+                位置, label(f"{组名} · {len(条目)} 条", size=11, color="TEXT_DIM", bold=600)
+            )
+            位置 += 1
+            for index, item in 条目:
+                self.list_layout.insertWidget(位置, self._row(item, index))
+                位置 += 1
 
 
 class SettingsPage(QWidget):
+    theme_requested = Signal(str)
+
     def __init__(self, hotkey_ok: bool, hotkey_msg: str) -> None:
         super().__init__()
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(28, 22, 28, 22)
-        layout.setSpacing(12)
-        layout.addWidget(SectionTitle("设置", "这个程序没有云服务，所有判断都在这台电脑上完成。"))
+        layout.setContentsMargins(28, 26, 28, 26)
+        layout.setSpacing(14)
 
-        count, cats = engine.stats()
-        rows = [
-            ("词库", f"{count} 条词条 · {cats} 个分类"),
-            ("识别引擎", f"本机离线 · {self._ocr_name()}"),
-            ("划词热键", "Ctrl + Alt + E　（选中一段文字后按下）"),
-            ("截图热键", "Ctrl + Alt + S　（框选画面上的报错）"),
-            ("热键状态", "已注册" if hotkey_ok else f"不可用：{hotkey_msg or '未知原因'}"),
-            ("版本", f"{APP_VERSION}　与命令行版共用同一套词库"),
-        ]
-        card = QFrame()
-        card.setObjectName("Card")
-        inner = QVBoxLayout(card)
-        inner.setContentsMargins(18, 16, 18, 16)
-        inner.setSpacing(11)
-        self._hotkey_label: QLabel | None = None
-        self._hotkey_dot: QLabel | None = None
-        for name, value in rows:
-            line = QHBoxLayout()
-            label = QLabel(name)
-            label.setObjectName("SectionLabel")
-            label.setFixedWidth(72)
-            line.addWidget(label)
-            if name == "热键状态":
-                dot = QLabel("●")
-                dot.setStyleSheet(
-                    f"font-size:10px; color:{theme.OK if hotkey_ok else theme.DANGER};"
-                )
-                line.addWidget(dot)
-                self._hotkey_dot = dot
-            val = QLabel(value)
-            val.setStyleSheet(f"color:{theme.TEXT_SOFT}; font-size:13px;")
-            val.setWordWrap(True)
-            line.addWidget(val, 1)
-            inner.addLayout(line)
-            if name == "热键状态":
-                self._hotkey_label = val
-        layout.addWidget(card)
-
-        tip = QLabel(
-            "想加自己的词条：编辑 ~/.errsplain/entries.json，重启本程序即可生效。"
+        page_header(
+            layout,
+            "设置",
+            "这个程序没有云服务，所有判断都在这台电脑上完成。",
+            status_badge("● 全部离线", "ok"),
         )
-        tip.setObjectName("Hint")
-        tip.setWordWrap(True)
-        layout.addWidget(tip)
+
+        self._hotkey_dot: QLabel | None = None
+        self._hotkey_badge: QLabel | None = None
+
+        def 小节(名称: str) -> None:
+            layout.addWidget(label(名称, size=11, color="TEXT_DIM", bold=600))
+
+        def 行(名称: str, *, 值: str | None = None, 键帽组=None, 状态: str | None = None):
+            行布局 = QHBoxLayout()
+            行布局.setSpacing(12)
+            名 = label(名称, size=12, color="TEXT_DIM")
+            名.setFixedWidth(72)
+            行布局.addWidget(名)
+            if 键帽组 is not None:
+                for 序, 键 in enumerate(键帽组):
+                    if 序:
+                        行布局.addWidget(label("+", size=12, color="TEXT_DIM"))
+                    行布局.addWidget(keycap(键))
+                行布局.addSpacing(4)
+            if 值 is not None:
+                值标签 = QLabel(值)
+                值标签.setTextFormat(Qt.RichText)
+                值标签.setWordWrap(True)
+                值标签.setStyleSheet(f"{透明} color:{theme.TEXT_SOFT}; font-size:13px;")
+                行布局.addWidget(值标签, 1)
+            if 状态 is not None:
+                self._hotkey_dot = label("●", size=10, color="OK")
+                self._hotkey_badge = status_badge(状态, "ok")
+                行布局.addWidget(self._hotkey_dot)
+                行布局.addWidget(self._hotkey_badge)
+                行布局.addStretch(1)
+            return 行布局
+
+        # ---- 外观
+        小节("外观")
+        外观卡, 外观布局 = card(margins=(20, 16, 20, 16), spacing=12)
+        外观行 = QHBoxLayout()
+        外观行.setSpacing(12)
+        外观名 = label("外观", size=12, color="TEXT_DIM")
+        外观名.setFixedWidth(72)
+        外观行.addWidget(外观名)
+
+        分段 = QFrame()
+        分段.setStyleSheet(
+            f"background:{theme.BTN_BG}; border:1px solid {theme.BTN_BORDER}; "
+            f"border-radius:9px;"
+        )
+        分段布局 = QHBoxLayout(分段)
+        分段布局.setContentsMargins(3, 3, 3, 3)
+        分段布局.setSpacing(3)
+        for 文本, 模式 in (("深色", "dark"), ("浅色", "light")):
+            按钮 = QPushButton(文本)
+            按钮.setCheckable(True)
+            按钮.setAutoExclusive(True)  # 点已选中的那个不会把它取消
+            按钮.setChecked(theme.mode() == 模式)
+            按钮.setFixedHeight(28)
+            按钮.setCursor(Qt.PointingHandCursor)
+            按钮.setStyleSheet(
+                f"QPushButton {{ background:transparent; color:{theme.TEXT_SOFT}; "
+                f"border:none; border-radius:7px; padding:0 16px; font-size:12px; }}"
+                f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
+                f"QPushButton:checked {{ background:{theme.ACCENT_TINT}; "
+                f"color:{theme.ACCENT}; font-weight:600; }}"
+            )
+            按钮.clicked.connect(lambda _=False, m=模式: self.theme_requested.emit(m))
+            分段布局.addWidget(按钮)
+        外观行.addWidget(分段)
+        外观行.addSpacing(4)
+        外观行.addWidget(
+            label("默认深色；浅色已压暗，长时间看不晃眼", size=12, color="TEXT_DIM"), 1
+        )
+        外观布局.addLayout(外观行)
+        layout.addWidget(外观卡)
+
+        # ---- 词库与引擎
+        小节("词库与引擎")
+        count, cats = engine.stats()
+        卡一, 布局一 = card(margins=(20, 16, 20, 16), spacing=12)
+        布局一.addLayout(行("词库", 值=f"{count} 条词条 · {cats} 个分类"))
+        布局一.addWidget(divider())
+        布局一.addLayout(行("识别引擎", 值=f"本机离线 · {self._ocr_name()}"))
+        布局一.addWidget(divider())
+        布局一.addLayout(行("版本", 值=f"{APP_VERSION} · 与命令行版共用同一套词库"))
+        layout.addWidget(卡一)
+
+        # ---- 全局热键
+        小节("全局热键")
+        卡二, 布局二 = card(margins=(20, 16, 20, 16), spacing=12)
+        布局二.addLayout(
+            行("划词热键", 键帽组=["Ctrl", "Alt", "E"], 值="选中一段文字后按下")
+        )
+        布局二.addWidget(divider())
+        布局二.addLayout(
+            行("截图热键", 键帽组=["Ctrl", "Alt", "S"], 值="框选画面上的报错")
+        )
+        布局二.addWidget(divider())
+        布局二.addLayout(行("热键状态", 状态="已注册" if hotkey_ok else "不可用"))
+        layout.addWidget(卡二)
+
+        # ---- 提示条
+        提示 = QFrame()
+        提示.setStyleSheet(
+            f"background:{theme.ACCENT_TINT}; border:none; border-radius:10px;"
+        )
+        提示布局 = QHBoxLayout(提示)
+        提示布局.setContentsMargins(14, 11, 14, 11)
+        提示文本 = QLabel(
+            f'<span style="color:{theme.ACCENT};">想加自己的词条：</span>'
+            f'<span style="color:{theme.TEXT_SOFT};">编辑 </span>'
+            f"{inline_html('`~/.errsplain/entries.json`', 底色=theme.PANEL)}"
+            f'<span style="color:{theme.TEXT_SOFT};">，重启本程序即可生效。</span>'
+        )
+        提示文本.setTextFormat(Qt.RichText)
+        提示文本.setWordWrap(True)
+        提示文本.setStyleSheet(f"{透明} font-size:13px;")
+        提示布局.addWidget(提示文本)
+        layout.addWidget(提示)
+
         layout.addStretch(1)
 
-    def mark_preview(self) -> None:
-        """出图/自检模式：本进程没去注册全局热键，界面仍按正常状态显示。"""
-        self._render_hotkey(True, "已注册", theme.OK, theme.TEXT_SOFT)
-
-    def update_hotkey(self, ok: bool, message: str = "") -> None:
-        if ok:
-            self._render_hotkey(True, "已注册", theme.OK, theme.TEXT_SOFT)
-        else:
-            self._render_hotkey(
-                False, f"不可用：{message or '未知原因'}", theme.DANGER, theme.WARN
-            )
-
-    def _render_hotkey(
-        self, ok: bool, text: str, dot_color: str, text_color: str
-    ) -> None:
-        if self._hotkey_label is not None:
-            self._hotkey_label.setText(text)
-            self._hotkey_label.setStyleSheet(
-                f"color:{text_color}; font-size:13px;"
-            )
-        if self._hotkey_dot is not None:
-            self._hotkey_dot.setStyleSheet(
-                f"font-size:10px; color:{dot_color};"
-            )
+        if not hotkey_ok:
+            self.update_hotkey(False, hotkey_msg)
 
     def _ocr_name(self) -> str:
         try:
@@ -661,6 +938,26 @@ class SettingsPage(QWidget):
             return "、".join(l.language_tag for l in OcrEngine.available_recognizer_languages) or "无"
         except Exception:
             return "不可用"
+
+    def mark_preview(self) -> None:
+        """出图/自检模式：本进程没去注册全局热键，界面仍按正常状态显示。"""
+        self.update_hotkey(True)
+
+    def update_hotkey(self, ok: bool, message: str = "") -> None:
+        if self._hotkey_dot is not None:
+            self._hotkey_dot.setStyleSheet(
+                f"{透明} color:{theme.OK if ok else theme.DANGER}; font-size:10px;"
+            )
+        if self._hotkey_badge is not None:
+            文字 = "已注册" if ok else f"不可用：{message or '未知原因'}"
+            前景, 底色 = (
+                (theme.OK, theme.OK_TINT) if ok else (theme.DANGER, theme.DANGER_TINT)
+            )
+            self._hotkey_badge.setText(文字)
+            self._hotkey_badge.setStyleSheet(
+                f"background:{底色}; color:{前景}; border-radius:8px; "
+                f"padding:5px 12px; font-size:12px;"
+            )
 
 
 # ---------------------------------------------------------------------- 主窗口
@@ -678,13 +975,29 @@ class MainWindow(QWidget):
         self._hotkey_ok = False
         self._hotkey_msg = ""
         self._floating: FloatingCard | None = None
+        self._page_index = 0
 
-        outer = QHBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(0)
+        self._outer = QHBoxLayout(self)
+        self._outer.setContentsMargins(0, 0, 0, 0)
+        self._outer.setSpacing(0)
 
-        outer.addWidget(self._build_sidebar())
+        self._build_ui()
+        self._load_history()
 
+        headless = os.environ.get("ESD_HEADLESS") == "1"
+        if not headless:
+            self._start_hotkeys()
+            self._build_tray()
+        else:
+            # 出图 / 测试模式：不抢全局热键，也不建托盘
+            self.tray = None
+            self._hotkeys = None
+
+        apply_title_bar(self, theme.is_dark())
+
+    # ------------------------------------------------------------------ 界面装配
+    def _build_ui(self) -> None:
+        self.sidebar = self._build_sidebar()
         self.stack = QStackedWidget()
         self.translate_page = TranslatePage()
         self.capture_page = CapturePage()
@@ -697,67 +1010,148 @@ class MainWindow(QWidget):
             self.settings_page,
         ):
             self.stack.addWidget(page)
-        outer.addWidget(self.stack, 1)
+        self._outer.addWidget(self.sidebar)
+        self._outer.addWidget(self.stack, 1)
 
         # 连线
         self.translate_page.analyze_requested.connect(self.run_analysis)
         self.capture_page.capture_requested.connect(lambda: self.start_capture(False))
         self.history_page.open_requested.connect(self.open_history)
+        self.settings_page.theme_requested.connect(self.set_theme)
 
-        self._load_history()
-        headless = os.environ.get("ESD_HEADLESS") == "1"
-        if not headless:
-            self._start_hotkeys()
-            self._build_tray()
-        else:
-            # 出图 / 测试模式：不抢全局热键，也不建托盘
-            self.tray = None
-            self._hotkeys = None
+        if os.environ.get("ESD_HEADLESS") == "1":
             self.settings_page.mark_preview()
+        elif self._hotkey_ok or self._hotkey_msg:
+            self.settings_page.update_hotkey(self._hotkey_ok, self._hotkey_msg)
 
-        apply_dark_title_bar(self)
+        self.switch_page(self._page_index)
+
+    def _teardown_ui(self) -> None:
+        for widget in (self.sidebar, self.stack):
+            self._outer.removeWidget(widget)
+            widget.setParent(None)
+            widget.deleteLater()
+
+    def set_theme(self, mode: str, *, persist: bool = True) -> None:
+        """切深浅模式：换调色板 → 记下当前状态 → 重建界面 → 恢复状态。"""
+        if mode not in ("dark", "light") or mode == theme.mode():
+            return
+        theme.apply(mode)
+        if persist:
+            theme.save_mode(mode)
+        应用 = QApplication.instance()
+        if 应用 is not None:
+            应用.setStyleSheet(theme.STYLESHEET)
+        self.setStyleSheet(theme.STYLESHEET)
+
+        状态 = {
+            "page": self.stack.currentIndex(),
+            "input": self.translate_page.input.toPlainText(),
+            "translate": self.translate_page.last_analysis,
+            "capture": self.capture_page.last_payload,
+        }
+        self._teardown_ui()
+        self._build_ui()
+        if 状态["input"]:
+            self.translate_page.input.setPlainText(状态["input"])
+        if 状态["translate"] is not None:
+            self.translate_page.show_analysis(状态["translate"])
+        if 状态["capture"] is not None:
+            analysis, recognized, millis = 状态["capture"]
+            self.capture_page.show_captured(analysis, recognized, millis)
+        self.switch_page(状态["page"])
+        apply_title_bar(self, theme.is_dark())
 
     # ------------------------------------------------------------------ 侧栏
     def _build_sidebar(self) -> QWidget:
-        bar = QFrame()
-        bar.setObjectName("Sidebar")
-        bar.setFixedWidth(196)
-        layout = QVBoxLayout(bar)
-        layout.setContentsMargins(14, 18, 14, 14)
-        layout.setSpacing(4)
+        栏 = QFrame()
+        栏.setFixedWidth(224)
+        栏.setStyleSheet(
+            f"background:{theme.SIDEBAR}; border-right:1px solid {theme.BORDER};"
+        )
+        layout = QVBoxLayout(栏)
+        layout.setContentsMargins(18, 26, 18, 20)
+        layout.setSpacing(6)
 
-        brand = QLabel("ERRSPLAIN")
-        brand.setObjectName("Brand")
-        layout.addWidget(brand)
-        sub = QLabel(f"{APP_NAME} · 桌面版")
-        sub.setObjectName("BrandSub")
-        layout.addWidget(sub)
-        layout.addSpacing(16)
+        品牌行 = QHBoxLayout()
+        品牌行.setSpacing(10)
+        标志 = QLabel("E")
+        标志.setFixedSize(30, 30)
+        标志.setAlignment(Qt.AlignCenter)
+        标志.setStyleSheet(
+            f"background:{theme.ACCENT}; color:#FFFFFF; border-radius:9px; "
+            f"font-size:15px; font-weight:700;"
+        )
+        品牌文字 = QVBoxLayout()
+        品牌文字.setSpacing(2)
+        品牌名 = label("ERRSPLAIN", size=14, color="TEXT", bold=700)
+        品牌名.setStyleSheet(
+            f"{透明} color:{theme.TEXT}; font-size:14px; font-weight:700; "
+            f"letter-spacing:1.2px;"
+        )
+        品牌文字.addWidget(品牌名)
+        品牌文字.addWidget(label(f"{APP_NAME} · 桌面版", size=11, color="TEXT_DIM"))
+        品牌行.addWidget(标志)
+        品牌行.addLayout(品牌文字)
+        layout.addLayout(品牌行)
+        layout.addSpacing(22)
 
         self._nav_buttons: list[QPushButton] = []
-        for index, (label, mark) in enumerate(
-            [("报错翻译", "◆"), ("截图翻译", "▢"), ("历史", "◷"), ("设置", "⚙")]
-        ):
-            btn = QPushButton(f"  {mark}   {label}")
-            btn.setObjectName("Nav")
+        导航 = [
+            ("translate", "报错翻译"),
+            ("capture", "截图翻译"),
+            ("history", "历史"),
+            ("settings", "设置"),
+        ]
+        for index, (种类, 文本) in enumerate(导航):
+            btn = QPushButton(f" {文本}")
             btn.setCheckable(True)
+            btn.setAutoExclusive(True)
             btn.setCursor(Qt.PointingHandCursor)
-            btn.setChecked(index == 0)
+            btn.setFixedHeight(40)
+            btn.setIcon(make_icon(种类, theme.ACCENT if index == self._page_index else theme.TEXT_DIM))
+            btn.setIconSize(QSize(18, 18))
+            btn.setStyleSheet(
+                f"QPushButton {{ background:transparent; color:{theme.TEXT_SOFT}; "
+                f"border:none; border-radius:10px; text-align:left; font-size:14px; "
+                f"padding-left:14px; }}"
+                f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
+                f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
+                f"QPushButton:checked {{ background:{theme.ACCENT_TINT}; "
+                f"color:{theme.ACCENT}; font-weight:600; }}"
+            )
+            btn.setChecked(index == self._page_index)
             btn.clicked.connect(lambda _=False, i=index: self.switch_page(i))
             layout.addWidget(btn)
             self._nav_buttons.append(btn)
 
         layout.addStretch(1)
+        layout.addWidget(divider())
+        layout.addSpacing(12)
+        脚注 = QLabel("Ctrl+Alt+E  划词取词\nCtrl+Alt+S  框选截图")
+        脚注.setStyleSheet(
+            f"{透明} color:{theme.TEXT_DIM}; font-size:11px; line-height:160%;"
+        )
+        layout.addWidget(脚注)
+        return 栏
 
-        foot = QLabel("Ctrl+Alt+E 划词\nCtrl+Alt+S 截图")
-        foot.setObjectName("SideFoot")
-        layout.addWidget(foot)
-        return bar
+    @staticmethod
+    def _icon_size():
+        from PySide6.QtCore import QSize
+
+        return QSize(18, 18)
 
     def switch_page(self, index: int) -> None:
+        self._page_index = index
         self.stack.setCurrentIndex(index)
         for i, btn in enumerate(self._nav_buttons):
             btn.setChecked(i == index)
+            btn.setIcon(
+                make_icon(
+                    ("translate", "capture", "history", "settings")[i],
+                    theme.ACCENT if i == index else theme.TEXT_DIM,
+                )
+            )
         if index == 2:
             self.history_page.set_items(self.history)
 
@@ -781,6 +1175,7 @@ class MainWindow(QWidget):
         self.history.insert(
             0,
             {
+                "date": datetime.now().strftime("%Y-%m-%d"),
                 "time": datetime.now().strftime("%H:%M"),
                 "source": analysis.source,
                 "query": analysis.query,
@@ -864,7 +1259,11 @@ class MainWindow(QWidget):
     def _on_ocr_failed(self, message: str) -> None:
         self.capture_page.btn.setEnabled(True)
         self.capture_page.btn.setText("框选屏幕区域")
-        self.capture_page.ocr_label.setText(f'识别失败：{inline_html(message)}')
+        self.capture_page.last_payload = None
+        self.capture_page.ocr_text.setText(
+            f'<span style="color:{theme.DANGER};">识别失败：{inline_html(message)}</span>'
+        )
+        self.capture_page.ocr_card.show()
 
     # ------------------------------------------------------------------ 热键
     def _start_hotkeys(self) -> None:
@@ -969,9 +1368,13 @@ def main() -> int:
     app = QApplication([])
     app.setApplicationName(APP_NAME)
     app.setQuitOnLastWindowClosed(False)
+    # 默认字号交给 QFont，不写进样式表：全局字号和控件字号叠加会让汉字重影
+    默认字体 = QFont(theme.UI_FONT)
+    默认字体.setPixelSize(13)
+    app.setFont(默认字体)
+    theme.apply(theme.load_mode())
     app.setStyleSheet(theme.STYLESHEET)
 
     window = MainWindow()
     window.show()
     return app.exec()
-

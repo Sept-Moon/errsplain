@@ -16,11 +16,11 @@ SHOTS = ROOT / ".preview"
 OUT = SHOTS / "errsplain-桌面版.png"
 OUT_CARD = SHOTS / "errsplain-划词悬浮卡.png"
 
-BG = (18, 18, 21)
-CARD_BG = (28, 28, 32)
-TEXT = (232, 232, 234)
-DIM = (138, 138, 148)
-ACCENT = (217, 138, 91)
+BG = (14, 18, 27)
+CARD_BG = (24, 29, 42)
+TEXT = (233, 238, 248)
+DIM = (125, 135, 155)
+ACCENT = (91, 140, 255)
 
 FONT_CN = r"C:\Windows\Fonts\msyh.ttc"
 FONT_MONO = r"C:\Windows\Fonts\consola.ttf"
@@ -59,7 +59,7 @@ def main() -> None:
     draw.text((150, 30), "报错翻译 · 桌面版", font=font(19), fill=TEXT)
     draw.text(
         (30, 62),
-        "纯离线 · 283 条词条 · 四页：报错翻译 / 截图翻译 / 历史 / 设置",
+        "纯离线 · 498 条词条 · 四页：报错翻译 / 截图翻译 / 历史 / 设置",
         font=font(13),
         fill=DIM,
     )
@@ -68,7 +68,7 @@ def main() -> None:
     print("saved", OUT, canvas.size)
 
     # 悬浮卡本身就是小图，原尺寸给出，1:1 看细节
-    card = Image.open(SHOTS / "04_floating.png")
+    card = Image.open(SHOTS / "05_floating.png")
     lead = 16
     pad = 18
     out = Image.new(

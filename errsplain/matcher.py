@@ -68,6 +68,10 @@ class Match:
     # 中文双字组里，命中的那几个有多少落在 tags 上（而不是标题上）。
     # 同分时用它排序：tags 是人工维护的关键词，标题是会偶然撞词的叙述句。
     tag_hits: int = 0
+    # 命中得最狠的那条 pattern 有多少字符。同分时用它排序：
+    # `undefined reference to` 与 `undefined reference to `_sbrk'` 都会被判成
+    # 完整命中而拿到同一个原文分，但后者把整行都解释干净了，更该排在前面。
+    pattern_len: int = 0
 
     @property
     def confidence(self) -> str:
@@ -179,18 +183,25 @@ def _score_entry(
     patterns = _norm_patterns(entry)
 
     # 1) 原文片段精确命中 —— 最强的信号
+    #    这里不 break，要把命中的最长 pattern 长度一并记下来给同分排序用：
+    #    一行 `undefined reference to `_sbrk'` 同时命中通用词条的前缀 pattern
+    #    和专用词条的整行 pattern，两者原文分相同，但后者才解释得干净。
     best_pattern = 0.0
+    best_len = 0
     for pn in patterns:
         if pn in query_norm:
             best_pattern = 1.0
-            break
+            best_len = max(best_len, len(pn))
+            continue
         if pn.replace(" ", "") in query_compact:
             best_pattern = max(best_pattern, 0.92)
+            best_len = max(best_len, len(pn))
             continue
         # 带 .* 通配的 pattern（如 "Swap file .* already exists"）
         rx = _pattern_regex(pn)
         if rx is not None and rx.search(query_norm):
             best_pattern = max(best_pattern, 0.95)
+            best_len = max(best_len, len(pn))
     if best_pattern:
         score += 0.62 * best_pattern
         reasons.append("报错原文命中")
@@ -260,6 +271,7 @@ def _score_entry(
         reasons=tuple(reasons),
         exact=best_pattern >= 0.95,
         tag_hits=tag_hits,
+        pattern_len=best_len,
     )
 
 
@@ -305,9 +317,13 @@ def match(
         if m.exact or m.score >= threshold:
             matches.append(m)
 
-    # 同分时的次序：先看有多少个中文词命中的是 tags（人工维护）而不是标题
-    # （叙述句，容易偶然撞词），再按 id 兜底，保证结果稳定可复现。
-    matches.sort(key=lambda m: (-m.score, -m.tag_hits, m.entry.id))
+    # 同分时的次序：先把得分按 0.01 分桶，桶内先看命中的 pattern 有多长
+    # （更长的 pattern 意味着它把这行解释得更具体），再看有多少个中文词命中的
+    # 是 tags（人工维护）而不是标题（叙述句，容易偶然撞词），最后按 id 兜底，
+    # 保证结果稳定可复现。
+    matches.sort(
+        key=lambda m: (-round(m.score, 2), -m.pattern_len, -m.tag_hits, m.entry.id)
+    )
     return matches[:top_k]
 
 

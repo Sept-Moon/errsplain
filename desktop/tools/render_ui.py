@@ -1,7 +1,10 @@
 """把界面渲染成 PNG，用来自检和交付预览图。
 
-不是截屏——直接让 Qt 把自己画出来（widget.grab()），所以不需要占用鼠标键盘，
+不是截屏——直接让 Qt 把自己画出来（widget.render()），所以不需要占用鼠标键盘，
 也不受屏幕分辨率影响。
+
+一次出两套：深色（默认）和浅色。浅色通过 window.set_theme("light", persist=False)
+切换，不写用户设置文件。
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"
 os.environ["ESD_HEADLESS"] = "1"
 
 from PIL import Image
-from PySide6.QtGui import QColor, QPixmap
+from PySide6.QtGui import QColor, QFont, QPixmap
 from PySide6.QtWidgets import QApplication
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,24 +74,18 @@ def shot(widget) -> QPixmap:
     return pixmap
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    app = QApplication(sys.argv)
-    window = MainWindow()
-    window.resize(1120, 720)
-    window.show()
-    settle(app, 12)
-
-    # ① 报错翻译页（有结果）
+def render_set(app: QApplication, window: MainWindow, suffix: str) -> None:
+    """出一套五张图：报错翻译 / 截图翻译 / 历史 / 设置 + 悬浮卡。"""
+    window.switch_page(0)
     window.translate_page.input.setPlainText(SAMPLE_TEXT)
     analysis = engine.analyze(SAMPLE_TEXT, source="输入")
     window.translate_page.show_analysis(analysis)
     settle(app, 10)
-    path1 = OUT / "01_translate.png"
+    path1 = OUT / f"01_translate{suffix}.png"
     shot(window).save(str(path1))
     print("saved", path1, path1.stat().st_size)
 
-    # ② 截图翻译页（真的跑一遍 OCR，验证整条链路）
+    # 截图翻译页：真的跑一遍 OCR，验证整条链路
     import io
 
     sample = Image.open(io.BytesIO(sample_png()))
@@ -97,25 +94,87 @@ def main() -> None:
     window.switch_page(1)
     window.capture_page.show_captured(shot_analysis, result.text, result.millis)
     settle(app, 10)
-    path2 = OUT / "02_capture.png"
+    path2 = OUT / f"02_capture{suffix}.png"
     shot(window).save(str(path2))
     print("saved", path2, path2.stat().st_size)
 
-    # ③ 设置页
-    window.switch_page(3)
+    # 历史页：出图用示例记录，不读也不写用户自己的历史文件
+    from datetime import datetime, timedelta
+
+    今天 = datetime.now().strftime("%Y-%m-%d")
+    昨天 = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+    window.history = [
+        {
+            "date": 今天, "time": "14:32", "source": "划词",
+            "query": "ModuleNotFoundError: No module named 'requests'",
+            "title": "Python 找不到模块 (ModuleNotFoundError / ImportError)",
+        },
+        {
+            "date": 今天, "time": "13:05", "source": "截图",
+            "query": "IndexError: list index out of range",
+            "title": "列表下标越界 (IndexError)",
+        },
+        {
+            "date": 今天, "time": "11:48", "source": "输入",
+            "query": "KeyError: 'user_id'",
+            "title": "字典里没有这个键 (KeyError)",
+        },
+        {
+            "date": 昨天, "time": "21:14", "source": "截图",
+            "query": "IndentationError: unexpected indent",
+            "title": "缩进错误 (IndentationError)",
+        },
+        {
+            "date": 昨天, "time": "16:02", "source": "输入",
+            "query": "TypeError: unsupported operand type(s) for +: 'int' and 'str'",
+            "title": "类型不匹配 (TypeError)",
+        },
+    ]
+    window.switch_page(2)
     settle(app, 8)
-    path3 = OUT / "03_settings.png"
+    path3 = OUT / f"03_history{suffix}.png"
     shot(window).save(str(path3))
     print("saved", path3, path3.stat().st_size)
 
-    # ④ 悬浮卡
+    # 设置页
+    window.switch_page(3)
+    settle(app, 8)
+    path4 = OUT / f"04_settings{suffix}.png"
+    shot(window).save(str(path4))
+    print("saved", path4, path4.stat().st_size)
+
+    # 悬浮卡
     card = FloatingCard(analysis)
     card.show()
     settle(app, 8)
-    path4 = OUT / "04_floating.png"
-    shot(card).save(str(path4))
-    print("saved", path4, path4.stat().st_size)
+    path5 = OUT / f"05_floating{suffix}.png"
+    shot(card).save(str(path5))
+    print("saved", path5, path5.stat().st_size)
     card.close()
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    app = QApplication(sys.argv)
+    默认字体 = QFont(theme.UI_FONT)
+    默认字体.setPixelSize(13)
+    app.setFont(默认字体)
+
+    # 出图固定从深色开始，不受用户设置文件影响
+    theme.apply("dark")
+    app.setStyleSheet(theme.STYLESHEET)
+
+    window = MainWindow()
+    window.resize(1120, 720)
+    window.show()
+    settle(app, 12)
+
+    render_set(app, window, "")
+
+    # 浅色（压暗版）：整块界面重建，状态自动保留
+    window.set_theme("light", persist=False)
+    settle(app, 12)
+    render_set(app, window, "-light")
 
     window.close()
 

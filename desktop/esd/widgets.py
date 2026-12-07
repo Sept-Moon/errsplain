@@ -1,23 +1,23 @@
-"""结果卡片等界面部件。
+"""界面部件：卡片、胶囊、键帽、线性图标、指标卡、结果卡。
 
-卡片的排版语言沿用命令行版（编辑器风）：左栏标签「含义 / 原因 / 修复 / 注意」，
-右栏内容，步骤带 01/02/03 编号。这样两边看起来是同一个产品。
+排版语言沿用命令行版（编辑器风）：「含义 / 原因 / 修复 / 注意」分段，
+修复步骤带 01/02/03 编号。视觉上换成白卡 + 细描边 + 胶囊徽章，
+颜色一律「用到时再读 theme.X」，这样切换深浅模式时不用重建部件。
 """
 
 from __future__ import annotations
 
 import html
+import math
 import re
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtCore import QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
-    QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
-    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -26,46 +26,192 @@ from . import theme
 
 _CODE_RE = re.compile(r"`([^`]+)`")
 
-_CONFIDENCE_COLOR = {"高": theme.OK, "中": theme.WARN, "低": theme.TEXT_DIM}
+# 结果卡默认只列这么多条原因 / 修复，其余折叠。词库里中位各 4 条，
+# 一次全铺出来就是一大段字；想看全的按「展开全部」。
+精简条数 = 2
+
+透明 = "background:transparent; border:none;"
 
 
-def inline_html(text: str) -> str:
+# ------------------------------------------------------------------ 小部件
+
+
+def inline_html(text: str, 底色: str | None = None) -> str:
     """把 `命令` 渲染成行内代码块，其余文本转义。"""
     parts: list[str] = []
     last = 0
+    bg = 底色 or theme.CODE_BG
     for m in _CODE_RE.finditer(text):
         parts.append(html.escape(text[last : m.start()]).replace("\n", "<br>"))
         code = html.escape(m.group(1))
         parts.append(
-            f'<span style="background:{theme.CODE_BG}; color:{theme.CODE_FG};'
-            f'font-family:{theme.MONO_FONT};">&nbsp;{code}&nbsp;</span>'
+            f'<span style="background:{bg}; color:{theme.CODE_FG};'
+            f'font-family:{theme.MONO_FONT}; padding:1px 5px; border-radius:5px;">'
+            f"{code}</span>"
         )
         last = m.end()
     parts.append(html.escape(text[last:]).replace("\n", "<br>"))
     return "".join(parts)
 
 
-def _label(text: str, name: str, *, size: int | None = None) -> QLabel:
+def label(
+    text: str,
+    *,
+    size: int = 13,
+    color: str = "TEXT_SOFT",
+    bold: int = 400,
+    wrap: bool = False,
+    mono: bool = False,
+    rich: bool = False,
+) -> QLabel:
+    """一个纯文字标签。字号必须显式给：全局样式表不写字号，控件自己说了算。"""
     lab = QLabel(text)
-    lab.setObjectName(name)
-    lab.setWordWrap(True)
-    lab.setTextFormat(Qt.RichText)
-    lab.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
-    if size:
-        lab.setStyleSheet(f"font-size:{size}px;")
+    if wrap:
+        lab.setWordWrap(True)
+    if rich:
+        lab.setTextFormat(Qt.RichText)
+    字体 = f"font-family:{theme.MONO_FONT}; " if mono else ""
+    lab.setStyleSheet(
+        f"{透明} color:{getattr(theme, color)}; font-size:{size}px; "
+        f"font-weight:{bold}; {字体}"
+    )
     return lab
 
 
-class Badge(QLabel):
-    """分类徽章：深底彩字，跟命令行版一致。"""
+def chip(
+    text: str, bg: str, fg: str, *, mono: bool = True, upper: bool = True
+) -> QLabel:
+    """胶囊徽章：分类、来源、耗时这类小标签。"""
+    lab = QLabel(text.upper() if upper else text)
+    字体 = f"font-family:{theme.MONO_FONT}; " if mono else ""
+    lab.setStyleSheet(
+        f"background:{bg}; color:{fg}; border-radius:7px; padding:3px 9px; "
+        f"font-size:10px; letter-spacing:0.6px; {字体}"
+    )
+    return lab
 
-    def __init__(self, text: str, color: str) -> None:
-        super().__init__(text.upper())
-        self.setStyleSheet(
-            f"background:{color}22; color:{color}; border:1px solid {color}44;"
-            f'border-radius:4px; padding:2px 7px; font-size:10px;'
-            f'letter-spacing:0.8px; font-family:"{theme.MONO_FONT}";'
-        )
+
+def keycap(text: str) -> QLabel:
+    """键帽：把 Ctrl + Alt + E 画成三个按键，比一行灰字好认。"""
+    lab = QLabel(text)
+    lab.setStyleSheet(
+        f"background:{theme.BTN_BG}; color:{theme.TEXT_SOFT}; "
+        f"border:1px solid {theme.BTN_BORDER}; border-radius:6px; "
+        f"padding:2px 8px; font-family:{theme.MONO_FONT}; font-size:11px;"
+    )
+    return lab
+
+
+def status_badge(text: str, kind: str = "ok") -> QLabel:
+    """状态徽章：绿 / 橙 / 红 / 蓝四档，底色和字色成套。"""
+    前景, 底色 = {
+        "ok": (theme.OK, theme.OK_TINT),
+        "warn": (theme.WARN, theme.WARN_TINT),
+        "danger": (theme.DANGER, theme.DANGER_TINT),
+        "accent": (theme.ACCENT, theme.ACCENT_TINT),
+    }[kind]
+    lab = QLabel(text)
+    lab.setStyleSheet(
+        f"background:{底色}; color:{前景}; border-radius:8px; "
+        f"padding:5px 12px; font-size:12px;"
+    )
+    return lab
+
+
+def divider() -> QFrame:
+    线 = QFrame()
+    线.setFixedHeight(1)
+    线.setStyleSheet(f"background:{theme.LINE}; border:none;")
+    return 线
+
+
+def card(
+    margins: tuple[int, int, int, int] = (20, 18, 20, 18),
+    spacing: int = 12,
+    radius: int = 16,
+) -> tuple[QFrame, QVBoxLayout]:
+    """白卡 + 1px 描边。注意样式表不写选择器，只作用于卡片自身，不会传给子控件。"""
+    卡片 = QFrame()
+    卡片.setStyleSheet(
+        f"background:{theme.PANEL}; border:1px solid {theme.BORDER}; "
+        f"border-radius:{radius}px;"
+    )
+    布局 = QVBoxLayout(卡片)
+    布局.setContentsMargins(*margins)
+    布局.setSpacing(spacing)
+    return 卡片, 布局
+
+
+def primary_button(text: str) -> QPushButton:
+    btn = QPushButton(text)
+    btn.setFixedHeight(38)
+    btn.setCursor(Qt.PointingHandCursor)
+    btn.setStyleSheet(
+        f"QPushButton {{ background:{theme.ACCENT}; color:#FFFFFF; border:none; "
+        f"border-radius:10px; padding:0 22px; font-size:14px; font-weight:600; }}"
+        f"QPushButton:hover {{ background:{theme.ACCENT_HOVER}; }}"
+        f"QPushButton:pressed {{ background:{theme.ACCENT_PRESSED}; }}"
+        f"QPushButton:disabled {{ background:{theme.ACCENT_SOFT}; color:{theme.TEXT_DIM}; }}"
+    )
+    return btn
+
+
+def ghost_button(text: str, *, accent: bool = False) -> QPushButton:
+    btn = QPushButton(text)
+    btn.setFixedHeight(38)
+    btn.setCursor(Qt.PointingHandCursor)
+    字色 = theme.ACCENT if accent else theme.TEXT_SOFT
+    btn.setStyleSheet(
+        f"QPushButton {{ background:{theme.BTN_BG}; color:{字色}; "
+        f"border:1px solid {theme.BTN_BORDER}; border-radius:10px; "
+        f"padding:0 16px; font-size:13px; }}"
+        f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
+        f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
+        f"QPushButton:disabled {{ color:{theme.TEXT_FAINT}; }}"
+    )
+    return btn
+
+
+def make_icon(kind: str, color: str) -> QIcon:
+    """自绘 18x18 线性小图标：线宽、线帽、圆角统一，避免字符符号大小不一。"""
+    图 = QPixmap(18, 18)
+    图.fill(Qt.transparent)
+    画笔 = QPainter(图)
+    画笔.setRenderHint(QPainter.Antialiasing)
+    笔 = QPen(QColor(color))
+    笔.setWidthF(1.6)
+    笔.setCapStyle(Qt.RoundCap)
+    笔.setJoinStyle(Qt.RoundJoin)
+    画笔.setPen(笔)
+
+    if kind == "translate":      # 对话气泡
+        画笔.drawRoundedRect(QRectF(2.5, 2.5, 13, 9.5), 3, 3)
+        画笔.drawLine(5.5, 6.2, 12.5, 6.2)
+        画笔.drawLine(5.5, 9.0, 10.5, 9.0)
+    elif kind == "capture":      # 四角裁剪框
+        画笔.drawLine(2.5, 6.0, 2.5, 2.5)
+        画笔.drawLine(2.5, 2.5, 6.0, 2.5)
+        画笔.drawLine(12.0, 2.5, 15.5, 2.5)
+        画笔.drawLine(15.5, 2.5, 15.5, 6.0)
+        画笔.drawLine(2.5, 12.0, 2.5, 15.5)
+        画笔.drawLine(2.5, 15.5, 6.0, 15.5)
+        画笔.drawLine(12.0, 15.5, 15.5, 15.5)
+        画笔.drawLine(15.5, 15.5, 15.5, 12.0)
+    elif kind == "history":      # 时钟
+        画笔.drawEllipse(QRectF(2.5, 2.5, 13, 13))
+        画笔.drawLine(9, 9, 9, 5.5)
+        画笔.drawLine(9, 9, 11.5, 10.5)
+    elif kind == "settings":     # 齿轮
+        for 序 in range(6):
+            角 = math.radians(序 * 60)
+            画笔.drawLine(
+                9 + 7.0 * math.cos(角), 9 + 7.0 * math.sin(角),
+                9 + 9.0 * math.cos(角), 9 + 9.0 * math.sin(角),
+            )
+        画笔.drawEllipse(QRectF(4.5, 4.5, 9, 9))
+        画笔.drawEllipse(QRectF(7.2, 7.2, 3.6, 3.6))
+    画笔.end()
+    return QIcon(图)
 
 
 class ClickableFrame(QFrame):
@@ -83,109 +229,174 @@ class ClickableFrame(QFrame):
         super().mousePressEvent(event)
 
 
+class MetricCard(QFrame):
+    """指标小卡：灰标签 + 大数字 + 一句说明。"""
+
+    def __init__(self, name: str, value: str, sub: str) -> None:
+        super().__init__()
+        self.setStyleSheet(
+            f"background:{theme.PANEL}; border:1px solid {theme.BORDER}; "
+            f"border-radius:14px;"
+        )
+        布局 = QVBoxLayout(self)
+        布局.setContentsMargins(16, 14, 16, 14)
+        布局.setSpacing(4)
+        布局.addWidget(label(name, size=11, color="TEXT_DIM"))
+        self._value = label(value, size=21, color="TEXT", bold=700)
+        self._sub = label(sub, size=11, color="TEXT_DIM")
+        布局.addWidget(self._value)
+        布局.addWidget(self._sub)
+
+    def update_values(self, value: str, sub: str) -> None:
+        self._value.setText(value)
+        self._sub.setText(sub)
+
+
+# ------------------------------------------------------------------ 结果卡
+
+
+def _confidence_kind(confidence: str) -> str:
+    return {"高": "ok", "中": "warn", "低": "danger"}.get(confidence, "accent")
+
+
 class ResultCard(QFrame):
     """一条匹配结果的完整卡片。"""
 
     def __init__(self, match, *, rank: int = 0, parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setObjectName("Card")
         self._match = match
         entry = match.entry
 
+        self.setStyleSheet(
+            f"background:{theme.PANEL}; border:1px solid {theme.BORDER}; "
+            f"border-radius:16px;"
+        )
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(16, 14, 16, 14)
-        outer.setSpacing(10)
+        outer.setContentsMargins(22, 18, 22, 18)
+        outer.setSpacing(12)
 
-        # ---- 顶部：分类徽章 + 置信度
+        # ---- 顶部：分类胶囊 + 首选 + 置信度
         top = QHBoxLayout()
         top.setSpacing(8)
-        color = theme.CATEGORY_COLORS.get(entry.category.lower(), theme.CATEGORY_COLORS["general"])
-        top.addWidget(Badge(entry.category, color))
+        top.addWidget(chip(entry.category, theme.ACCENT_TINT, theme.ACCENT))
         if rank == 0:
-            first = QLabel("首选")
-            first.setStyleSheet(
-                f"color:{theme.ACCENT}; font-size:10px; border:1px solid {theme.ACCENT_SOFT};"
-                "border-radius:4px; padding:2px 6px; letter-spacing:0.8px;"
+            首选 = QLabel("首选")
+            首选.setStyleSheet(
+                f"background:{theme.BTN_BG}; border:1px solid {theme.BTN_BORDER}; "
+                f"color:{theme.TEXT_SOFT}; border-radius:7px; padding:3px 10px; "
+                f"font-size:10px;"
             )
-            top.addWidget(first)
+            top.addWidget(首选)
         top.addStretch(1)
-        conf = QLabel(f"置信度 {match.confidence}")
-        conf.setStyleSheet(
-            f"color:{_CONFIDENCE_COLOR.get(match.confidence, theme.TEXT_DIM)}; font-size:11px;"
+        top.addWidget(
+            status_badge(f"置信度 {match.confidence}", _confidence_kind(match.confidence))
         )
-        top.addWidget(conf)
-        score = QLabel(f"{match.score:.2f}")
-        score.setObjectName("Meta")
-        top.addWidget(score)
+        top.addWidget(label(f"{match.score:.2f}", size=12, color="TEXT_DIM"))
         outer.addLayout(top)
 
         # ---- 标题
-        title = _label(entry.title, "CardTitle")
-        outer.addWidget(title)
+        outer.addWidget(label(entry.title, size=17, color="TEXT", bold=600, wrap=True))
 
-        # ---- 分段正文
-        grid = QGridLayout()
-        grid.setContentsMargins(0, 2, 0, 0)
-        grid.setHorizontalSpacing(12)
-        grid.setVerticalSpacing(7)
-        grid.setColumnMinimumWidth(0, 34)
-        grid.setColumnStretch(1, 1)
-        row = 0
+        # ---- 分段正文：每段一个灰标签 + 正文，段与段之间一条细线
+        # 默认只给「含义 + 2 条原因 + 2 条修复」，其余折叠在「展开全部」后面：
+        # 词库里原因和修复中位各 4 条，一次全铺出来就是一大段字。
+        段落: list[tuple[str, str, str]] = []   # 名称, 精简, 完整
 
-        def section(name: str, widget: QWidget) -> None:
-            nonlocal row
-            lab = QLabel(name)
-            lab.setObjectName("SectionLabel")
-            lab.setAlignment(Qt.AlignTop | Qt.AlignLeft)
-            grid.addWidget(lab, row, 0)
-            grid.addWidget(widget, row, 1)
-            row += 1
-
-        section("含义", _label(inline_html(entry.meaning), "CardBody"))
+        含义文本 = inline_html(entry.meaning)
+        段落.append(("含义", 含义文本, 含义文本))
 
         if entry.causes:
-            causes = "<br>".join(
-                f'<span style="color:{theme.TEXT_FAINT};">—</span>&nbsp;{inline_html(c)}'
-                for c in entry.causes[:3]
-            )
-            section("原因", _label(causes, "CardBody"))
+            def 原因文本(条数: int) -> str:
+                return "<br>".join(
+                    f'<span style="color:{theme.TEXT_FAINT};">•</span>&nbsp;&nbsp;'
+                    f"{inline_html(c)}"
+                    for c in entry.causes[:条数]
+                )
+
+            段落.append(("原因", 原因文本(精简条数), 原因文本(len(entry.causes))))
 
         if entry.fixes:
-            steps = []
-            for i, fix in enumerate(entry.fixes[:5], start=1):
-                steps.append(
+            def 修复文本(条数: int) -> str:
+                return "<br>".join(
                     f'<span style="color:{theme.ACCENT}; font-family:{theme.MONO_FONT};">'
                     f"{i:02d}</span>&nbsp;&nbsp;{inline_html(fix)}"
+                    for i, fix in enumerate(entry.fixes[:条数], start=1)
                 )
-            section("修复", _label("<br>".join(steps), "CardBody"))
+
+            段落.append(("修复", 修复文本(精简条数), 修复文本(len(entry.fixes))))
+
+        self._可折叠: list[tuple[QLabel, str, str]] = []
+        for 序, (名称, 精简, 完整) in enumerate(段落):
+            块 = QVBoxLayout()
+            块.setSpacing(6)
+            块.addWidget(label(名称, size=12, color="TEXT_DIM", bold=600))
+            正文 = label(精简, wrap=True, rich=True)
+            正文.setStyleSheet(
+                f"{透明} color:{theme.TEXT_SOFT}; font-size:13px; line-height:155%;"
+            )
+            块.addWidget(正文)
+            outer.addLayout(块)
+            if 精简 != 完整:
+                self._可折叠.append((正文, 精简, 完整))
+            if 序 < len(段落) - 1 or entry.note:
+                outer.addWidget(divider())
 
         if entry.note:
-            section(
-                "注意",
-                _label(
-                    f'<span style="color:{theme.WARN};">{inline_html(entry.note)}</span>',
-                    "CardBody",
-                ),
+            注意条 = QFrame()
+            注意条.setStyleSheet(
+                f"background:{theme.WARN_TINT}; border:none; border-radius:10px;"
             )
+            注意布局 = QHBoxLayout(注意条)
+            注意布局.setContentsMargins(14, 11, 14, 11)
+            注意文本 = label(inline_html(entry.note), wrap=True, rich=True)
+            注意文本.setStyleSheet(
+                f"{透明} color:{theme.WARN}; font-size:13px; line-height:155%;"
+            )
+            注意布局.addWidget(注意文本)
+            outer.addWidget(注意条)
 
-        outer.addLayout(grid)
-
-        # ---- 底部：命中理由 + 复制
+        # ---- 底部：命中理由 + 展开全部 + 复制
         foot = QHBoxLayout()
-        foot.setSpacing(6)
-        reasons = QLabel("匹配依据：" + " · ".join(match.reasons))
-        reasons.setObjectName("Meta")
-        reasons.setWordWrap(True)
-        foot.addWidget(reasons, 1)
-        copy_btn = QPushButton("复制")
-        copy_btn.setObjectName("Ghost")
-        copy_btn.setFixedHeight(26)
-        copy_btn.setCursor(Qt.PointingHandCursor)
-        copy_btn.clicked.connect(self._copy)
-        foot.addWidget(copy_btn)
+        foot.setSpacing(8)
+        foot.addWidget(
+            label("匹配依据：" + " · ".join(match.reasons), size=11, color="TEXT_DIM", wrap=True),
+            1,
+        )
+        if self._可折叠:
+            self._expanded = False
+            self._toggle_btn = ghost_button("展开全部", accent=True)
+            self._toggle_btn.setFixedHeight(30)
+            self._toggle_btn.setStyleSheet(
+                f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
+                f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
+                f"padding:0 14px; font-size:12px; }}"
+                f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
+                f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
+            )
+            self._toggle_btn.clicked.connect(self._toggle)
+            foot.addWidget(self._toggle_btn)
+        self._copy_btn = QPushButton("复制")
+        self._copy_btn.setFixedHeight(30)
+        self._copy_btn.setCursor(Qt.PointingHandCursor)
+        self._copy_btn.setStyleSheet(
+            f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
+            f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
+            f"padding:0 14px; font-size:12px; }}"
+            f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
+            f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
+        )
+        self._copy_btn.clicked.connect(self._copy)
+        foot.addWidget(self._copy_btn)
         outer.addLayout(foot)
 
     # ------------------------------------------------------------------
+    def _toggle(self) -> None:
+        """精简 / 完整 两种正文切换。"""
+        self._expanded = not self._expanded
+        for 控件, 精简, 完整 in self._可折叠:
+            控件.setText(完整 if self._expanded else 精简)
+        self._toggle_btn.setText("收起" if self._expanded else "展开全部")
+
     def plain_text(self) -> str:
         """纯文本版本，供复制 / 写回剪贴板。"""
         e = self._match.entry
@@ -202,10 +413,26 @@ class ResultCard(QFrame):
 
     def _copy(self) -> None:
         QGuiApplication.clipboard().setText(self.plain_text())
-        btn = self.sender()
-        if isinstance(btn, QPushButton):
-            btn.setText("已复制")
-            btn.setEnabled(False)
-            from PySide6.QtCore import QTimer
-
-            QTimer.singleShot(1200, lambda: (btn.setText("复制"), btn.setEnabled(True)))
+        # 复制成功给个明确反馈：按钮变绿勾，1.2 秒后复原
+        btn = self._copy_btn
+        btn.setText("✓ 已复制")
+        btn.setEnabled(False)
+        btn.setStyleSheet(
+            f"QPushButton {{ background:{theme.OK_TINT}; color:{theme.OK}; "
+            f"border:1px solid {theme.OK}; border-radius:8px; "
+            f"padding:0 14px; font-size:12px; }}"
+        )
+        QTimer.singleShot(
+            1200,
+            lambda: (
+                btn.setText("复制"),
+                btn.setEnabled(True),
+                btn.setStyleSheet(
+                    f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
+                    f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
+                    f"padding:0 14px; font-size:12px; }}"
+                    f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
+                    f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
+                ),
+            ),
+        )

@@ -9,6 +9,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 from functools import lru_cache
+from pathlib import Path
 
 from errsplain.database import categories, load_entries
 from errsplain.matcher import Match, match, pick_best_line
@@ -37,10 +38,23 @@ class Analysis:
         return self.matches[0] if self.matches else None
 
 
+def _repo_builtin() -> Path | None:
+    """开发时优先用仓库里的词库，装成包以后再用已安装的那份。
+
+    桌面版就在仓库的 `desktop/` 里，词库在 `../errsplain/data/entries.json`。
+    不这样做的话，改完词库必须重新安装一遍才能在界面上看到，改一条就要装一次。
+    路径不存在（例如打包分发、单独拷走 desktop 目录）时返回 None，走默认查找。
+    """
+    candidate = (
+        Path(__file__).resolve().parents[2] / "errsplain" / "data" / "entries.json"
+    )
+    return candidate if candidate.is_file() else None
+
+
 @lru_cache(maxsize=1)
 def _entries():
     try:
-        return tuple(load_entries())
+        return tuple(load_entries(builtin=_repo_builtin()))
     except Exception as exc:  # 词库坏了要能看出原因，而不是静默空白
         raise EngineError(str(exc)) from exc
 

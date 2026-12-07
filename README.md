@@ -384,29 +384,36 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 
 ## 收录的报错
 
-目前 **283 条**，覆盖 **66 个分类**，仍在持续增加：
+目前 **498 条**，覆盖 **71 个分类**，仍在持续增加：
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **go** | 17 | 未使用变量、类型不匹配、import cycle、死锁、nil 指针、并发写 map、模块代理 |
-| **python** | 22 | ModuleNotFoundError、SyntaxError、TypeError、pip 全套、venv、Django、pytest、UnicodeDecodeError、JSON 解析 |
+| **python** | 45 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在 |
+| **java** | 26 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突 |
+| **cpp** | 29 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库、重载歧义、模板推导、vtable、STL 运行时、LNK2019 |
+| **c** | 26 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界 |
+| **csharp** | 17 | CS0103/CS1061/CS0029/CS0161/CS0120/CS1503/CS7036、空引用、索引越界、集合修改、程序集加载、SDK 缺失 |
 | **typescript** | 7 | TS2304/2322/2339/2531/7006、找不到模块、属性无初始化 |
-| **cpp** | 7 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库 |
-| **java** | 7 | ClassNotFound、NPE、堆溢出、Maven、Gradle |
 | **spring** | 3 | Bean 创建失败、数据源配置、端口占用 |
 | **rust** | 4 | 借用检查、move、trait bound、类型不匹配 |
 | **kotlin** | 3 | Unresolved reference、空安全、Gradle 插件版本不兼容 |
-| **php** | 3 | Composer 依赖解析、Laravel APP_KEY、目录不可写 |
-| **ruby** | 3 | Bundler 找不到 gem、Rails 迁移未执行、GemNotFound |
-| **csharp** | 2 | CS0246、NuGet NU1101 |
+| **php / ruby** | 3/3 | Composer 依赖解析、Laravel APP_KEY、Bundler 找不到 gem、Rails 迁移未执行 |
 | **scala / swift / perl / lua / r / elixir / haskell / dart / zig** | 各 1-2 | 各自的编译/依赖/类型错误 |
+
+### 嵌入式与单片机
+| 分类 | 数量 | 典型报错 |
+|------|------|----------|
+| **mcu** | 17 | 单片机 C51 编译（C100/C102/C129/C141/C202/C206/C231/C237/C267/C318）、汇编 A45、链接 L1/L2/L10/L16/L107/L210、Target not created |
+| **arm** | 19 | Cortex-M 链接 L6218E/L6200E/L6406E/L6407E/L6915E、半主机与 printf 重定向、HardFault、下载失败（No target connected / Flash Download failed / Core is locked-up / RDDI-DAP）、读保护、裸机 syscalls、链接脚本溢出、FPU 与软浮点 |
 
 ### 数据库与消息队列
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **network** | 28 | curl 全套错误码(6/7/28/35/51/56/60)、wget、ssh、DNS、HTTP 4xx/5xx、代理、ECONNRESET |
 | **oracle** | 5 | ORA-12541、ORA-12514、ORA-00942、ORA-01017、ORA-28000 |
+| **sql** | 19 | 语法错误、表/列不存在、列数不匹配、主键冲突、外键约束、GROUP BY 校验、子查询多行、锁等待与死锁、字段超长、字符集、导入导出限制 |
 | **postgresql / mysql / sqlite** | 4/3/1 | 表不存在、唯一键冲突、认证失败、连接拒绝 |
 | **sqlserver** | 3 | 登录失败(18456)、连接超时、死锁 |
 | **elasticsearch** | 3 | 集群 RED、磁盘水位只读、mapping 冲突 |
@@ -417,7 +424,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ### 前端与移动端
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **frontend** | 11 | CORS、Vite、Webpack、ESLint、React Hooks、Vue、Angular、Next.js 水合 |
+| **frontend** | 28 | 原生 JS（读空值、不是函数、未声明、JSON 解析、栈溢出、promise、模块化、SSR 环境判断）、CORS、Vite、Webpack、ESLint、React Hooks、React 列表 key、Vue、Angular、Next.js 水合 |
 | **npm / node** | 7/5 | 找不到模块、EACCES、ERESOLVE、EADDRINUSE、ENOENT、Jest、JS TypeError |
 | **android** | 5 | Gradle 同步失败、SDK 未配置、INSTALL_FAILED_*、adb 离线、构建 OOM |
 | **ios** | 2 | 代码签名失败、CocoaPods 报错 |
@@ -437,15 +444,16 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **windows** | 7 | 命令找不到、执行策略禁止脚本、拒绝访问、端口占用、文件被占用、DLL 缺失 |
-| **linux** | 6 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter |
+| **linux** | 24 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter、CRLF、段错误、OOM、磁盘/inode 满、动态库缺失、glibc 版本、只读文件系统、sudo、make、SSH |
 | **system** | 5 | Too many open files、OOM Killed、inode 耗尽、Resource unavailable、systemd 失败 |
 | **git** | 10 | 无关历史、detached HEAD、合并冲突、SSH 密钥、Git LFS、文件名过长 |
 | **security** | 3 | 证书过期、certbot 续期失败、SSH 私钥权限过松 |
 | **test** | 6 | JUnit、PHPUnit、RSpec、Cypress、Playwright、Selenium |
 | **lint** | 5 | Prettier、Black、Ruff、Flake8、mypy |
-| **ml** | 5 | CUDA 显存不足、驱动不匹配、Jupyter 内核崩溃、NumPy 形状、pandas 列名 |
+| **ml** | 17 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致 |
 | **version / package** | 3/2 | nvm、pyenv、rbenv、apt/dpkg、Homebrew |
 | **editor / email / encoding** | 3/2/1 | Vim swap、tmux 会话、SMTP 认证、BOM 编码 |
+| **oj** | 8 | 判题结果：Wrong Answer、Time Limit Exceeded、Memory Limit Exceeded、Runtime Error、Presentation Error、Compilation Error、Output Limit Exceeded、多组输入读不对 |
 | **general** | 6 | 权限不足、连接拒绝、连接超时、SSL 证书、磁盘已满 |
 
 词库是项目的生命线，欢迎 PR 补充——见 [CONTRIBUTING.md](CONTRIBUTING.md)。同一个错误（如 `ECONNREFUSED`）可能匹配到多个工具的词条，结果按相关度排序并标注分类，照着你的实际环境选即可。`general` 分类是**通用兜底**：当报错不带具体工具上下文时，会给出系统级的排查方向。
@@ -458,7 +466,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了两处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对。**283 条词库下单次匹配约 4ms**。
+性能上做了两处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对。**498 条词库下单次匹配约 6ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -469,7 +477,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 130 项：默认 129 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 196 项：默认 195 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m build                            # 构建源码包和 wheel（开发依赖已包含 build）
 ```
@@ -477,6 +485,8 @@ python -m build                            # 构建源码包和 wheel（开发�
 默认测试不会读写真实剪贴板；Windows 真实剪贴板集成测试需显式设置 `ERRSPLAIN_TEST_REAL_CLIPBOARD=1`，并会保存、恢复原内容。
 
 词库质量有自动化测试守护：每条词条必须能命中自己、原始 JSON 的 id 不重复、字段类型正确、不含有害泛化 pattern、没有完全重复的 pattern 集，词条数只增不减。加词时如果引入了坏 pattern 或重复数据，测试会直接失败。
+
+另有一套 64 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
 CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 
