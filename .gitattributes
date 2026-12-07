@@ -1,0 +1,22 @@
+# 统一换行符，避免 Windows 开发时每次 git add 都刷警告
+# 仓库内一律存 LF；Windows 上 checkout 出来仍是 LF，编辑器按 LF 处理即可
+* text=auto eol=lf
+
+# Windows 专有脚本必须是 CRLF，否则 cmd 解析会出问题
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制文件不做换行转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# 词库是数据文件，工作区按 CRLF 存（Windows 上直接编辑更顺手），仓库内仍是 LF
+errsplain/data/*.json text eol=crlf
+errsplain/data/*.json linguist-language=JSON
+tests/data/*.json text eol=crlf

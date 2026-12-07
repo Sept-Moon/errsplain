@@ -384,7 +384,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 
 ## 收录的报错
 
-目前 **498 条**，覆盖 **71 个分类**，仍在持续增加：
+目前 **506 条**，覆盖 **71 个分类**，仍在持续增加：
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
@@ -400,7 +400,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **rust** | 4 | 借用检查、move、trait bound、类型不匹配 |
 | **kotlin** | 3 | Unresolved reference、空安全、Gradle 插件版本不兼容 |
 | **php / ruby** | 3/3 | Composer 依赖解析、Laravel APP_KEY、Bundler 找不到 gem、Rails 迁移未执行 |
-| **scala / swift / perl / lua / r / elixir / haskell / dart / zig** | 各 1-2 | 各自的编译/依赖/类型错误 |
+| **scala / swift / perl / lua / r / elixir / haskell / dart / zig** | 各 1-3 | 各自的编译/依赖/类型错误、模块找不到 |
 
 ### 嵌入式与单片机
 | 分类 | 数量 | 典型报错 |
@@ -414,12 +414,12 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **network** | 28 | curl 全套错误码(6/7/28/35/51/56/60)、wget、ssh、DNS、HTTP 4xx/5xx、代理、ECONNRESET |
 | **oracle** | 5 | ORA-12541、ORA-12514、ORA-00942、ORA-01017、ORA-28000 |
 | **sql** | 19 | 语法错误、表/列不存在、列数不匹配、主键冲突、外键约束、GROUP BY 校验、子查询多行、锁等待与死锁、字段超长、字符集、导入导出限制 |
-| **postgresql / mysql / sqlite** | 4/3/1 | 表不存在、唯一键冲突、认证失败、连接拒绝 |
+| **postgresql / mysql / sqlite** | 4/3/3 | 表不存在、唯一键冲突、认证失败、连接拒绝、数据库被锁、打不开文件 |
 | **sqlserver** | 3 | 登录失败(18456)、连接超时、死锁 |
 | **elasticsearch** | 3 | 集群 RED、磁盘水位只读、mapping 冲突 |
 | **clickhouse** | 2 | 内存超限(Code 241)、分区片段过多(Code 252) |
 | **redis / mongodb / cassandra / neo4j / mariadb** | 1-3 | 连接拒绝、认证失败、副本不足、WRONGTYPE |
-| **rabbitmq / rocketmq / kafka** | 1-2 | 连接拒绝、队列积压、NameServer 不通、请求超时 |
+| **rabbitmq / rocketmq / kafka** | 1-3 | 连接拒绝、队列积压、队列不存在、NameServer 不通、请求超时、连不上 broker |
 
 ### 前端与移动端
 | 分类 | 数量 | 典型报错 |
@@ -438,7 +438,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **terraform** | 3 | 状态锁、Provider 下载失败、状态不一致 |
 | **aws / ansible** | 3/2 | 凭证缺失、AccessDenied、区域未配置、主机不可达、sudo 密码 |
 | **ci** | 4 | GitHub Actions、Jenkins、GitLab CI 配置错误 |
-| **nginx / apache / tomcat / iis** | 3/2/1/2 | 端口占用、配置语法、502、403、500.19、应用池崩溃 |
+| **nginx / apache / tomcat / iis** | 3/2/2/2 | 端口占用、配置语法、502、403、500.19、应用池崩溃、组件启动失败 |
 
 ### 系统、工具与运维
 | 分类 | 数量 | 典型报错 |
@@ -466,7 +466,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了两处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对。**498 条词库下单次匹配约 6ms**。
+性能上做了两处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对。**506 条词库下单次匹配约 6ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -477,7 +477,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 196 项：默认 195 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 220 项：默认 219 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m build                            # 构建源码包和 wheel（开发依赖已包含 build）
 ```

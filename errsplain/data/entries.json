@@ -4770,16 +4770,80 @@
       "note": "最常见坑：用户建在 admin 库，连接串却指向业务库又没写 authSource。"
     },
     {
+      "id": "mongo-connection-refused",
+      "category": "mongodb",
+      "title": "MongoDB：连不上服务（ECONNREFUSED 27017 / Connection refused）",
+      "patterns": [
+        "connect ECONNREFUSED 127.0.0.1:27017",
+        "MongoNetworkError",
+        "Error: couldn't connect to server",
+        "connection refused.*27017"
+      ],
+      "meaning": "客户端连到 27017 但没有服务在监听。要么没启动，要么只监听了本机而你从别处连。",
+      "causes": [
+        "服务根本没启动",
+        "配置文件里 bindIp 只写了 127.0.0.1，远程连不上",
+        "端口不是默认的 27017",
+        "Docker 容器没做端口映射"
+      ],
+      "fixes": [
+        "确认服务在跑：`mongosh --eval \"db.runCommand({ping:1})\"`",
+        "改 `mongod.conf` 的 `net.bindIp`，加 `0.0.0.0` 或具体网段",
+        "核对连接串里的端口和实际监听端口",
+        "容器场景加 `-p 27017:27017`"
+      ],
+      "tags": [
+        "mongodb",
+        "数据库",
+        "连接",
+        "27017",
+        "端口"
+      ],
+      "note": "改了 bindIp 一定要重启服务，改完不重启是最常见的自坑。"
+    },
+    {
+      "id": "mongo-selection-timeout",
+      "category": "mongodb",
+      "title": "MongoDB：选不到可用节点（ServerSelectionTimeoutError）",
+      "patterns": [
+        "ServerSelectionTimeoutError",
+        "No servers found yet",
+        "could not reach any servers"
+      ],
+      "meaning": "驱动在超时时间内没找到满足条件的节点。这层超时会把底下真正的连接错误藏起来。",
+      "causes": [
+        "服务没启动或网络不通（真实原因被包在这层里）",
+        "副本集名（replicaSet）写错",
+        "连接串没写 authSource，认证失败后被当成节点不可用",
+        "连接串里的主机名 DNS 解析不了"
+      ],
+      "fixes": [
+        "把报错末尾方括号里的 `[Errno 111] Connection refused` 挖出来，那才是根因",
+        "核对 replicaSet 名称和实际集群一致",
+        "认证库不是 admin 时加 `?authSource=你的库名`",
+        "用 `mongosh` 手动连一次，排除驱动层问题"
+      ],
+      "tags": [
+        "mongodb",
+        "数据库",
+        "超时",
+        "副本集",
+        "连接",
+        "connection",
+        "refused",
+        "pymongo"
+      ],
+      "note": "这层超时会把真正的连接错误藏起来，报错末尾的方括号里才是根因。"
+    },
+    {
       "id": "sqlite-no-such-table",
       "category": "sqlite",
       "title": "SQLite：表不存在（sqlite3.OperationalError: no such table）",
       "patterns": [
-        "sqlite3.OperationalError",
         "no such table",
-        "unable to open database file",
-        "database is locked"
+        "sqlite3.OperationalError: no such table"
       ],
-      "meaning": "SQLite 里没有这张表——数据库文件不对、路径指错，或建表语句没执行。",
+      "meaning": "连上的数据库文件里没有这张表。SQLite 连一个不存在的文件会自动新建空库，所以最常见的情况其实是「连错文件了」，而不是表被删了。",
       "causes": [
         "连到了空/错误的 .db 文件",
         "建表 SQL 没执行或执行失败",
@@ -4799,7 +4863,69 @@
         "路径",
         "建表"
       ],
-      "note": "SQLite 用相对路径时，工作目录变了就会连到另一个库，这是高频坑。"
+      "note": "SQLite 最坑的地方：路径写错不报错，它默默建个空库，然后说表不存在。先确认 .db 文件是哪个。"
+    },
+    {
+      "id": "sqlite-database-locked",
+      "category": "sqlite",
+      "title": "SQLite：数据库被锁（database is locked）",
+      "patterns": [
+        "database is locked",
+        "database table is locked",
+        "sqlite_busy"
+      ],
+      "meaning": "另一个连接或进程正握着写锁，你这次写操作拿不到。SQLite 同一时刻只允许一个写者。",
+      "causes": [
+        "上一个事务没提交，连接还握着锁",
+        "程序里开了多个连接同时写",
+        "另一个进程（比如数据库浏览器）打开了同一个文件",
+        "数据库放在网络盘或共享目录上，文件锁不可靠"
+      ],
+      "fixes": [
+        "确认上一个事务已经 commit 或 rollback，连接用完 close()",
+        "连接时设超时：`sqlite3.connect(path, timeout=30)`",
+        "改用 WAL 模式：`PRAGMA journal_mode=WAL`，读写可以并行",
+        "把数据库文件放在本地盘，别放网络共享目录"
+      ],
+      "tags": [
+        "sqlite",
+        "数据库",
+        "锁",
+        "并发",
+        "事务",
+        "locked"
+      ],
+      "note": "先查是不是自己另一个连接没关——这是最常见的原因，不是 SQLite 坏了。"
+    },
+    {
+      "id": "sqlite-unable-to-open",
+      "category": "sqlite",
+      "title": "SQLite：打不开数据库文件（unable to open database file）",
+      "patterns": [
+        "unable to open database file",
+        "sqlite3.OperationalError: unable to open"
+      ],
+      "meaning": "文件路径不存在、目录不可写，或者路径拼错了。SQLite 只会建文件，不会帮你建目录。",
+      "causes": [
+        "目录不存在（SQLite 只建文件不建目录）",
+        "用的是相对路径，当前工作目录跟你想的不一样",
+        "文件或所在目录没有写权限",
+        "Windows 路径里的反斜杠没转义"
+      ],
+      "fixes": [
+        "先打印绝对路径确认：`os.path.abspath(db_path)`",
+        "建目录：`os.makedirs(os.path.dirname(db_path), exist_ok=True)`",
+        "确认进程对目录有写权限",
+        "Windows 路径用原始字符串 `r\"C:\\data\\app.db\"`"
+      ],
+      "tags": [
+        "sqlite",
+        "数据库",
+        "路径",
+        "权限",
+        "文件"
+      ],
+      "note": "「只建文件不建目录」是最容易踩的一条——目录得自己先建好。"
     },
     {
       "id": "kafka-timeout",
@@ -4832,6 +4958,37 @@
         "连接"
       ],
       "note": "advertised.listeners 是容器/K8s 部署 Kafka 最经典的坑。"
+    },
+    {
+      "id": "kafka-no-brokers",
+      "category": "kafka",
+      "title": "Kafka：连不上任何 broker（NoBrokersAvailable）",
+      "patterns": [
+        "NoBrokersAvailable",
+        "no brokers available",
+        "Failed to bootstrap"
+      ],
+      "meaning": "客户端拿不到集群元数据。要么 broker 没起，要么地址写错，要么容器网络不通。",
+      "causes": [
+        "broker 没启动，或者还在启动中",
+        "bootstrap_servers 地址或端口写错（默认 9092）",
+        "容器里 broker 通告的 advertised.listeners 是内网地址，宿主机连不上",
+        "集群开了认证，但客户端没配 SASL / SSL"
+      ],
+      "fixes": [
+        "先 `telnet host 9092` 确认端口通",
+        "容器场景把 `advertised.listeners` 配成宿主机能访问的地址",
+        "本地开发用 `localhost:9092`，别用容器名",
+        "有认证的集群要同时配 `security_protocol` 和 `sasl_mechanism`"
+      ],
+      "tags": [
+        "kafka",
+        "消息队列",
+        "broker",
+        "连接",
+        "9092"
+      ],
+      "note": "容器里跑的 Kafka，十有八九是 advertised.listeners 通告了容器内部地址——端口通但元数据拿不到。"
     },
     {
       "id": "jest-test-failed",
@@ -5203,7 +5360,9 @@
         "No signing certificate",
         "Provisioning profile",
         "doesn't include signing certificate",
-        "requires a development team"
+        "requires a development team",
+        "No profiles for",
+        "No signing certificate found"
       ],
       "meaning": "Xcode 找不到可用的签名证书或描述文件，无法打包/真机运行。",
       "causes": [
@@ -6292,6 +6451,37 @@
       "note": "首次登录要用默认账号改密码，改过之后旧密码就失效了。"
     },
     {
+      "id": "neo4j-connection-refused",
+      "category": "neo4j",
+      "title": "Neo4j：连不上数据库（ServiceUnavailable / Failed to establish connection）",
+      "patterns": [
+        "neo4j.exceptions.ServiceUnavailable",
+        "Failed to establish connection to",
+        "Unable to connect to neo4j"
+      ],
+      "meaning": "驱动连不到 Bolt 端口。要么服务没起，要么连错了端口——浏览器是 7474，驱动要用 7687。",
+      "causes": [
+        "服务没启动",
+        "端口用错：浏览器界面是 7474，驱动要连 7687（Bolt）",
+        "配置里只监听了 localhost",
+        "容器没映射 7687"
+      ],
+      "fixes": [
+        "确认端口：`neo4j://localhost:7687`，不是 `http://localhost:7474`",
+        "`cypher-shell -a neo4j://localhost:7687` 手动连一次",
+        "检查 `neo4j.conf` 里的 `dbms.default_listen_address`",
+        "容器加 `-p 7687:7687 -p 7474:7474`"
+      ],
+      "tags": [
+        "neo4j",
+        "图数据库",
+        "连接",
+        "Bolt",
+        "7687"
+      ],
+      "note": "7474 是浏览器界面，7687 才是驱动用的 Bolt 协议——连错端口是最常见的原因。"
+    },
+    {
       "id": "rabbitmq-connection-refused",
       "category": "rabbitmq",
       "title": "RabbitMQ：连接被拒绝/认证失败（Connection refused / ACCESS_REFUSED）",
@@ -6355,6 +6545,37 @@
         "水位"
       ],
       "note": "积压是消费能力问题，加消费者通常比调水位更治本。"
+    },
+    {
+      "id": "rabbitmq-queue-not-found",
+      "category": "rabbitmq",
+      "title": "RabbitMQ：队列不存在（NOT_FOUND - no queue）",
+      "patterns": [
+        "NOT_FOUND - no queue",
+        "ChannelClosedByBroker",
+        "no queue '"
+      ],
+      "meaning": "往不存在的队列发消息或消费，broker 直接关掉 channel。队列名错了，或者还没声明。",
+      "causes": [
+        "队列名拼错",
+        "生产者和消费者连的不是同一个 vhost",
+        "队列在另一个连接里还没建好",
+        "队列设了 auto-delete，最后一个消费者断开后被删了"
+      ],
+      "fixes": [
+        "核对队列名，注意大小写",
+        "确认两边 `virtual_host` 一致",
+        "发消息前先 `channel.queue_declare(queue=..., durable=True)`",
+        "要给长期存在的队列，别设 auto_delete"
+      ],
+      "tags": [
+        "rabbitmq",
+        "消息队列",
+        "队列",
+        "404",
+        "vhost"
+      ],
+      "note": "报错里已经把队列名打出来了，直接照着核对，别猜。"
     },
     {
       "id": "rocketmq-nameserver",
@@ -6456,9 +6677,7 @@
       "category": "tomcat",
       "title": "Tomcat：启动失败端口占用（Address already in use: bind / LifecycleException）",
       "patterns": [
-        "LifecycleException",
         "Address already in use: bind",
-        "Failed to start component",
         "java.net.BindException"
       ],
       "meaning": "Tomcat 启动时端口（默认 8080）被占用，或某个组件初始化失败。",
@@ -6482,6 +6701,37 @@
         "部署"
       ],
       "note": "LifecycleException 本身只是表象，真正原因在它下面的 caused by。"
+    },
+    {
+      "id": "tomcat-startup-failed",
+      "category": "tomcat",
+      "title": "Tomcat：组件启动失败（LifecycleException / Failed to start component）",
+      "patterns": [
+        "org.apache.catalina.LifecycleException",
+        "Failed to start component",
+        "Context \\[.*\\] startup failed"
+      ],
+      "meaning": "某个 Web 应用或连接器初始化时报错，Tomcat 整体起不来。真实原因在这一行的上面。",
+      "causes": [
+        "web.xml 配置错误或缺失",
+        "Servlet / Filter 类找不到（依赖没打进 WEB-INF/lib）",
+        "端口被占用（往下看有没有 BindException）",
+        "应用启动时自己抛了异常，比如数据库连不上"
+      ],
+      "fixes": [
+        "往上翻日志找第一个 `Caused by:`，那才是根因",
+        "看 `logs/catalina.out` 和 `localhost.<日期>.log`",
+        "确认依赖 jar 在 `WEB-INF/lib` 下",
+        "把出问题的应用目录临时移出 `webapps`，验证是不是它导致的"
+      ],
+      "tags": [
+        "tomcat",
+        "Java",
+        "启动",
+        "部署",
+        "异常"
+      ],
+      "note": "`Failed to start component [StandardEngine[Catalina]...]` 后面往往还有更具体的一层，别停在这行。"
     },
     {
       "id": "iis-500-19",
@@ -6679,7 +6929,9 @@
         "Failed to resolve dependencies",
         "unable to clone",
         "could not resolve package",
-        "Package.resolved"
+        "Package.resolved",
+        "Dependencies could not be resolved",
+        "because root depends on"
       ],
       "meaning": "SPM 拉不到依赖仓库——网络、权限或版本约束冲突。",
       "causes": [
@@ -7081,6 +7333,37 @@
         "编译"
       ],
       "note": "Haskell 报错信息很长，重点看 Couldn't match expected type 那两行。"
+    },
+    {
+      "id": "haskell-module-not-found",
+      "category": "haskell",
+      "title": "Haskell：找不到模块（Could not find module）",
+      "patterns": [
+        "Could not find module",
+        "It is not a module name",
+        "hidden package"
+      ],
+      "meaning": "GHC 在依赖里找不到这个模块。要么没在构建配置里声明依赖，要么包没装。",
+      "causes": [
+        "`.cabal` 的 `build-depends` 里没写这个包",
+        "包装了但版本约束不匹配",
+        "模块名拼错，或者大小写不对",
+        "Stack 项目改了 `package.yaml` 却没重新生成"
+      ],
+      "fixes": [
+        "在 `build-depends` 里加上包名，例如 `text >= 2.0`",
+        "`cabal update && cabal build` 重新解析",
+        "Stack 项目改完 `package.yaml` 再 `stack build`",
+        "用 `ghc-pkg list` 确认包到底在不在"
+      ],
+      "tags": [
+        "haskell",
+        "GHC",
+        "模块",
+        "依赖",
+        "cabal"
+      ],
+      "note": "Haskell 的模块名必须和文件路径对应，`Data.Text` 对应 `Data/Text.hs`——路径错了也会报找不到模块。"
     },
     {
       "id": "zig-compile-error",
@@ -11932,36 +12215,6 @@
         "127.0.0.1"
       ],
       "note": "127.0.0.1 只允许本机访问，0.0.0.0 才对外网卡开放。"
-    },
-    {
-      "id": "py-sqlite-no-such-table",
-      "category": "python",
-      "title": "Python：数据库表不存在（sqlite3 OperationalError: no such table）",
-      "patterns": [
-        "sqlite3.operationalerror",
-        "no such table:",
-        "unable to open database file"
-      ],
-      "meaning": "连上的数据库文件里没有这张表。SQLite 连一个不存在的文件会自动新建一个空库，所以常常是「连错文件了」。",
-      "causes": [
-        "数据库文件路径不对，连上了一个新建的空库",
-        "建表语句没执行",
-        "表名拼错或大小写不符",
-        "工作目录变了，相对路径指向了别处"
-      ],
-      "fixes": [
-        "打印数据库文件的绝对路径，确认是不是你以为的那个",
-        "确认建表语句真的执行并提交了",
-        "用 `.tables` 或查询 sqlite_master 看实际表名"
-      ],
-      "tags": [
-        "Python",
-        "sqlite3",
-        "数据库",
-        "no such table",
-        "路径"
-      ],
-      "note": "SQLite 最坑的地方：路径写错不会报错，它会默默给你建个空库，然后说表不存在。"
     },
     {
       "id": "py-pytest-import-error",

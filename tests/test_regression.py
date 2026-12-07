@@ -81,7 +81,7 @@ class TestRegressionCorpus(unittest.TestCase):
     def test_case_count_not_shrinking(self):
         """防止为了让测试变绿而删用例。加用例请同步抬高这个下限。"""
         self.assertGreaterEqual(
-            len(self.cases), 60, f"基准集只剩 {len(self.cases)} 条，不该少于 60"
+            len(self.cases), 70, f"基准集只剩 {len(self.cases)} 条，不该少于 70"
         )
 
     def test_case_names_are_unique(self):

@@ -453,6 +453,90 @@
       "expect": [
         "perl-bareword"
       ]
+    },
+    {
+      "name": "SQLite 数据库被锁",
+      "error": "sqlite3.OperationalError: database is locked",
+      "expect": [
+        "sqlite-database-locked"
+      ]
+    },
+    {
+      "name": "SQLite 打不开文件",
+      "error": "sqlite3.OperationalError: unable to open database file",
+      "expect": [
+        "sqlite-unable-to-open"
+      ]
+    },
+    {
+      "name": "MongoDB 连接被拒",
+      "error": "MongoNetworkError: connect ECONNREFUSED 127.0.0.1:27017",
+      "expect": [
+        "mongo-connection-refused"
+      ]
+    },
+    {
+      "name": "MongoDB 选不到节点",
+      "error": "pymongo.errors.ServerSelectionTimeoutError: localhost:27017: [Errno 111] Connection refused",
+      "expect": [
+        "mongo-selection-timeout"
+      ]
+    },
+    {
+      "name": "Tomcat 组件启动失败",
+      "error": "org.apache.catalina.LifecycleException: Failed to start component [StandardEngine[Catalina]]",
+      "expect": [
+        "tomcat-startup-failed"
+      ]
+    },
+    {
+      "name": "Tomcat 端口被占用",
+      "error": "java.net.BindException: Address already in use: bind",
+      "expect": [
+        "tomcat-port-conflict"
+      ]
+    },
+    {
+      "name": "Kafka 没有可用 broker",
+      "error": "kafka.errors.NoBrokersAvailable: NoBrokersAvailable",
+      "expect": [
+        "kafka-no-brokers"
+      ]
+    },
+    {
+      "name": "Neo4j 连不上",
+      "error": "neo4j.exceptions.ServiceUnavailable: Failed to establish connection to ('127.0.0.1', 7687)",
+      "expect": [
+        "neo4j-connection-refused"
+      ]
+    },
+    {
+      "name": "RabbitMQ 队列不存在",
+      "error": "pika.exceptions.ChannelClosedByBroker: (404, \"NOT_FOUND - no queue 'tasks' in vhost '/'\")",
+      "expect": [
+        "rabbitmq-queue-not-found"
+      ]
+    },
+    {
+      "name": "Haskell 找不到模块",
+      "error": "Could not find module 'Data.Text'\nUse -v to see a list of the files searched for.",
+      "expect": [
+        "haskell-module-not-found"
+      ]
+    },
+    {
+      "name": "iOS 缺少描述文件",
+      "error": "error: No profiles for 'com.example.app' were found",
+      "expect": [
+        "ios-code-sign-error"
+      ]
+    },
+    {
+      "name": "Swift 依赖解析失败",
+      "error": "error: Dependencies could not be resolved because root depends on 'foo' 1.0.0..<2.0.0",
+      "expect": [
+        "swift-package-resolve"
+      ]
     }
   ]
 }
