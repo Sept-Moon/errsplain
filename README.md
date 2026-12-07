@@ -384,7 +384,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 
 ## 收录的报错
 
-目前 **506 条**，覆盖 **71 个分类**，仍在持续增加：
+目前 **610 条**，覆盖 **85 个分类**，仍在持续增加：
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
@@ -397,16 +397,34 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **csharp** | 17 | CS0103/CS1061/CS0029/CS0161/CS0120/CS1503/CS7036、空引用、索引越界、集合修改、程序集加载、SDK 缺失 |
 | **typescript** | 7 | TS2304/2322/2339/2531/7006、找不到模块、属性无初始化 |
 | **spring** | 3 | Bean 创建失败、数据源配置、端口占用 |
-| **rust** | 4 | 借用检查、move、trait bound、类型不匹配 |
+| **rust** | 15 | 借用检查、move、trait bound、类型不匹配、生命周期、E0433/E0425/E0596/E0599、链接器失败、非 Send 的 future、nightly 特性 |
 | **kotlin** | 3 | Unresolved reference、空安全、Gradle 插件版本不兼容 |
-| **php / ruby** | 3/3 | Composer 依赖解析、Laravel APP_KEY、Bundler 找不到 gem、Rails 迁移未执行 |
-| **scala / swift / perl / lua / r / elixir / haskell / dart / zig** | 各 1-3 | 各自的编译/依赖/类型错误、模块找不到 |
+| **php / ruby** | 13/3 | Parse error、未定义函数/类、数组键不存在、内存与执行超限、header 已发送、PDO 连不上、TypeError、动态属性废弃、Composer 解析 |
+| **dart / flutter** | 10 | Null 断言失败、RenderFlex 溢出、Provider 找不到、方法未定义、pub 版本冲突、资源加载失败、销毁后 setState、缺 Material 祖先 |
+| **maven / gradle** | 5/5 | 只有 JRE 没 JDK、插件没绑生命周期、class 文件版本、source 版本不支持、Gradle 与 JDK 不兼容、任务失败、依赖解析、daemon 崩溃 |
+| **wordpress** | 5 | 连不上数据库、卡维护模式、站点严重错误、上传目录没权限、REST 返回非 JSON |
+| **symfony** | 4 | 缓存目录不可写、服务不存在、路由找不到、Doctrine 关联映射错 |
+| **scala / swift / perl / lua / r / elixir / haskell / zig** | 各 1-3 | 各自的编译/依赖/类型错误、模块找不到 |
 
 ### 嵌入式与单片机
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **mcu** | 17 | 单片机 C51 编译（C100/C102/C129/C141/C202/C206/C231/C237/C267/C318）、汇编 A45、链接 L1/L2/L10/L16/L107/L210、Target not created |
 | **arm** | 19 | Cortex-M 链接 L6218E/L6200E/L6406E/L6407E/L6915E、半主机与 printf 重定向、HardFault、下载失败（No target connected / Flash Download failed / Core is locked-up / RDDI-DAP）、读保护、裸机 syscalls、链接脚本溢出、FPU 与软浮点 |
+| **verilog** | 5 | 语法错误、隐式线网、多驱动、标识符未声明、位宽不匹配 |
+| **vhdl** | 5 | 语法错误、标识符未声明、类型不匹配、信号多处驱动、设计单元找不到 |
+| **fpga** | 5 | 时序 slack 不满足、引脚未约束、组合逻辑成环、比特流生成失败、资源超容量 |
+
+### 游戏、科学计算与办公
+| 分类 | 数量 | 典型报错 |
+|------|------|----------|
+| **unity** | 7 | MissingReference、引用未在 Inspector 赋值、脚本编译错误、场景未加入构建、缺组件、输入轴未定义、Android 打包失败 |
+| **unreal** | 6 | 模块与引擎版本不符、模块加载失败、找不到 .generated.h、资源丢失、着色器编译失败、打包失败 |
+| **godot** | 5 | 空实例取属性、方法不存在、节点找不到、资源加载失败、GDScript 语法错误 |
+| **matlab** | 5 | 下标越界、函数或变量未定义、矩阵维度不匹配、输入参数不足、下标类型不合法 |
+| **julia** | 5 | UndefVarError、MethodError、BoundsError、包不在当前环境、矩阵维度不匹配 |
+| **vba** | 6 | Run-time error 9/13/91/1004/438、Compile error |
+| **excel** | 4 | #REF!、#VALUE!、#DIV/0!、循环引用 |
 
 ### 数据库与消息队列
 | 分类 | 数量 | 典型报错 |
@@ -447,7 +465,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **linux** | 24 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter、CRLF、段错误、OOM、磁盘/inode 满、动态库缺失、glibc 版本、只读文件系统、sudo、make、SSH |
 | **system** | 5 | Too many open files、OOM Killed、inode 耗尽、Resource unavailable、systemd 失败 |
 | **git** | 10 | 无关历史、detached HEAD、合并冲突、SSH 密钥、Git LFS、文件名过长 |
-| **security** | 3 | 证书过期、certbot 续期失败、SSH 私钥权限过松 |
+| **security** | 7 | 证书过期、certbot 续期失败、SSH 私钥权限过松、证书域名不匹配、TLS 版本谈不拢、GPG 缺公钥、DH 密钥过短 |
 | **test** | 6 | JUnit、PHPUnit、RSpec、Cypress、Playwright、Selenium |
 | **lint** | 5 | Prettier、Black、Ruff、Flake8、mypy |
 | **ml** | 17 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致 |
@@ -466,7 +484,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了两处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对。**506 条词库下单次匹配约 6ms**。
+性能上做了两处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对。**610 条词库下单次匹配约 6ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -486,7 +504,7 @@ python -m build                            # 构建源码包和 wheel（开发�
 
 词库质量有自动化测试守护：每条词条必须能命中自己、原始 JSON 的 id 不重复、字段类型正确、不含有害泛化 pattern、没有完全重复的 pattern 集，词条数只增不减。加词时如果引入了坏 pattern 或重复数据，测试会直接失败。
 
-另有一套 64 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
+另有一套 181 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
 CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 

@@ -1758,6 +1758,319 @@
       "note": "Rust 不做隐式转换，`i32` 和 `usize` 都不能直接比，必须显式 `as`。"
     },
     {
+      "id": "rust-missing-lifetime",
+      "category": "rust",
+      "title": "Rust：缺少生命周期标注（missing lifetime specifier）",
+      "patterns": [
+        "missing lifetime specifier",
+        "E0106",
+        "lifetime may not live long enough"
+      ],
+      "meaning": "函数返回引用，但编译器判断不出它借的是哪个参数。返回的引用活多久，必须由输入参数担保。",
+      "causes": [
+        "函数返回 `&str` 或 `&T`，但有多个引用参数，编译器分不清借的是谁",
+        "结构体里存了引用字段却没标 `'a`",
+        "闭包捕获引用后又把引用传出去"
+      ],
+      "fixes": [
+        "给参数和返回值标同一个生命周期：`fn f<'a>(x: &'a str) -> &'a str`",
+        "只有一个引用参数时可以省，多个就必须手写",
+        "确实要返回独立数据就返回 `String` / `Vec<T>`，别返回引用"
+      ],
+      "tags": [
+        "rust",
+        "生命周期",
+        "lifetime",
+        "引用",
+        "E0106"
+      ],
+      "note": "只有一个输入引用时编译器会自动补生命周期，出现这个错说明有多个引用需要你指明。"
+    },
+    {
+      "id": "rust-undeclared-crate",
+      "category": "rust",
+      "title": "Rust：模块或 crate 未声明（failed to resolve / E0433）",
+      "patterns": [
+        "failed to resolve: use of undeclared",
+        "E0433",
+        "use of undeclared crate or module"
+      ],
+      "meaning": "用了没在 Cargo.toml 里声明的 crate，或者 `use` 路径的层级写错了。",
+      "causes": [
+        "Cargo.toml 的 `[dependencies]` 里没加这个包",
+        "加了但没重新构建，依赖没下载",
+        "`use` 路径写错层级，或者 2015/2018 edition 的路径规则不同"
+      ],
+      "fixes": [
+        "`cargo add 包名`，或手动写进 `[dependencies]`",
+        "2018 edition 之后 `use` 要从 crate 名或 `crate`/`self`/`super` 开头",
+        "子模块里引用同级模块用 `super::`，别直接写模块名"
+      ],
+      "tags": [
+        "rust",
+        "cargo",
+        "模块",
+        "依赖",
+        "E0433"
+      ],
+      "note": "edition 2018 之后 `use` 不能直接写本地模块名，得从 `crate::` 开始——这是老代码迁移最常踩的坑。"
+    },
+    {
+      "id": "rust-cannot-find-value",
+      "category": "rust",
+      "title": "Rust：这个名字不存在（cannot find value / E0425）",
+      "patterns": [
+        "cannot find value",
+        "E0425",
+        "cannot find function"
+      ],
+      "meaning": "变量或函数在当前作用域里不存在。拼错、没导入、或者定义在别的模块但没公开。",
+      "causes": [
+        "名字拼错",
+        "定义在子模块里但没加 `pub`",
+        "忘了 `use` 导入",
+        "宏或常量定义在别的 crate 里没引入"
+      ],
+      "fixes": [
+        "看 rustc 给的「did you mean」建议，通常直接就对",
+        "给定义加 `pub`，或 `pub(crate)`",
+        "`use 路径::名字;` 把它引进来"
+      ],
+      "tags": [
+        "rust",
+        "作用域",
+        "未定义",
+        "E0425"
+      ],
+      "note": "rustc 的报错经常直接给出修复建议，照着抄一般就对了，别自己猜。"
+    },
+    {
+      "id": "rust-not-declared-mutable",
+      "category": "rust",
+      "title": "Rust：变量没声明为可变（cannot borrow as mutable / E0596）",
+      "patterns": [
+        "cannot borrow as mutable, as it is not declared as mutable",
+        "E0596",
+        "cannot assign to"
+      ],
+      "meaning": "变量声明时没写 `mut`，现在却想改它。可变性是声明处决定的，不能临时加。",
+      "causes": [
+        "`let x = ...` 少了 `mut`",
+        "要改结构体字段，但变量本身不是 `mut`",
+        "函数参数要改，但参数没标 `mut`"
+      ],
+      "fixes": [
+        "`let mut x = ...`",
+        "函数参数写 `mut x: T`",
+        "确实不能改就用 `RefCell` 做内部可变性"
+      ],
+      "tags": [
+        "rust",
+        "可变性",
+        "mut",
+        "E0596"
+      ],
+      "note": "`mut` 只能加在声明处，不能在使用处补——报错行往往不是该改的地方。"
+    },
+    {
+      "id": "rust-no-method",
+      "category": "rust",
+      "title": "Rust：类型上没有这个方法（no method named / E0599）",
+      "patterns": [
+        "no method named",
+        "E0599",
+        "no function or associated item named"
+      ],
+      "meaning": "这个方法不存在，或者它来自某个 trait 而你没把这个 trait 导进来。",
+      "causes": [
+        "方法来自 trait，但没 `use` 该 trait",
+        "在 `&T` 上调用了需要 `&mut self` 的方法",
+        "版本升级后方法改名或移除"
+      ],
+      "fixes": [
+        "把 trait 引进来，比如 `use std::io::Read;`",
+        "确认调用处拿到的是 `mut` 引用",
+        "用 `cargo doc --open` 查这个类型实际有哪些方法"
+      ],
+      "tags": [
+        "rust",
+        "trait",
+        "方法",
+        "E0599"
+      ],
+      "note": "最常见的是 trait 没导入——方法其实存在，但 trait 不在作用域里就看不见。"
+    },
+    {
+      "id": "rust-linker-failed",
+      "category": "rust",
+      "title": "Rust：链接器失败（linking with cc failed）",
+      "patterns": [
+        "linking with",
+        "linker `cc` not found",
+        "error: linker"
+      ],
+      "meaning": "代码编译过了，链接阶段失败——找不到 C 链接器或系统库。",
+      "causes": [
+        "机器上没装 C 编译器",
+        "安装了目标平台的 target，但缺对应的链接器",
+        "依赖的原生库（.lib / .so）路径不对"
+      ],
+      "fixes": [
+        "Windows 装 MSVC Build Tools（选 C++ 生成工具）",
+        "Linux：`apt install build-essential`",
+        "macOS：`xcode-select --install`",
+        "交叉编译要额外装目标平台的 linker，并在 `.cargo/config.toml` 里指定"
+      ],
+      "tags": [
+        "rust",
+        "链接器",
+        "编译",
+        "环境",
+        "cc"
+      ],
+      "note": "Rust 编译自己不需要 C 编译器，但链接一定需要——这是 Windows 上新装 Rust 最常卡的一步。"
+    },
+    {
+      "id": "rust-type-annotations",
+      "category": "rust",
+      "title": "Rust：推不出类型（type annotations needed / E0282）",
+      "patterns": [
+        "type annotations needed",
+        "E0282",
+        "type must be known at this point"
+      ],
+      "meaning": "编译器无法从这个值的用法推出它的类型，需要你显式写出来。",
+      "causes": [
+        "`collect()` 不知道要收集成什么容器",
+        "`Vec::new()` 创建后没有插入元素，推不出元素类型",
+        "泛型函数返回值没有被使用，约束不足"
+      ],
+      "fixes": [
+        "写死类型：`let v: Vec<i32> = iter.collect();`",
+        "或用 turbofish：`Vec::<i32>::new()`",
+        "给函数签名补上返回类型"
+      ],
+      "tags": [
+        "rust",
+        "类型推导",
+        "泛型",
+        "E0282"
+      ],
+      "note": "报错里会写「consider giving `x` a type」，照着在变量后面加类型就行。"
+    },
+    {
+      "id": "rust-move-out-of-borrow",
+      "category": "rust",
+      "title": "Rust：不能从借用里搬走值（cannot move out of / E0507）",
+      "patterns": [
+        "cannot move out of",
+        "E0507",
+        "cannot move out of borrowed content"
+      ],
+      "meaning": "手上只有引用，却想把引用指向的值整个搬走。引用没有所有权，搬不动。",
+      "causes": [
+        "`&self` 方法里直接返回字段（字段不是 `Copy`）",
+        "`for x in &vec` 之后想 move `x`",
+        "对 `Option<&T>` 直接 `unwrap()` 后想拿走所有权"
+      ],
+      "fixes": [
+        "返回克隆：`self.field.clone()`",
+        "返回引用：`&self.field`",
+        "确实要拿走用 `Option::take()` 或 `std::mem::take()`"
+      ],
+      "tags": [
+        "rust",
+        "所有权",
+        "借用",
+        "E0507"
+      ],
+      "note": "老编译器只说「borrowed content」，新版本会直接点名是哪个字段，看新版的提示更省事。"
+    },
+    {
+      "id": "rust-async-not-send",
+      "category": "rust",
+      "title": "Rust：future 不能跨线程（not Send）",
+      "patterns": [
+        "future cannot be sent between threads safely",
+        "cannot be sent between threads safely",
+        "is not `Send`"
+      ],
+      "meaning": "async 代码要被调度到别的线程，但里面捕获了非线程安全的类型。",
+      "causes": [
+        "在 `.await` 前后持有了 `Rc` / `RefCell`",
+        "把非 Send 的 guard（比如某些锁的守卫）跨了 await",
+        "trait object 没标 `+ Send`"
+      ],
+      "fixes": [
+        "`Rc` 换 `Arc`，`RefCell` 换 `Mutex` 或 `RwLock`",
+        "把非 Send 的值限制在一个块作用域里，别跨 `.await`",
+        "`tokio::spawn` 前确认所有捕获变量都是 Send"
+      ],
+      "tags": [
+        "rust",
+        "async",
+        "并发",
+        "Send",
+        "tokio"
+      ],
+      "note": "关键看报错里 `held across an await point` 后面指的那个变量，就是它在捣乱。"
+    },
+    {
+      "id": "rust-unstable-feature",
+      "category": "rust",
+      "title": "Rust：用了未稳定的特性（unstable library feature / E0658）",
+      "patterns": [
+        "use of unstable library feature",
+        "E0658",
+        "requires the nightly channel"
+      ],
+      "meaning": "这个特性还没进稳定版，stable 编译器不让用。",
+      "causes": [
+        "抄了只支持 nightly 的示例代码",
+        "依赖库要求 nightly 编译器",
+        "本机工具链版本太老"
+      ],
+      "fixes": [
+        "换成 stable 支持的等价写法",
+        "确实要用就 `rustup toolchain install nightly` 并加 `#![feature(...)]`",
+        "项目级切换：`rustup override set nightly`"
+      ],
+      "tags": [
+        "rust",
+        "nightly",
+        "特性",
+        "E0658"
+      ],
+      "note": "`#![feature]` 只有 nightly 认，stable 上加了也照样报这个错。"
+    },
+    {
+      "id": "rust-cargo-build-failed",
+      "category": "rust",
+      "title": "Rust：构建失败（could not compile）",
+      "patterns": [
+        "error: could not compile",
+        "could not compile `"
+      ],
+      "meaning": "`cargo build` 的总结论。真实错误在前面，这一行只是收尾。",
+      "causes": [
+        "代码里有编译错误（类型、借用、语法）",
+        "某个依赖自己编译不过",
+        "build script（build.rs）执行失败"
+      ],
+      "fixes": [
+        "往上翻找第一个 `error[E....]`，那才是根因",
+        "`cargo build -v` 看完整命令和输出",
+        "`cargo clean` 后重来，排除增量编译缓存问题"
+      ],
+      "tags": [
+        "rust",
+        "cargo",
+        "构建",
+        "编译"
+      ],
+      "note": "这条只是「有东西没编译过」，具体哪个错要看它上面那几行。"
+    },
+    {
       "id": "pg-relation-not-exist",
       "category": "postgresql",
       "title": "PostgreSQL：表/关系不存在",
@@ -2638,7 +2951,7 @@
     },
     {
       "id": "maven-dependency-not-found",
-      "category": "java",
+      "category": "maven",
       "title": "Maven：依赖解析失败（Could not resolve dependencies）",
       "patterns": [
         "Could not resolve dependencies for project",
@@ -2673,7 +2986,7 @@
     },
     {
       "id": "gradle-build-failed",
-      "category": "java",
+      "category": "gradle",
       "title": "Gradle：构建失败（What went wrong / Build failed）",
       "patterns": [
         "What went wrong:",
@@ -4486,6 +4799,255 @@
       "note": "flutter doctor 是排查环境问题的第一站。"
     },
     {
+      "id": "dart-null-check-operator",
+      "category": "dart",
+      "title": "Flutter：对 null 用了感叹号（Null check operator used on a null value）",
+      "patterns": [
+        "Null check operator used on a null value",
+        "Null check operator used"
+      ],
+      "meaning": "对 null 值用了 `!`，等于断言它非空，但实际就是 null。",
+      "causes": [
+        "变量确实可能为 null",
+        "异步数据还没加载完就用了",
+        "`late` 变量没初始化就访问"
+      ],
+      "fixes": [
+        "先判空：`if (x != null)`",
+        "用 `?.` 和 `??` 代替 `!`",
+        "确认 Future 有没有 await"
+      ],
+      "tags": [
+        "flutter",
+        "dart",
+        "null",
+        "空安全"
+      ],
+      "note": "`!` 的意思是「我保证非 null」，保证错了就是这个错——别拿它糊弄编译器。"
+    },
+    {
+      "id": "dart-renderflex-overflow",
+      "category": "dart",
+      "title": "Flutter：布局溢出（RenderFlex overflowed）",
+      "patterns": [
+        "RenderFlex overflowed",
+        "A RenderFlex overflowed by"
+      ],
+      "meaning": "内容超出可用空间，界面上出现黄黑条纹警示。",
+      "causes": [
+        "固定宽高的 Row/Column 里塞了超长内容",
+        "Column 里套了没有高度约束的 ListView",
+        "文字太长没设换行或省略"
+      ],
+      "fixes": [
+        "用 `Expanded` 或 `Flexible` 包住子项",
+        "换 `SingleChildScrollView` 让内容可滚",
+        "文字加 `overflow: TextOverflow.ellipsis`"
+      ],
+      "tags": [
+        "flutter",
+        "布局",
+        "溢出",
+        "RenderFlex"
+      ],
+      "note": "报错里的「overflowed by X pixels」告诉你超了多少，先看是横向还是纵向。"
+    },
+    {
+      "id": "dart-provider-not-found",
+      "category": "dart",
+      "title": "Flutter：找不到 Provider（Could not find the correct Provider）",
+      "patterns": [
+        "Could not find the correct Provider",
+        "ProviderNotFoundException",
+        "Error: Could not find the correct Provider"
+      ],
+      "meaning": "沿着 widget 树往上找不到这个 Provider。",
+      "causes": [
+        "Provider 放在了使用它的 widget 下面",
+        "`Navigator.push` 到了新页面，不在原来的树里",
+        "用了 `Builder` 之外的 context"
+      ],
+      "fixes": [
+        "把 Provider 提到 `MaterialApp` 之上",
+        "需要新 context 时用 `Builder` 包一层",
+        "多页面共享就放根节点，用 `MultiProvider`"
+      ],
+      "tags": [
+        "flutter",
+        "provider",
+        "状态管理",
+        "context"
+      ],
+      "note": "Provider 只对「自己下面」的 widget 可见，位置放错了就找不到。"
+    },
+    {
+      "id": "dart-undefined-method",
+      "category": "dart",
+      "title": "Flutter：类型上没有这个方法（isn't defined for the class）",
+      "patterns": [
+        "The method '.*' isn't defined for the class",
+        "isn't defined for the type"
+      ],
+      "meaning": "这个静态类型上没有这个方法。Dart 在编译期就能发现，不用等运行。",
+      "causes": [
+        "变量声明成了父类型，方法在子类型上",
+        "忘了 import 扩展方法所在的文件",
+        "当前 SDK 版本里没这个方法"
+      ],
+      "fixes": [
+        "检查变量的静态类型，必要时 `as` 转型",
+        "确认 import 齐全",
+        "查一下这个 Flutter 版本有没有这个方法"
+      ],
+      "tags": [
+        "flutter",
+        "dart",
+        "方法",
+        "类型"
+      ],
+      "note": "Dart 是静态类型语言，报这个错说明编译期就知道类型不对，不是运行时才发现的。"
+    },
+    {
+      "id": "dart-pub-version-solving",
+      "category": "dart",
+      "title": "Flutter：依赖版本冲突（Version solving failed）",
+      "patterns": [
+        "Version solving failed",
+        "Because .* depends on"
+      ],
+      "meaning": "`flutter pub get` 找不到能同时满足所有约束的版本组合。",
+      "causes": [
+        "两个包要求同一个依赖的不同大版本",
+        "SDK 版本约束写得太窄",
+        "`pubspec.lock` 和 `pubspec.yaml` 不一致"
+      ],
+      "fixes": [
+        "按报错末尾的建议放宽某个包的版本范围",
+        "`flutter pub upgrade` 整体升级",
+        "必要时删掉 `pubspec.lock` 重来（会改变依赖版本，谨慎）"
+      ],
+      "tags": [
+        "flutter",
+        "dart",
+        "pub",
+        "依赖",
+        "版本"
+      ],
+      "note": "pub 的报错是一整条推导链，最后一行才是结论，从下往上读。"
+    },
+    {
+      "id": "dart-asset-not-found",
+      "category": "dart",
+      "title": "Flutter：资源加载失败（Unable to load asset）",
+      "patterns": [
+        "Unable to load asset",
+        "Asset not found",
+        "Exception: Asset not found"
+      ],
+      "meaning": "代码里引用的图片或字体没打进包，或者路径写错了。",
+      "causes": [
+        "`pubspec.yaml` 的 `assets` 里没声明",
+        "路径大小写和实际文件不符",
+        "改了资源没重新 `pub get`"
+      ],
+      "fixes": [
+        "在 `flutter: assets:` 下声明具体文件或目录",
+        "路径相对于 `pubspec.yaml` 所在目录",
+        "`flutter clean` 后重新跑"
+      ],
+      "tags": [
+        "flutter",
+        "资源",
+        "assets",
+        "图片"
+      ],
+      "note": "声明目录时末尾的 `/` 表示「目录下所有文件」，不写就只匹配这一个文件。"
+    },
+    {
+      "id": "dart-setstate-after-dispose",
+      "category": "dart",
+      "title": "Flutter：页面销毁后还在 setState（setState() called after dispose）",
+      "patterns": [
+        "setState() called after dispose()",
+        "setState called after dispose",
+        "called after dispose()"
+      ],
+      "meaning": "页面已经销毁，回调里还在刷新状态。",
+      "causes": [
+        "异步请求回来后没判断 `mounted`",
+        "页面 pop 了但定时器还在跑",
+        "Stream 订阅没取消"
+      ],
+      "fixes": [
+        "`setState` 前加 `if (!mounted) return;`",
+        "`dispose()` 里取消定时器和订阅",
+        "用 `mounted` 判断后再操作 context"
+      ],
+      "tags": [
+        "flutter",
+        "setState",
+        "生命周期",
+        "dispose"
+      ],
+      "note": "`mounted` 是 State 的属性，setState 前判断一下就能避开。"
+    },
+    {
+      "id": "dart-no-material-widget",
+      "category": "dart",
+      "title": "Flutter：缺少 Material 上下文（No Material widget found）",
+      "patterns": [
+        "No Material widget found",
+        "No Directionality widget found",
+        "No MediaQuery widget found"
+      ],
+      "meaning": "用了需要 Material 上下文的组件，但外层没有 `MaterialApp` 或 `Scaffold`。",
+      "causes": [
+        "根节点直接是 `Container`",
+        "在 `MaterialApp` 外面用了依赖主题的组件",
+        "单独用 `Text` 的某些样式属性"
+      ],
+      "fixes": [
+        "外面包一层 `MaterialApp` 或 `Scaffold`",
+        "只缺方向时用 `Directionality` 指定文本方向",
+        "需要屏幕尺寸就用 `MediaQuery`"
+      ],
+      "tags": [
+        "flutter",
+        "material",
+        "scaffold",
+        "context"
+      ],
+      "note": "`TextField`、`InkWell`、`Tooltip` 都必须有 Material 祖先，单独拿出来用就会报这个。"
+    },
+    {
+      "id": "dart-null-subtype",
+      "category": "dart",
+      "title": "Flutter：null 不是期望类型（type 'Null' is not a subtype）",
+      "patterns": [
+        "type 'Null' is not a subtype",
+        "is not a subtype of type"
+      ],
+      "meaning": "运行时把一个 null 塞进了非空类型，常见于 JSON 解析。",
+      "causes": [
+        "接口返回 null，但模型字段声明成非空",
+        "`as` 强转失败",
+        "`Map` 里取不到键，拿到 null"
+      ],
+      "fixes": [
+        "字段声明成可空：`String? name`",
+        "解析时给默认值：`json['k'] as String? ?? ''`",
+        "打印接口原始返回，确认字段到底在不在"
+      ],
+      "tags": [
+        "flutter",
+        "dart",
+        "null",
+        "json",
+        "类型"
+      ],
+      "note": "这类错在 `fromJson` 里最集中，加个 `?? 默认值` 基本就稳了。"
+    },
+    {
       "id": "sys-too-many-open-files",
       "category": "system",
       "title": "系统：打开的文件过多（Too many open files / EMFILE）",
@@ -5196,7 +5758,6 @@
       "title": "Android：Gradle 同步失败（Gradle sync failed / Could not resolve）",
       "patterns": [
         "Gradle sync failed",
-        "Could not resolve all files for configuration",
         "Failed to resolve: com.",
         "Unable to resolve dependency for"
       ],
@@ -5457,7 +6018,6 @@
       "category": "mobile",
       "title": "React Native：Android 构建失败（Task :app:... FAILED）",
       "patterns": [
-        "Execution failed for task ':app:",
         "FAILURE: Build failed",
         "ReactNative",
         "Could not determine the dependencies of task"
@@ -6993,8 +7553,7 @@
       "title": "Scala：类型不匹配（type mismatch; found ... required）",
       "patterns": [
         "type mismatch; found",
-        "type mismatch",
-        "required:",
+        "type mismatch;",
         "found   :"
       ],
       "meaning": "Scala 编译器发现表达式类型和期望类型不符。",
@@ -7608,6 +8167,288 @@
         "写入"
       ],
       "note": "`storage` 和 `bootstrap/cache` 要可写，改属主或权限即可。"
+    },
+    {
+      "id": "php-parse-error",
+      "category": "php",
+      "title": "PHP：语法错误（Parse error: syntax error）",
+      "patterns": [
+        "Parse error: syntax error",
+        "PHP Parse error",
+        "syntax error, unexpected"
+      ],
+      "meaning": "语法错误，PHP 连执行都没开始。少分号、括号不配对、字符串没闭合这类。",
+      "causes": [
+        "上一行少写分号",
+        "括号或花括号不配对",
+        "字符串引号没闭合",
+        "PHP 8 里某些老写法不再允许"
+      ],
+      "fixes": [
+        "看报错行号，但重点检查**上一行**",
+        "`php -l 文件.php` 单独做语法检查",
+        "编辑器打开括号匹配，从头扫一遍"
+      ],
+      "tags": [
+        "php",
+        "语法",
+        "Parse error",
+        "分号"
+      ],
+      "note": "Parse error 的行号是「发现错误的位置」，真正的错通常在它前面一行。"
+    },
+    {
+      "id": "php-undefined-function",
+      "category": "php",
+      "title": "PHP：调用了不存在的函数（Call to undefined function）",
+      "patterns": [
+        "Call to undefined function",
+        "Uncaught Error: Call to undefined function"
+      ],
+      "meaning": "函数不存在——扩展没装、名字拼错，或者在命名空间里没指定全局函数。",
+      "causes": [
+        "扩展没启用（`mbstring`、`curl`、`gd` 最常见）",
+        "函数名拼错",
+        "在命名空间里调全局函数，没加反斜杠"
+      ],
+      "fixes": [
+        "`php -m` 看扩展装没装",
+        "`function_exists('xxx')` 先验证",
+        "命名空间里写 `\\strlen()`，或 `use function strlen;`"
+      ],
+      "tags": [
+        "php",
+        "函数",
+        "扩展",
+        "命名空间"
+      ],
+      "note": "如果报错里的函数名带着命名空间前缀，那就是解析问题，不是函数真的不存在。"
+    },
+    {
+      "id": "php-class-not-found",
+      "category": "php",
+      "title": "PHP：类没找到（Class not found）",
+      "patterns": [
+        "Class \".*\" not found",
+        "Uncaught Error: Class"
+      ],
+      "meaning": "类没被加载——autoload 没生效，或者命名空间和文件路径对不上。",
+      "causes": [
+        "没 `require vendor/autoload.php`",
+        "PSR-4 的命名空间和目录结构不匹配",
+        "类名大小写不符，Linux 上区分大小写"
+      ],
+      "fixes": [
+        "文件开头 `require __DIR__ . '/vendor/autoload.php';`",
+        "`composer dump-autoload` 重建映射",
+        "核对命名空间与目录：`App\\Models\\User` 对应 `app/Models/User.php`"
+      ],
+      "tags": [
+        "php",
+        "类",
+        "autoload",
+        "命名空间",
+        "composer"
+      ],
+      "note": "Windows 大小写不敏感，本地跑得好好的，传到 Linux 才炸——这类问题本地测不出来。"
+    },
+    {
+      "id": "php-undefined-array-key",
+      "category": "php",
+      "title": "PHP：数组键不存在（Undefined array key）",
+      "patterns": [
+        "Undefined array key",
+        "Undefined index",
+        "Undefined offset"
+      ],
+      "meaning": "访问了数组里没有的键。PHP 8 把它从 Notice 升级成了 Warning。",
+      "causes": [
+        "键名拼错",
+        "表单或接口没传这个字段",
+        "数组结构和预期不一样"
+      ],
+      "fixes": [
+        "`$arr['k'] ?? 默认值`",
+        "`array_key_exists('k', $arr)` 判断",
+        "`isset($arr['k'])` 检查"
+      ],
+      "tags": [
+        "php",
+        "数组",
+        "键",
+        "Warning"
+      ],
+      "note": "PHP 8 之前只是 Notice 不显示，升级后到处冒出来——不是新 bug，是老问题露头了。"
+    },
+    {
+      "id": "php-memory-exhausted",
+      "category": "php",
+      "title": "PHP：内存超限（Allowed memory size exhausted）",
+      "patterns": [
+        "Allowed memory size",
+        "memory_limit",
+        "Out of memory"
+      ],
+      "meaning": "超过 `memory_limit` 设置，PHP 主动终止脚本。",
+      "causes": [
+        "一次性读入超大文件",
+        "循环里不停往数组追加",
+        "递归太深",
+        "Composer 装包时内存不够"
+      ],
+      "fixes": [
+        "临时调大：`ini_set('memory_limit', '512M')`",
+        "改逐行读取（`fgets`）或用生成器 `yield`",
+        "大变量用完 `unset()` 释放"
+      ],
+      "tags": [
+        "php",
+        "内存",
+        "memory_limit",
+        "超限"
+      ],
+      "note": "调大限制只是止血，先确认是不是把整个文件读进了内存。"
+    },
+    {
+      "id": "php-max-execution-time",
+      "category": "php",
+      "title": "PHP：执行超时（Maximum execution time exceeded）",
+      "patterns": [
+        "Maximum execution time",
+        "max_execution_time",
+        "exceeded maximum execution time"
+      ],
+      "meaning": "脚本跑太久被 PHP 掐断，默认 30 秒。",
+      "causes": [
+        "大循环或大批量数据库操作",
+        "外部 HTTP 请求没设超时",
+        "死循环"
+      ],
+      "fixes": [
+        "CLI 脚本：`set_time_limit(0)`",
+        "把任务拆批处理",
+        "给 curl 设 `CURLOPT_TIMEOUT`"
+      ],
+      "tags": [
+        "php",
+        "超时",
+        "执行时间",
+        "性能"
+      ],
+      "note": "网页里 `set_time_limit(0)` 可能还会被 php-fpm 的 `request_terminate_timeout` 再掐一次。"
+    },
+    {
+      "id": "php-headers-already-sent",
+      "category": "php",
+      "title": "PHP：响应头已发送（headers already sent）",
+      "patterns": [
+        "headers already sent",
+        "Cannot modify header information"
+      ],
+      "meaning": "已经有内容输出到浏览器，这时再改 header 就晚了。",
+      "causes": [
+        "`<?php` 前面有空格或 BOM",
+        "先 `echo` 了才调 `header()`",
+        "被 include 的文件末尾有多余空行"
+      ],
+      "fixes": [
+        "把所有 `header()` 放到任何输出之前",
+        "去掉 `?>` 后面的空行",
+        "文件存成 UTF-8 无 BOM"
+      ],
+      "tags": [
+        "php",
+        "header",
+        "输出",
+        "BOM"
+      ],
+      "note": "报错会写明「output started at 文件:行号」，那个位置就是元凶。"
+    },
+    {
+      "id": "php-pdo-connection",
+      "category": "php",
+      "title": "PHP：PDO 连不上数据库（SQLSTATE[HY000]）",
+      "patterns": [
+        "SQLSTATE[HY000] [2002]",
+        "SQLSTATE[HY000] [1045]",
+        "could not find driver"
+      ],
+      "meaning": "PDO 连不上数据库，或者账号密码/驱动不对。",
+      "causes": [
+        "数据库没启动",
+        "host 写错（`localhost` 走 socket，`127.0.0.1` 走 TCP）",
+        "端口不对",
+        "账号密码或权限不对",
+        "PDO 的 MySQL 驱动没启用"
+      ],
+      "fixes": [
+        "`mysql -h host -u user -p` 手动连一次验证",
+        "确认 `pdo_mysql` 扩展启用：`php -m | grep pdo`",
+        "检查数据库的 `bind-address`"
+      ],
+      "tags": [
+        "php",
+        "pdo",
+        "数据库",
+        "连接",
+        "SQLSTATE"
+      ],
+      "note": "`localhost` 和 `127.0.0.1` 走的是两条不同路径，排查时换着试。"
+    },
+    {
+      "id": "php-type-error",
+      "category": "php",
+      "title": "PHP：类型不匹配（Uncaught TypeError）",
+      "patterns": [
+        "must be of type",
+        "Argument #.* must be of type",
+        "PHP Fatal error:  Uncaught TypeError"
+      ],
+      "meaning": "传进去的类型和声明的类型不符，PHP 7 之后会直接抛异常。",
+      "causes": [
+        "函数声明了 `int` 却传了字符串",
+        "开了 `strict_types` 后隐式转换不再生效",
+        "从数组里取出来的是 null"
+      ],
+      "fixes": [
+        "看报错里的「expected int, string given」，按提示转",
+        "显式转换：`(int) $value`",
+        "开了 `declare(strict_types=1)` 就别指望自动转换"
+      ],
+      "tags": [
+        "php",
+        "类型",
+        "TypeError",
+        "strict_types"
+      ],
+      "note": "开了 `strict_types=1` 后 `\"5\"` 不能当 `5` 用，一堆老代码会在这里炸。"
+    },
+    {
+      "id": "php-dynamic-property",
+      "category": "php",
+      "title": "PHP：动态属性已废弃（Creation of dynamic property）",
+      "patterns": [
+        "Creation of dynamic property",
+        "Deprecated: Creation of dynamic property"
+      ],
+      "meaning": "PHP 8.2 起，给没有声明的属性赋值会报废弃警告。",
+      "causes": [
+        "类里没声明这个属性就直接 `$obj->foo = 1`",
+        "框架或 ORM 往对象里动态塞字段",
+        "老代码习惯用对象当数组"
+      ],
+      "fixes": [
+        "在类里显式声明属性",
+        "临时方案：类上加 `#[AllowDynamicProperties]`",
+        "改用数组或 `__set()` 魔术方法"
+      ],
+      "tags": [
+        "php",
+        "属性",
+        "Deprecated",
+        "PHP8.2"
+      ],
+      "note": "现在只是 Deprecated，但不处理的话 PHP 9 会变成致命错误。"
     },
     {
       "id": "express-cannot-get",
@@ -13391,8 +14232,7 @@
       "category": "sql",
       "title": "SQL：语法错误（syntax error near）",
       "patterns": [
-        "syntax error at or near",
-        "syntax error near"
+        "syntax error at or near"
       ],
       "meaning": "SQL 语句在报错指出的位置附近写错了。数据库会把出错的片段贴出来，这是最有用的线索。",
       "causes": [
@@ -15476,6 +16316,2162 @@
         "标签"
       ],
       "note": "报错末尾的方括号里就是两边实际样本数，看一眼就知道差多少，不用猜。"
+    },
+    {
+      "id": "maven-jre-not-jdk",
+      "category": "maven",
+      "title": "Maven：环境里只有 JRE 没有 JDK（No compiler is provided）",
+      "patterns": [
+        "No compiler is provided in this environment",
+        "running on a JRE rather than a JDK"
+      ],
+      "meaning": "Maven 找到的 Java 是运行环境，不带编译器，所以编译阶段直接失败。",
+      "causes": [
+        "JAVA_HOME 指向了 JRE 目录",
+        "只装了 JRE 没装 JDK",
+        "IDE 里配的 SDK 是 JRE"
+      ],
+      "fixes": [
+        "把 `JAVA_HOME` 指向 JDK 而不是 JRE",
+        "Windows 上 JDK 目录里应该有 `bin/javac.exe`，先确认它在",
+        "IDE 里把 Project SDK 换成 JDK"
+      ],
+      "tags": [
+        "maven",
+        "java",
+        "jdk",
+        "jre",
+        "编译"
+      ],
+      "note": "报错里那句「running on a JRE」就是答案，`JAVA_HOME` 指错目录了。"
+    },
+    {
+      "id": "maven-plugin-lifecycle",
+      "category": "maven",
+      "title": "Maven：插件执行没绑定生命周期（Plugin execution not covered by lifecycle）",
+      "patterns": [
+        "Plugin execution not covered by lifecycle configuration",
+        "plugin execution not covered"
+      ],
+      "meaning": "某个插件的 goal 没绑定到构建阶段，Eclipse/IDEA 的 Maven 集成不知道该什么时候跑它。",
+      "causes": [
+        "插件在 `pom.xml` 里没配 `<executions>`",
+        "IDE 的 Maven 插件版本比项目要求的旧",
+        "用了 `<packaging>pom</packaging>` 但插件只认 jar"
+      ],
+      "fixes": [
+        "在插件配置里补 `<executions><execution><phase>...</phase>`",
+        "命令行直接跑：`mvn 插件名:goal`",
+        "升级 IDE 的 Maven 集成插件"
+      ],
+      "tags": [
+        "maven",
+        "插件",
+        "生命周期",
+        "pom"
+      ],
+      "note": "这条在命令行 `mvn` 里往往不报，只有 IDE 内置的 Maven 才报——先确认是不是 IDE 的问题。"
+    },
+    {
+      "id": "maven-class-version",
+      "category": "maven",
+      "title": "Maven / Java：class 文件版本过高（Unsupported class file major version）",
+      "patterns": [
+        "Unsupported class file major version"
+      ],
+      "meaning": "编译这个 class 的 JDK 比当前运行的 JDK 新，JVM 不认。",
+      "causes": [
+        "项目用 JDK 21 编译，运行环境是 JDK 8",
+        "依赖包是用更高版本 JDK 打的",
+        "`maven-compiler-plugin` 的 source/target 和实际 JDK 不一致"
+      ],
+      "fixes": [
+        "统一 JDK 版本：`mvn -v` 看 Maven 用的是哪个",
+        "pom 里固定 `maven.compiler.source` 和 `target`",
+        "升级运行环境的 JDK，别硬降编译版本"
+      ],
+      "tags": [
+        "maven",
+        "java",
+        "class版本",
+        "jdk",
+        "编译"
+      ],
+      "note": "报错里的数字对应版本：52=Java8、55=11、61=17、65=21，看到数字就知道该升还是该降。"
+    },
+    {
+      "id": "maven-source-target",
+      "category": "maven",
+      "title": "Maven：source/target 版本不被支持（Source option is no longer supported）",
+      "patterns": [
+        "Source option .* is no longer supported",
+        "invalid target release",
+        "Target option .* is no longer supported"
+      ],
+      "meaning": "pom 里写的 Java 版本太老，当前 JDK 已经不支持了。",
+      "causes": [
+        "pom 里还写着 `1.5` / `1.6` 这种老版本",
+        "照着十年前的教程抄的配置",
+        "`maven.compiler.source` 没跟着 JDK 升级"
+      ],
+      "fixes": [
+        "把 `source` / `target` 改成当前 JDK 支持的版本，比如 `17`",
+        "统一用 `<maven.compiler.release>17</maven.compiler.release>`",
+        "顺手检查 `maven-compiler-plugin` 的版本也别太老"
+      ],
+      "tags": [
+        "maven",
+        "java",
+        "编译版本",
+        "pom"
+      ],
+      "note": "新 JDK 只支持最近几个版本，`1.8` 还能用，`1.5` 早就删了。"
+    },
+    {
+      "id": "gradle-jdk-incompatible",
+      "category": "gradle",
+      "title": "Gradle：Gradle 版本不支持当前 JDK（Unsupported Java）",
+      "patterns": [
+        "Unsupported Java",
+        "Your build is currently configured to use Java",
+        "Gradle does not support"
+      ],
+      "meaning": "Gradle 版本太老，认不了当前 JDK，或者反过来。",
+      "causes": [
+        "用了 JDK 21，但 Gradle 还是 7.x",
+        "Android Studio 自带的 Gradle 版本固定",
+        "项目 `gradle-wrapper.properties` 锁死了老版本"
+      ],
+      "fixes": [
+        "升级 wrapper：`./gradlew wrapper --gradle-version 8.5`",
+        "或把 JDK 降到 Gradle 支持的版本",
+        "Android 项目用 AGP 要求的 Gradle 版本"
+      ],
+      "tags": [
+        "gradle",
+        "jdk",
+        "版本",
+        "构建"
+      ],
+      "note": "Gradle 和 JDK 有明确的兼容表，报错里通常会写「Gradle X requires Java Y」。"
+    },
+    {
+      "id": "gradle-task-failed",
+      "category": "gradle",
+      "title": "Gradle：任务执行失败（Execution failed for task）",
+      "patterns": [
+        "Execution failed for task ':",
+        "Execution failed for task",
+        "What went wrong:"
+      ],
+      "meaning": "某个构建任务挂了。`What went wrong` 后面才是具体原因。",
+      "causes": [
+        "Java 编译错误",
+        "资源处理失败（图片、XML 格式错）",
+        "依赖下载不下来"
+      ],
+      "fixes": [
+        "看 `What went wrong:` 下面那段，那里才是根因",
+        "`./gradlew 任务名 --stacktrace` 拿完整堆栈",
+        "`--info` 或 `--debug` 看更细的日志"
+      ],
+      "tags": [
+        "gradle",
+        "构建",
+        "任务",
+        "失败"
+      ],
+      "note": "`Execution failed for task` 只是标题，真正的错在 `What went wrong` 和 `Caused by` 里。"
+    },
+    {
+      "id": "gradle-resolve-configuration",
+      "category": "gradle",
+      "title": "Gradle：依赖下载不下来（Could not resolve all files）",
+      "patterns": [
+        "Could not resolve all files for configuration",
+        "Could not resolve all dependencies",
+        "Could not GET '"
+      ],
+      "meaning": "某个 configuration 的依赖没法解析——仓库地址错、网络不通、或者版本不存在。",
+      "causes": [
+        "仓库地址写错或不可达（公司内网仓库、代理）",
+        "依赖的版本在仓库里不存在",
+        "SSL 证书问题导致下载失败"
+      ],
+      "fixes": [
+        "检查 `repositories { }` 里的地址",
+        "`./gradlew build --refresh-dependencies` 强制刷新",
+        "公司内网仓库要配 `credentials` 和代理"
+      ],
+      "tags": [
+        "gradle",
+        "依赖",
+        "仓库",
+        "下载"
+      ],
+      "note": "报错里会列出尝试过的每个 URL，看哪个 404 或超时就能定位。"
+    },
+    {
+      "id": "gradle-daemon-crash",
+      "category": "gradle",
+      "title": "Gradle：守护进程挂了（Gradle daemon disappeared）",
+      "patterns": [
+        "Gradle daemon disappeared",
+        "Could not create service of type",
+        "Daemon disappeared unexpectedly"
+      ],
+      "meaning": "后台的 Gradle 守护进程崩溃或被系统杀掉，构建中断。",
+      "causes": [
+        "内存不足，守护进程被 OOM killer 干掉",
+        "`org.gradle.jvmargs` 设得太大或太小",
+        "多个项目共用守护进程互相干扰"
+      ],
+      "fixes": [
+        "调 `gradle.properties` 里的 `org.gradle.jvmargs=-Xmx2g`",
+        "`./gradlew --stop` 停掉旧守护进程再构建",
+        "`--no-daemon` 单次构建排除守护进程因素"
+      ],
+      "tags": [
+        "gradle",
+        "daemon",
+        "内存",
+        "崩溃"
+      ],
+      "note": "反复出现就关掉守护进程跑一次，能过说明是守护进程状态坏了。"
+    },
+    {
+      "id": "unity-missing-reference",
+      "category": "unity",
+      "title": "Unity：对象已被销毁还在用（MissingReferenceException）",
+      "patterns": [
+        "MissingReferenceException",
+        "The object of type .* has been destroyed"
+      ],
+      "meaning": "这个对象已经被 `Destroy` 了，但还有代码在访问它。",
+      "causes": [
+        "销毁对象后，别的脚本还持有它的引用",
+        "场景切换后旧场景的对象被清掉",
+        "协程里用了已销毁的对象"
+      ],
+      "fixes": [
+        "访问前判断 `if (obj != null)`（Unity 重载了 `==`，能识别已销毁）",
+        "销毁时把外部引用置空",
+        "协程里先 `yield return null` 再检查对象是否还在"
+      ],
+      "tags": [
+        "unity",
+        "销毁",
+        "引用",
+        "MissingReference"
+      ],
+      "note": "Unity 的 `obj != null` 对已销毁对象返回 false，这是它和普通 C# 最不一样的地方。"
+    },
+    {
+      "id": "unity-unassigned-reference",
+      "category": "unity",
+      "title": "Unity：Inspector 里没挂引用（UnassignedReferenceException）",
+      "patterns": [
+        "UnassignedReferenceException",
+        "has not been assigned",
+        "variable .* has not been assigned"
+      ],
+      "meaning": "public 字段在脚本里用了，但 Inspector 面板里没拖对象进去。",
+      "causes": [
+        "新建了脚本但忘了在 Inspector 里赋值",
+        "预制体上的引用丢了",
+        "字段是 public 但没做空判断"
+      ],
+      "fixes": [
+        "选中物体，在 Inspector 里把对应字段拖上",
+        "代码里加空判断兜底",
+        "改用 `[SerializeField] private` 并在预制体上配好"
+      ],
+      "tags": [
+        "unity",
+        "inspector",
+        "引用",
+        "未赋值"
+      ],
+      "note": "报错会直接写出是哪个脚本的哪个变量，照着名字去 Inspector 找就行。"
+    },
+    {
+      "id": "unity-scripts-have-errors",
+      "category": "unity",
+      "title": "Unity：脚本有编译错误（Scripts have compiler errors）",
+      "patterns": [
+        "scripts have compiler errors",
+        "All compiler errors have to be fixed",
+        "compiler errors before you can play"
+      ],
+      "meaning": "工程里有脚本编译不过，Unity 拒绝进入播放模式。",
+      "causes": [
+        "C# 语法错误",
+        "引用了不存在的命名空间或类",
+        "Unity 版本升级后 API 变了"
+      ],
+      "fixes": [
+        "打开 Console 面板，双击第一条红色错误",
+        "先只修第一条，后面的往往是连带错误",
+        "检查 `Packages/manifest.json` 里包版本是否和 Unity 版本匹配"
+      ],
+      "tags": [
+        "unity",
+        "编译",
+        "脚本",
+        "Console"
+      ],
+      "note": "Unity 的 Console 会显示所有错误，但通常修好第一条，后面一大片自动消失。"
+    },
+    {
+      "id": "unity-scene-load-failed",
+      "category": "unity",
+      "title": "Unity：场景加载失败（Scene couldn't be loaded）",
+      "patterns": [
+        "Scene '.*' couldn't be loaded",
+        "couldn't be loaded. It might not be added",
+        "Scene .* couldn't be loaded"
+      ],
+      "meaning": "要加载的场景不在 Build Settings 的列表里，或者名字写错。",
+      "causes": [
+        "场景没加进 `File > Build Settings > Scenes In Build`",
+        "场景名拼错或路径不对",
+        "打包后场景被裁掉了"
+      ],
+      "fixes": [
+        "把场景拖进 Build Settings 的场景列表",
+        "用 `SceneManager.LoadScene(\"场景名\")`，名字要精确匹配",
+        "检查构建时有没有勾选这个场景"
+      ],
+      "tags": [
+        "unity",
+        "场景",
+        "加载",
+        "BuildSettings"
+      ],
+      "note": "编辑器里能跑不代表打包能跑——打包只包含 Build Settings 里列出的场景。"
+    },
+    {
+      "id": "unity-missing-component",
+      "category": "unity",
+      "title": "Unity：物体上没有这个组件（GetComponent requires）",
+      "patterns": [
+        "GetComponent requires that the requested component",
+        "AddComponent",
+        "component .* is not attached"
+      ],
+      "meaning": "对着一个物体 `GetComponent<T>()`，但那个物体上没挂 T 组件。",
+      "causes": [
+        "组件挂在了子物体上，代码却从父物体取",
+        "预制体上漏挂了组件",
+        "先 `GetComponent` 后 `AddComponent` 的顺序错了"
+      ],
+      "fixes": [
+        "用 `GetComponentInChildren<T>()` 往子物体找",
+        "先 `AddComponent<T>()` 再取",
+        "给取到的结果判空"
+      ],
+      "tags": [
+        "unity",
+        "组件",
+        "GetComponent",
+        "预制体"
+      ],
+      "note": "`GetComponent` 只找当前物体，找子物体要用 `GetComponentInChildren`。"
+    },
+    {
+      "id": "unity-input-axis",
+      "category": "unity",
+      "title": "Unity：输入轴没定义（Input Axis is not setup）",
+      "patterns": [
+        "Input Axis .* is not setup",
+        "is not setup. To change the input settings"
+      ],
+      "meaning": "代码里用了 `Input.GetAxis(\"水平轴\")`，但 Input Manager 里没有这个名字。",
+      "causes": [
+        "轴名拼错（大小写敏感）",
+        "用了新 Input System，但项目还在旧 Input Manager 模式",
+        "Input Manager 配置被重置"
+      ],
+      "fixes": [
+        "在 `Edit > Project Settings > Input Manager` 里确认轴名",
+        "用 `Input.GetAxis(\"Horizontal\")` 这类内置轴名",
+        "切到新 Input System 时把 Player Settings 的 Active Input Handling 改对"
+      ],
+      "tags": [
+        "unity",
+        "输入",
+        "Input",
+        "轴"
+      ],
+      "note": "Unity 新旧两套输入系统不兼容，混用就会出现「轴没定义」这种看似莫名的错。"
+    },
+    {
+      "id": "unity-android-gradle-failed",
+      "category": "unity",
+      "title": "Unity：Android 打包失败（Gradle build failed）",
+      "patterns": [
+        "Gradle build failed",
+        "CommandInvokationFailure",
+        "Android Gradle build failed"
+      ],
+      "meaning": "Unity 导出 Android 时 Gradle 构建失败，真实原因在更下面的日志里。",
+      "causes": [
+        "Android SDK / NDK 路径没配",
+        "JDK 版本和 Gradle 不匹配",
+        "签名配置缺失或密钥库路径错",
+        "依赖重复（support 库和 androidx 混用）"
+      ],
+      "fixes": [
+        "看 `CommandInvokationFailure` 后面的完整输出",
+        "在 `Preferences > External Tools` 里核对 SDK/NDK/JDK 路径",
+        "勾选 `Custom Gradle Template` 后手动调 `gradleTemplate.properties`"
+      ],
+      "tags": [
+        "unity",
+        "android",
+        "gradle",
+        "打包"
+      ],
+      "note": "Unity 只把 Gradle 的最后几行贴出来，完整日志在同目录的 `gradleOut` 文件夹里。"
+    },
+    {
+      "id": "verilog-syntax-error",
+      "category": "verilog",
+      "title": "Verilog：语法错误（syntax error near）",
+      "patterns": [
+        "HDLCompiler",
+        "syntax error near \"",
+        "Syntax error near"
+      ],
+      "meaning": "词法或语法层面不合法，编译器在某个 token 附近卡住了。",
+      "causes": [
+        "上一条语句少了分号",
+        "`begin` / `end` 不配对",
+        "模块端口列表的逗号或括号错",
+        "用了 SystemVerilog 语法但按 Verilog-2001 编译"
+      ],
+      "fixes": [
+        "看报错指的位置，重点查**它前面一条**语句",
+        "数一下 `begin`/`end`、`module`/`endmodule` 是否配对",
+        "确认编译选项的 `-g2012` 之类标准开关"
+      ],
+      "tags": [
+        "verilog",
+        "语法",
+        "编译",
+        "fpga"
+      ],
+      "note": "Verilog 的报错位置经常比真正的错误晚一两个 token，往前看一条往往就找到了。"
+    },
+    {
+      "id": "verilog-implicit-wire",
+      "category": "verilog",
+      "title": "Verilog：隐式声明了线网（implicit wire / implicit definition）",
+      "patterns": [
+        "implicit wire",
+        "implicit definition of wire",
+        "Warning: Implicit"
+      ],
+      "meaning": "用了一个没声明的信号，编译器自动当成 1 位 wire——通常是名字拼错了。",
+      "causes": [
+        "信号名拼错",
+        "忘了 `wire` / `reg` 声明",
+        "跨模块连接时端口名写错"
+      ],
+      "fixes": [
+        "开 `default_nettype none`，让隐式声明直接变成错误",
+        "把所有信号显式声明出来",
+        "核对端口名和实例化时写的名字"
+      ],
+      "tags": [
+        "verilog",
+        "wire",
+        "声明",
+        "拼写"
+      ],
+      "note": "加 `` `default_nettype none `` 能在编译期抓到这类拼写错误，不然它只会悄悄生成一根悬空的线。"
+    },
+    {
+      "id": "verilog-multiple-drivers",
+      "category": "verilog",
+      "title": "Verilog：同一信号被多处驱动（multiple drivers）",
+      "patterns": [
+        "multiple drivers",
+        "more than one driver",
+        "Multi-source in Unit"
+      ],
+      "meaning": "同一个信号在多个 `always` 块或 `assign` 里被赋值，综合器不知道听谁的。",
+      "causes": [
+        "同一个信号在两个 `always` 块里都赋值",
+        "`assign` 和 `always` 同时驱动一个信号",
+        "复制粘贴代码时忘了改名"
+      ],
+      "fixes": [
+        "一个信号只在一个 `always` 块里赋值",
+        "组合逻辑用 `always @(*)`，时序用 `always @(posedge clk)`，别混",
+        "把多驱动的信号拆成不同名字再合并"
+      ],
+      "tags": [
+        "verilog",
+        "多驱动",
+        "综合",
+        "always"
+      ],
+      "note": "综合能过但仿真结果诡异时，先查有没有多驱动——仿真器对多驱动的处理和综合器不一样。"
+    },
+    {
+      "id": "verilog-undeclared",
+      "category": "verilog",
+      "title": "Verilog：标识符未声明（Undefined variable / undeclared identifier）",
+      "patterns": [
+        "Undefined variable",
+        "undeclared identifier",
+        "is not declared"
+      ],
+      "meaning": "这个名字没定义过，或者定义在别的模块里没通过端口连过来。",
+      "causes": [
+        "信号名拼错",
+        "漏了 `wire` / `reg` / `parameter` 声明",
+        "跨模块用信号但没在端口列表里声明"
+      ],
+      "fixes": [
+        "补上声明",
+        "跨模块的信号要走端口，不能直接访问",
+        "用 `` `default_nettype none `` 提前暴露问题"
+      ],
+      "tags": [
+        "verilog",
+        "未声明",
+        "标识符",
+        "端口"
+      ],
+      "note": "Verilog 没有全局变量，模块之间只能通过端口连——「找不到」往往是没连过来。"
+    },
+    {
+      "id": "verilog-width-mismatch",
+      "category": "verilog",
+      "title": "Verilog：位宽不匹配（width mismatch）",
+      "patterns": [
+        "width mismatch",
+        "port width mismatch",
+        "WIDTH warning"
+      ],
+      "meaning": "连接的信号位宽和端口声明不一致，高位会被截断或补零。",
+      "causes": [
+        "例化时连了 8 位信号到 16 位端口",
+        "赋值时两边位宽不同",
+        "常量没指定位宽，默认 32 位"
+      ],
+      "fixes": [
+        "核对端口声明和连接信号的位宽",
+        "显式写位宽：`16'd0` 而不是 `0`",
+        "需要截断就明确写 `signal[7:0]`"
+      ],
+      "tags": [
+        "verilog",
+        "位宽",
+        "端口",
+        "截断"
+      ],
+      "note": "位宽不匹配通常只是 warning，但会静默丢高位——这类 bug 比报错难查得多。"
+    },
+    {
+      "id": "matlab-index-exceeds",
+      "category": "matlab",
+      "title": "MATLAB：下标越界（Index exceeds the number of array elements）",
+      "patterns": [
+        "Index exceeds the number of array elements",
+        "Index exceeds matrix dimensions",
+        "index out of bounds"
+      ],
+      "meaning": "访问的位置超过了数组实际长度。MATLAB 下标从 1 开始，不是 0。",
+      "causes": [
+        "循环写成 `for i = 0:n`，访问 `A(0)` 越界",
+        "数组实际长度比预期短",
+        "把 Python/C 的 0 起始下标习惯带过来了"
+      ],
+      "fixes": [
+        "循环从 1 开始：`for i = 1:length(A)`",
+        "用 `numel(A)` 或 `size(A,1)` 确认长度",
+        "需要 0 起始就整体加 1 做映射"
+      ],
+      "tags": [
+        "matlab",
+        "下标",
+        "越界",
+        "索引"
+      ],
+      "note": "MATLAB 下标从 1 开始，这是从其他语言转过来最常踩的坑。"
+    },
+    {
+      "id": "matlab-undefined-function",
+      "category": "matlab",
+      "title": "MATLAB：函数或变量未定义（Undefined function or variable）",
+      "patterns": [
+        "Undefined function or variable",
+        "Unrecognized function or variable",
+        "Undefined function '"
+      ],
+      "meaning": "这个名字在当前路径下找不到——拼错、没加路径、或者工具箱没装。",
+      "causes": [
+        "函数名拼错",
+        "文件不在当前路径或搜索路径里",
+        "需要的工具箱（Toolbox）没安装",
+        "函数文件名和函数名不一致"
+      ],
+      "fixes": [
+        "`which 函数名` 查它在不在路径里",
+        "`addpath('目录')` 把目录加进来",
+        "`ver` 看工具箱装没装",
+        "确认文件名和里面第一个函数名一致"
+      ],
+      "tags": [
+        "matlab",
+        "函数",
+        "路径",
+        "工具箱"
+      ],
+      "note": "MATLAB 要求「文件名 = 函数名」，`myfunc.m` 里必须定义 `function ... myfunc(...)`。"
+    },
+    {
+      "id": "matlab-dimension-mismatch",
+      "category": "matlab",
+      "title": "MATLAB：矩阵维度不匹配（Matrix dimensions must agree）",
+      "patterns": [
+        "Matrix dimensions must agree",
+        "dimensions must agree",
+        "Inner matrix dimensions must agree"
+      ],
+      "meaning": "两个矩阵做运算时形状对不上。`*` 要求内维相等，`.*` 要求形状完全一致。",
+      "causes": [
+        "该用 `.*` 的地方用了 `*`",
+        "一个是行向量一个是列向量",
+        "转置漏了，或者转置方向错了"
+      ],
+      "fixes": [
+        "逐元素运算改用 `.*`、`./`、`.^`",
+        "用 `size(A)` `size(B)` 打印形状对照",
+        "需要转置就用 `A'`（共轭转置）或 `A.'`（普通转置）"
+      ],
+      "tags": [
+        "matlab",
+        "矩阵",
+        "维度",
+        "运算"
+      ],
+      "note": "`*` 是矩阵乘法、`.*` 是逐元素乘——这两个搞混是维度错误的第一大来源。"
+    },
+    {
+      "id": "matlab-not-enough-input",
+      "category": "matlab",
+      "title": "MATLAB：输入参数不足（Not enough input arguments）",
+      "patterns": [
+        "Not enough input arguments",
+        "Too many input arguments",
+        "too many output arguments"
+      ],
+      "meaning": "调用时给的参数个数和函数定义对不上。",
+      "causes": [
+        "调用时少传了参数",
+        "函数定义里参数个数写错",
+        "把函数当脚本直接运行了"
+      ],
+      "fixes": [
+        "看函数定义的签名，核对参数个数和顺序",
+        "需要可选参数就用 `varargin` 或 `nargin` 判断",
+        "直接点运行按钮跑的函数，MATLAB 会用无参方式调用"
+      ],
+      "tags": [
+        "matlab",
+        "参数",
+        "函数",
+        "调用"
+      ],
+      "note": "带参数才能跑的函数，直接按 F5 运行就会报这个——它拿不到输入。"
+    },
+    {
+      "id": "matlab-subscript-indices",
+      "category": "matlab",
+      "title": "MATLAB：下标类型不合法（Subscript indices must be positive integers）",
+      "patterns": [
+        "Subscript indices must either be real positive integers",
+        "Subscript indices must be"
+      ],
+      "meaning": "用小数、0、负数或逻辑值当了下标。MATLAB 下标必须是正整数。",
+      "causes": [
+        "下标算出来是 0 或负数",
+        "用浮点数当了索引",
+        "变量名和函数名冲突，被当成了索引"
+      ],
+      "fixes": [
+        "`round()` / `floor()` 把下标取整",
+        "用 `max(1, idx)` 兜底",
+        "检查是不是有变量覆盖了内置函数名"
+      ],
+      "tags": [
+        "matlab",
+        "下标",
+        "索引",
+        "类型"
+      ],
+      "note": "如果报错说某个函数「不是整数」，八成是你用同名变量覆盖了内置函数。"
+    },
+    {
+      "id": "unreal-module-version-mismatch",
+      "category": "unreal",
+      "title": "Unreal：模块与引擎版本对不上（modules are missing or built with a different engine version）",
+      "patterns": [
+        "modules are missing or built with a different engine version",
+        "would you like to rebuild them now"
+      ],
+      "meaning": "工程引用的模块没编译，或者编译时用的引擎版本和当前引擎对不上。",
+      "causes": [
+        "拉下来的工程没执行过 Generate Project Files",
+        "换了引擎小版本，旧模块的二进制失效",
+        "插件模块没参与编译",
+        "C++ 工程从没编译过，只用蓝图打开"
+      ],
+      "fixes": [
+        "弹窗里点 Yes 让它自动重建",
+        "不行就删掉 Binaries/ 和 Intermediate/，再右键 .uproject → Generate Visual Studio project files",
+        "用 IDE 编译一次 Development Editor 配置",
+        "确认启动的引擎版本和工程一致（.uproject 里的 EngineAssociation）"
+      ],
+      "tags": [
+        "unreal",
+        "模块",
+        "版本",
+        "重建"
+      ],
+      "note": "删 Binaries/Intermediate 是万能第一步，但会丢掉增量编译缓存，第一次重编比较久。"
+    },
+    {
+      "id": "unreal-missing-module",
+      "category": "unreal",
+      "title": "Unreal：模块加载失败（Module 'X' not found / Failed to load module）",
+      "patterns": [
+        "ModuleManager: Module .* not found",
+        "Failed to load module",
+        "Module .* could not be loaded"
+      ],
+      "meaning": "引擎启动时要加载的模块在磁盘上找不到，通常是没编译或路径不对。",
+      "causes": [
+        "插件模块没编译，Binaries 下没有对应的 dll",
+        "插件被禁用但工程还在引用它",
+        "打包时没把模块带上"
+      ],
+      "fixes": [
+        "看 .uproject 里的 Plugins 段，确认该插件 Enabled 且路径存在",
+        "重新编译工程（Development Editor 配置）",
+        "删 Intermediate/ 后重新生成项目文件"
+      ],
+      "tags": [
+        "unreal",
+        "模块",
+        "插件",
+        "加载"
+      ],
+      "note": "报错里的模块名直接对应插件目录名，去 Plugins/ 下按名字找就行。"
+    },
+    {
+      "id": "unreal-generated-header",
+      "category": "unreal",
+      "title": "Unreal：找不到 .generated.h（Cannot open include file）",
+      "patterns": [
+        ".generated.h",
+        "unable to find .* generated.h"
+      ],
+      "meaning": "带 UCLASS/UPROPERTY 宏的类需要 UnrealHeaderTool 生成的 .generated.h，但这个文件还不存在。",
+      "causes": [
+        "新加的类没重新生成过项目文件",
+        "类名和文件名不一致（UE 要求同名）",
+        "include 顺序错，.generated.h 必须是最后一个",
+        "Intermediate 目录损坏"
+      ],
+      "fixes": [
+        "右键 .uproject → Generate Visual Studio project files",
+        "检查 #include \"X.generated.h\" 是否放在所有 include 的最后",
+        "确认 .h 文件名与 UCLASS 所在类名完全一致",
+        "删 Intermediate/ 重新生成"
+      ],
+      "tags": [
+        "unreal",
+        "generated",
+        "头文件",
+        "UHT"
+      ],
+      "note": "这个头文件是编译期生成的，磁盘上本来就没有，别手动创建它。"
+    },
+    {
+      "id": "unreal-asset-load-failed",
+      "category": "unreal",
+      "title": "Unreal：资源加载失败（Failed to load / Can't find file）",
+      "patterns": [
+        "Failed to load '.*': Can't find file",
+        "LogLinker: Warning: Failed to load",
+        "Failed to load '/Game/"
+      ],
+      "meaning": "工程引用的资产（蓝图、材质、贴图）在磁盘上不在了，或者被移动、改名。",
+      "causes": [
+        "资产被删掉但别处还留着引用",
+        "从版本库拉下来时 LFS 没拉全",
+        "资产改名后引用没重定向",
+        "打包时内容没包含进去"
+      ],
+      "fixes": [
+        "在 Content Browser 里右键 → Fix Up Redirectors",
+        "用 Reference Viewer 查是谁在引用这个资产",
+        "确认大文件拉全了：git lfs pull",
+        "删掉 Saved/ 和 Intermediate/ 重新打开工程"
+      ],
+      "tags": [
+        "unreal",
+        "资源",
+        "丢失",
+        "引用"
+      ],
+      "note": "用 Git 管 UE 工程必须配 LFS，否则 .uasset 全是几十字节的指针文件。"
+    },
+    {
+      "id": "unreal-shader-compile",
+      "category": "unreal",
+      "title": "Unreal：材质着色器编译失败（Failed to compile Material）",
+      "patterns": [
+        "Failed to compile Material",
+        "LogShaderCompilers: Warning",
+        "Shader compile failed"
+      ],
+      "meaning": "材质的节点图翻译成 GPU 着色器时出错了，通常和节点连线、平台特性有关。",
+      "causes": [
+        "材质节点有非法连接（比如把向量接到要标量的口）",
+        "用了当前平台不支持的特性",
+        "Custom 节点里的 HLSL 有语法错误",
+        "着色器缓存损坏"
+      ],
+      "fixes": [
+        "打开材质看编译器日志，它会指出具体是哪个节点",
+        "检查 Custom 节点里的 HLSL 代码",
+        "删 DerivedDataCache/ 让它重新编译",
+        "先换成默认材质，确认问题是不是出在这个材质上"
+      ],
+      "tags": [
+        "unreal",
+        "材质",
+        "着色器",
+        "编译"
+      ],
+      "note": "日志里会写『Failed to compile Material for platform』，平台名能帮你判断是不是移动端特有的问题。"
+    },
+    {
+      "id": "unreal-package-failed",
+      "category": "unreal",
+      "title": "Unreal：打包失败（PackagingResults: Error / AutomationTool exiting）",
+      "patterns": [
+        "PackagingResults: Error",
+        "AutomationTool exiting with ExitCode",
+        "LogCook: Error"
+      ],
+      "meaning": "Cook 或 Package 阶段出错，最终产物没生成。",
+      "causes": [
+        "某个资产 Cook 失败",
+        "C++ 编译错误只在打包配置下才暴露",
+        "插件不支持目标平台",
+        "磁盘空间不足或输出路径太长"
+      ],
+      "fixes": [
+        "往上翻日志找第一条 Error，后面的多半是连锁反应",
+        "单独跑 Cook：UnrealEditor-Cmd.exe 工程路径 -run=cook",
+        "检查 Plugins 里目标平台的支持勾选",
+        "换一个短一点的输出路径"
+      ],
+      "tags": [
+        "unreal",
+        "打包",
+        "Cook",
+        "失败"
+      ],
+      "note": "打包日志很长，先搜『Error』第一次出现的位置，比直接看结尾有用。"
+    },
+    {
+      "id": "godot-null-instance",
+      "category": "godot",
+      "title": "Godot：空实例上取属性（Invalid get index ... on a null instance）",
+      "patterns": [
+        "on a null instance",
+        "Invalid get index",
+        "Invalid set index"
+      ],
+      "meaning": "代码对一个 null 对象取属性或赋值，GDScript 直接报这个。",
+      "causes": [
+        "get_node() 返回 null（路径写错或节点还没进树）",
+        "@onready 变量在 _ready 之前就被用了",
+        "queue_free() 之后还持有引用",
+        "场景实例化失败但没检查"
+      ],
+      "fixes": [
+        "改用 get_node_or_null() 并判空",
+        "确认路径是相对当前节点算的，注意相对层级",
+        "在 _ready 之后再访问 @onready 变量",
+        "打印 get_path() 确认拿到的到底是哪个节点"
+      ],
+      "tags": [
+        "godot",
+        "null",
+        "空实例",
+        "get_node"
+      ],
+      "note": "Godot 4 里 `@onready var x = $Node` 在 _ready 执行前是 null，别在 _init 里用。"
+    },
+    {
+      "id": "godot-nonexistent-function",
+      "category": "godot",
+      "title": "Godot：调用了不存在的方法（Nonexistent function）",
+      "patterns": [
+        "Nonexistent function",
+        "Function .* not found in base"
+      ],
+      "meaning": "调用的方法在这个对象上不存在，一般是拼写错、版本 API 变了，或者对象类型不对。",
+      "causes": [
+        "方法名拼错或大小写不对（GDScript 区分大小写）",
+        "从 Godot 3 升到 4 后 API 改名",
+        "对象实际类型和以为的不一样",
+        "自定义脚本没挂到节点上"
+      ],
+      "fixes": [
+        "在编辑器里 Ctrl+点击 方法名跳到定义，确认它存在",
+        "查对应版本的官方文档",
+        "用 `print(obj.get_class())` 确认实际类型",
+        "确认脚本已挂到节点（Inspector 顶部能看到脚本）"
+      ],
+      "tags": [
+        "godot",
+        "方法",
+        "不存在",
+        "API"
+      ],
+      "note": "Godot 3 到 4 改了大量方法名，照旧教程抄代码最容易踩这个。"
+    },
+    {
+      "id": "godot-node-not-found",
+      "category": "godot",
+      "title": "Godot：找不到节点（Node not found）",
+      "patterns": [
+        "Node not found:",
+        "Node not found in tree"
+      ],
+      "meaning": "get_node 给的路径在当前场景树里找不到对应节点。",
+      "causes": [
+        "路径拼错或大小写不对",
+        "节点还没被 add_child 加进树",
+        "用了绝对路径 /root/... 但当前场景不是预期的根",
+        "场景切换后旧节点已经释放"
+      ],
+      "fixes": [
+        "先用 get_node_or_null() 判空再操作",
+        "确认路径是相对当前节点的，或者改用节点唯一名 %Name",
+        "在 _ready 里访问，别在 _init 里",
+        "打印 get_tree().current_scene 看当前根是谁"
+      ],
+      "tags": [
+        "godot",
+        "节点",
+        "路径",
+        "找不到"
+      ],
+      "note": "给节点勾上『Access as Unique Name』就能用 %Name 访问，不怕层级调整。"
+    },
+    {
+      "id": "godot-resource-load-failed",
+      "category": "godot",
+      "title": "Godot：资源加载失败（Failed loading resource / Cannot open file res://）",
+      "patterns": [
+        "Failed loading resource:",
+        "Cannot open file 'res://",
+        "res://.*not found"
+      ],
+      "meaning": "load()/preload() 指向的资源在项目里不存在，或者导入失败。",
+      "causes": [
+        "路径写错，或者文件根本没放进项目目录",
+        "资源导入失败（.import 文件损坏）",
+        "导出时没把这个文件包含进 res://",
+        "preload 的路径编译期就固化了，改名后失效"
+      ],
+      "fixes": [
+        "在 FileSystem 面板右键文件 → Copy Path 拿准确路径",
+        "删掉 .godot/ 缓存目录让它重新导入",
+        "检查导出预设里的资源过滤规则",
+        "把 preload 换成 load 试一下，能区分是编译期还是运行时问题"
+      ],
+      "tags": [
+        "godot",
+        "资源",
+        "加载",
+        "res"
+      ],
+      "note": "preload 是编译期解析，路径错会直接编译失败；load 是运行时，路径错才报这个。"
+    },
+    {
+      "id": "godot-parser-error",
+      "category": "godot",
+      "title": "Godot：GDScript 语法错误（Parser Error）",
+      "patterns": [
+        "Parser Error:",
+        "Parse Error: Expected"
+      ],
+      "meaning": "GDScript 解析器读不懂这段代码，语法层面就不通过。",
+      "causes": [
+        "缩进不一致（Tab 和空格混用）",
+        "少了冒号，或者括号不配对",
+        "用了保留字当变量名",
+        "类型标注写错，比如 `var x: int = \"a\"`"
+      ],
+      "fixes": [
+        "看报错给的行号，问题通常在那一行或它上一行",
+        "统一用 Tab 或者统一用 4 空格，别混",
+        "检查函数定义末尾的冒号",
+        "在 Script 面板靠红色波浪线定位"
+      ],
+      "tags": [
+        "godot",
+        "语法",
+        "解析",
+        "GDScript"
+      ],
+      "note": "混用 Tab 和空格时行号常常指偏，往上看两三行更准。"
+    },
+    {
+      "id": "vhdl-syntax-error",
+      "category": "vhdl",
+      "title": "VHDL：语法错误（syntax error near）",
+      "patterns": [
+        ".vhd.*syntax error",
+        "syntax error near '",
+        "near .*: syntax error"
+      ],
+      "meaning": "VHDL 解析器在这一行读不下去，通常是少分号、少关键字或者语句结构不完整。",
+      "causes": [
+        "语句末尾漏了分号",
+        "if/for 等结构少了 end if / end loop",
+        "把信号赋值 <= 写成了 =",
+        "保留字拼错或大小写不一致（VHDL 不区分大小写，但拼错就认不出）"
+      ],
+      "fixes": [
+        "看报错行号和它上一行，缺分号最常见",
+        "检查每个 begin/end 是否配对",
+        "确认信号赋值用 <=、变量赋值用 :=",
+        "把报错位置前后几行贴出来单独编译最小片段"
+      ],
+      "tags": [
+        "vhdl",
+        "语法",
+        "分号",
+        "解析"
+      ],
+      "note": "VHDL 报错的行号经常指向错误的下一条语句，实际缺的东西在前一行。"
+    },
+    {
+      "id": "vhdl-undeclared",
+      "category": "vhdl",
+      "title": "VHDL：标识符没声明（no declaration for）",
+      "patterns": [
+        "no declaration for",
+        "no declaration of"
+      ],
+      "meaning": "用到的信号、常量或类型在声明区里找不到。",
+      "causes": [
+        "信号漏写在 architecture 的声明部分",
+        "端口名拼写不一致",
+        "忘了 use 对应的包（比如 numeric_std）",
+        "在同一文件里声明了但位置在 use 之前"
+      ],
+      "fixes": [
+        "把信号补进 architecture 和 begin 之间的声明区",
+        "核对端口列表里的名字和实体声明完全一致",
+        "做算术运算就加 use ieee.numeric_std.all;",
+        "确认声明写在正确的位置，VHDL 不允许随处声明"
+      ],
+      "tags": [
+        "vhdl",
+        "声明",
+        "信号",
+        "未定义"
+      ],
+      "note": "VHDL 的声明必须集中在实体或结构体的开头，不能像 C 那样用到再声明。"
+    },
+    {
+      "id": "vhdl-type-mismatch",
+      "category": "vhdl",
+      "title": "VHDL：类型不匹配（type mismatch）",
+      "patterns": [
+        ".vhd.*type mismatch",
+        "type mismatch in",
+        "can't match type",
+        "types are incompatible"
+      ],
+      "meaning": "赋值或运算两边的类型对不上，VHDL 是强类型语言，不会自动转。",
+      "causes": [
+        "std_logic_vector 和 unsigned/signed 直接混用",
+        "整数和向量之间没做类型转换",
+        "端口是 std_logic 却接了向量",
+        "长度不一致的向量互相赋值"
+      ],
+      "fixes": [
+        "用 numeric_std 里的 to_unsigned / to_signed / to_integer 转换",
+        "向量转整数：unsigned(sig) 再 to_integer",
+        "确认两边位宽一致，必要时补 0 或截断",
+        "别用 std_logic_arith，它和 numeric_std 冲突"
+      ],
+      "tags": [
+        "vhdl",
+        "类型",
+        "转换",
+        "位宽"
+      ],
+      "note": "std_logic_arith 和 numeric_std 同时 use 会引发大量重载歧义，只留 numeric_std。"
+    },
+    {
+      "id": "vhdl-multiple-drivers",
+      "category": "vhdl",
+      "title": "VHDL：信号被多处驱动（has multiple drivers）",
+      "patterns": [
+        "has multiple drivers",
+        "multiple sources for signal",
+        "multiple drivers for"
+      ],
+      "meaning": "同一个信号在多个 process 或并发赋值里被驱动，综合出来是冲突的。",
+      "causes": [
+        "两个 process 都给同一个信号赋值",
+        "process 里赋值了，外面还有并发赋值语句",
+        "把该用变量的地方用了信号",
+        "端口是 out 却在内部又被赋值"
+      ],
+      "fixes": [
+        "保证每个信号只在一个 process 里被赋值",
+        "需要多路选择就用 case/if 放在同一个 process 内",
+        "中间结果改用 variable（process 内）",
+        "改成 inout 或拆成内部信号再统一驱动端口"
+      ],
+      "tags": [
+        "vhdl",
+        "多驱动",
+        "信号",
+        "process"
+      ],
+      "note": "综合器报多驱动时，先数一数这个信号在几个 process 的赋值目标里出现过。"
+    },
+    {
+      "id": "vhdl-entity-not-found",
+      "category": "vhdl",
+      "title": "VHDL：设计单元找不到（No such design unit / Entity not found）",
+      "patterns": [
+        "No such design unit",
+        "Entity .* not found",
+        "unit .* not found in library"
+      ],
+      "meaning": "实例化或引用了一个编译器在当前库里找不到的实体。",
+      "causes": [
+        "子模块文件没加进工程的编译列表",
+        "实体名和文件名不一致，或拼写不同",
+        "编译顺序错，子模块还没编译就编译了上层",
+        "库名没写对（work 还是自定义库）"
+      ],
+      "fixes": [
+        "把子模块源文件加入工程，并排在顶层之前编译",
+        "确认 entity 名字和实例化时写的一致",
+        "在 ModelSim 里用 vlib/vcom 手动按顺序编译一遍验证",
+        "检查 library 和 use 语句里的库名"
+      ],
+      "tags": [
+        "vhdl",
+        "实体",
+        "库",
+        "编译顺序"
+      ],
+      "note": "编译顺序在 VHDL 里是硬要求，底层模块必须先编译进 work 库。"
+    },
+    {
+      "id": "fpga-timing-violation",
+      "category": "fpga",
+      "title": "FPGA：时序不满足（slack VIOLATED / Timing requirements not met）",
+      "patterns": [
+        "slack (VIOLATED)",
+        "Timing requirements not met",
+        "timing constraint .* not met",
+        "WNS is negative"
+      ],
+      "meaning": "布局布线后的实际延迟超过了约束要求，电路在目标频率下跑不稳。",
+      "causes": [
+        "逻辑级数太深，组合路径太长",
+        "时钟频率约束定得比实际能跑的高",
+        "跨时钟域没做同步，路径被当成单周期",
+        "扇出过大导致布线延迟高"
+      ],
+      "fixes": [
+        "看时序报告里最差的那条路径（WNS），定位起点终点",
+        "在长路径中间插一级寄存器打拍",
+        "确认时钟约束写得对，别把实际 50MHz 写成 200MHz",
+        "跨时钟域加两级触发器同步，并设 false_path 或 async 约束"
+      ],
+      "tags": [
+        "fpga",
+        "时序",
+        "slack",
+        "约束"
+      ],
+      "note": "先看 WNS 是负多少，-0.2ns 靠优化布局可能救回来，-5ns 就得改设计了。"
+    },
+    {
+      "id": "fpga-unconstrained-io",
+      "category": "fpga",
+      "title": "FPGA：引脚没约束（IO placement is not constrained）",
+      "patterns": [
+        "IO placement is not constrained",
+        "unconstrained port",
+        "no IO standard specified",
+        "PACKAGE_PIN"
+      ],
+      "meaning": "顶层端口没有在约束文件里指定具体引脚，工具不知道该接到芯片哪只脚上。",
+      "causes": [
+        "约束文件没加进工程",
+        "新加的端口忘了写约束",
+        "约束文件里的端口名和顶层不一致",
+        "约束文件语法错，整段没生效"
+      ],
+      "fixes": [
+        "给每个端口补上引脚和电平标准约束",
+        "核对约束里的名字和顶层端口名完全一致（区分大小写）",
+        "确认约束文件已在工程里启用，且综合/实现都勾了",
+        "看综合日志里有没有『constraint file ignored』之类的提示"
+      ],
+      "tags": [
+        "fpga",
+        "引脚",
+        "约束",
+        "端口"
+      ],
+      "note": "只跑综合不报这个，一到实现阶段才报，因为引脚是布局时才需要的。"
+    },
+    {
+      "id": "fpga-combinational-loop",
+      "category": "fpga",
+      "title": "FPGA：组合逻辑成环（combinational loop）",
+      "patterns": [
+        "combinational loop",
+        "combinational feedback loop",
+        "logic loop detected"
+      ],
+      "meaning": "组合逻辑的输出又绕回自己的输入，形成了没有寄存器的环路。",
+      "causes": [
+        "always/process 里用了阻塞赋值又读同一个信号",
+        "条件判断依赖自己算出来的结果",
+        "状态机里 next_state 和 state 写混了",
+        "多文件互相引用组合信号"
+      ],
+      "fixes": [
+        "时序逻辑用非阻塞赋值 <=，组合逻辑用阻塞 =，别混",
+        "在环路中插入一级寄存器打断",
+        "检查状态机：现态用 <= 更新，次态用组合算",
+        "把环路涉及的信号画出来，逐个确认驱动源"
+      ],
+      "tags": [
+        "fpga",
+        "组合环",
+        "赋值",
+        "状态机"
+      ],
+      "note": "组合环在仿真里可能只是振荡，到了综合阶段才明确报错，别等仿真通过就以为没事。"
+    },
+    {
+      "id": "fpga-bitstream-failed",
+      "category": "fpga",
+      "title": "FPGA：比特流生成失败（Bitstream generation failed）",
+      "patterns": [
+        "Bitstream generation failed",
+        "write_bitstream: failed",
+        "Error generating bitstream"
+      ],
+      "meaning": "实现走到最后一步生成下载文件时失败，前面的综合布局可能都过了。",
+      "causes": [
+        "还有未解决的严重警告（比如未约束引脚）被当成错误",
+        "DRC 检查不过（电平标准冲突、Bank 电压不匹配）",
+        "输出目录没写权限或磁盘满",
+        "器件型号或许可与实际芯片对不上"
+      ],
+      "fixes": [
+        "往上翻日志找第一条 ERROR，比特流失败通常是最后一环",
+        "看 DRC 报告里具体哪条规则不过",
+        "检查约束里的电平标准和 Bank 供电是否一致",
+        "确认输出目录可写、空间够"
+      ],
+      "tags": [
+        "fpga",
+        "比特流",
+        "DRC",
+        "实现"
+      ],
+      "note": "比特流报错很少是它自己的问题，基本都是前面某个警告被升级成了错误。"
+    },
+    {
+      "id": "fpga-resource-overflow",
+      "category": "fpga",
+      "title": "FPGA：资源不够用（exceeds the number of available）",
+      "patterns": [
+        "exceeds the number of available",
+        "not enough resources to fit",
+        "over-utilized resources"
+      ],
+      "meaning": "设计用到的查找表、寄存器或 Block RAM 超过了这颗芯片的容量。",
+      "causes": [
+        "位宽开太大，比如本来 8 位够用写了 32 位",
+        "数组被综合成大量寄存器而不是 RAM",
+        "循环被完全展开，逻辑量爆炸",
+        "选了容量偏小的器件型号"
+      ],
+      "fixes": [
+        "看资源报告里哪一类超了（LUT / FF / BRAM / DSP）",
+        "大数组显式推断成 RAM，别让它变成寄存器堆",
+        "循环加流水或者改成分时复用，避免全展开",
+        "实在不够就换大一号的器件"
+      ],
+      "tags": [
+        "fpga",
+        "资源",
+        "容量",
+        "综合"
+      ],
+      "note": "BRAM 超了通常比 LUT 超了更难救，优先考虑把大缓冲改成外部存储。"
+    },
+    {
+      "id": "julia-undefined-variable",
+      "category": "julia",
+      "title": "Julia：变量没定义（UndefVarError）",
+      "patterns": [
+        "UndefVarError",
+        "is not defined in module"
+      ],
+      "meaning": "这个名字在当前作用域里找不到，可能是没赋值、拼错，或者在别的函数里定义。",
+      "causes": [
+        "变量名拼错，Julia 区分大小写",
+        "在函数内部用了没传进来的全局变量",
+        "REPL 里先用了后定义",
+        "include 的文件还没执行到那一行"
+      ],
+      "fixes": [
+        "先赋值再用，或者在函数参数里显式传进来",
+        "函数里要改全局变量必须写 global",
+        "用 `@which` 或直接 print 确认名字拼写",
+        "确认 include 顺序，被依赖的文件先执行"
+      ],
+      "tags": [
+        "julia",
+        "未定义",
+        "变量",
+        "作用域"
+      ],
+      "note": "Julia 的函数里读全局变量可以，但赋值会被当成新局部变量，这是最常见的坑。"
+    },
+    {
+      "id": "julia-method-error",
+      "category": "julia",
+      "title": "Julia：没有匹配的方法（MethodError: no method matching）",
+      "patterns": [
+        "MethodError: no method matching",
+        "no method matching",
+        "MethodError:"
+      ],
+      "meaning": "函数存在，但没有一个方法签名能接受你传进去的参数类型或个数。",
+      "causes": [
+        "参数类型不对，比如该传 Int 传了 Float64",
+        "参数个数不对",
+        "自定义类型没给对应的方法",
+        "多个包都导出了同名函数，调用到了另一个"
+      ],
+      "fixes": [
+        "看报错里的 `::Type` 提示，它会写清楚实际传的是什么类型",
+        "用 `methods(f)` 列出所有可用签名",
+        "必要时显式转换：`f(Int(x))`",
+        "同名冲突时加模块前缀限定调用"
+      ],
+      "tags": [
+        "julia",
+        "方法",
+        "签名",
+        "类型"
+      ],
+      "note": "报错里的 `Closest candidates are:` 会列出最接近的签名，对比一下就知道差在哪。"
+    },
+    {
+      "id": "julia-bounds-error",
+      "category": "julia",
+      "title": "Julia：下标越界（BoundsError: attempt to access ... at index）",
+      "patterns": [
+        "BoundsError:",
+        "attempt to access .* at index",
+        "BoundsError"
+      ],
+      "meaning": "用索引访问数组时超出了它的长度范围。",
+      "causes": [
+        "循环上界写错，多跑了一次",
+        "空数组直接取第一个元素",
+        "用了 0 作为下标（Julia 从 1 开始）",
+        "数组在循环里被删短了但索引没更新"
+      ],
+      "fixes": [
+        "打印 `length(a)` 和实际索引对比",
+        "循环用 `eachindex(a)` 而不是手写下标",
+        "取首元素前先判空：`isempty(a)`",
+        "需要按值查找用 `findfirst`，别硬算下标"
+      ],
+      "tags": [
+        "julia",
+        "越界",
+        "下标",
+        "数组"
+      ],
+      "note": "Julia 数组从 1 开始，从 Python 或 C 转过来最容易在这里翻车。"
+    },
+    {
+      "id": "julia-package-not-found",
+      "category": "julia",
+      "title": "Julia：包没装（Package ... not found in current path）",
+      "patterns": [
+        "not found in current path",
+        "Package .* not found",
+        "ArgumentError: Package"
+      ],
+      "meaning": "using/import 的包不在当前环境里，要么没装，要么装到了别的环境。",
+      "causes": [
+        "包没装过",
+        "装在了全局环境，但当前项目环境是另一个",
+        "项目目录没有 Project.toml",
+        "包名大小写写错"
+      ],
+      "fixes": [
+        "进 Pkg 模式装：按 ] 然后 `add 包名`",
+        "确认当前环境：`Base.active_project()`",
+        "在项目目录下 `Pkg.activate(\".\")` 再 add",
+        "包名首字母大写，和文档保持一致"
+      ],
+      "tags": [
+        "julia",
+        "包",
+        "环境",
+        "Pkg"
+      ],
+      "note": "Julia 的环境隔离很严格，全局装过的包在新项目里照样找不到，这是设计如此。"
+    },
+    {
+      "id": "julia-dimension-mismatch",
+      "category": "julia",
+      "title": "Julia：维度不匹配（DimensionMismatch）",
+      "patterns": [
+        "DimensionMismatch",
+        "has dimensions .* but",
+        "dimensions must match"
+      ],
+      "meaning": "矩阵或向量运算时两边的形状对不上，没法按矩阵规则运算。",
+      "causes": [
+        "矩阵乘法时前一个的列数不等于后一个的行数",
+        "向量当成了行向量还是列向量没搞清",
+        "广播运算少了点号",
+        "reshape 后的形状和预期不一致"
+      ],
+      "fixes": [
+        "打印 `size(a)` 和 `size(b)` 对比",
+        "矩阵乘法用 `*`，逐元素用 `.*`",
+        "向量转置用 `'` 或 `permutedims`",
+        "确认 reshape 的参数顺序（列优先）"
+      ],
+      "tags": [
+        "julia",
+        "维度",
+        "矩阵",
+        "广播"
+      ],
+      "note": "Julia 的 `*` 是矩阵乘法、`.*` 是逐元素，写错一个点号就报维度错。"
+    },
+    {
+      "id": "vba-subscript-out-of-range",
+      "category": "vba",
+      "title": "VBA：下标越界（Run-time error '9': Subscript out of range）",
+      "patterns": [
+        "Run-time error '9'",
+        "Subscript out of range"
+      ],
+      "meaning": "访问了不存在的数组元素、工作表或工作簿。",
+      "causes": [
+        "数组下标超出声明范围（默认从 0 开始）",
+        "引用了不存在的工作表名",
+        "Workbooks/Worksheets 的索引号超出实际数量",
+        "工作表被重命名或删除"
+      ],
+      "fixes": [
+        "用 `LBound`/`UBound` 确认数组边界，别写死数字",
+        "工作表名按实际名字取，别用猜测的索引",
+        "加 `On Error Resume Next` 前先判断对象是否存在",
+        "循环时用 `For Each` 比下标更安全"
+      ],
+      "tags": [
+        "vba",
+        "越界",
+        "数组",
+        "工作表"
+      ],
+      "note": "VBA 数组默认下标从 0 开始，但 `Option Base 1` 或 `Dim a(1 To 10)` 会改变起点，容易记混。"
+    },
+    {
+      "id": "vba-type-mismatch",
+      "category": "vba",
+      "title": "VBA：类型不匹配（Run-time error '13': Type mismatch）",
+      "patterns": [
+        "Run-time error '13'",
+        "Type mismatch"
+      ],
+      "meaning": "把一种类型的值赋给了不兼容的变量，或者运算的两边类型不兼容。",
+      "causes": [
+        "把文本赋给了数字型变量（比如单元格里是空串或空格）",
+        "单元格值是错误值 #N/A，直接参与运算",
+        "对象变量和普通变量混用",
+        "日期格式被当成文本"
+      ],
+      "fixes": [
+        "用 `IsNumeric` / `IsDate` 先判断再转换",
+        "取值前判断单元格是否为空：`If Len(cell.Value) > 0`",
+        "用 `CLng`/`CDbl`/`CStr` 显式转换",
+        "错误值用 `IsError(cell.Value)` 先挡掉"
+      ],
+      "tags": [
+        "vba",
+        "类型",
+        "转换",
+        "错误值"
+      ],
+      "note": "单元格看起来是数字但格式设成了文本，直接赋值一样报 13，这是最高频的坑。"
+    },
+    {
+      "id": "vba-object-not-set",
+      "category": "vba",
+      "title": "VBA：对象变量没赋值（Run-time error '91'）",
+      "patterns": [
+        "Run-time error '91'",
+        "Object variable or With block variable not set"
+      ],
+      "meaning": "用了一个还没指向任何对象的对象变量，或者 With 块里的对象是空的。",
+      "causes": [
+        "声明了 `Dim rng As Range` 但没 `Set rng = ...`",
+        "Find 没找到结果，返回值是 Nothing",
+        "工作表被删除，引用失效",
+        "With 块里的对象本身是 Nothing"
+      ],
+      "fixes": [
+        "对象赋值必须用 `Set`，不能直接 `=`",
+        "Find/ Match 之后判断 `If Not r Is Nothing Then`",
+        "用 `Debug.Print TypeName(obj)` 确认是不是 Nothing",
+        "With 之前先确认对象存在"
+      ],
+      "tags": [
+        "vba",
+        "对象",
+        "Set",
+        "Nothing"
+      ],
+      "note": "VBA 里对象赋值少写一个 Set 不报语法错，要到运行时才炸，很难一眼看出来。"
+    },
+    {
+      "id": "vba-error-1004",
+      "category": "vba",
+      "title": "VBA：应用程序或对象定义错误（Run-time error '1004'）",
+      "patterns": [
+        "Run-time error '1004'",
+        "Application-defined or object-defined error"
+      ],
+      "meaning": "VBA 里最笼统的错误，Excel 拒绝执行某个操作但没给具体原因。",
+      "causes": [
+        "工作表被保护，不能写入",
+        "工作簿是只读打开或位于受保护视图",
+        "引用的区域超出了工作表边界",
+        "Range 的地址字符串拼错",
+        "操作需要前台窗口但 Excel 不可见"
+      ],
+      "fixes": [
+        "先解除保护：`ActiveSheet.Unprotect \"密码\"`",
+        "确认工作簿不是只读，必要时另存再改",
+        "Range 地址用变量拼接后先 Debug.Print 出来核对",
+        "`Application.ScreenUpdating` 相关操作前后要成对开关"
+      ],
+      "tags": [
+        "vba",
+        "1004",
+        "保护",
+        "区域"
+      ],
+      "note": "1004 本身不说明问题，真正的线索是它出现在哪一行，把那一行单独跑一遍最容易定位。"
+    },
+    {
+      "id": "vba-error-438",
+      "category": "vba",
+      "title": "VBA：对象不支持该属性或方法（Run-time error '438'）",
+      "patterns": [
+        "Run-time error '438'",
+        "Object doesn't support this property or method"
+      ],
+      "meaning": "调用的属性或方法在这个对象上根本不存在，通常是对象类型搞错了。",
+      "causes": [
+        "变量声明成了 Object 或 Variant，实际类型不对",
+        "把 Worksheet 的方法用在 Range 上",
+        "方法名拼错",
+        "引用了后期绑定对象但没装对应的库"
+      ],
+      "fixes": [
+        "用 `Debug.Print TypeName(obj)` 看实际类型",
+        "查该类型的成员列表，确认方法名存在",
+        "尽量用具体类型声明：`Dim ws As Worksheet`",
+        "后期绑定（CreateObject）时，方法名大小写和参数顺序都要对"
+      ],
+      "tags": [
+        "vba",
+        "438",
+        "对象",
+        "方法"
+      ],
+      "note": "把 `Dim ws As Object` 改成 `As Worksheet`，这类错误有一半会在编译期就被抓出来。"
+    },
+    {
+      "id": "vba-compile-error",
+      "category": "vba",
+      "title": "VBA：编译错误（Compile error: Variable not defined / Expected）",
+      "patterns": [
+        "Compile error:",
+        "Variable not defined",
+        "Expected: end of statement"
+      ],
+      "meaning": "代码在运行前就没通过编译，通常是变量没声明或语句写错。",
+      "causes": [
+        "模块顶部有 `Option Explicit`，但变量没 Dim",
+        "括号不配对或少逗号",
+        "用了未引用的对象库里的类型",
+        "If/End If、For/Next 不配对"
+      ],
+      "fixes": [
+        "按报错高亮的词补 `Dim` 声明",
+        "检查上一行的括号和逗号",
+        "工具 → 引用 里勾上缺的库",
+        "用缩进把 If/For 结构看一遍，确认配对"
+      ],
+      "tags": [
+        "vba",
+        "编译",
+        "声明",
+        "Option Explicit"
+      ],
+      "note": "`Option Explicit` 是好习惯，但老代码加上它会一次性冒出几十个未声明变量，得逐个补。"
+    },
+    {
+      "id": "excel-ref-error",
+      "category": "excel",
+      "title": "Excel：#REF! 引用的单元格无效",
+      "patterns": [
+        "#REF!",
+        "invalid cell reference"
+      ],
+      "meaning": "公式引用的单元格或区域被删除、剪切后失效了。",
+      "causes": [
+        "引用的一整行/列被删掉",
+        "被引用的单元格所在工作表被删除",
+        "剪切粘贴后公式指向了不存在的位置",
+        "INDIRECT 拼出的地址不对"
+      ],
+      "fixes": [
+        "点击出错单元格看编辑栏，定位哪个引用坏了",
+        "用 Ctrl+Z 撤销删除操作",
+        "改用 INDEX 或命名区域，删除行时不易失效",
+        "INDIRECT 的地址字符串用 `&` 拼接后先单独验证"
+      ],
+      "tags": [
+        "excel",
+        "REF",
+        "引用",
+        "公式"
+      ],
+      "note": "#REF! 是唯一无法靠 IFERROR 真正修好的错误，只能把引用改对。"
+    },
+    {
+      "id": "excel-value-error",
+      "category": "excel",
+      "title": "Excel：#VALUE! 参数或操作数类型不对",
+      "patterns": [
+        "#VALUE!",
+        "wrong type of argument or operand"
+      ],
+      "meaning": "公式里的某个参数类型不对，Excel 没法参与运算。",
+      "causes": [
+        "把文本当成数字参与加减乘除",
+        "单元格里有看不见的空格或不可见字符",
+        "区域引用用在了只接受单值的参数上",
+        "日期被存成了文本"
+      ],
+      "fixes": [
+        "用 `=ISNUMBER(A1)` 判断是不是真数字",
+        "清理空格：`=TRIM(A1)`，再用 `=VALUE(A1)` 转数值",
+        "检查函数参数是单值还是区域",
+        "日期用 `=DATEVALUE(A1)` 转成真日期"
+      ],
+      "tags": [
+        "excel",
+        "VALUE",
+        "类型",
+        "文本"
+      ],
+      "note": "从系统导出或网页复制的数字常带不可见字符，TRIM 也去不掉，得用 CLEAN 或分列重导。"
+    },
+    {
+      "id": "excel-div-zero",
+      "category": "excel",
+      "title": "Excel：#DIV/0! 除数为零",
+      "patterns": [
+        "#DIV/0!",
+        "divided by zero"
+      ],
+      "meaning": "公式的除数是 0 或者空单元格。",
+      "causes": [
+        "分母单元格还是空的",
+        "分母本身是公式，暂时算出来是 0",
+        "平均值等函数作用在空区域上",
+        "数据还没填，公式已经铺满整列"
+      ],
+      "fixes": [
+        "用 `=IFERROR(A1/B1, \"\")` 包一层",
+        "或者先判断：`=IF(B1=0, 0, A1/B1)`",
+        "检查分母是不是空单元格",
+        "空区域求平均改写成 `=IFERROR(AVERAGE(A1:A10), 0)`"
+      ],
+      "tags": [
+        "excel",
+        "DIV0",
+        "除零",
+        "IFERROR"
+      ],
+      "note": "整列预填公式时 #DIV/0! 会铺满整张表，用 IFERROR 包一下最省事。"
+    },
+    {
+      "id": "excel-circular-reference",
+      "category": "excel",
+      "title": "Excel：循环引用（Circular reference）",
+      "patterns": [
+        "Circular reference",
+        "circular reference detected"
+      ],
+      "meaning": "公式直接或间接引用了自己所在的单元格，Excel 算不出来了。",
+      "causes": [
+        "公式范围把自己算进去了，比如在 B2 写 `=SUM(B1:B10)`",
+        "两个单元格互相引用",
+        "整列引用时包含了公式所在行",
+        "复制公式时相对引用偏移错位"
+      ],
+      "fixes": [
+        "看状态栏提示的循环引用位置，逐层排查",
+        "把范围改成不含当前单元格，比如在 B5 里求和就写 `=SUM(B1:B4)`",
+        "改用 `=SUM(B$1:B1)` 这种只往上累加的写法",
+        "开启迭代计算（文件→选项→公式）只是掩盖问题，不推荐"
+      ],
+      "tags": [
+        "excel",
+        "循环引用",
+        "公式",
+        "求和"
+      ],
+      "note": "状态栏左下角会显示循环引用的单元格地址，比一个个找快得多。"
+    },
+    {
+      "id": "wordpress-db-connection",
+      "category": "wordpress",
+      "title": "WordPress：连不上数据库（Error establishing a database connection）",
+      "patterns": [
+        "Error establishing a database connection",
+        "Error selecting database",
+        "Can't connect to local MySQL server"
+      ],
+      "meaning": "WordPress 连不上配置里指定的数据库，整站直接打不开。",
+      "causes": [
+        "wp-config.php 里的库名、用户名、密码或主机写错",
+        "数据库服务没启动",
+        "数据库用户没有这个库的权限",
+        "主机用了 localhost 但实际应该走 127.0.0.1 或 socket"
+      ],
+      "fixes": [
+        "打开 wp-config.php 核对 DB_NAME / DB_USER / DB_PASSWORD / DB_HOST",
+        "确认数据库在跑：`mysqladmin status` 或用面板看服务状态",
+        "给用户授权：`GRANT ALL ON 库名.* TO '用户'@'localhost';`",
+        "容器环境下 DB_HOST 要写服务名，不能写 localhost"
+      ],
+      "tags": [
+        "wordpress",
+        "数据库",
+        "连接",
+        "wp-config"
+      ],
+      "note": "这条报错不会告诉你具体哪儿错，先把 wp-config.php 里四个常量逐个对一遍，八成是密码或主机名。"
+    },
+    {
+      "id": "wordpress-maintenance",
+      "category": "wordpress",
+      "title": "WordPress：卡在维护模式（Briefly unavailable for scheduled maintenance）",
+      "patterns": [
+        "Briefly unavailable for scheduled maintenance",
+        ".maintenance",
+        "Check back in a minute"
+      ],
+      "meaning": "根目录残留了 .maintenance 文件，WordPress 以为还在升级，于是一直拦着。",
+      "causes": [
+        "自动更新中断，没来得及删 .maintenance",
+        "升级时进程被超时杀掉",
+        "文件权限问题导致删不掉",
+        "插件更新卡死"
+      ],
+      "fixes": [
+        "删掉站点根目录下的 .maintenance 文件",
+        "命令：`rm /path/to/wordpress/.maintenance`",
+        "刷新页面即可恢复",
+        "如果反复出现，先禁用自动更新再手动升级"
+      ],
+      "tags": [
+        "wordpress",
+        "维护模式",
+        "maintenance",
+        "更新"
+      ],
+      "note": "这文件是隐藏文件，用 FTP 或文件管理器时要开『显示隐藏文件』才看得到。"
+    },
+    {
+      "id": "wordpress-critical-error",
+      "category": "wordpress",
+      "title": "WordPress：站点发生严重错误（There has been a critical error）",
+      "patterns": [
+        "There has been a critical error on this website",
+        "critical error on this website"
+      ],
+      "meaning": "PHP 抛了致命错误，WordPress 用这句统一兜底，具体原因藏在日志里。",
+      "causes": [
+        "插件或主题代码有致命错误",
+        "PHP 版本升级后插件不兼容",
+        "某个函数被禁用或不存在",
+        "文件权限导致包含失败"
+      ],
+      "fixes": [
+        "在 wp-config.php 里开调试：`define('WP_DEBUG', true);` 和 `WP_DEBUG_LOG`",
+        "看 wp-content/debug.log 里的具体错误",
+        "把插件目录改名强制全部停用，再逐个启用定位",
+        "切回默认主题排除主题问题"
+      ],
+      "tags": [
+        "wordpress",
+        "致命错误",
+        "插件",
+        "调试"
+      ],
+      "note": "WordPress 5.2 之后才用这句话替代白屏，之前版本直接白屏什么都不显示。"
+    },
+    {
+      "id": "wordpress-upload-dir",
+      "category": "wordpress",
+      "title": "WordPress：上传目录建不了（Unable to create directory）",
+      "patterns": [
+        "Unable to create directory",
+        "Is its parent directory writable by the server",
+        "wp-content/uploads.*not writable"
+      ],
+      "meaning": "WordPress 想在 wp-content/uploads 下建日期目录但没权限。",
+      "causes": [
+        "uploads 目录属主不是 Web 服务用户",
+        "目录权限不足，Web 进程不可写",
+        "磁盘满了或者 inode 用完",
+        "SELinux 拦了写入"
+      ],
+      "fixes": [
+        "把属主改成 Web 用户：`chown -R www-data:www-data wp-content/uploads`",
+        "权限给到 755（目录）/ 644（文件）",
+        "确认磁盘：`df -h` 和 `df -i`",
+        "SELinux 环境：`chcon -R -t httpd_sys_rw_content_t wp-content/uploads`"
+      ],
+      "tags": [
+        "wordpress",
+        "上传",
+        "权限",
+        "uploads"
+      ],
+      "note": "别图省事给 777，很多主机安全策略会直接拒绝，而且容易被打。"
+    },
+    {
+      "id": "wordpress-json-error",
+      "category": "wordpress",
+      "title": "WordPress：响应不是合法 JSON（The response is not a valid JSON response）",
+      "patterns": [
+        "The response is not a valid JSON response",
+        "response is not a valid JSON"
+      ],
+      "meaning": "区块编辑器或 REST 接口请求返回了 HTML（通常是报错页），前端解析不了。",
+      "causes": [
+        "固定链接设置导致 REST 路由 404",
+        "某个插件在接口返回前输出了警告或空白",
+        "服务器把请求重定向到了首页",
+        "安全插件拦了 /wp-json/ 请求"
+      ],
+      "fixes": [
+        "访问 `/wp-json/` 看返回的是不是 JSON",
+        "设置 → 固定链接，直接点保存刷新一次重写规则",
+        "临时停用插件排查是谁在输出多余内容",
+        "检查服务器伪静态配置是否正确转发 /wp-json/"
+      ],
+      "tags": [
+        "wordpress",
+        "JSON",
+        "REST",
+        "固定链接"
+      ],
+      "note": "这个报错的根源几乎总在服务端，浏览器控制台里看到的只是结果不是原因。"
+    },
+    {
+      "id": "symfony-cache-not-writable",
+      "category": "symfony",
+      "title": "Symfony：缓存目录不可写（Unable to create the cache directory）",
+      "patterns": [
+        "Unable to create the cache directory",
+        "cache directory .* is not writable",
+        "Unable to create the log directory"
+      ],
+      "meaning": "Symfony 要在 var/cache 或 var/log 下写文件，但进程没有权限。",
+      "causes": [
+        "var/ 目录属主是当前登录用户，不是 Web 用户",
+        "从别处拷来的项目权限没跟着改",
+        "SELinux 或容器挂载权限限制",
+        "磁盘满"
+      ],
+      "fixes": [
+        "改属主：`chown -R www-data:www-data var/`",
+        "清缓存重建：`php bin/console cache:clear`",
+        "容器里注意 uid 映射，宿主机和容器用户要对应",
+        "确认磁盘空间"
+      ],
+      "tags": [
+        "symfony",
+        "缓存",
+        "权限",
+        "var"
+      ],
+      "note": "开发机上用当前用户跑、用 Web 用户访问，两边 uid 不同就会撞这个，最简单是两个都改成同一用户。"
+    },
+    {
+      "id": "symfony-service-not-found",
+      "category": "symfony",
+      "title": "Symfony：服务不存在（You have requested a non-existent service）",
+      "patterns": [
+        "You have requested a non-existent service",
+        "non-existent service",
+        "Cannot autowire service"
+      ],
+      "meaning": "容器里没有这个服务 id，通常是没注册、命名空间不对，或者自动装配猜不出来。",
+      "causes": [
+        "服务没在 services.yaml 里注册，也没开自动装配",
+        "服务 id 写错（Symfony 4+ 用类名做 id）",
+        "类不在自动扫描的命名空间下",
+        "构造函数参数是标量，自动装配推不出来"
+      ],
+      "fixes": [
+        "用类名当服务 id 取：`$container->get(MyService::class)`",
+        "确认 services.yaml 的 resource 覆盖到了这个命名空间",
+        "标量参数在 services.yaml 里显式 bind 或传参",
+        "清缓存：`php bin/console cache:clear`"
+      ],
+      "tags": [
+        "symfony",
+        "服务",
+        "容器",
+        "自动装配"
+      ],
+      "note": "`debug:container 服务名` 能直接告诉你有没注册、注册成了什么 id。"
+    },
+    {
+      "id": "symfony-route-not-found",
+      "category": "symfony",
+      "title": "Symfony：路由不存在（No route found for）",
+      "patterns": [
+        "No route found for",
+        "No route found",
+        "Unable to generate a URL for the named route"
+      ],
+      "meaning": "请求的 URL 没有匹配到任何路由，或者生成 URL 时引用了不存在的路由名。",
+      "causes": [
+        "控制器没加 Route 注解或属性",
+        "路由文件没被加载",
+        "URL 拼写或请求方法不对（GET/POST）",
+        "缓存还是旧的，新路由没生效"
+      ],
+      "fixes": [
+        "`php bin/console debug:router` 看路由表里有没有",
+        "确认控制器在 routes.yaml 的扫描范围内",
+        "检查请求方法，Route 里 methods 限制了就只接受该方式",
+        "清缓存再试"
+      ],
+      "tags": [
+        "symfony",
+        "路由",
+        "404",
+        "控制器"
+      ],
+      "note": "开发环境把 APP_ENV 设成 dev，报错页会直接列出所有可用路由，比猜快得多。"
+    },
+    {
+      "id": "symfony-doctrine-mapping",
+      "category": "symfony",
+      "title": "Symfony：Doctrine 映射错（refers to the owning side field）",
+      "patterns": [
+        "refers to the owning side field",
+        "The association .* refers to",
+        "mapped by .* does not exist"
+      ],
+      "meaning": "实体之间的关联注解写错了，指向的字段在对方类里不存在。",
+      "causes": [
+        "inversedBy / mappedBy 里的属性名拼错",
+        "对方实体没有对应的字段",
+        "双向关联只写了一边",
+        "属性名改了但注解没跟着改"
+      ],
+      "fixes": [
+        "核对 mappedBy / inversedBy 的值和对方类的属性名完全一致",
+        "双向关联两边都要写，ManyToOne 配 OneToMany",
+        "改完清元数据缓存：`php bin/console cache:clear`",
+        "用 `php bin/console doctrine:schema:validate` 检查映射"
+      ],
+      "tags": [
+        "symfony",
+        "doctrine",
+        "实体",
+        "关联"
+      ],
+      "note": "mappedBy 指的是『对方类里的属性名』，不是数据库列名，这两个经常被搞混。"
+    },
+    {
+      "id": "security-tls-hostname-mismatch",
+      "category": "security",
+      "title": "TLS：证书域名对不上（Hostname mismatch）",
+      "patterns": [
+        "Hostname mismatch",
+        "certificate is not valid for",
+        "subject name does not match",
+        "doesn't match any of the subject alternative names"
+      ],
+      "meaning": "服务器出示的证书不是给这个域名签的，校验直接失败。",
+      "causes": [
+        "用 IP 访问但证书只签了域名",
+        "证书只覆盖主域，没加这个子域",
+        "请求经过代理，SNI 带错了域名",
+        "本地 hosts 把域名指到了别的机器"
+      ],
+      "fixes": [
+        "用证书签发的那个域名访问，别用 IP",
+        "给子域补一张证书，或者签泛域名",
+        "多域名场景检查 SNI 配置",
+        "本地调试可以临时信任，但别在生产关校验"
+      ],
+      "tags": [
+        "tls",
+        "证书",
+        "域名",
+        "不匹配"
+      ],
+      "note": "看证书覆盖哪些名字：`openssl x509 -in cert.pem -noout -text | grep -A1 'Subject Alternative Name'`。"
+    },
+    {
+      "id": "security-tls-version-unsupported",
+      "category": "security",
+      "title": "TLS：协议版本对不上（unsupported protocol / wrong version number）",
+      "patterns": [
+        "unsupported protocol",
+        "wrong version number",
+        "no protocols available",
+        "protocol version .* not supported"
+      ],
+      "meaning": "客户端和服务端没有共同支持的 TLS 版本，握手谈不拢。",
+      "causes": [
+        "客户端只支持 TLS 1.0/1.1，服务端已禁用",
+        "服务端只开 TLS 1.3，老客户端不支持",
+        "端口搞错了，用 https 连了 http 端口",
+        "中间设备做了 TLS 拦截"
+      ],
+      "fixes": [
+        "确认端口对：443 才是 https，80 是 http",
+        "升级客户端或库，支持 TLS 1.2 以上",
+        "服务端配置里放开 TLS 1.2（1.0/1.1 该淘汰就淘汰）",
+        "命令验证：`openssl s_client -connect host:443 -tls1_2`"
+      ],
+      "tags": [
+        "tls",
+        "协议",
+        "握手",
+        "版本"
+      ],
+      "note": "『wrong version number』十有八九是拿 https 去连了 http 端口，先查端口再看协议。"
+    },
+    {
+      "id": "security-gpg-nopubkey",
+      "category": "security",
+      "title": "GPG：签名校验缺公钥（NO_PUBKEY）",
+      "patterns": [
+        "NO_PUBKEY",
+        "The following signatures couldn't be verified",
+        "public key is not available"
+      ],
+      "meaning": "apt 或 git 校验签名时，本地没有对应的公钥，无法确认来源。",
+      "causes": [
+        "软件源换了签名密钥，本地还是旧的",
+        "系统重装后密钥环是空的",
+        "密钥服务器不可达",
+        "导入时用了过期的密钥 id"
+      ],
+      "fixes": [
+        "按报错里的 key id 导入：`sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 后面那串`",
+        "新系统改用：把密钥下载到 /etc/apt/keyrings/ 并在源里写 signed-by",
+        "确认网络能访问密钥服务器",
+        "导入后再 `sudo apt update`"
+      ],
+      "tags": [
+        "gpg",
+        "公钥",
+        "签名",
+        "apt"
+      ],
+      "note": "报错里的 16 位 key id 就是你要导入的那个，直接复制别手打。"
+    },
+    {
+      "id": "security-dh-key-too-small",
+      "category": "security",
+      "title": "TLS：密钥长度太短（dh key too small / key is too small）",
+      "patterns": [
+        "dh key too small",
+        "ee key too small",
+        "key is too small",
+        "dh key size"
+      ],
+      "meaning": "服务端用的 DH 参数或证书密钥位数太低，现代客户端直接拒绝握手。",
+      "causes": [
+        "服务器还在用 1024 位 DH 参数",
+        "老设备固件只支持弱密钥",
+        "OpenSSL 升级后默认拒绝短密钥",
+        "配置里用了固定的弱 DH 组"
+      ],
+      "fixes": [
+        "生成 2048 位以上参数：`openssl dhparam -out dhparam.pem 2048`",
+        "在服务配置里指向新文件并重载",
+        "老设备场景只能隔离到内网，别暴露公网",
+        "验证：`openssl s_client -connect host:443 -cipher 'DHE'`"
+      ],
+      "tags": [
+        "tls",
+        "密钥",
+        "dh",
+        "长度"
+      ],
+      "note": "这是 2021 年后大量老设备突然连不上的主因，不是配置写错而是安全基线提高了。"
     }
   ]
 }

@@ -537,6 +537,741 @@
       "expect": [
         "swift-package-resolve"
       ]
+    },
+    {
+      "name": "Rust 生命周期缺失",
+      "error": "error[E0106]: missing lifetime specifier\n --> src/main.rs:3:17",
+      "expect": [
+        "rust-missing-lifetime"
+      ]
+    },
+    {
+      "name": "Rust 未声明模块",
+      "error": "error[E0433]: failed to resolve: use of undeclared crate or module `serde`",
+      "expect": [
+        "rust-undeclared-crate"
+      ]
+    },
+    {
+      "name": "Rust 找不到名字",
+      "error": "error[E0425]: cannot find value `cout` in this scope",
+      "expect": [
+        "rust-cannot-find-value"
+      ]
+    },
+    {
+      "name": "Rust 变量不可变",
+      "error": "error[E0596]: cannot borrow `x` as mutable, as it is not declared as mutable",
+      "expect": [
+        "rust-not-declared-mutable"
+      ]
+    },
+    {
+      "name": "Rust 没有这个方法",
+      "error": "error[E0599]: no method named `read_to_string` found for struct `File` in the current scope",
+      "expect": [
+        "rust-no-method"
+      ]
+    },
+    {
+      "name": "Rust 链接器失败",
+      "error": "error: linking with `cc` failed: exit status: 1\n  = note: linker `cc` not found",
+      "expect": [
+        "rust-linker-failed"
+      ]
+    },
+    {
+      "name": "Rust 推不出类型",
+      "error": "error[E0282]: type annotations needed for `Vec<_>`",
+      "expect": [
+        "rust-type-annotations"
+      ]
+    },
+    {
+      "name": "Rust 移出借用",
+      "error": "error[E0507]: cannot move out of `self.name` which is behind a shared reference",
+      "expect": [
+        "rust-move-out-of-borrow"
+      ]
+    },
+    {
+      "name": "Rust future 非 Send",
+      "error": "error: future cannot be sent between threads safely\n   = help: the trait `Send` is not implemented for `Rc<i32>`",
+      "expect": [
+        "rust-async-not-send"
+      ]
+    },
+    {
+      "name": "Rust 未稳定特性",
+      "error": "error[E0658]: use of unstable library feature 'let_chains'",
+      "expect": [
+        "rust-unstable-feature"
+      ]
+    },
+    {
+      "name": "Rust 构建失败",
+      "error": "error: could not compile `myapp` (bin \"myapp\") due to 3 previous errors",
+      "expect": [
+        "rust-cargo-build-failed"
+      ]
+    },
+    {
+      "name": "PHP 语法错误",
+      "error": "PHP Parse error:  syntax error, unexpected ';' in /var/www/index.php on line 12",
+      "expect": [
+        "php-parse-error"
+      ]
+    },
+    {
+      "name": "PHP 函数不存在",
+      "error": "PHP Fatal error:  Uncaught Error: Call to undefined function mb_strlen() in /app/x.php:8",
+      "expect": [
+        "php-undefined-function"
+      ]
+    },
+    {
+      "name": "PHP 类找不到",
+      "error": "PHP Fatal error:  Uncaught Error: Class \"App\\Models\\User\" not found in /app/index.php:5",
+      "expect": [
+        "php-class-not-found"
+      ]
+    },
+    {
+      "name": "PHP 数组键不存在",
+      "error": "Warning: Undefined array key \"username\" in /var/www/login.php on line 21",
+      "expect": [
+        "php-undefined-array-key"
+      ]
+    },
+    {
+      "name": "PHP 内存超限",
+      "error": "PHP Fatal error:  Allowed memory size of 134217728 bytes exhausted (tried to allocate 20480 bytes)",
+      "expect": [
+        "php-memory-exhausted"
+      ]
+    },
+    {
+      "name": "PHP 执行超时",
+      "error": "PHP Fatal error:  Maximum execution time of 30 seconds exceeded in /app/task.php on line 44",
+      "expect": [
+        "php-max-execution-time"
+      ]
+    },
+    {
+      "name": "PHP header 已发送",
+      "error": "Warning: Cannot modify header information - headers already sent by (output started at /app/index.php:1)",
+      "expect": [
+        "php-headers-already-sent"
+      ]
+    },
+    {
+      "name": "PHP PDO 连不上",
+      "error": "SQLSTATE[HY000] [2002] Connection refused",
+      "expect": [
+        "php-pdo-connection"
+      ]
+    },
+    {
+      "name": "PHP 类型错误",
+      "error": "PHP Fatal error:  Uncaught TypeError: strlen(): Argument #1 ($string) must be of type string, array given",
+      "expect": [
+        "php-type-error"
+      ]
+    },
+    {
+      "name": "PHP 动态属性废弃",
+      "error": "Deprecated: Creation of dynamic property App\\User::$nickname is deprecated in /app/User.php on line 15",
+      "expect": [
+        "php-dynamic-property"
+      ]
+    },
+    {
+      "name": "Flutter 空断言",
+      "error": "Null check operator used on a null value",
+      "expect": [
+        "dart-null-check-operator"
+      ]
+    },
+    {
+      "name": "Flutter 布局溢出",
+      "error": "A RenderFlex overflowed by 24 pixels on the right.",
+      "expect": [
+        "dart-renderflex-overflow"
+      ]
+    },
+    {
+      "name": "Flutter Provider 找不到",
+      "error": "Error: Could not find the correct Provider<CartModel> above this CartPage Widget",
+      "expect": [
+        "dart-provider-not-found"
+      ]
+    },
+    {
+      "name": "Flutter 方法未定义",
+      "error": "Error: The method 'setStatex' isn't defined for the class '_CartPageState'.",
+      "expect": [
+        "dart-undefined-method"
+      ]
+    },
+    {
+      "name": "Flutter 依赖版本冲突",
+      "error": "Because every version of flutter_test from sdk depends on path 1.9.0 and app depends on path ^1.8.0, version solving failed.",
+      "expect": [
+        "dart-pub-version-solving"
+      ]
+    },
+    {
+      "name": "Flutter 资源找不到",
+      "error": "Exception: Unable to load asset: \"assets/images/logo.png\".",
+      "expect": [
+        "dart-asset-not-found"
+      ]
+    },
+    {
+      "name": "Flutter 销毁后 setState",
+      "error": "setState() called after dispose(): _CartPageState#1a2b3 (defunct)",
+      "expect": [
+        "dart-setstate-after-dispose"
+      ]
+    },
+    {
+      "name": "Flutter 缺 Material",
+      "error": "No Material widget found.\nTextField widgets require a Material ancestor widget.",
+      "expect": [
+        "dart-no-material-widget"
+      ]
+    },
+    {
+      "name": "Flutter null 类型",
+      "error": "type 'Null' is not a subtype of type 'String' in type cast",
+      "expect": [
+        "dart-null-subtype"
+      ]
+    },
+    {
+      "name": "Maven 只有 JRE",
+      "error": "[ERROR] No compiler is provided in this environment. Perhaps you are running on a JRE rather than a JDK?",
+      "expect": [
+        "maven-jre-not-jdk"
+      ]
+    },
+    {
+      "name": "Maven 插件未绑定",
+      "error": "Plugin execution not covered by lifecycle configuration: org.codehaus.mojo:build-helper-maven-plugin:3.2.0:add-source",
+      "expect": [
+        "maven-plugin-lifecycle"
+      ]
+    },
+    {
+      "name": "Maven class 版本",
+      "error": "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin: Unsupported class file major version 65",
+      "expect": [
+        "maven-class-version"
+      ]
+    },
+    {
+      "name": "JVM class 版本",
+      "error": "java.lang.UnsupportedClassVersionError: com/example/App has been compiled by a more recent version (class file version 65.0)",
+      "expect": [
+        "java-unsupported-class-version"
+      ]
+    },
+    {
+      "name": "Maven source 版本",
+      "error": "[ERROR] Source option 5 is no longer supported. Use 8 or later.",
+      "expect": [
+        "maven-source-target"
+      ]
+    },
+    {
+      "name": "Gradle JDK 不兼容",
+      "error": "Unsupported Java. Your build is currently configured to use Java 21.0.1 and Gradle 7.5.",
+      "expect": [
+        "gradle-jdk-incompatible"
+      ]
+    },
+    {
+      "name": "Gradle 任务失败",
+      "error": "Execution failed for task ':app:compileDebugJavaWithJavac'.\n> Compilation failed; see the compiler error output for details.",
+      "expect": [
+        "gradle-task-failed"
+      ]
+    },
+    {
+      "name": "Gradle 依赖解析",
+      "error": "Could not resolve all files for configuration ':app:debugRuntimeClasspath'.\n> Could not find com.example:lib:1.0.",
+      "expect": [
+        "gradle-resolve-configuration"
+      ]
+    },
+    {
+      "name": "Gradle daemon 崩溃",
+      "error": "Gradle daemon disappeared unexpectedly (it may have been killed or may have crashed)",
+      "expect": [
+        "gradle-daemon-crash"
+      ]
+    },
+    {
+      "name": "Unity 已销毁对象",
+      "error": "MissingReferenceException: The object of type 'GameObject' has been destroyed but you are still trying to access it.",
+      "expect": [
+        "unity-missing-reference"
+      ]
+    },
+    {
+      "name": "Unity 引用未赋值",
+      "error": "UnassignedReferenceException: The variable target of Player has not been assigned.",
+      "expect": [
+        "unity-unassigned-reference"
+      ]
+    },
+    {
+      "name": "Unity 脚本编译错误",
+      "error": "All compiler errors have to be fixed before you can enter playmode!",
+      "expect": [
+        "unity-scripts-have-errors"
+      ]
+    },
+    {
+      "name": "Unity 场景加载失败",
+      "error": "Scene 'Level2' couldn't be loaded because it has not been added to the build settings.",
+      "expect": [
+        "unity-scene-load-failed"
+      ]
+    },
+    {
+      "name": "Unity 缺组件",
+      "error": "GetComponent requires that the requested component 'Rigidbody' is attached to the GameObject.",
+      "expect": [
+        "unity-missing-component"
+      ]
+    },
+    {
+      "name": "Unity 输入轴未定义",
+      "error": "ArgumentException: Input Axis Horizontalx is not setup.\n To change the input settings use: Edit -> Settings -> Input",
+      "expect": [
+        "unity-input-axis"
+      ]
+    },
+    {
+      "name": "Unity 打包失败",
+      "error": "CommandInvokationFailure: Gradle build failed.",
+      "expect": [
+        "unity-android-gradle-failed"
+      ]
+    },
+    {
+      "name": "Verilog 语法错误",
+      "error": "ERROR:HDLCompiler:806 - \"top.v\" Line 12: Syntax error near \";\".",
+      "expect": [
+        "verilog-syntax-error"
+      ]
+    },
+    {
+      "name": "Verilog 隐式线网",
+      "error": "WARNING:Xst:737 - Warning: implicit definition of wire 'clk_en'.",
+      "expect": [
+        "verilog-implicit-wire"
+      ]
+    },
+    {
+      "name": "Verilog 多驱动",
+      "error": "ERROR:Xst:528 - Multi-source in Unit <top> on signal <count>; this signal is connected to multiple drivers.",
+      "expect": [
+        "verilog-multiple-drivers"
+      ]
+    },
+    {
+      "name": "Verilog 未声明",
+      "error": "ERROR:HDLCompiler:69 - \"top.v\" Line 8: <led> is not declared.",
+      "expect": [
+        "verilog-undeclared"
+      ]
+    },
+    {
+      "name": "Verilog 位宽不匹配",
+      "error": "WARNING:HDLCompiler:413 - \"top.v\" Line 15: Result of expression has width mismatch.",
+      "expect": [
+        "verilog-width-mismatch"
+      ]
+    },
+    {
+      "name": "MATLAB 下标越界",
+      "error": "Index exceeds the number of array elements. Index must not exceed 10.",
+      "expect": [
+        "matlab-index-exceeds"
+      ]
+    },
+    {
+      "name": "MATLAB 函数未定义",
+      "error": "Unrecognized function or variable 'plotx'.",
+      "expect": [
+        "matlab-undefined-function"
+      ]
+    },
+    {
+      "name": "MATLAB 维度不匹配",
+      "error": "Error using  * \nInner matrix dimensions must agree.",
+      "expect": [
+        "matlab-dimension-mismatch"
+      ]
+    },
+    {
+      "name": "MATLAB 参数不足",
+      "error": "Not enough input arguments.",
+      "expect": [
+        "matlab-not-enough-input"
+      ]
+    },
+    {
+      "name": "MATLAB 下标类型",
+      "error": "Subscript indices must either be real positive integers or logicals.",
+      "expect": [
+        "matlab-subscript-indices"
+      ]
+    },
+    {
+      "name": "UE 模块版本",
+      "error": "The following modules are missing or built with a different engine version:\n\n  MyProject\n\nWould you like to rebuild them now?",
+      "expect": [
+        "unreal-module-version-mismatch"
+      ]
+    },
+    {
+      "name": "UE 模块找不到",
+      "error": "LogModuleManager: Warning: ModuleManager: Module 'MyPlugin' not found",
+      "expect": [
+        "unreal-missing-module"
+      ]
+    },
+    {
+      "name": "UE generated.h",
+      "error": "fatal error C1083: Cannot open include file: 'MyActor.generated.h': No such file or directory",
+      "expect": [
+        "unreal-generated-header"
+      ]
+    },
+    {
+      "name": "UE 资源丢失",
+      "error": "LogLinker: Warning: Failed to load '/Game/Blueprints/BP_Player': Can't find file '/Game/Blueprints/BP_Player'",
+      "expect": [
+        "unreal-asset-load-failed"
+      ]
+    },
+    {
+      "name": "UE 着色器",
+      "error": "LogShaderCompilers: Warning: Failed to compile Material /Game/M_Test.M_Test for platform PCD3D_SM5, Default Material will be used in game.",
+      "expect": [
+        "unreal-shader-compile"
+      ]
+    },
+    {
+      "name": "UE 打包",
+      "error": "PackagingResults: Error: Deployment failed! MissingUE4GameBinary Error",
+      "expect": [
+        "unreal-package-failed"
+      ]
+    },
+    {
+      "name": "Godot 空实例",
+      "error": "E 0:00:01.234   get_property: Invalid get index 'health' (on base: 'null instance').",
+      "expect": [
+        "godot-null-instance"
+      ]
+    },
+    {
+      "name": "Godot 方法不存在",
+      "error": "Invalid call. Nonexistent function 'take_damage' in base 'Node2D'.",
+      "expect": [
+        "godot-nonexistent-function"
+      ]
+    },
+    {
+      "name": "Godot 节点找不到",
+      "error": "Node not found: \"Player\"",
+      "expect": [
+        "godot-node-not-found"
+      ]
+    },
+    {
+      "name": "Godot 资源",
+      "error": "ERROR: Failed loading resource: res://scenes/level2.tscn. Make sure resources have been imported by opening the project in the editor at least once.",
+      "expect": [
+        "godot-resource-load-failed"
+      ]
+    },
+    {
+      "name": "Godot 语法",
+      "error": "Parse Error: Expected ':' after \"if\" condition",
+      "expect": [
+        "godot-parser-error"
+      ]
+    },
+    {
+      "name": "VHDL 语法",
+      "error": "top.vhd:14:3: syntax error near 'begin'",
+      "expect": [
+        "vhdl-syntax-error"
+      ]
+    },
+    {
+      "name": "VHDL 未声明",
+      "error": "ghdl:error: no declaration for \"clk_en\"",
+      "expect": [
+        "vhdl-undeclared"
+      ]
+    },
+    {
+      "name": "VHDL 类型",
+      "error": "** Error: top.vhd(25): type mismatch in assignment",
+      "expect": [
+        "vhdl-type-mismatch"
+      ]
+    },
+    {
+      "name": "VHDL 多驱动",
+      "error": "** Error: (vsim-3053) top.vhd(30): Signal 'q' has multiple drivers.",
+      "expect": [
+        "vhdl-multiple-drivers"
+      ]
+    },
+    {
+      "name": "VHDL 实体",
+      "error": "** Error: (vsim-3173) Entity 'work.adder' not found.",
+      "expect": [
+        "vhdl-entity-not-found"
+      ]
+    },
+    {
+      "name": "FPGA 时序",
+      "error": "Slack (VIOLATED) :        -1.234ns  (required time - arrival time)",
+      "expect": [
+        "fpga-timing-violation"
+      ]
+    },
+    {
+      "name": "FPGA 引脚",
+      "error": "IO placement is not constrained for port led[0]",
+      "expect": [
+        "fpga-unconstrained-io"
+      ]
+    },
+    {
+      "name": "FPGA 组合环",
+      "error": "[Common 17-55] 'combinational loop' found",
+      "expect": [
+        "fpga-combinational-loop"
+      ]
+    },
+    {
+      "name": "FPGA 比特流",
+      "error": "ERROR: Bitstream generation failed.",
+      "expect": [
+        "fpga-bitstream-failed"
+      ]
+    },
+    {
+      "name": "FPGA 资源",
+      "error": "The design exceeds the number of available LUTs on this device.",
+      "expect": [
+        "fpga-resource-overflow"
+      ]
+    },
+    {
+      "name": "Julia 未定义",
+      "error": "UndefVarError: shuju not defined",
+      "expect": [
+        "julia-undefined-variable"
+      ]
+    },
+    {
+      "name": "Julia 方法",
+      "error": "MethodError: no method matching jisuan(::Int64, ::String)",
+      "expect": [
+        "julia-method-error"
+      ]
+    },
+    {
+      "name": "Julia 越界",
+      "error": "BoundsError: attempt to access 3-element Vector{Int64} at index [4]",
+      "expect": [
+        "julia-bounds-error"
+      ]
+    },
+    {
+      "name": "Julia 包",
+      "error": "ArgumentError: Package DataFrames not found in current path.",
+      "expect": [
+        "julia-package-not-found"
+      ]
+    },
+    {
+      "name": "Julia 维度",
+      "error": "DimensionMismatch(\"A has dimensions (2,3) but B has dimensions (3,2)\")",
+      "expect": [
+        "julia-dimension-mismatch"
+      ]
+    },
+    {
+      "name": "VBA 越界",
+      "error": "Run-time error '9':\nSubscript out of range",
+      "expect": [
+        "vba-subscript-out-of-range"
+      ]
+    },
+    {
+      "name": "VBA 类型",
+      "error": "Run-time error '13':\nType mismatch",
+      "expect": [
+        "vba-type-mismatch"
+      ]
+    },
+    {
+      "name": "VBA 对象未设",
+      "error": "Run-time error '91':\nObject variable or With block variable not set",
+      "expect": [
+        "vba-object-not-set"
+      ]
+    },
+    {
+      "name": "VBA 1004",
+      "error": "Run-time error '1004':\nApplication-defined or object-defined error",
+      "expect": [
+        "vba-error-1004"
+      ]
+    },
+    {
+      "name": "VBA 438",
+      "error": "Run-time error '438':\nObject doesn't support this property or method",
+      "expect": [
+        "vba-error-438"
+      ]
+    },
+    {
+      "name": "VBA 编译",
+      "error": "Compile error:\nVariable not defined",
+      "expect": [
+        "vba-compile-error"
+      ]
+    },
+    {
+      "name": "Excel #REF!",
+      "error": "单元格显示 #REF!，引用的区域已被删除",
+      "expect": [
+        "excel-ref-error"
+      ]
+    },
+    {
+      "name": "Excel #VALUE!",
+      "error": "#VALUE! 公式里的参数类型不对",
+      "expect": [
+        "excel-value-error"
+      ]
+    },
+    {
+      "name": "Excel #DIV/0!",
+      "error": "#DIV/0! 除数为零",
+      "expect": [
+        "excel-div-zero"
+      ]
+    },
+    {
+      "name": "Excel 循环引用",
+      "error": "Circular reference detected，公式引用了自己所在的单元格",
+      "expect": [
+        "excel-circular-reference"
+      ]
+    },
+    {
+      "name": "WP 数据库",
+      "error": "Error establishing a database connection",
+      "expect": [
+        "wordpress-db-connection"
+      ]
+    },
+    {
+      "name": "WP 维护模式",
+      "error": "Briefly unavailable for scheduled maintenance. Check back in a minute.",
+      "expect": [
+        "wordpress-maintenance"
+      ]
+    },
+    {
+      "name": "WP 严重错误",
+      "error": "There has been a critical error on this website. Please check your site admin email inbox for instructions.",
+      "expect": [
+        "wordpress-critical-error"
+      ]
+    },
+    {
+      "name": "WP 上传目录",
+      "error": "Unable to create directory wp-content/uploads/2024/01. Is its parent directory writable by the server?",
+      "expect": [
+        "wordpress-upload-dir"
+      ]
+    },
+    {
+      "name": "WP JSON",
+      "error": "The response is not a valid JSON response.",
+      "expect": [
+        "wordpress-json-error"
+      ]
+    },
+    {
+      "name": "Symfony 缓存",
+      "error": "Unable to create the cache directory (/var/www/var/cache/dev).",
+      "expect": [
+        "symfony-cache-not-writable"
+      ]
+    },
+    {
+      "name": "Symfony 服务",
+      "error": "You have requested a non-existent service \"app.myservice\".",
+      "expect": [
+        "symfony-service-not-found"
+      ]
+    },
+    {
+      "name": "Symfony 路由",
+      "error": "No route found for \"GET /api/users\"",
+      "expect": [
+        "symfony-route-not-found"
+      ]
+    },
+    {
+      "name": "Symfony 映射",
+      "error": "The association App\\Entity\\User#orders refers to the owning side field App\\Entity\\Order#user_id which does not exist.",
+      "expect": [
+        "symfony-doctrine-mapping"
+      ]
+    },
+    {
+      "name": "TLS 域名",
+      "error": "certificate verify failed: Hostname mismatch, certificate is not valid for 'api.example.com'.",
+      "expect": [
+        "security-tls-hostname-mismatch"
+      ]
+    },
+    {
+      "name": "TLS 版本",
+      "error": "SSL routines:ssl3_get_record:wrong version number",
+      "expect": [
+        "security-tls-version-unsupported"
+      ]
+    },
+    {
+      "name": "GPG 缺公钥",
+      "error": "The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 7EA0A9C3F273FCD8",
+      "expect": [
+        "security-gpg-nopubkey"
+      ]
+    },
+    {
+      "name": "TLS 弱密钥",
+      "error": "dh key too small",
+      "expect": [
+        "security-dh-key-too-small"
+      ]
     }
   ]
 }
