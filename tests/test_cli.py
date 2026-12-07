@@ -3,10 +3,17 @@
 import io
 import os
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
-from errsplain.cli import Palette, _code_style, _footer_hint, _read_query, build_parser
+from errsplain.cli import (
+    Palette,
+    _code_style,
+    _footer_hint,
+    _read_query,
+    build_parser,
+    main,
+)
 from errsplain.clipboard import ClipboardError
 from errsplain.layout import disp_width, strip_ansi
 
@@ -163,6 +170,64 @@ class TestDiscoveryHints(unittest.TestCase):
         text = _footer_hint(Palette(enabled=False), diagnosed=True)
         self.assertIn("-i", text)
         self.assertNotIn("--diagnose", text)
+
+
+class TestCategoryNameValidation(unittest.TestCase):
+    """分类名打错时要说清是分类名错了，而不是「没找到匹配的词条」。
+
+    不校验的话，`-c pyhon` 会走完整条匹配流程，最后打印"没找到匹配的词条"，
+    用户会以为词库没收录，白白怀疑工具，也看不出自己只是拼错了。
+    """
+
+    def _run(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_unknown_category_exits_with_error(self):
+        code, out, err = self._run(["-c", "pyhon", "ModuleNotFoundError: No module named x"])
+        self.assertEqual(code, 2)
+        self.assertIn("pyhon", err)
+        self.assertIn("这个分类", err)
+        # 不该再落到"没找到匹配的词条"上
+        self.assertNotIn("没找到匹配的词条", out)
+
+    def test_unknown_category_suggests_close_names(self):
+        _, _, err = self._run(["-c", "pyhon", "ModuleNotFoundError: No module named x"])
+        self.assertIn("python", err)
+
+    def test_unknown_category_points_to_stats(self):
+        _, _, err = self._run(["-c", "根本没有", "boom"])
+        self.assertIn("--stats", err)
+
+    def test_valid_category_still_matches(self):
+        code, out, _ = self._run(["-c", "python", "ModuleNotFoundError: No module named 'requests'"])
+        self.assertEqual(code, 0)
+        self.assertIn("python", out.lower())
+
+    def test_category_is_case_insensitive(self):
+        code, _, _ = self._run(["-c", "PYTHON", "ModuleNotFoundError: No module named 'requests'"])
+        self.assertEqual(code, 0)
+
+    def test_list_filters_by_category(self):
+        """--list 的提示语一直写着「用 --category 过滤」，那就必须真的过滤。"""
+        _, 全部, _ = self._run(["--list"])
+        code, 过滤后, _ = self._run(["--list", "-c", "python"])
+        self.assertEqual(code, 0)
+        self.assertIn("分类 python 下共", 过滤后)
+        self.assertLess(len(过滤后.splitlines()), len(全部.splitlines()))
+
+    def test_list_without_category_lists_everything(self):
+        code, 全部, _ = self._run(["--list"])
+        self.assertEqual(code, 0)
+        self.assertIn("共 ", 全部)
+        self.assertNotIn("分类 python 下共", 全部)
+
+    def test_list_with_unknown_category_also_warns(self):
+        code, _, err = self._run(["--list", "-c", "根本没有这个分类"])
+        self.assertEqual(code, 2)
+        self.assertIn("这个分类", err)
 
 
 if __name__ == "__main__":

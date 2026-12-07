@@ -267,8 +267,7 @@
       "name": "CUDA 显存不足",
       "error": "RuntimeError: CUDA out of memory. Tried to allocate 2.00 GiB (GPU 0; 6.00 GiB total capacity)",
       "expect": [
-        "cuda-out-of-memory",
-        "torch-cuda-oom"
+        "cuda-out-of-memory"
       ]
     },
     {
@@ -948,7 +947,8 @@
       "name": "UE generated.h",
       "error": "fatal error C1083: Cannot open include file: 'MyActor.generated.h': No such file or directory",
       "expect": [
-        "unreal-generated-header"
+        "unreal-generated-header",
+        "cpp-header-not-found"
       ]
     },
     {
@@ -1271,6 +1271,34 @@
       "error": "dh key too small",
       "expect": [
         "security-dh-key-too-small"
+      ]
+    },
+    {
+      "name": "Jest 断言失败",
+      "error": "FAIL ./sum.test.js\n  ● sum › adds 1 + 2\n\n    expect(received).toBe(expected)\n\n    Received: 4",
+      "expect": [
+        "jest-test-failed"
+      ]
+    },
+    {
+      "name": "RSpec 失败",
+      "error": "Failures:\n\n  1) Calculator adds numbers\n     Failure/Error: expect(sum).to eq(4)\n       expected: 4\n            got: 3",
+      "expect": [
+        "rspec-failure"
+      ]
+    },
+    {
+      "name": "iptables 丢包规则",
+      "error": "iptables -A INPUT -p tcp --dport 3306 -j DROP",
+      "expect": [
+        "iptables-blocked"
+      ]
+    },
+    {
+      "name": "RabbitMQ 认证被拒",
+      "error": "pika.exceptions.ProbableAuthenticationError: ACCESS_REFUSED - Login was refused using authentication mechanism PLAIN",
+      "expect": [
+        "rabbitmq-connection-refused"
       ]
     }
   ]

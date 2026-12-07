@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import math
 import os
@@ -680,12 +681,29 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {cat:<12} {n}")
         return 0
 
+    # 分类名写错时当场说清楚。不校验的话会一路走到「没找到匹配的词条」，
+    # 用户会以为是词库没收录，其实只是 -c 拼错了，白白怀疑工具。
+    # 放在 --list 之前：列表也要按分类过滤，同样需要这个前提成立。
+    if category:
+        已知分类 = {e.category for e in entries}
+        if category not in 已知分类:
+            print(p.paint(f"没有 {category!r} 这个分类。", p.red), file=sys.stderr)
+            相近 = difflib.get_close_matches(category, sorted(已知分类), n=3, cutoff=0.5)
+            if 相近:
+                print("  相近的分类：" + " / ".join(相近), file=sys.stderr)
+            print(f"  全部 {len(已知分类)} 个分类用 errsplain --stats 查看。", file=sys.stderr)
+            return 2
+
     if args.list:
+        列出的 = [e for e in entries if not category or e.category == category]
         if args.json:
-            print(json.dumps([_to_dict(Match(e, 1.0, ())) for e in entries], ensure_ascii=False, indent=2))
+            print(json.dumps([_to_dict(Match(e, 1.0, ())) for e in 列出的], ensure_ascii=False, indent=2))
             return 0
-        print(f"共 {len(entries)} 条词条。用 --category 过滤，用 --stats 看分类。\n")
-        for e in entries:
+        if category:
+            print(f"分类 {category} 下共 {len(列出的)} 条词条。\n")
+        else:
+            print(f"共 {len(列出的)} 条词条。用 --category 过滤，用 --stats 看分类。\n")
+        for e in 列出的:
             # 先按显示宽度补空格再上色：直接 format 会把颜色转义码也算进宽度
             id_pad = " " * max(1, 48 - disp_width(e.id))
             cat_pad = " " * max(1, 10 - disp_width(e.category))

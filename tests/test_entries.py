@@ -1,5 +1,6 @@
 """词库质量与加载校验：字段、重复数据、覆盖语义和匹配护栏。"""
 
+import itertools
 import json
 import tempfile
 import unittest
@@ -56,6 +57,30 @@ class TestDatasetQuality(unittest.TestCase):
             by_patterns.setdefault(key, []).append(e["id"])
         duplicates = [ids for ids in by_patterns.values() if len(ids) > 1]
         self.assertEqual(duplicates, [], f"存在完全重复的词条 patterns: {duplicates}")
+
+    def test_no_heavily_overlapping_pattern_sets(self):
+        """两条词条的 pattern 集合重合度超过一半，基本就是把同一个错误收了两遍。
+
+        典型例子：曾经同时存在 cuda-out-of-memory 和 torch-cuda-oom，后者的
+        三条 pattern 全被前者覆盖，永远轮不到它排第一，对用户只是一条重复噪音。
+
+        阈值取 0.5 而不是 1.0：完全相同的集合由上一个测试负责，但「三条里两条
+        相同」这种漏网情况同样意味着有一条是死的。通用条与专业条之间通常只
+        共享一两条 pattern，Jaccard 远低于 0.5，不会被挡住。
+        """
+        集合 = {
+            e["id"]: {normalize(p) for p in e["patterns"] if p.strip()}
+            for e in self.raw_entries
+        }
+        过界 = []
+        for a, b in itertools.combinations(sorted(集合), 2):
+            sa, sb = 集合[a], 集合[b]
+            if not sa or not sb:
+                continue
+            j = len(sa & sb) / len(sa | sb)
+            if j >= 0.5:
+                过界.append((round(j, 2), a, b))
+        self.assertEqual(过界, [], f"这些词条的 pattern 高度重合，可能重复收录: {过界}")
 
     def test_field_schema(self):
         for e in self.raw_entries:

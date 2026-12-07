@@ -384,7 +384,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 
 ## 收录的报错
 
-目前 **610 条**，覆盖 **85 个分类**，仍在持续增加：
+目前 **609 条**，覆盖 **85 个分类**，仍在持续增加：
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
@@ -468,7 +468,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **security** | 7 | 证书过期、certbot 续期失败、SSH 私钥权限过松、证书域名不匹配、TLS 版本谈不拢、GPG 缺公钥、DH 密钥过短 |
 | **test** | 6 | JUnit、PHPUnit、RSpec、Cypress、Playwright、Selenium |
 | **lint** | 5 | Prettier、Black、Ruff、Flake8、mypy |
-| **ml** | 17 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致 |
+| **ml** | 16 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致 |
 | **version / package** | 3/2 | nvm、pyenv、rbenv、apt/dpkg、Homebrew |
 | **editor / email / encoding** | 3/2/1 | Vim swap、tmux 会话、SMTP 认证、BOM 编码 |
 | **oj** | 8 | 判题结果：Wrong Answer、Time Limit Exceeded、Memory Limit Exceeded、Runtime Error、Presentation Error、Compilation Error、Output Limit Exceeded、多组输入读不对 |
@@ -484,7 +484,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了两处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对。**610 条词库下单次匹配约 6ms**。
+性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**609 条词库下单次匹配约 5ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -495,7 +495,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 220 项：默认 219 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 231 项：默认 230 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m build                            # 构建源码包和 wheel（开发依赖已包含 build）
 ```
@@ -504,7 +504,7 @@ python -m build                            # 构建源码包和 wheel（开发�
 
 词库质量有自动化测试守护：每条词条必须能命中自己、原始 JSON 的 id 不重复、字段类型正确、不含有害泛化 pattern、没有完全重复的 pattern 集，词条数只增不减。加词时如果引入了坏 pattern 或重复数据，测试会直接失败。
 
-另有一套 181 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
+另有一套 185 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
 CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 

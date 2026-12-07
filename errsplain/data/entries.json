@@ -325,7 +325,8 @@
       "category": "python",
       "title": "Python 找不到文件（FileNotFoundError）",
       "patterns": [
-        "FileNotFoundError: [Errno 2] No such file or directory"
+        "FileNotFoundError: [Errno 2] No such file or directory",
+        "FileNotFoundError: [WinError 3]"
       ],
       "meaning": "代码要打开一个文件，但那个路径不存在。绝大多数情况是相对路径的基准目录和你以为的不一样。",
       "causes": [
@@ -504,10 +505,9 @@
     {
       "id": "java-classnotfound",
       "category": "java",
-      "title": "找不到类（ClassNotFoundException / NoClassDefFoundError）",
+      "title": "找不到类（ClassNotFoundException）",
       "patterns": [
-        "ClassNotFoundException",
-        "NoClassDefFoundError"
+        "ClassNotFoundException"
       ],
       "meaning": "JVM 在运行时找不到某个类的定义。编译能通过但运行时报这个，通常意味着编译时有这个类，运行时类路径里却没有。",
       "causes": [
@@ -531,7 +531,7 @@
         "类",
         "依赖"
       ],
-      "note": "NoClassDefFoundError 与 ClassNotFoundException：前者编译时有、运行时没了或初始化失败；后者多是运行时动态加载找不到。"
+      "note": "和 NoClassDefFoundError 的区别：这条是「按名字找不到」，通常是类路径缺 jar；后者是「编译时有、运行时初始化失败」。"
     },
     {
       "id": "rust-borrow-checker",
@@ -1512,10 +1512,9 @@
       "category": "cpp",
       "title": "C/C++：头文件找不到（No such file or directory）",
       "patterns": [
-        "fatal error:",
-        "fatal error: *.h: No such file or directory",
-        "#include",
-        "file not found"
+        "fatal error: .*: No such file or directory",
+        "Cannot open include file:",
+        "fatal error:"
       ],
       "meaning": "编译器按 #include 的指示找不到头文件——搜索路径里没有它，或者文件名/路径写错了。",
       "causes": [
@@ -1537,7 +1536,7 @@
         "头文件",
         "编译"
       ],
-      "note": "尖括号和双引号搜索路径不同，自己写的头文件用双引号，并确认编译时带了 -I。"
+      "note": "`#include` 本身不是报错，正常代码里到处都是，不能当 pattern 用——那会让贴一段源码就被判成头文件缺失。这里只认编译器真的报错的形态：gcc/g++ 的 `fatal error: xxx.h: No such file or directory`、MSVC 的 `fatal error C1083: Cannot open include file`、以及 clang 的 `fatal error: 'xxx' file not found`。如果缺的是 `xxx.generated.h`，那是 Unreal 项目没跑 UnrealHeaderTool，看「找不到 .generated.h」那条。"
     },
     {
       "id": "cpp-multiple-definition",
@@ -2825,7 +2824,8 @@
       "category": "python",
       "title": "Python：字典键不存在（KeyError）",
       "patterns": [
-        "KeyError:"
+        "KeyError:",
+        "KeyError: '"
       ],
       "meaning": "你用 [] 访问字典里不存在的键。Python 会直接抛异常，不会返回 None。",
       "causes": [
@@ -5557,12 +5557,11 @@
       "category": "node",
       "title": "Jest：测试未通过（Tests: N failed / expect received）",
       "patterns": [
-        "Tests:",
-        "failed,",
         "expect(received)",
-        "Received:",
         "Test Suites:",
-        "● "
+        "Test suite failed to run",
+        "● .*›",
+        "at Object.<anonymous>"
       ],
       "meaning": "Jest 跑完了但有断言失败或异常。报错里会直接指出哪个文件、哪一行、期望什么实际什么。",
       "causes": [
@@ -7047,10 +7046,10 @@
       "title": "RabbitMQ：连接被拒绝/认证失败（Connection refused / ACCESS_REFUSED）",
       "patterns": [
         "ACCESS_REFUSED",
-        "amqp",
-        "Connection refused",
         "NOT_ALLOWED",
-        "PLAIN login refused"
+        "PLAIN login refused",
+        "AMQPConnectionError",
+        "pika.exceptions"
       ],
       "meaning": "连不上 RabbitMQ 或被拒绝登录——服务没起、端口不对、vhost 或用户权限问题。",
       "causes": [
@@ -8742,10 +8741,10 @@
       "category": "test",
       "title": "RSpec：测试失败（expected: ... got: ...）",
       "patterns": [
-        "expected:",
-        "got:",
         "Failure/Error",
-        "RSpec::Expectations"
+        "RSpec::Expectations",
+        "rspec ./",
+        "Failed examples:"
       ],
       "meaning": "RSpec 期望值和实际值不符，输出格式是 expected/got 对照。",
       "causes": [
@@ -9149,9 +9148,9 @@
       "patterns": [
         "iptables",
         "firewalld",
-        "Connection timed out",
-        "No route to host",
-        "DROP"
+        "-j DROP",
+        "-j REJECT",
+        "IN=.*OUT=.*SRC="
       ],
       "meaning": "防火墙规则没放行目标端口，包被丢弃或拒绝。",
       "causes": [
@@ -9398,7 +9397,7 @@
         "不足",
         "训练"
       ],
-      "note": "empty_cache() 只释放缓存，不会释放还在引用的张量——先确认没有变量没释放。"
+      "note": "先降 batch size 或图像分辨率；再考虑清理缓存（torch.cuda.empty_cache()）和混合精度。OOM 是可用显存不够，不是显卡坏了。"
     },
     {
       "id": "cuda-driver-mismatch",
@@ -9498,14 +9497,13 @@
     {
       "id": "pandas-key-error-col",
       "category": "ml",
-      "title": "pandas：列名不存在（KeyError: 'column'）",
+      "title": "pandas：列名不存在（not in index / KeyError）",
       "patterns": [
-        "KeyError: ",
         "not in index",
         "No column named",
         "column not found"
       ],
-      "meaning": "DataFrame 里没有这一列——列名拼错、有空格，或读文件时表头没对上。",
+      "meaning": "DataFrame 里没有这一列——列名拼错、有空格，或读文件时表头没对上。能确认是列问题的报错会写 not in index。",
       "causes": [
         "列名拼错或大小写不符",
         "列名首尾有空格",
@@ -15952,38 +15950,6 @@
       "note": "多组输入最常见的坑不是读取，而是上一组的状态没清干净，第二组开始就错。"
     },
     {
-      "id": "torch-cuda-oom",
-      "category": "ml",
-      "title": "深度学习：显存不够（CUDA out of memory）",
-      "patterns": [
-        "cuda out of memory",
-        "cuda error: out of memory",
-        "torch.cuda.outofmemoryerror"
-      ],
-      "meaning": "显存被占满了，申请不到新的显存。报错会写出还差多少。",
-      "causes": [
-        "batch size 太大",
-        "图片分辨率太高",
-        "计算图没释放（累加了 loss 却没清零梯度）",
-        "多个进程抢同一张卡"
-      ],
-      "fixes": [
-        "减小 batch size",
-        "减小输入尺寸，或用混合精度训练",
-        "每个 step 后清零梯度，验证时用 no_grad",
-        "确认没有别的进程占着显存"
-      ],
-      "tags": [
-        "PyTorch",
-        "CUDA",
-        "显存",
-        "OOM",
-        "深度学习",
-        "训练"
-      ],
-      "note": "报错里的 `Tried to allocate X MiB` 是这次要多少，`X MiB is free` 是还剩多少，一看就知道差多少。"
-    },
-    {
       "id": "torch-device-mismatch",
       "category": "ml",
       "title": "深度学习：张量不在同一个设备上（Expected all tensors to be on the same device）",
@@ -17079,7 +17045,8 @@
       "title": "Unreal：找不到 .generated.h（Cannot open include file）",
       "patterns": [
         ".generated.h",
-        "unable to find .* generated.h"
+        "unable to find .* generated.h",
+        "Cannot open include file: '.*generated.h'"
       ],
       "meaning": "带 UCLASS/UPROPERTY 宏的类需要 UnrealHeaderTool 生成的 .generated.h，但这个文件还不存在。",
       "causes": [

@@ -175,6 +175,7 @@ def _score_entry(
     query_tokens: set[str],
     query_cjk: set[str],
     entry: Entry,
+    fuzzy_matcher: SequenceMatcher,
 ) -> Match | None:
     """对单条词条打分。返回 None 表示完全不相关。"""
     reasons: list[str] = []
@@ -249,12 +250,35 @@ def _score_entry(
     if best_pattern or overlap or cjk_overlap:
         fuzzy = 0.0
         if query_clean:
+            qlen = len(query_clean)
+            # 复用同一个 SequenceMatcher：set_seq2 只做一次，b2j 索引建一次，
+            # 后面每条 pattern 只 set_seq1。原先每个 pattern 都新建实例，
+            # 同一份 query 的索引被重复构建了上千次。
             for pn in _clean_patterns(entry):
-                matcher = SequenceMatcher(None, pn, query_clean)
-                ratio = matcher.ratio()
-                # 若报错原文里包含 pattern 的大部分，也算强命中
-                contained = matcher.find_longest_match(0, len(pn), 0, len(query_clean)).size
-                local = contained / max(len(pn), 1)
+                plen = len(pn)
+                if not plen:
+                    continue
+                # 严格长度上界预筛：ratio 不可能超过 2*min/(len+len)，
+                # contained/len(pn) 不可能超过 min/plen。两者都够不到阈值时
+                # 这次序列比对注定不会改变结果，直接跳过，语义完全等价。
+                shorter = min(plen, qlen)
+                ratio_ub = 2.0 * shorter / (plen + qlen)
+                local_ub = shorter / plen
+                if max(ratio_ub, local_ub * 0.95) < 0.55:
+                    continue
+                fuzzy_matcher.set_seq1(pn)
+                # ratio() 与 find_longest_match() 各自都要跑一遍匹配，
+                # 而 get_matching_blocks() 一次就能同时得出两者：
+                # ratio = 2*matches/(la+lb)，最长块就是 find_longest_match 的结果。
+                blocks = fuzzy_matcher.get_matching_blocks()
+                matched = 0
+                longest = 0
+                for blk in blocks:
+                    matched += blk.size
+                    if blk.size > longest:
+                        longest = blk.size
+                ratio = 2.0 * matched / (plen + qlen)
+                local = longest / plen
                 fuzzy = max(fuzzy, ratio, local * 0.95)
         if fuzzy >= 0.55:
             score += 0.14 * fuzzy
@@ -307,10 +331,21 @@ def match(
     if category:
         entries = [e for e in entries if e.category == category]
 
+    # 模糊比对共用一个实例：query 作为 seq2 只索引一次，各 pattern 轮流当 seq1。
+    fuzzy_matcher = SequenceMatcher(None)
+    if query_clean:
+        fuzzy_matcher.set_seq2(query_clean)
+
     matches: list[Match] = []
     for entry in entries:
         m = _score_entry(
-            query_norm, query_compact, query_clean, query_tokens, query_cjk, entry
+            query_norm,
+            query_compact,
+            query_clean,
+            query_tokens,
+            query_cjk,
+            entry,
+            fuzzy_matcher,
         )
         if m is None:
             continue
