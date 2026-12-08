@@ -59,7 +59,7 @@ def main() -> None:
     draw.text((150, 30), "报错翻译 · 桌面版", font=font(19), fill=TEXT)
     draw.text(
         (30, 62),
-        "纯离线 · 917 条词条 · 四页：报错翻译 / 截图翻译 / 历史 / 设置",
+        "纯离线 · 971 条词条 · 四页：报错翻译 / 截图翻译 / 历史 / 设置",
         font=font(13),
         fill=DIM,
     )

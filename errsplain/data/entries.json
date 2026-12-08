@@ -5732,7 +5732,8 @@
         "TypeError: xxx is not a function",
         "is not a function",
         "of null",
-        "is not a constructor"
+        "is not a constructor",
+        "Cannot read property"
       ],
       "meaning": "要么在 undefined/null 上取属性，要么把不是函数的东西加括号调用了。报错会写出具体是哪个属性名、哪个名字不是函数，照着它往上找是谁没给值。",
       "causes": [
@@ -21298,7 +21299,9 @@
         "current python version",
         "is not allowed by the project",
         "Python version constraint",
-        "requires a different Python"
+        "requires a different Python",
+        "supported Python range does not have a compatible version",
+        "current project's supported Python range"
       ],
       "meaning": "pyproject.toml 里声明了 python 版本范围，当前解释器不满足。",
       "causes": [
@@ -23252,7 +23255,9 @@
         ".svelte",
         "Could not resolve",
         "Svelte: component",
-        "self-closing component"
+        "self-closing component",
+        "unresolved component",
+        "Cannot find '"
       ],
       "meaning": "模板里引用的 .svelte 组件路径解析不到，或导入的文件名/扩展名写错。",
       "causes": [
@@ -23483,7 +23488,8 @@
         ".astro",
         "Astro:",
         "Cannot find .astro",
-        "Astro component"
+        "Astro component",
+        "Content collection '"
       ],
       "meaning": "模板里引用的 .astro 组件解析不到，或组件在服务端渲染阶段抛错。",
       "causes": [
@@ -28445,6 +28451,1541 @@
         "编译"
       ],
       "note": "TS1005 只是表面报错，真正原因往往在上一行没闭合。"
+    },
+    {
+      "id": "redis-wrong-arguments",
+      "category": "redis",
+      "title": "Redis：命令参数个数不对（wrong number of arguments）",
+      "patterns": [
+        "ERR wrong number of arguments for",
+        "wrong number of arguments for '.*' command"
+      ],
+      "meaning": "命令给的参数个数不对，比如 SET 只给了键没给值，Redis 拒绝执行这条命令。",
+      "causes": [
+        "命令缺参数，键值没成对",
+        "参数顺序写错，占位符漏了",
+        "复制命令时把值一起弄丢了"
+      ],
+      "fixes": [
+        "对照命令文档补全参数",
+        "核对键和值是否成对出现",
+        "redis-cli 里先看对应命令的帮助"
+      ],
+      "tags": [
+        "redis",
+        "命令参数",
+        "wrong number of arguments",
+        "ERR"
+      ],
+      "note": "报错里会写明是哪个命令缺参数，从那个命令往前查。"
+    },
+    {
+      "id": "redis-unknown-command",
+      "category": "redis",
+      "title": "Redis：不认识的命令（ERR unknown command）",
+      "patterns": [
+        "ERR unknown command",
+        "unknown command '.*'"
+      ],
+      "meaning": "Redis 不认识这个命令名，通常是拼错、当前版本不支持，或根本不是 Redis 命令。",
+      "causes": [
+        "命令名拼写错误",
+        "把别的数据库命令写进了 Redis",
+        "当前版本没有该命令",
+        "把键名误当成命令输入"
+      ],
+      "fixes": [
+        "核对命令拼写",
+        "查当前 Redis 版本支持的命令列表",
+        "确认没有把语法写串到别的产品"
+      ],
+      "tags": [
+        "redis",
+        "命令不存在",
+        "unknown command",
+        "拼写"
+      ],
+      "note": "和 NOAUTH 区分：一个是命令不认识，一个是还没认证。"
+    },
+    {
+      "id": "redis-exec-abort",
+      "category": "redis",
+      "title": "Redis：事务队列被中止（EXECABORT Transaction discarded）",
+      "patterns": [
+        "EXECABORT Transaction discarded"
+      ],
+      "meaning": "事务队列里前面的命令已经报错，EXEC 整批被中止，队列里一条都没真正执行。",
+      "causes": [
+        "队列里某条命令参数错或类型错",
+        "事务入队阶段就出现错误",
+        "WATCH 监视的键被改动触发中止"
+      ],
+      "fixes": [
+        "先修队列里第一条报错的命令",
+        "重新 MULTI 入队再执行",
+        "必要时 DISCARD 清空队列重来"
+      ],
+      "tags": [
+        "redis",
+        "事务",
+        "EXEC",
+        "EXECABORT",
+        "队列"
+      ],
+      "note": "EXECABORT 说明错误在入队阶段就已发生，不是执行阶段才冒出来。"
+    },
+    {
+      "id": "redis-busy-script",
+      "category": "redis",
+      "title": "Redis：Lua 脚本卡住占住单线程（BUSY Redis is busy running a script）",
+      "patterns": [
+        "BUSY Redis is busy running a script"
+      ],
+      "meaning": "上一段 Lua 脚本还在执行且卡住，Redis 单线程被占住，新命令暂时进不来。",
+      "causes": [
+        "Lua 脚本里有死循环或长耗时运算",
+        "脚本没设置超时时间",
+        "上一个脚本异常后没有退出"
+      ],
+      "fixes": [
+        "先 SCRIPT KILL 终止卡住的脚本",
+        "必要时 SHUTDOWN NOSAVE 重启实例",
+        "检查脚本是否存在死循环",
+        "给脚本设置合理的执行超时"
+      ],
+      "tags": [
+        "redis",
+        "Lua",
+        "脚本",
+        "BUSY",
+        "超时"
+      ],
+      "note": "此时除了 SCRIPT KILL 和 SHUTDOWN，其他命令都会被拒绝。"
+    },
+    {
+      "id": "redis-noperm",
+      "category": "redis",
+      "title": "Redis：账号无权限执行命令（NOPERM）",
+      "patterns": [
+        "NOPERM this user has no permissions"
+      ],
+      "meaning": "当前账号被 ACL 规则限制，无权执行这条命令，服务器拒绝了操作。",
+      "causes": [
+        "账号权限组没有包含该命令",
+        "ACL 规则被收紧过",
+        "命令被划入了禁用类别"
+      ],
+      "fixes": [
+        "用 ACL WHOAMI / ACL LIST 查当前权限",
+        "给账号补上对应命令的权限",
+        "确认不该用受限账号跑管理命令"
+      ],
+      "tags": [
+        "redis",
+        "ACL",
+        "权限不足",
+        "NOPERM"
+      ],
+      "note": "和 NOAUTH 不同：NOAUTH 是没认证，NOPERM 是认证了但没权限。"
+    },
+    {
+      "id": "mongo-bson-too-large",
+      "category": "mongodb",
+      "title": "MongoDB：单文档超出 BSON 大小上限（BSONDocumentTooLarge）",
+      "patterns": [
+        "BSONDocumentTooLarge",
+        "document exceeds maximum BSON size"
+      ],
+      "meaning": "单个文档超过 MongoDB 的 BSON 大小上限（默认 16MB），写入被拒绝。",
+      "causes": [
+        "文档里塞了大数组或大对象",
+        "把文件二进制直接存进了文档",
+        "长字段没有做拆分"
+      ],
+      "fixes": [
+        "把大字段拆到独立集合",
+        "大文件改用对象存储或 GridFS",
+        "裁剪超长数组",
+        "控制单个文档的体积"
+      ],
+      "tags": [
+        "mongodb",
+        "BSON",
+        "文档过大",
+        "16MB"
+      ],
+      "note": "上限针对单个文档，不是整条集合；超限内容要外移。"
+    },
+    {
+      "id": "mongo-namespace-not-found",
+      "category": "mongodb",
+      "title": "MongoDB：集合不存在（ns not found / collection does not exist）",
+      "patterns": [
+        "ns not found",
+        "namespace not found",
+        "collection does not exist"
+      ],
+      "meaning": "要访问的集合（命名空间）在数据库里不存在，查询或删除拿不到数据。",
+      "causes": [
+        "集合名拼写错误",
+        "还没建集合就先查询",
+        "连错了数据库或环境",
+        "集合已经被删除"
+      ],
+      "fixes": [
+        "用 listCollections 核对集合名字",
+        "确认连的是目标库",
+        "先插入一条数据让集合自动创建"
+      ],
+      "tags": [
+        "mongodb",
+        "集合不存在",
+        "namespace",
+        "ns not found"
+      ],
+      "note": "新集合在第一次写入时自动创建，不写不会凭空出现。"
+    },
+    {
+      "id": "mongo-parse-error",
+      "category": "mongodb",
+      "title": "MongoDB：连接串解析失败（MongoParseError / Invalid connection string）",
+      "patterns": [
+        "MongoParseError",
+        "Invalid connection string"
+      ],
+      "meaning": "连接串（URI）格式不对，驱动在解析阶段就失败，根本没连上数据库。",
+      "causes": [
+        "URI 的协议前缀写错",
+        "用户名密码里有特殊字符没编码",
+        "参数分隔符写错",
+        "副本集地址格式不对"
+      ],
+      "fixes": [
+        "按 mongodb://user:pass@host:port/db 格式核对",
+        "特殊字符做 URL 编码",
+        "检查副本集参数的写法"
+      ],
+      "tags": [
+        "mongodb",
+        "连接串",
+        "MongoParseError",
+        "URI"
+      ],
+      "note": "这是连接串解析错，不是网络不通；报错一般带具体解析位置。"
+    },
+    {
+      "id": "mongo-index-conflict",
+      "category": "mongodb",
+      "title": "MongoDB：同名索引定义冲突（IndexOptionsConflict）",
+      "patterns": [
+        "IndexOptionsConflict",
+        "index with the same name already exists"
+      ],
+      "meaning": "想建的索引和已有索引同名，但字段或选项不一致，建索引失败。",
+      "causes": [
+        "同名索引的定义不同",
+        "之前建过方向、稀疏或唯一选项不一样的索引",
+        "迁移后索引名撞车"
+      ],
+      "fixes": [
+        "先 listIndexes 查看已有索引",
+        "改名或删掉旧索引再建",
+        "统一索引定义避免同名冲突"
+      ],
+      "tags": [
+        "mongodb",
+        "索引",
+        "IndexOptionsConflict",
+        "冲突"
+      ],
+      "note": "索引名默认由字段名生成，改了字段方向就可能撞名。"
+    },
+    {
+      "id": "mongo-write-concern-error",
+      "category": "mongodb",
+      "title": "MongoDB：写关注未满足（WriteConcernError）",
+      "patterns": [
+        "WriteConcernError",
+        "majority write concern unable to replicate"
+      ],
+      "meaning": "写操作没能按要求复制到足够数量的副本节点，写关注没有满足。",
+      "causes": [
+        "副本节点掉线或延迟过高",
+        "多数派节点不可用",
+        "节点同步积压",
+        "网络分区"
+      ],
+      "fixes": [
+        "检查副本集各节点的健康状态",
+        "确认多数派在线",
+        "查看复制延迟",
+        "必要时调低写关注级别"
+      ],
+      "tags": [
+        "mongodb",
+        "写关注",
+        "副本集",
+        "WriteConcernError"
+      ],
+      "note": "文档可能已写入主节点，但没复制成功，别直接当失败丢弃重试。"
+    },
+    {
+      "id": "mongo-type-mismatch",
+      "category": "mongodb",
+      "title": "MongoDB：值类型不匹配无法编码（MongoTypeMismatchError）",
+      "patterns": [
+        "MongoTypeMismatchError",
+        "cannot encode value"
+      ],
+      "meaning": "待写入或查询的值类型和字段期望的类型不匹配，驱动无法编码或解码。",
+      "causes": [
+        "数字和字符串混着传",
+        "日期字段给了字符串",
+        "嵌套结构类型变了",
+        "BSON 类型转换失败"
+      ],
+      "fixes": [
+        "核对字段类型约定",
+        "把值转成正确类型再传",
+        "检查日期、数字字段的格式",
+        "对照 schema 排查"
+      ],
+      "tags": [
+        "mongodb",
+        "类型不匹配",
+        "TypeMismatch",
+        "编码"
+      ],
+      "note": "常见于 JSON 转 BSON 时数字被当成字符串传进去。"
+    },
+    {
+      "id": "sqlite-no-such-column",
+      "category": "sqlite",
+      "title": "SQLite：列不存在（no such column）",
+      "patterns": [
+        "no such column"
+      ],
+      "meaning": "SQL 里引用了一张表里不存在的列，数据库无法解析该字段。",
+      "causes": [
+        "列名拼写错误",
+        "查的是别的表",
+        "建表语句和查询对不上",
+        "别名写错"
+      ],
+      "fixes": [
+        "查看表结构核对列名",
+        "确认 SELECT 的表和字段对应",
+        "检查别名拼写"
+      ],
+      "tags": [
+        "sqlite",
+        "列不存在",
+        "no such column",
+        "SQL"
+      ],
+      "note": "报错会带列名，先去表结构里找这个名字。"
+    },
+    {
+      "id": "sqlite-readonly",
+      "category": "sqlite",
+      "title": "SQLite：数据库只读无法写入（readonly database）",
+      "patterns": [
+        "attempt to write a readonly database",
+        "readonly database"
+      ],
+      "meaning": "数据库以只读方式打开，或文件没有写权限，写操作被拒绝。",
+      "causes": [
+        "文件或目录只读",
+        "当前用户无写权限",
+        "连接以只读模式打开",
+        "文件被设为只读属性"
+      ],
+      "fixes": [
+        "检查文件和目录的写权限",
+        "确认连接没开只读标志",
+        "放开文件只读属性",
+        "别放在只读挂载目录"
+      ],
+      "tags": [
+        "sqlite",
+        "只读",
+        "readonly",
+        "权限"
+      ],
+      "note": "先区分是文件权限问题，还是连接模式设成了只读。"
+    },
+    {
+      "id": "sqlite-not-a-database",
+      "category": "sqlite",
+      "title": "SQLite：文件不是数据库（file is not a database）",
+      "patterns": [
+        "file is not a database"
+      ],
+      "meaning": "打开的文件根本不是 SQLite 库（可能是空文件、其他格式或已损坏），读不到表结构。",
+      "causes": [
+        "路径指到了别的文件",
+        "库文件被截断或损坏",
+        "把日志、配置文件当成了库",
+        "初次创建失败留下空文件"
+      ],
+      "fixes": [
+        "核对文件路径和大小",
+        "确认是 .db / .sqlite 文件",
+        "损坏时从备份恢复",
+        "空文件先删除再新建"
+      ],
+      "tags": [
+        "sqlite",
+        "文件损坏",
+        "not a database",
+        "格式"
+      ],
+      "note": "也可能是文件加密或版本不兼容，先排除路径指错。"
+    },
+    {
+      "id": "sqlite-table-already-exists",
+      "category": "sqlite",
+      "title": "SQLite：表已存在（table already exists）",
+      "patterns": [
+        "table .* already exists"
+      ],
+      "meaning": "建表语句要创建的表已经存在，CREATE TABLE 失败。",
+      "causes": [
+        "重复执行建表脚本",
+        "表已被手动建过",
+        "迁移脚本没做存在性判断"
+      ],
+      "fixes": [
+        "用 CREATE TABLE IF NOT EXISTS",
+        "先查表是否存在",
+        "避免重复跑初始化脚本"
+      ],
+      "tags": [
+        "sqlite",
+        "表已存在",
+        "already exists",
+        "建表"
+      ],
+      "note": "和唯一键冲突不同，这是表对象重名，不是数据撞键。"
+    },
+    {
+      "id": "sqlite-malformed",
+      "category": "sqlite",
+      "title": "SQLite：数据库镜像损坏（database disk image is malformed）",
+      "patterns": [
+        "database disk image is malformed",
+        "malformed database"
+      ],
+      "meaning": "数据库文件内部结构损坏，读取时校验不过，SQLite 无法正常解析。",
+      "causes": [
+        "写入中途断电或进程被杀",
+        "文件被其他程序写坏",
+        "磁盘错误",
+        "复制传输不完整"
+      ],
+      "fixes": [
+        "先用 .recover 导出数据",
+        "从备份恢复库文件",
+        "检查磁盘和电源",
+        "重要库定期备份"
+      ],
+      "tags": [
+        "sqlite",
+        "损坏",
+        "malformed",
+        "磁盘"
+      ],
+      "note": "出现 malformed 优先走恢复，不要反复打开加重损坏。"
+    },
+    {
+      "id": "neo4j-cypher-syntax",
+      "category": "neo4j",
+      "title": "Neo4j：Cypher 语句语法错误（Statement.SyntaxError）",
+      "patterns": [
+        "Neo.ClientError.Statement.SyntaxError",
+        "Invalid input \""
+      ],
+      "meaning": "Cypher 语句语法不合法，解析阶段就报错，常见于关键字、括号或引号写错。",
+      "causes": [
+        "关键字拼写错误",
+        "括号、引号没闭合",
+        "关系方向或类型写错",
+        "中文标点混入语句"
+      ],
+      "fixes": [
+        "按报错行号检查语句",
+        "核对括号、引号成对",
+        "确认 Cypher 关键字和标签写法"
+      ],
+      "tags": [
+        "neo4j",
+        "Cypher",
+        "语法",
+        "SyntaxError"
+      ],
+      "note": "报错一般指出 Invalid input 在第几个字符附近，从那里往前查。"
+    },
+    {
+      "id": "neo4j-constraint-violation",
+      "category": "neo4j",
+      "title": "Neo4j：违反唯一性约束（ConstraintViolation）",
+      "patterns": [
+        "Neo.ClientError.Schema.ConstraintViolation",
+        "ConstraintValidationFailed",
+        "Node already exists with label"
+      ],
+      "meaning": "写入违反了已有的唯一性或属性约束，比如同一标签下重复了唯一属性。",
+      "causes": [
+        "重复创建同属性节点",
+        "唯一约束被破坏",
+        "导入数据有重复键",
+        "关系约束冲突"
+      ],
+      "fixes": [
+        "先查已有约束",
+        "去掉重复数据再写",
+        "对照约束条件调整导入",
+        "必要时先删冲突节点"
+      ],
+      "tags": [
+        "neo4j",
+        "约束",
+        "ConstraintViolation",
+        "唯一性"
+      ],
+      "note": "报错会指明是哪个标签、属性的约束被违反。"
+    },
+    {
+      "id": "neo4j-constraint-exists",
+      "category": "neo4j",
+      "title": "Neo4j：约束或索引已存在（ConstraintAlreadyExists）",
+      "patterns": [
+        "Neo.ClientError.Schema.ConstraintAlreadyExists",
+        "ConstraintAlreadyExistsException",
+        "an index or constraint already exists"
+      ],
+      "meaning": "要创建的约束或索引已经存在，重复创建被拒绝。",
+      "causes": [
+        "重复执行建约束脚本",
+        "约束已被手动建过",
+        "迁移脚本没判存在性"
+      ],
+      "fixes": [
+        "先 SHOW CONSTRAINTS 核对",
+        "用 IF NOT EXISTS 写法",
+        "避免重复跑初始化语句"
+      ],
+      "tags": [
+        "neo4j",
+        "约束已存在",
+        "ConstraintAlreadyExists",
+        "索引"
+      ],
+      "note": "和约束冲突不同，这是对象重名，不是数据违反约束。"
+    },
+    {
+      "id": "kafka-serialization",
+      "category": "kafka",
+      "title": "Kafka：消息序列化失败（SerializationException）",
+      "patterns": [
+        "org.apache.kafka.common.errors.SerializationException"
+      ],
+      "meaning": "生产者把消息对象序列化成字节时失败，消息没能发出去。",
+      "causes": [
+        "消息对象没实现序列化要求",
+        "序列化器配置错误",
+        "字段类型不被支持",
+        "对象结构和序列化器不符"
+      ],
+      "fixes": [
+        "核对 key、value 序列化器配置",
+        "检查消息类是否可序列化",
+        "对照 schema 排查字段"
+      ],
+      "tags": [
+        "kafka",
+        "序列化",
+        "SerializationException",
+        "生产者"
+      ],
+      "note": "发生在发送端，和消费端的反序列化异常对应。"
+    },
+    {
+      "id": "kafka-deserialization",
+      "category": "kafka",
+      "title": "Kafka：消息反序列化失败（DeserializationException）",
+      "patterns": [
+        "org.apache.kafka.common.errors.DeserializationException"
+      ],
+      "meaning": "消费者把收到的字节反序列化成对象时失败，消息解析不出来。",
+      "causes": [
+        "消费端和生产端序列化器不一致",
+        "消息格式变了",
+        "编码或版本不匹配",
+        "脏数据进入主题"
+      ],
+      "fixes": [
+        "对齐两端序列化器配置",
+        "核对消息 schema",
+        "检查编码格式",
+        "必要时跳过坏消息"
+      ],
+      "tags": [
+        "kafka",
+        "反序列化",
+        "DeserializationException",
+        "消费者"
+      ],
+      "note": "常见于生产端改了消息结构，消费端还按旧格式解析。"
+    },
+    {
+      "id": "kafka-record-too-large",
+      "category": "kafka",
+      "title": "Kafka：单条消息过大（RecordTooLargeException）",
+      "patterns": [
+        "org.apache.kafka.common.errors.RecordTooLargeException",
+        "The record is larger than the maximum configured size"
+      ],
+      "meaning": "单条消息超过 broker 配置的最大消息字节数，发送被拒绝。",
+      "causes": [
+        "消息体太大",
+        "批量打包过大",
+        "消息没有压缩",
+        "超出 message.max.bytes 限制"
+      ],
+      "fixes": [
+        "减小单条消息体积",
+        "压缩消息",
+        "调大 broker 最大字节限制",
+        "大字段改传引用或外链"
+      ],
+      "tags": [
+        "kafka",
+        "消息过大",
+        "RecordTooLargeException",
+        "字节数"
+      ],
+      "note": "限制在 broker 端配置，生产者和主题都要核对。"
+    },
+    {
+      "id": "kafka-commit-failed",
+      "category": "kafka",
+      "title": "Kafka：位移提交失败（CommitFailedException）",
+      "patterns": [
+        "org.apache.kafka.clients.consumer.CommitFailedException",
+        "Offset commit failed"
+      ],
+      "meaning": "消费者提交位移失败，通常是组成员已被踢出或会话过期，位移没保存住。",
+      "causes": [
+        "轮询间隔超时",
+        "会话超时被移出组",
+        "消费者组发生重平衡",
+        "单条处理太慢"
+      ],
+      "fixes": [
+        "调大 session.timeout 和 max.poll.interval",
+        "加快单条处理速度",
+        "确认没有长时间阻塞回调"
+      ],
+      "tags": [
+        "kafka",
+        "位移提交",
+        "CommitFailedException",
+        "消费者组"
+      ],
+      "note": "提交失败后下次可能重复消费，需要保证消费幂等。"
+    },
+    {
+      "id": "kafka-invalid-topic",
+      "category": "kafka",
+      "title": "Kafka：主题名非法（InvalidTopicException）",
+      "patterns": [
+        "org.apache.kafka.common.errors.InvalidTopicException",
+        "Invalid characters in topic name"
+      ],
+      "meaning": "主题名不符合 Kafka 命名规则（含非法字符或长度不对），无法使用。",
+      "causes": [
+        "主题名用了空格、中文或特殊符号",
+        "大小写或分隔符写错",
+        "名称超长"
+      ],
+      "fixes": [
+        "改用小写字母、数字和连字符",
+        "去掉非法字符",
+        "按规则缩短主题名"
+      ],
+      "tags": [
+        "kafka",
+        "主题名",
+        "InvalidTopicException",
+        "命名"
+      ],
+      "note": "Kafka 主题名只允许字母数字、连字符和点。"
+    },
+    {
+      "id": "kafka-no-leader",
+      "category": "kafka",
+      "title": "Kafka：分区无可用 leader（NotLeaderForPartitionException）",
+      "patterns": [
+        "org.apache.kafka.common.errors.NotLeaderForPartitionException",
+        "The leader for the partition is not available"
+      ],
+      "meaning": "该分区当前没有可用的 leader 节点，生产或消费暂时找不到负责节点。",
+      "causes": [
+        "leader 节点掉线",
+        "副本正在重选",
+        "集群刚扩容或故障转移",
+        "分区未完成选举"
+      ],
+      "fixes": [
+        "等 leader 选举完成后重试",
+        "检查 broker 存活状态",
+        "查看分区副本健康度"
+      ],
+      "tags": [
+        "kafka",
+        "分区",
+        "leader",
+        "NotLeaderForPartition"
+      ],
+      "note": "多为临时状态，先确认集群健康再决定是否告警。"
+    },
+    {
+      "id": "kafka-topic-exists",
+      "category": "kafka",
+      "title": "Kafka：主题已存在（TopicExistsException）",
+      "patterns": [
+        "org.apache.kafka.common.errors.TopicExistsException",
+        "Topic already exists"
+      ],
+      "meaning": "要创建的主题已经存在，重复创建被拒绝。",
+      "causes": [
+        "重复执行建主题脚本",
+        "主题已被建过",
+        "迁移没判存在性"
+      ],
+      "fixes": [
+        "先 listTopics 核对",
+        "避免重复跑初始化脚本",
+        "需要改配置就用 alter"
+      ],
+      "tags": [
+        "kafka",
+        "主题已存在",
+        "TopicExistsException",
+        "建主题"
+      ],
+      "note": "和无 leader 不同，这是对象重名，不是分区不可用。"
+    },
+    {
+      "id": "rabbitmq-precondition-failed",
+      "category": "rabbitmq",
+      "title": "RabbitMQ：重声明参数不一致（PRECONDITION_FAILED）",
+      "patterns": [
+        "PRECONDITION_FAILED",
+        "inequivalent arg"
+      ],
+      "meaning": "队列或交换器重声明时参数和已存在的对象不一致（如 durable 不一样），通道被关闭。",
+      "causes": [
+        "队列属性改动后没删旧队列",
+        "多个客户端声明参数不一致",
+        "持久化、自动删除标志冲突"
+      ],
+      "fixes": [
+        "对齐所有客户端声明参数",
+        "删掉旧队列重建",
+        "确认 durable、auto_delete 等选项一致"
+      ],
+      "tags": [
+        "rabbitmq",
+        "前置条件",
+        "PRECONDITION_FAILED",
+        "重声明"
+      ],
+      "note": "AMQP 不允许同一个队列用不同参数重新声明，冲突只能删了重建。"
+    },
+    {
+      "id": "rabbitmq-exchange-not-found",
+      "category": "rabbitmq",
+      "title": "RabbitMQ：交换器不存在（no exchange）",
+      "patterns": [
+        "NOT_FOUND - no exchange",
+        "no exchange '"
+      ],
+      "meaning": "发布消息时找不到对应的交换器，路由失败。",
+      "causes": [
+        "交换器名拼写错误",
+        "交换器还没创建",
+        "连错了虚拟主机",
+        "交换器被删除"
+      ],
+      "fixes": [
+        "核对交换器名称和 vhost",
+        "先声明交换器再发布",
+        "确认没有被清理"
+      ],
+      "tags": [
+        "rabbitmq",
+        "交换器不存在",
+        "exchange",
+        "NOT_FOUND"
+      ],
+      "note": "和队列找不到对应：一个是 exchange，一个是 queue。"
+    },
+    {
+      "id": "npm-invalid-version",
+      "category": "npm",
+      "title": "npm：依赖版本号写法非法（Invalid dependency version）",
+      "patterns": [
+        "Invalid dependency version",
+        "Invalid version number",
+        "dependency version string is invalid"
+      ],
+      "meaning": "package.json 里某个依赖的版本号格式不合法，npm 没法解析这个版本约束。",
+      "causes": [
+        "版本号写成了非法片段，比如占位符没替换",
+        "把范围写法（^/~、>=）拼错",
+        "复制依赖时版本号留下了无效字符"
+      ],
+      "fixes": [
+        "打开 package.json 定位被点名的依赖",
+        "把版本号改成合法格式，如 ^1.2.3、~1.2.3 或精确版本",
+        "保存后重新 npm install"
+      ],
+      "tags": [
+        "npm",
+        "package.json",
+        "版本",
+        "依赖",
+        "安装"
+      ],
+      "note": "报错会直接给出非法的版本字符串，照那一行核对。"
+    },
+    {
+      "id": "npm-ci-lock-missing",
+      "category": "npm",
+      "title": "npm：跑 npm ci 却没有锁文件（lockfile missing）",
+      "patterns": [
+        "npm ci can only install with an existing package-lock.json",
+        "package-lock.json is missing",
+        "npm-shrinkwrap.json is missing"
+      ],
+      "meaning": "执行 npm ci 时仓库里没有 package-lock.json（或 shrinkwrap），npm ci 必须依赖现成锁文件才能按锁定版本安装。",
+      "causes": [
+        "刚拉取代码还没生成锁文件",
+        "锁文件被 .gitignore 忽略或被删除",
+        "直接在干净环境跑了 npm ci 而没先 npm install"
+      ],
+      "fixes": [
+        "先跑 npm install 生成 package-lock.json",
+        "确认锁文件已提交到仓库、没有被忽略",
+        "再重新执行 npm ci"
+      ],
+      "tags": [
+        "npm",
+        "npm ci",
+        "lockfile",
+        "安装",
+        "package-lock"
+      ],
+      "note": "npm ci 要求锁文件与 package.json 严格一致，不一致也会失败。"
+    },
+    {
+      "id": "pnpm-outdated-lockfile",
+      "category": "pnpm",
+      "title": "pnpm：锁文件与 package.json 不一致（OUTDATED_LOCKFILE）",
+      "patterns": [
+        "ERR_PNPM_OUTDATED_LOCKFILE",
+        "lockfile is out of date relative to package.json",
+        "lockfile is not up to date with package.json"
+      ],
+      "meaning": "pnpm-lock.yaml 与当前 package.json 对不上，依赖清单改过但锁文件没更新，pnpm 拒绝直接安装。",
+      "causes": [
+        "手工改过 dependencies/devDependencies 却没更新锁文件",
+        "锁文件来自旧版本 package.json",
+        "合并分支后锁文件冲突未解决"
+      ],
+      "fixes": [
+        "跑 pnpm install 让锁文件按新清单更新",
+        "提交更新后的 pnpm-lock.yaml",
+        "若有合并冲突，先解冲突再重装"
+      ],
+      "tags": [
+        "pnpm",
+        "lockfile",
+        "依赖",
+        "版本",
+        "安装"
+      ],
+      "note": "和 store 损坏区分：这条是清单与锁文件不同步，不是缓存仓库坏了。"
+    },
+    {
+      "id": "maven-transfer-failed",
+      "category": "maven",
+      "title": "Maven：构件从远程仓库传输失败（Could not transfer artifact）",
+      "patterns": [
+        "Could not transfer artifact",
+        "Failed to download artifact",
+        "Could not download from"
+      ],
+      "meaning": "Maven 尝试从远程仓库下载某个构件（jar/pom）失败，通常是网络、仓库地址、认证或仓库里没有该版本。",
+      "causes": [
+        "网络不通或仓库地址不可达",
+        "私服需要认证，settings.xml 没配凭据",
+        "该构件版本在仓库里不存在",
+        "仓库镜像/代理配置有误"
+      ],
+      "fixes": [
+        "核对仓库地址与网络连通性",
+        "检查 settings.xml 里的镜像和认证信息",
+        "确认依赖版本确实发布在该仓库",
+        "必要时换可用仓库或离线缓存本地构件"
+      ],
+      "tags": [
+        "maven",
+        "仓库",
+        "网络",
+        "构件下载",
+        "依赖"
+      ],
+      "note": "和“找不到构件”相邻：传输失败多为网络/认证，找不到多为版本或仓库缺失。"
+    },
+    {
+      "id": "maven-convergence-error",
+      "category": "maven",
+      "title": "Maven：同一依赖出现多个版本（Dependency convergence error）",
+      "patterns": [
+        "Dependency convergence error",
+        "multiple versions of the same dependency",
+        "paths to dependency differ"
+      ],
+      "meaning": "依赖树里同一个构件被多条路径引入了不同版本，依赖版本没能收敛到一个，构建被拦下。",
+      "causes": [
+        "直接依赖与传递依赖版本不一致",
+        "多个第三方库各自引入不同版本",
+        "没在 dependencyManagement 里统一锁定版本"
+      ],
+      "fixes": [
+        "用 mvn dependency:tree 查看冲突版本",
+        "在 dependencyManagement 或直接依赖里统一指定版本",
+        "排除不需要的传递依赖"
+      ],
+      "tags": [
+        "maven",
+        "依赖冲突",
+        "版本对齐",
+        "依赖树",
+        "构建"
+      ],
+      "note": "报错会列出冲突构件和各条引入路径，顺着路径去对齐版本。"
+    },
+    {
+      "id": "gradle-version-too-low",
+      "category": "gradle",
+      "title": "Gradle：当前版本低于项目最低要求（Minimum supported Gradle version）",
+      "patterns": [
+        "Minimum supported Gradle version",
+        "Gradle version is too low",
+        "requires Gradle version"
+      ],
+      "meaning": "项目要求的 Gradle 版本比本机当前版本高，旧版本 Gradle 无法加载这个构建脚本。",
+      "causes": [
+        "本机 Gradle 长期未升级",
+        "项目脚本用了新 Gradle 才有的语法或插件",
+        "Gradle 包装器没锁定到匹配版本"
+      ],
+      "fixes": [
+        "按提示升级 Gradle 到要求的最低版本以上",
+        "更新 gradle-wrapper.properties 的版本",
+        "核对插件与 Gradle 版本兼容关系"
+      ],
+      "tags": [
+        "gradle",
+        "版本",
+        "工具链",
+        "wrapper",
+        "构建"
+      ],
+      "note": "报错同时会给出要求版本和当前版本，照差升级即可。"
+    },
+    {
+      "id": "gradle-daemon-create-failed",
+      "category": "gradle",
+      "title": "Gradle：守护进程起不来（Could not create the Gradle daemon）",
+      "patterns": [
+        "Could not create the Gradle daemon",
+        "could not start the Gradle daemon",
+        "Gradle daemon failed to start"
+      ],
+      "meaning": "Gradle 无法创建后台守护进程，构建在启动阶段就中断，常和 JVM 配置、目录权限或内存有关。",
+      "causes": [
+        "指定的 JVM 路径或版本无效",
+        "守护进程工作目录权限不足",
+        "JVM 堆内存设得过大或过小",
+        "Gradle 缓存目录损坏"
+      ],
+      "fixes": [
+        "核对 Gradle 使用的 JDK 路径是否有效",
+        "检查缓存目录读写权限并清理损坏的缓存",
+        "调整 gradle.properties 里的 JVM 内存参数"
+      ],
+      "tags": [
+        "gradle",
+        "daemon",
+        "守护进程",
+        "JVM",
+        "构建"
+      ],
+      "note": "和 daemon 中途崩溃区分：这条是创建阶段失败，不是运行中消失。"
+    },
+    {
+      "id": "gradle-jvm-invalid",
+      "category": "gradle",
+      "title": "Gradle：指定的 JVM 无效（Gradle JVM specification is invalid）",
+      "patterns": [
+        "Gradle JVM specification is invalid",
+        "The selected JVM is not a valid Java home",
+        "specified JVM is not a valid Java installation"
+      ],
+      "meaning": "Gradle 配置里指向的 JVM 不是合法的 Java 安装，无法用它启动构建。",
+      "causes": [
+        "JAVA_HOME 或项目配置指向了错误目录",
+        "JDK 被移动/卸载后路径残留",
+        "路径里混进了空格或非法字符"
+      ],
+      "fixes": [
+        "确认指向的目录里有 bin/java",
+        "重新设置有效的 JDK 安装路径",
+        "核对 Gradle 配置里的工具链版本"
+      ],
+      "tags": [
+        "gradle",
+        "JVM",
+        "JAVA_HOME",
+        "工具链",
+        "JDK"
+      ],
+      "note": "先判断报错说的是 JVM 路径无效，而不是 JDK 版本与 Gradle 不兼容。"
+    },
+    {
+      "id": "cargo-dep-not-listed",
+      "category": "rust",
+      "title": "Cargo：用到的 crate 没在 Cargo.toml 声明（not listed in Cargo.toml）",
+      "patterns": [
+        "is not listed in Cargo.toml",
+        "not listed in Cargo.toml",
+        "did not find a crate named"
+      ],
+      "meaning": "代码里引用了某个 crate，但 Cargo.toml 的依赖列表里没有它，编译器找不到这个包。",
+      "causes": [
+        "用了新依赖但忘了写进 Cargo.toml",
+        "依赖被从清单里删掉，代码还在引用",
+        "crate 名字拼写与清单不一致"
+      ],
+      "fixes": [
+        "在 Cargo.toml 的 [dependencies] 加入该 crate",
+        "核对 crate 名拼写和版本",
+        "cargo build 重新拉取依赖"
+      ],
+      "tags": [
+        "cargo",
+        "rust",
+        "依赖声明",
+        "Cargo.toml",
+        "crate"
+      ],
+      "note": "和 Java 包不存在区分：这条明确指向 Cargo.toml 缺依赖声明。"
+    },
+    {
+      "id": "cargo-fetch-failed",
+      "category": "rust",
+      "title": "Cargo：拉取依赖仓库失败（failed to fetch）",
+      "patterns": [
+        "error: failed to fetch",
+        "failed to fetch `https://",
+        "failed to download the crate"
+      ],
+      "meaning": "Cargo 从 crates.io 或远程仓库拉取依赖清单/源码失败，通常是网络、地址或认证问题。",
+      "causes": [
+        "网络不通或仓库地址不可达",
+        "代理/镜像配置有误",
+        "私有仓库需要认证凭据"
+      ],
+      "fixes": [
+        "核对网络与 registry 地址",
+        "检查 cargo 镜像和代理配置",
+        "私有仓库补充认证凭据后重试"
+      ],
+      "tags": [
+        "cargo",
+        "rust",
+        "网络",
+        "拉取依赖",
+        "registry"
+      ],
+      "note": "报错会给出拉取的仓库地址，先按地址判断是网络还是认证问题。"
+    },
+    {
+      "id": "cargo-version-mismatch",
+      "category": "rust",
+      "title": "Cargo：依赖要求版本与实际解析版本不符（version mismatch）",
+      "patterns": [
+        "depends on version `",
+        "but version `",
+        "does not match the required version"
+      ],
+      "meaning": "某个依赖要求的版本范围与 Cargo 实际选中的版本对不上，依赖约束无法同时满足。",
+      "causes": [
+        "多个依赖对同一 crate 要求冲突版本",
+        "本地锁定版本与新约束不一致",
+        "依赖范围写法过窄"
+      ],
+      "fixes": [
+        "查看 cargo tree 定位冲突的两条约束",
+        "放宽或统一对应 crate 的版本范围",
+        "必要时更新 Cargo.lock 重新解析"
+      ],
+      "tags": [
+        "cargo",
+        "rust",
+        "版本冲突",
+        "依赖",
+        "Cargo.lock"
+      ],
+      "note": "报错会列出要求版本和选中版本，从两者差异入手对齐。"
+    },
+    {
+      "id": "pip-resolver-conflict",
+      "category": "python",
+      "title": "pip：依赖解析冲突（resolver does not take into account）",
+      "patterns": [
+        "dependency resolver does not currently take into account",
+        "ResolutionImpossible",
+        "incompatible versions of the same package"
+      ],
+      "meaning": "pip 依赖解析发现包之间的版本约束互相冲突，现有约束下装不出一套同时满足的版本。",
+      "causes": [
+        "多个包固定了同一依赖的不同版本",
+        "要求的版本范围与已装版本冲突",
+        "约束写得过死，没有兼容区间"
+      ],
+      "fixes": [
+        "按提示放宽冲突包的版本范围",
+        "先卸载旧版再统一安装",
+        "用 pip 解析结果核对哪些约束互相排斥"
+      ],
+      "tags": [
+        "pip",
+        "依赖解析",
+        "版本冲突",
+        "Python",
+        "安装"
+      ],
+      "note": "和“找不到发行版”区分：这条是约束互相矛盾，不是仓库里没有对应版本。"
+    },
+    {
+      "id": "cmake-no-compiler",
+      "category": "cpp",
+      "title": "CMake：找不到 C/C++ 编译器（No CMAKE_*_COMPILER）",
+      "patterns": [
+        "No CMAKE_CXX_COMPILER could be found",
+        "No CMAKE_C_COMPILER could be found",
+        "could not find any working compiler"
+      ],
+      "meaning": "CMake 找不到可用的 C 或 C++ 编译器，无法生成构建文件，通常是没装编译器或工具链没配进环境。",
+      "causes": [
+        "未安装编译器（如 gcc/clang/MSVC）",
+        "编译器没加入 PATH",
+        "编译器架构/目标平台不匹配",
+        "环境变量指向了错误工具链"
+      ],
+      "fixes": [
+        "先安装对应 C/C++ 工具链",
+        "确认编译器在 PATH 中可调用",
+        "指定正确的编译器路径再重新配置"
+      ],
+      "tags": [
+        "cmake",
+        "编译器",
+        "工具链",
+        "C++",
+        "构建"
+      ],
+      "note": "报错会指明是 C 还是 CXX 编译器缺失，按对应工具链排查。"
+    },
+    {
+      "id": "make-missing-separator",
+      "category": "cpp",
+      "title": "Make：分隔符错误（missing separator）",
+      "patterns": [
+        "make: *** missing separator",
+        "missing separator. Stop.",
+        "recipe commences before first target"
+      ],
+      "meaning": "Makefile 规则行缩进不符合要求：命令行必须用制表符（Tab）开头，用空格或位置写错就会报分隔符错误。",
+      "causes": [
+        "命令行用空格缩进而不是 Tab",
+        "Tab 被编辑器自动展开成空格",
+        "命令写在了目标规则之前"
+      ],
+      "fixes": [
+        "把命令行开头的空格替换为 Tab",
+        "关闭编辑器自动展开 Tab 的设置",
+        "核对规则目标、依赖与命令的先后顺序"
+      ],
+      "tags": [
+        "make",
+        "Makefile",
+        "制表符",
+        "缩进",
+        "构建"
+      ],
+      "note": "报错行会给出 Makefile 行号，重点看那一行的缩进字符。"
+    },
+    {
+      "id": "poetry-no-solution",
+      "category": "poetry",
+      "title": "Poetry：在约束下解不出依赖版本（No solution found）",
+      "patterns": [
+        "SolverError",
+        "could not solve the constraints",
+        "solver failed to find a valid solution",
+        "failed to determine a set of packages"
+      ],
+      "meaning": "Poetry 求解器在当前 Python 版本和依赖约束下，找不到一套同时满足所有要求的版本组合。",
+      "causes": [
+        "多个依赖固定了互相冲突的版本",
+        "要求的版本范围与 Python 版本不兼容",
+        "pyproject 里约束写得过窄"
+      ],
+      "fixes": [
+        "按求解器提示逐个放宽冲突约束",
+        "核对依赖支持的 Python 版本范围",
+        "必要时更新 Poetry 后重新 lock"
+      ],
+      "tags": [
+        "poetry",
+        "依赖解析",
+        "版本约束",
+        "求解",
+        "Python"
+      ],
+      "note": "和 Python 版本不符区分：这条是依赖之间解不出来，不是解释器版本被拒。"
+    },
+    {
+      "id": "nestjs-adapter-missing",
+      "category": "nestjs",
+      "title": "NestJS：找不到平台适配器（could not find a suitable adapter）",
+      "patterns": [
+        "Nest could not find a suitable adapter",
+        "could not find a valid adapter",
+        "no suitable platform adapter"
+      ],
+      "meaning": "Nest 启动时找不到适配当前平台的 HTTP 适配器（如 Express/Fastify），应用无法监听请求。",
+      "causes": [
+        "适配器包没安装或没在模块里引入",
+        "平台类型与已装适配器不匹配",
+        "依赖安装不全，适配器底层依赖缺失"
+      ],
+      "fixes": [
+        "确认对应适配器包已安装",
+        "在创建应用时正确传入平台适配器",
+        "核对模块导入与依赖是否完整"
+      ],
+      "tags": [
+        "NestJS",
+        "适配器",
+        "平台",
+        "adapter",
+        "启动"
+      ],
+      "note": "报错会点名适配器类型，先判断是缺包还是没引入。"
+    },
+    {
+      "id": "nestjs-module-not-found",
+      "category": "nestjs",
+      "title": "NestJS：所需模块未导入（Cannot find the required module）",
+      "patterns": [
+        "Cannot find the required module",
+        "module is not imported",
+        "the required module is missing"
+      ],
+      "meaning": "当前模块依赖的另一个 Nest 模块没有被导入，依赖注入找不到该模块提供的内容。",
+      "causes": [
+        "在 imports 里漏掉了依赖模块",
+        "模块名拼写或导入路径错误",
+        "模块还没从对应文件导出"
+      ],
+      "fixes": [
+        "把缺失的模块加入当前模块的 imports",
+        "核对模块导入路径与导出是否正确",
+        "检查模块之间是否形成循环依赖"
+      ],
+      "tags": [
+        "NestJS",
+        "模块",
+        "依赖",
+        "imports",
+        "DI"
+      ],
+      "note": "和 Provider 未注册区分：这条是整模块没引入，不是某个提供器没注册。"
+    },
+    {
+      "id": "nestjs-provider-not-registered",
+      "category": "nestjs",
+      "title": "NestJS：提供器未注册（Provider is not registered）",
+      "patterns": [
+        "Provider is not registered",
+        "cannot find a provider",
+        "provider not found in the module"
+      ],
+      "meaning": "控制器或服务注入的某个 Provider 没有在所属模块里注册，容器无法提供它。",
+      "causes": [
+        "服务/仓库没写进 providers 列表",
+        "注入的类名与注册类不一致",
+        "该 Provider 在另一个模块却没被导出"
+      ],
+      "fixes": [
+        "在模块 providers 中注册对应 Provider",
+        "核对注入类型与注册类名完全一致",
+        "跨模块使用时确认目标模块已 exports 该 Provider"
+      ],
+      "tags": [
+        "NestJS",
+        "依赖注入",
+        "provider",
+        "注册",
+        "DI"
+      ],
+      "note": "报错会给出未注册的 Provider 名，按名去 providers 里核对。"
+    },
+    {
+      "id": "nestjs-unknown-dependency",
+      "category": "nestjs",
+      "title": "NestJS：依赖项无法识别（Unknown dependency at index）",
+      "patterns": [
+        "Unknown dependency at index",
+        "unknown dependency",
+        "cannot resolve dependency at index"
+      ],
+      "meaning": "构造函数里某个位置的依赖无法被解析，注入容器不知道该注入什么。",
+      "causes": [
+        "参数类型标注缺失或被擦除",
+        "依赖没有对应模块或 Provider 提供",
+        "构造函数参数顺序与类型对不上"
+      ],
+      "fixes": [
+        "补全每个参数的类型标注",
+        "确认对应依赖已注册并可被导入",
+        "核对构造函数参数顺序"
+      ],
+      "tags": [
+        "NestJS",
+        "依赖注入",
+        "索引",
+        "DI",
+        "构造函数"
+      ],
+      "note": "和依赖解析失败相邻：这条是某个位置的依赖压根识别不出来。"
+    },
+    {
+      "id": "koa-ctx-not-ready",
+      "category": "koa",
+      "title": "Koa：中间件上下文未就绪（ctx is undefined / body 未设置）",
+      "patterns": [
+        "ctx is undefined",
+        "this.body has not been set",
+        "ctx.body is not defined"
+      ],
+      "meaning": "Koa 中间件里拿不到上下文对象 ctx，或响应体 this.body 没有被正确设置。",
+      "causes": [
+        "中间件签名写错，没接收 ctx 参数",
+        "在错误的函数作用域里用了 this",
+        "响应体没赋值就直接结束了请求"
+      ],
+      "fixes": [
+        "核对中间件 `(ctx, next) =>` 的参数签名",
+        "用箭头函数或确认 this 指向",
+        "在返回前给 ctx.body 赋上响应内容"
+      ],
+      "tags": [
+        "Koa",
+        "中间件",
+        "ctx",
+        "响应体",
+        "洋葱模型"
+      ],
+      "note": "和 next() 多次调用区分：这条是上下文/响应体问题，不是中间件跳转次数问题。"
+    },
+    {
+      "id": "rails-nameerror-uninitialized",
+      "category": "ruby",
+      "title": "Rails：常量/类未定义（uninitialized constant）",
+      "patterns": [
+        "NameError: uninitialized constant",
+        "uninitialized constant"
+      ],
+      "meaning": "代码引用了一个尚未定义的常量或类，常见于控制器/模型名写错、文件未自动加载。",
+      "causes": [
+        "类名或常量名拼写、大小写错误",
+        "对应文件不存在或没被自动加载",
+        "命名空间嵌套层级写错"
+      ],
+      "fixes": [
+        "核对引用的类/常量名与文件、路径一致",
+        "确认模型/控制器文件已存在并自动加载",
+        "检查命名空间嵌套是否正确"
+      ],
+      "tags": [
+        "Ruby",
+        "Rails",
+        "常量",
+        "类名",
+        "控制器"
+      ],
+      "note": "报错会给出未初始化的常量名，从那个名字往前查定义。"
+    },
+    {
+      "id": "rails-record-not-found",
+      "category": "ruby",
+      "title": "Rails：按条件找不到记录（ActiveRecord::RecordNotFound）",
+      "patterns": [
+        "ActiveRecord::RecordNotFound",
+        "RecordNotFound"
+      ],
+      "meaning": "按 ID 或条件查询模型记录时没有匹配结果，Rails 抛出记录找不到错误。",
+      "causes": [
+        "记录已被删除或从未创建",
+        "查询参数 ID/条件不对",
+        "查询条件与数据状态不符"
+      ],
+      "fixes": [
+        "核对传入的 ID 或查询条件",
+        "确认目标记录在当前数据库中存在",
+        "需要容错时用 find_by 或判断是否为空"
+      ],
+      "tags": [
+        "Ruby",
+        "Rails",
+        "ActiveRecord",
+        "记录找不到",
+        "模型"
+      ],
+      "note": "和数据库连不上区分：这条是查询没结果，不是连接失败。"
+    },
+    {
+      "id": "rails-missing-argument",
+      "category": "ruby",
+      "title": "Rails：缺少必填参数（Missing required arguments）",
+      "patterns": [
+        "ArgumentError: Missing required arguments",
+        "Missing required arguments:"
+      ],
+      "meaning": "调用模型方法或构造记录时缺少必需参数，Rails 报参数缺失。",
+      "causes": [
+        "必填属性没传值",
+        "参数名与方法定义对不上",
+        "表单/提交数据缺少字段"
+      ],
+      "fixes": [
+        "补全报错点名的必填参数",
+        "核对参数名与方法签名一致",
+        "检查提交来源是否带上了对应字段"
+      ],
+      "tags": [
+        "Ruby",
+        "Rails",
+        "参数",
+        "缺参",
+        "模型"
+      ],
+      "note": "报错会列出缺失的参数名，照名补齐即可。"
+    },
+    {
+      "id": "rails-missing-translation",
+      "category": "ruby",
+      "title": "Rails：翻译缺失（I18n::MissingTranslationData）",
+      "patterns": [
+        "I18n::MissingTranslationData",
+        "Translation missing:"
+      ],
+      "meaning": "请求的多语言翻译键在 locale 文件里找不到，页面显示翻译缺失或抛错。",
+      "causes": [
+        "locale yml 文件里缺少对应翻译键",
+        "翻译键层级或命名写错",
+        "locale 文件未被正确加载"
+      ],
+      "fixes": [
+        "在对应 locale 文件补上缺失翻译键",
+        "核对翻译键路径与代码引用一致",
+        "检查 locale 文件缩进与加载配置"
+      ],
+      "tags": [
+        "Ruby",
+        "Rails",
+        "I18n",
+        "翻译",
+        "本地化"
+      ],
+      "note": "报错会给出缺失的 locale 和翻译键，按键去 yml 里补。"
+    },
+    {
+      "id": "nuxt-server-side-module",
+      "category": "nuxt",
+      "title": "Nuxt：仅客户端模块在服务端使用（cannot be used on the server side）",
+      "patterns": [
+        "This module cannot be used on the server side",
+        "cannot be used on the server side",
+        "client-only module in SSR"
+      ],
+      "meaning": "一个只能在浏览器运行的模块被 Nuxt 服务端渲染流程调用，SSR 环境里没有对应的浏览器 API。",
+      "causes": [
+        "客户端专用库直接在组件顶层引入",
+        "没放进客户端专属挂载点或条件判断",
+        "混用了浏览器专属 API"
+      ],
+      "fixes": [
+        "把客户端模块放进客户端生命周期或 client-only 包裹",
+        "服务端渲染时用 typeof 判断浏览器环境",
+        "确认该库是否支持 SSR"
+      ],
+      "tags": [
+        "Nuxt",
+        "SSR",
+        "服务端",
+        "客户端模块",
+        "Vue"
+      ],
+      "note": "和构建解析失败区分：这条是模块运行环境不对，不是依赖装不上。"
+    },
+    {
+      "id": "nuxt-build-cannot-resolve",
+      "category": "nuxt",
+      "title": "Nuxt：构建期模块解析失败（error during build）",
+      "patterns": [
+        "[nuxt] error during build",
+        "ERROR in Nuxt build",
+        "Nuxt build failed"
+      ],
+      "meaning": "Nuxt 构建过程中模块无法解析或打包失败，常伴随具体找不到的模块/别名报错。",
+      "causes": [
+        "引入的模块路径或包名错误",
+        "依赖未安装或版本不兼容",
+        "别名/目录配置缺失"
+      ],
+      "fixes": [
+        "按报错补齐找不到的模块或修正路径",
+        "确认相关依赖已安装且版本兼容",
+        "核对 nuxt.config 里的别名与目录配置"
+      ],
+      "tags": [
+        "Nuxt",
+        "构建",
+        "模块解析",
+        "SSR",
+        "Vue"
+      ],
+      "note": "报错正文会点名解析失败的模块，从那个模块往前查。"
     }
   ]
 }
