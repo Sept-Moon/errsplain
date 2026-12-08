@@ -46,6 +46,15 @@ Changelog = "https://github.com/Sept-Moon/errsplain/releases"
 #   python -m unittest discover -s tests
 # 这里保留 dev 组，包含 pytest 入口和打包验收工具。
 dev = ["pytest>=7", "build>=1.2"]
+# 桌面端（desktop/）图形客户端依赖，仅 Windows；CLI 版不需要这些。
+desktop = [
+    "PySide6>=6.12",
+    "Pillow>=12.3",
+    "winrt-runtime>=4.1",
+    "winrt-Windows.Media.Ocr",
+    "winrt-Windows.Graphics.Imaging",
+    "winrt-Windows.Storage.Streams",
+]
 
 [project.scripts]
 errsplain = "errsplain.cli:main"

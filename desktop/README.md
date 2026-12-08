@@ -7,6 +7,14 @@
 
 开发状态（仓库内直接跑 `desktop/esd`）会优先读取仓库里的词库，改完词条立刻生效，不用重新安装。
 
+## 安装依赖
+
+桌面端只在 Windows 跑，依赖 PySide6、Pillow 和 Windows 自带 OCR 的 winrt 绑定。在仓库根目录安装：
+
+```
+python -m pip install ".[desktop]"
+```
+
 ## 怎么启动
 
 双击 **`启动报错翻译.cmd`**。

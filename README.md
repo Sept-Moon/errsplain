@@ -380,7 +380,17 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 - 直接复用本仓库的词库与匹配引擎，两边判断一致，升级词库同时生效
 - 纯离线，图片不出本机；页面、OCR 纠错与自检说明见 [desktop/README.md](desktop/README.md)
 
-桌面版依赖 PySide6 / Pillow / Windows 自带 OCR 绑定，仅 Windows。
+桌面版依赖 PySide6、Pillow 和 Windows 自带 OCR 的 winrt 绑定，仅 Windows。在仓库根目录装桌面端依赖：
+
+```
+python -m pip install ".[desktop]"
+```
+
+然后进入 `desktop/` 目录启动（或双击里面的启动脚本）：
+
+```
+python -m esd
+```
 
 ## 收录的报错
 

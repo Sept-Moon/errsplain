@@ -1,0 +1,117 @@
+"""桌面端主题调色板与部件纯函数测试（不建可见窗口）。"""
+
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+_desk = pathlib.Path(__file__).resolve().parents[1] / "desktop"
+if str(_desk) not in sys.path:
+    sys.path.insert(0, str(_desk))
+
+from esd import theme, widgets
+
+
+class TestPalettes(unittest.TestCase):
+    def test_dark_light_share_same_keys(self):
+        self.assertEqual(set(theme.DARK), set(theme.LIGHT))
+
+    def test_palette_values_are_hex(self):
+        for 板 in (theme.DARK, theme.LIGHT):
+            for 值 in 板.values():
+                self.assertRegex(值, r"^#[0-9A-Fa-f]{6}$")
+
+
+class TestApplyTheme(unittest.TestCase):
+    def tearDown(self):
+        theme.apply("dark")
+
+    def test_apply_light_switches_state(self):
+        theme.apply("light")
+        self.assertEqual(theme.mode(), "light")
+        self.assertFalse(theme.is_dark())
+        self.assertIn(theme.LIGHT["TEXT"], theme.STYLESHEET)
+        self.assertIn(theme.LIGHT["PANEL"], theme.STYLESHEET)
+
+    def test_apply_dark_restored(self):
+        theme.apply("light")
+        theme.apply("dark")
+        self.assertTrue(theme.is_dark())
+        self.assertIn(theme.DARK["TEXT"], theme.STYLESHEET)
+        self.assertIn(theme.DARK["PANEL"], theme.STYLESHEET)
+
+    def test_invalid_mode_falls_back_to_load(self):
+        with mock.patch.object(theme, "load_mode", return_value="light"):
+            self.assertEqual(theme.apply("bogus"), "light")
+
+
+class TestLoadMode(unittest.TestCase):
+    def test_env_light_takes_precedence(self):
+        with mock.patch.dict(theme.os.environ, {"ESD_THEME": "light"}):
+            self.assertEqual(theme.load_mode(), "light")
+
+    def test_invalid_env_falls_back_to_dark(self):
+        with mock.patch.dict(theme.os.environ, {"ESD_THEME": "bogus"}), \
+             mock.patch.object(theme.Path, "read_text", side_effect=FileNotFoundError):
+            self.assertEqual(theme.load_mode(), "dark")
+
+    def test_settings_file_mode_read(self):
+        with tempfile.TemporaryDirectory() as 目录:
+            路径 = pathlib.Path(目录) / "desktop_settings.json"
+            路径.write_text(json.dumps({"theme": "light"}), encoding="utf-8")
+            with mock.patch.object(theme, "SETTINGS_FILE", 路径), \
+                 mock.patch.dict(theme.os.environ, {}, clear=True):
+                self.assertEqual(theme.load_mode(), "light")
+
+
+class TestSaveMode(unittest.TestCase):
+    def test_invalid_mode_not_written(self):
+        with tempfile.TemporaryDirectory() as 目录:
+            路径 = pathlib.Path(目录) / "settings.json"
+            with mock.patch.object(theme, "SETTINGS_FILE", 路径):
+                theme.save_mode("bogus")
+            self.assertFalse(路径.exists())
+
+    def test_valid_mode_written(self):
+        with tempfile.TemporaryDirectory() as 目录:
+            路径 = pathlib.Path(目录) / "settings.json"
+            with mock.patch.object(theme, "SETTINGS_FILE", 路径):
+                theme.save_mode("light")
+            self.assertTrue(路径.exists())
+            self.assertEqual(json.loads(路径.read_text(encoding="utf-8"))["theme"], "light")
+
+
+class TestInlineHtml(unittest.TestCase):
+    def test_backtick_becomes_code_span(self):
+        out = widgets.inline_html("调用 `requests.get` 取数据")
+        self.assertIn("requests.get", out)
+        self.assertIn("<span", out)
+
+    def test_plain_text_escaped(self):
+        out = widgets.inline_html("a < b & c")
+        self.assertIn("&lt;", out)
+        self.assertIn("&amp;", out)
+
+    def test_newline_to_br(self):
+        out = widgets.inline_html("第一行\n第二行")
+        self.assertIn("<br>", out)
+
+
+class TestConfidenceKind(unittest.TestCase):
+    def test_high(self):
+        self.assertEqual(widgets._confidence_kind("高"), "ok")
+
+    def test_medium(self):
+        self.assertEqual(widgets._confidence_kind("中"), "warn")
+
+    def test_low(self):
+        self.assertEqual(widgets._confidence_kind("低"), "danger")
+
+    def test_unknown_falls_back(self):
+        self.assertEqual(widgets._confidence_kind("未知"), "accent")
+
+
+if __name__ == "__main__":
+    unittest.main()
