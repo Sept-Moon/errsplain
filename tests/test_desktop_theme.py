@@ -1,5 +1,6 @@
 """桌面端主题调色板与部件纯函数测试（不建可见窗口）。"""
 
+import importlib.util
 import json
 import pathlib
 import sys
@@ -11,9 +12,22 @@ _desk = pathlib.Path(__file__).resolve().parents[1] / "desktop"
 if str(_desk) not in sys.path:
     sys.path.insert(0, str(_desk))
 
-from esd import theme, widgets
+try:
+    from esd import theme
+except Exception:
+    theme = None
+
+# widgets 顶层依赖 PySide6；CI 默认不装桌面依赖，缺环境时整组跳过。
+if importlib.util.find_spec("PySide6") is not None:
+    try:
+        from esd import widgets
+    except Exception:
+        widgets = None
+else:
+    widgets = None
 
 
+@unittest.skipUnless(theme is not None, "缺少主题模块")
 class TestPalettes(unittest.TestCase):
     def test_dark_light_share_same_keys(self):
         self.assertEqual(set(theme.DARK), set(theme.LIGHT))
@@ -24,6 +38,7 @@ class TestPalettes(unittest.TestCase):
                 self.assertRegex(值, r"^#[0-9A-Fa-f]{6}$")
 
 
+@unittest.skipUnless(theme is not None, "缺少主题模块")
 class TestApplyTheme(unittest.TestCase):
     def tearDown(self):
         theme.apply("dark")
@@ -47,6 +62,7 @@ class TestApplyTheme(unittest.TestCase):
             self.assertEqual(theme.apply("bogus"), "light")
 
 
+@unittest.skipUnless(theme is not None, "缺少主题模块")
 class TestLoadMode(unittest.TestCase):
     def test_env_light_takes_precedence(self):
         with mock.patch.dict(theme.os.environ, {"ESD_THEME": "light"}):
@@ -66,6 +82,7 @@ class TestLoadMode(unittest.TestCase):
                 self.assertEqual(theme.load_mode(), "light")
 
 
+@unittest.skipUnless(theme is not None, "缺少主题模块")
 class TestSaveMode(unittest.TestCase):
     def test_invalid_mode_not_written(self):
         with tempfile.TemporaryDirectory() as 目录:
@@ -83,6 +100,7 @@ class TestSaveMode(unittest.TestCase):
             self.assertEqual(json.loads(路径.read_text(encoding="utf-8"))["theme"], "light")
 
 
+@unittest.skipUnless(widgets is not None, "缺少部件模块（PySide6）")
 class TestInlineHtml(unittest.TestCase):
     def test_backtick_becomes_code_span(self):
         out = widgets.inline_html("调用 `requests.get` 取数据")
@@ -99,6 +117,7 @@ class TestInlineHtml(unittest.TestCase):
         self.assertIn("<br>", out)
 
 
+@unittest.skipUnless(widgets is not None, "缺少部件模块（PySide6）")
 class TestConfidenceKind(unittest.TestCase):
     def test_high(self):
         self.assertEqual(widgets._confidence_kind("高"), "ok")

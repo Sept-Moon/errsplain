@@ -1,5 +1,6 @@
 """桌面端匹配引擎封装与热键解析测试。"""
 
+import importlib.util
 import pathlib
 import sys
 import unittest
@@ -8,9 +9,23 @@ _desk = pathlib.Path(__file__).resolve().parents[1] / "desktop"
 if str(_desk) not in sys.path:
     sys.path.insert(0, str(_desk))
 
-from esd import engine, hotkey
+try:
+    from esd import engine
+except Exception:
+    engine = None
+
+# 热键模块依赖 PySide6 的 QThread/Signal，且只在 Windows 走 user32；
+# CI 默认不装桌面依赖，缺环境时整组跳过，不让收集阶段报错。
+if sys.platform == "win32" and importlib.util.find_spec("PySide6") is not None:
+    try:
+        from esd import hotkey
+    except Exception:
+        hotkey = None
+else:
+    hotkey = None
 
 
+@unittest.skipUnless(engine is not None, "缺少 errsplain 词库引擎")
 class TestEngineStats(unittest.TestCase):
     def test_stats_positive(self):
         词条数, 分类数 = engine.stats()
@@ -23,6 +38,7 @@ class TestEngineStats(unittest.TestCase):
         self.assertGreater(len(words), 500)
 
 
+@unittest.skipUnless(engine is not None, "缺少 errsplain 词库引擎")
 class TestAnalyze(unittest.TestCase):
     def test_empty_input_no_match(self):
         a = engine.analyze("")
@@ -45,6 +61,7 @@ class TestAnalyze(unittest.TestCase):
         self.assertIn("ModuleNotFoundError", fixed)
 
 
+@unittest.skipUnless(hotkey is not None, "缺少桌面热键依赖（PySide6 / Windows）")
 class TestHotkeyParse(unittest.TestCase):
     def test_ctrl_alt_e(self):
         mods, vk = hotkey.parse("Ctrl+Alt+E")

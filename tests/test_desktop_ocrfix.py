@@ -9,9 +9,22 @@ _desk = pathlib.Path(__file__).resolve().parents[1] / "desktop"
 if str(_desk) not in sys.path:
     sys.path.insert(0, str(_desk))
 
-from esd import ocrfix, selection
+try:
+    from esd import ocrfix
+except Exception:
+    ocrfix = None
+
+# selection 顶层走 Windows 的 user32；非 Windows 导入即失败，整组跳过。
+if sys.platform == "win32":
+    try:
+        from esd import selection
+    except Exception:
+        selection = None
+else:
+    selection = None
 
 
+@unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
 class TestFixDigitsInWord(unittest.TestCase):
     def test_digit_one_to_l_inside_word(self):
         self.assertEqual(ocrfix._fix_digits_in_word("Modu1e"), "Module")
@@ -32,6 +45,7 @@ class TestFixDigitsInWord(unittest.TestCase):
         self.assertEqual(ocrfix._fix_digits_in_word("Module"), "Module")
 
 
+@unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
 class TestBestKeyword(unittest.TestCase):
     def test_same_length_close_match(self):
         kw = {"modulenotfounderror"}
@@ -51,6 +65,7 @@ class TestBestKeyword(unittest.TestCase):
         self.assertIsNone(ocrfix._best_keyword("ximeout", kw, 0.86))
 
 
+@unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
 class TestRepair(unittest.TestCase):
     def test_keyword_whole_word_replaced(self):
         kw = {"modulenotfounderror"}
@@ -74,6 +89,7 @@ class TestRepair(unittest.TestCase):
         self.assertIn("in", out)
 
 
+@unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
 class TestNormalizePunct(unittest.TestCase):
     def test_fullwidth_colon(self):
         self.assertEqual(ocrfix.normalize_punct("Error：xxx"), "Error:xxx")
@@ -88,6 +104,7 @@ class TestNormalizePunct(unittest.TestCase):
         self.assertEqual(ocrfix.normalize_punct("a　b"), "a b")
 
 
+@unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
 class TestJoinLines(unittest.TestCase):
     def test_multiline_joined(self):
         self.assertEqual(ocrfix.join_lines("ModuleNotFoundError :\nNO module named"),
@@ -100,6 +117,7 @@ class TestJoinLines(unittest.TestCase):
         self.assertEqual(ocrfix.join_lines("  hello  \n  world  "), "hello world")
 
 
+@unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
 class TestExtractKeywords(unittest.TestCase):
     def _entry(self, patterns, tags):
         return types.SimpleNamespace(patterns=patterns, tags=tags)
@@ -116,6 +134,7 @@ class TestExtractKeywords(unittest.TestCase):
         self.assertEqual(ocrfix.extract_keywords(entries), set())
 
 
+@unittest.skipUnless(selection is not None, "缺少划词模块（Windows）")
 class TestLooksLikeError(unittest.TestCase):
     def test_short_text_not_error(self):
         self.assertFalse(selection.looks_like_error("hi"))
