@@ -384,24 +384,24 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 
 ## 收录的报错
 
-目前 **799 条**，覆盖 **150 个分类**，仍在持续增加：
+目前 **917 条**，覆盖 **151 个分类**，仍在持续增加：
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **go** | 17 | 未使用变量、类型不匹配、import cycle、死锁、nil 指针、并发写 map、模块代理 |
-| **python** | 48 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在、引号括号未配对 |
-| **java** | 25 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突、缺分号 |
-| **cpp** | 31 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库、重载歧义、模板推导、vtable、STL 运行时、LNK2019 |
-| **c** | 31 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界、全角标点、注释未闭合、除零崩溃、结构体成员访问 |
-| **csharp** | 17 | CS0103/CS1061/CS0029/CS0161/CS0120/CS1503/CS7036、空引用、索引越界、集合修改、程序集加载、SDK 缺失 |
-| **typescript** | 7 | TS2304/2322/2339/2531/7006、找不到模块、属性无初始化 |
-| **spring** | 3 | Bean 创建失败、数据源配置、端口占用 |
+| **go** | 21 | 未使用变量、类型不匹配、import cycle、死锁、nil 指针、并发写 map、模块代理 |
+| **python** | 61 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在、引号括号未配对 |
+| **java** | 54 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突、缺分号 |
+| **cpp** | 32 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库、重载歧义、模板推导、vtable、STL 运行时、LNK2019 |
+| **c** | 48 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界、全角标点、注释未闭合、除零崩溃、结构体成员访问 |
+| **csharp** | 18 | CS0103/CS1061/CS0029/CS0161/CS0120/CS1503/CS7036、空引用、索引越界、集合修改、程序集加载、SDK 缺失 |
+| **typescript** | 13 | TS2304/2322/2339/2531/7006、找不到模块、属性无初始化 |
+| **spring** | 10 | Bean 创建失败、数据源配置、端口占用 |
 | **rust** | 15 | 借用检查、move、trait bound、类型不匹配、生命周期、E0433/E0425/E0596/E0599、链接器失败、非 Send 的 future、nightly 特性 |
 | **kotlin** | 3 | Unresolved reference、空安全、Gradle 插件版本不兼容 |
-| **php / ruby** | 13/3 | Parse error、未定义函数/类、数组键不存在、内存与执行超限、header 已发送、PDO 连不上、TypeError、动态属性废弃、Composer 解析 |
+| **php / ruby** | 14/5 | Parse error、未定义函数/类、数组键不存在、内存与执行超限、header 已发送、PDO 连不上、TypeError、动态属性废弃、Composer 解析 |
 | **dart / flutter** | 10 | Null 断言失败、RenderFlex 溢出、Provider 找不到、方法未定义、pub 版本冲突、资源加载失败、销毁后 setState、缺 Material 祖先 |
-| **maven / gradle** | 5/5 | 只有 JRE 没 JDK、插件没绑生命周期、class 文件版本、source 版本不支持、Gradle 与 JDK 不兼容、任务失败、依赖解析、daemon 崩溃 |
+| **maven / gradle** | 6/5 | 只有 JRE 没 JDK、插件没绑生命周期、class 文件版本、source 版本不支持、Gradle 与 JDK 不兼容、任务失败、依赖解析、daemon 崩溃 |
 | **wordpress** | 5 | 连不上数据库、卡维护模式、站点严重错误、上传目录没权限、REST 返回非 JSON |
 | **symfony** | 4 | 缓存目录不可写、服务不存在、路由找不到、Doctrine 关联映射错 |
 | **scala / swift / perl / lua / r / elixir / haskell / zig** | 各 1-3 | 各自的编译/依赖/类型错误、模块找不到 |
@@ -417,9 +417,9 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ### Web 后端与前端工程
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **flask** | 3 | TemplateNotFound、没设 secret_key、请求上下文外用了 request |
-| **fastapi** | 4 | 422 参数校验、Pydantic v1→v2 迁移、uvicorn 加载不了 ASGI、response_model 不符 |
-| **django** | 3 | DisallowedHost、CSRF 403、TemplateDoesNotExist |
+| **flask** | 4 | TemplateNotFound、没设 secret_key、请求上下文外用了 request |
+| **fastapi** | 5 | 422 参数校验、Pydantic v1→v2 迁移、uvicorn 加载不了 ASGI、response_model 不符 |
+| **django** | 10 | DisallowedHost、CSRF 403、TemplateDoesNotExist |
 | **nestjs / koa** | 各 1 | 依赖注入解析不了、next() 调用多次 |
 | **sass** | 2 | 变量未定义、导入的文件找不到 |
 | **svelte / nuxt / astro** | 各 1 | 组件导入解析不到、SSR 报错、.nuxt 缓存损坏、.astro 组件找不到 |
@@ -445,24 +445,24 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **unity** | 7 | MissingReference、引用未在 Inspector 赋值、脚本编译错误、场景未加入构建、缺组件、输入轴未定义、Android 打包失败 |
 | **unreal** | 6 | 模块与引擎版本不符、模块加载失败、找不到 .generated.h、资源丢失、着色器编译失败、打包失败 |
 | **godot** | 5 | 空实例取属性、方法不存在、节点找不到、资源加载失败、GDScript 语法错误 |
-| **matlab** | 5 | 下标越界、函数或变量未定义、矩阵维度不匹配、输入参数不足、下标类型不合法 |
+| **matlab** | 6 | 下标越界、函数或变量未定义、矩阵维度不匹配、输入参数不足、下标类型不合法 |
 | **julia** | 5 | UndefVarError、MethodError、BoundsError、包不在当前环境、矩阵维度不匹配 |
 | **vba** | 6 | Run-time error 9/13/91/1004/438、Compile error |
-| **excel** | 5 | #REF!、#VALUE!、#DIV/0!、循环引用、openpyxl 读不了文件 |
+| **excel** | 7 | #REF!、#VALUE!、#DIV/0!、循环引用、openpyxl 读不了文件 |
 | **latex** | 7 | Undefined control sequence、Missing $ inserted、文件找不到、表格列数不符、Unicode 字符错、引用未定义、Overfull hbox |
 | **matplotlib** | 1 | 中文显示成方块（缺字体） |
-| **wps** | 1 | 文档打不开、文件已损坏、格式兼容问题 |
+| **wps** | 2 | 文档打不开、文件已损坏、格式兼容问题 |
 
 ### 数据库与消息队列
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **oracle** | 5 | ORA-12541、ORA-12514、ORA-00942、ORA-01017、ORA-28000 |
-| **sql** | 19 | 语法错误、表/列不存在、列数不匹配、主键冲突、外键约束、GROUP BY 校验、子查询多行、锁等待与死锁、字段超长、字符集、导入导出限制 |
-| **postgresql / mysql / sqlite** | 4/4/3 | 表不存在、唯一键冲突、认证失败、连接拒绝、数据库被锁、打不开文件 |
+| **sql** | 22 | 语法错误、表/列不存在、列数不匹配、主键冲突、外键约束、GROUP BY 校验、子查询多行、锁等待与死锁、字段超长、字符集、导入导出限制 |
+| **postgresql / mysql / sqlite** | 5/6/3 | 表不存在、唯一键冲突、认证失败、连接拒绝、数据库被锁、打不开文件 |
 | **sqlserver** | 3 | 登录失败(18456)、连接超时、死锁 |
 | **elasticsearch** | 3 | 集群 RED、磁盘水位只读、mapping 冲突 |
 | **clickhouse** | 2 | 内存超限(Code 241)、分区片段过多(Code 252) |
-| **redis / mongodb / cassandra / neo4j / mariadb** | 6/5/1/2/1 | 连接拒绝、认证失败、副本不足、WRONGTYPE、内存超限、集群不可用、RDB 持久化失败、副本集无主、唯一索引冲突 |
+| **redis / mongodb / cassandra / neo4j / mariadb** | 7/5/1/2/1 | 连接拒绝、认证失败、副本不足、WRONGTYPE、内存超限、集群不可用、RDB 持久化失败、副本集无主、唯一索引冲突 |
 | **rabbitmq / rocketmq / kafka** | 3/1/2 | 连接拒绝、队列积压、队列不存在、NameServer 不通、请求超时、连不上 broker |
 | **dm / kingbase / oceanbase / tidb / gaussdb** | 各 1 | 表空间不足、连接被拒、租户内存超限、Region 不可用、认证被拒 |
 | **dynamodb / influxdb / hive / spark / bigquery** | 各 1 | 预置吞吐超限、字段类型冲突、Metastore 连不上、容器内存超限、查询配额超了 |
@@ -472,11 +472,11 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ### 前端与移动端
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **frontend** | 29 | 原生 JS（读空值、不是函数、未声明、JSON 解析、栈溢出、promise、模块化、SSR 环境判断）、CORS、Vite、Webpack、ESLint、React Hooks、React 列表 key、Vue、Angular、Next.js 水合与 use client |
-| **npm / node / yarn** | 7/6/1 | 找不到模块、EACCES、ERESOLVE、EADDRINUSE、ENOENT、Jest、JS TypeError、Express 重复发送响应、Yarn 版本解析失败与锁文件不一致 |
+| **frontend** | 35 | 原生 JS（读空值、不是函数、未声明、JSON 解析、栈溢出、promise、模块化、SSR 环境判断）、CORS、Vite、Webpack、ESLint、React Hooks、React 列表 key、Vue、Angular、Next.js 水合与 use client |
+| **npm / node / yarn** | 7/9/1 | 找不到模块、EACCES、ERESOLVE、EADDRINUSE、ENOENT、Jest、JS TypeError、Express 重复发送响应、Yarn 版本解析失败与锁文件不一致 |
 | **pnpm** | 2 | store 损坏、peer 依赖冲突 |
-| **android** | 5 | Gradle 同步失败、SDK 未配置、INSTALL_FAILED_*、adb 离线、构建 OOM |
-| **ios** | 2 | 代码签名失败、CocoaPods 报错 |
+| **android** | 6 | Gradle 同步失败、SDK 未配置、INSTALL_FAILED_*、adb 离线、构建 OOM |
+| **ios** | 3 | 代码签名失败、CocoaPods 报错 |
 | **mobile** | 2 | React Native Metro 打包、Android 构建失败 |
 | **wxmp** | 2 | 请求域名不在白名单、分包体积超限 |
 | **harmony** | 2 | hvigor/ohpm 同步失败、hdc 找不到设备 |
@@ -498,19 +498,20 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ### 系统、工具与运维
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **windows** | 10 | 命令找不到、执行策略禁止脚本、拒绝访问、端口占用、文件被占用、DLL 缺失、蓝屏崩溃、驱动缺失(Code 28/43)、注册表导入被拒 |
+| **windows** | 18 | 命令找不到、执行策略禁止脚本、拒绝访问、端口占用、文件被占用、DLL 缺失、蓝屏崩溃、驱动缺失(Code 28/43)、注册表导入被拒 |
 | **wsl** | 2 | 分发版未安装/注册失败、网络不通或 DNS 解析不了 |
 | **macos** | 4 | xcrun 路径不对、dyld 找不到库、bad CPU type、Gatekeeper 拦截 |
-| **linux** | 26 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter、CRLF、段错误、OOM、磁盘/inode 满、动态库缺失、glibc 版本、只读文件系统、sudo、make、SSH、串口没权限 |
-| **network** | 30 | curl 全套错误码(6/7/28/35/51/56/60)、wget、ssh、DNS、HTTP 4xx/5xx、代理、ECONNRESET、WebSocket 握手、HTTP/2 协议错误 |
+| **linux** | 30 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter、CRLF、段错误、OOM、磁盘/inode 满、动态库缺失、glibc 版本、只读文件系统、sudo、make、SSH、串口没权限 |
+| **network** | 31 | curl 全套错误码(6/7/28/35/51/56/60)、wget、ssh、DNS、HTTP 4xx/5xx、代理、ECONNRESET、WebSocket 握手、HTTP/2 协议错误 |
 | **system** | 6 | Too many open files、OOM Killed、inode 耗尽、Resource unavailable、systemd 失败 |
 | **git** | 17 | 无关历史、detached HEAD、合并冲突、SSH 密钥、Git LFS、文件名过长、本地修改会被覆盖、index.lock、rebase 中断、对象损坏、没配身份、子模块未初始化、被服务端钩子拒绝 |
 | **security** | 12 | 证书过期、certbot 续期失败、SSH 私钥权限过松、证书域名不匹配、TLS 版本谈不拢、GPG 缺公钥、DH 密钥过短、混合内容、JWT 失效、密钥泄露被拦、OAuth 回调不匹配、CSP 拦截 |
 | **test** | 6 | JUnit、PHPUnit、RSpec、Cypress、Playwright、Selenium |
 | **lint** | 5 | Prettier、Black、Ruff、Flake8、mypy |
-| **ml** | 29 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致、TF 用了 CPU 版、Keras 输入形状、HuggingFace tokenizer、大模型 API 限流与超长上下文、FAISS/Chroma 检索、OpenCV 无显示、sklearn 未 fit |
+| **ml** | 45 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致、TF 用了 CPU 版、Keras 输入形状、HuggingFace tokenizer、大模型 API 限流与超长上下文、FAISS/Chroma 检索、OpenCV 无显示、sklearn 未 fit |
 | **version / package** | 3/2 | nvm、pyenv、rbenv、apt/dpkg、Homebrew |
-| **editor / email / encoding** | 3/2/1 | Vim swap、tmux 会话、SMTP 认证、BOM 编码 |
+| **editor / email / encoding** | 4/2/2 | Vim swap、tmux 会话、SMTP 认证、BOM 编码 |
+| **archive** | 2 | 压缩包损坏（不可预料的压缩文件末端、CRC 校验失败）、加密压缩包要密码 |
 | **mcp** | 1 | 服务端启动失败、JSON-RPC 握手阶段退出断开 |
 | **oj** | 8 | 判题结果：Wrong Answer、Time Limit Exceeded、Memory Limit Exceeded、Runtime Error、Presentation Error、Compilation Error、Output Limit Exceeded、多组输入读不对 |
 | **general** | 6 | 权限不足、连接拒绝、连接超时、SSL 证书、磁盘已满 |
@@ -525,7 +526,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**799 条词库下单次匹配中位约 9ms，P90 约 19ms**。
+性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**825 条词库下单次匹配中位约 9ms，P90 约 19ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 

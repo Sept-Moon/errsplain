@@ -1106,8 +1106,8 @@
       "title": "Go：语法错误（unexpected token / newline）",
       "patterns": [
         "syntax error: unexpected",
-        "expected declaration",
-        "unexpected newline"
+        "unexpected newline",
+        "expected declaration, found"
       ],
       "meaning": "Go 解析器遇到了不符合语法的内容。常见的是括号/大括号没配对，或一行末尾该有逗号的地方换行了。",
       "causes": [
@@ -2799,7 +2799,7 @@
         "AttributeError",
         "object has no attribute"
       ],
-      "meaning": "你访问了一个对象上不存在的方法或属性。通常说明对象的类型和你以为的不一样；如果报错里的模块名是你自己写的文件，多半是文件名和库重名，导进来的根本不是那个库。",
+      "meaning": "你访问了一个对象上不存在的方法或属性。通常说明对象的类型和你以为的不一样；如果报错里的模块名是你自己写的文件，多半是文件名和库重名，导进来的根本不是那个库。 如果报错里的对象是某个框架的类型（DataFrame、Series、Tensor、ndarray 等），说明是那个框架的 API 改了或用法不对，去看对应的框架词条，别在这里查重名。",
       "causes": [
         "自己的文件名和库同名（random.py、email.py、json.py），导入时抢在标准库前面",
         "对象是 None，或类型和预期不符",
@@ -8846,8 +8846,9 @@
       "patterns": [
         "StaleElementReferenceException",
         "element is not attached to the page document",
-        "NoSuchElementException",
-        "ElementNotInteractableException"
+        "ElementNotInteractableException",
+        "selenium.NoSuchElementException",
+        "no such element: Unable to locate element"
       ],
       "meaning": "页面重新渲染后，之前拿到的元素引用失效了（DOM 已不是那个节点）。",
       "causes": [
@@ -9600,7 +9601,6 @@
       "patterns": [
         "Unexpected character",
         "invalid character",
-        "BOM",
         "\\ufeff"
       ],
       "meaning": "文件带了 UTF-8 BOM（不可见字符），导致 JSON/脚本/配置解析失败。",
@@ -13289,8 +13289,9 @@
       "category": "java",
       "title": "Java 编译：程序包不存在（package does not exist）",
       "patterns": [
-        "package .* does not exist",
-        "程序包.*不存在"
+        "程序包.*不存在",
+        "package .*does not exist",
+        "error: package"
       ],
       "meaning": "import 的那个包在类路径里找不到。",
       "causes": [
@@ -14791,7 +14792,10 @@
       "category": "frontend",
       "title": "JS：变量没声明（ReferenceError: xxx is not defined）",
       "patterns": [
-        "referenceerror"
+        "referenceerror",
+        "Uncaught ReferenceError",
+        "ReferenceError: .* is not defined",
+        "ReferenceError: Cannot access"
       ],
       "meaning": "用了一个当前作用域里不存在的名字。和 TypeError 的区别是：这个名字根本不存在，而不是存在但用错了。",
       "causes": [
@@ -15777,8 +15781,7 @@
       "title": "OJ：内存超限（Memory Limit Exceeded）",
       "patterns": [
         "memory limit exceeded",
-        "内存超限",
-        "MLE"
+        "内存超限"
       ],
       "meaning": "程序占的内存超过了题目限制。一个 int 占 4 字节，开 10⁸ 个就是 400MB，开数组前先算一下。",
       "causes": [
@@ -16853,8 +16856,7 @@
       "title": "MATLAB：下标越界（Index exceeds the number of array elements）",
       "patterns": [
         "Index exceeds the number of array elements",
-        "Index exceeds matrix dimensions",
-        "index out of bounds"
+        "Index exceeds matrix dimensions"
       ],
       "meaning": "访问的位置超过了数组实际长度。MATLAB 下标从 1 开始，不是 0。",
       "causes": [
@@ -22612,11 +22614,11 @@
       "category": "asm",
       "title": "汇编：操作数不合法或指令用错",
       "patterns": [
-        "bad operand",
         "invalid combination of opcode and operands",
         "error: invalid use of register",
         "nasm: error",
-        "Error: no instruction mnemonic suffix"
+        "Error: no instruction mnemonic suffix",
+        "operand type mismatch"
       ],
       "meaning": "汇编器看不懂这条指令的操作数组合：寄存器宽度不匹配、寻址方式不合法、操作数大小不确定。",
       "causes": [
@@ -23615,7 +23617,9 @@
         "文件已损坏",
         "打开失败",
         "Word 无法打开",
-        "兼容模式"
+        "兼容模式",
+        "Word 在尝试打开文件时遇到错误",
+        "此文件已损坏，无法打开"
       ],
       "meaning": "文档在打开时被判定损坏、无法读取，或处于不兼容的格式状态。",
       "causes": [
@@ -24702,6 +24706,3745 @@
         "文件名"
       ],
       "note": "缩短根路径最省事；其次开启系统长路径支持。"
+    },
+    {
+      "id": "pandas-series-ambiguous",
+      "category": "ml",
+      "title": "pandas：拿一整列做真假判断（truth value of a Series is ambiguous）",
+      "patterns": [
+        "truth value of a Series is ambiguous",
+        "The truth value of a DataFrame is ambiguous"
+      ],
+      "meaning": "你把一整列（Series）塞进 if 或 and/or 里当条件用了。一列有成千上万个值，程序不知道该看哪一个，于是拒绝判断。",
+      "causes": [
+        "写成 if df['分数'] > 60: 想筛行，却忘了后面还要 .any() / .all()",
+        "用 and / or 连接两个 Series 条件，而应该用 & / |",
+        "把 Series 直接当布尔值传给需要 True/False 的地方"
+      ],
+      "fixes": [
+        "筛行用布尔索引：df[df['分数'] > 60]，不要在 if 里直接判断整列",
+        "要判断「有没有一个满足」用 (df['分数'] > 60).any()",
+        "要判断「是不是全部满足」用 (df['分数'] > 60).all()",
+        "多个条件必须用括号包起来再加 & 或 |：(df.a > 1) & (df.b < 2)",
+        "空值会让布尔列变成 object，先 df['列'].fillna(False) 再判断"
+      ],
+      "tags": [
+        "pandas",
+        "ml",
+        "Series",
+        "布尔判断",
+        "ambiguous",
+        "数据处理",
+        "电商分析"
+      ],
+      "note": "和 Python 的 and/or 不同：pandas 里 & | 是按位运算，优先级比比较运算符高，所以每个条件都要单独加括号。"
+    },
+    {
+      "id": "pandas-append-removed",
+      "category": "ml",
+      "title": "pandas：append 方法被删了（'DataFrame' object has no attribute 'append'）",
+      "patterns": [
+        "'DataFrame' object has no attribute 'append'",
+        "DataFrame object has no attribute append",
+        "'Series' object has no attribute 'append'"
+      ],
+      "meaning": "pandas 2.0 起把 DataFrame.append 和 Series.append 彻底删除了。网上老教程还在教 append，照抄就报这个错。",
+      "causes": [
+        "照着 pandas 1.x 的老教程写 df = df.append(新行)",
+        "循环里一行一行 append 攒数据（本来也是性能陷阱）",
+        "环境里 pandas 升级到 2.0 以上，旧代码没跟着改"
+      ],
+      "fixes": [
+        "单行追加改用 pd.concat([df, pd.DataFrame([新行])], ignore_index=True)",
+        "循环攒数据先放进列表，最后一次性 pd.DataFrame(列表)",
+        "想按位置插入用 df.loc[len(df)] = 新行",
+        "确认版本：python -c \"import pandas; print(pandas.__version__)\"",
+        "临时退回旧版不推荐：pip install \"pandas<2.0\"（会失去新特性与修复）"
+      ],
+      "tags": [
+        "pandas",
+        "ml",
+        "append",
+        "pandas2",
+        "废弃",
+        "concat",
+        "数据处理"
+      ],
+      "note": "同批被删的还有 DataFrame.iteritems、Series.append，报错形态一样，都按 concat 改。"
+    },
+    {
+      "id": "pandas-length-mismatch",
+      "category": "ml",
+      "title": "pandas：赋值的长度和行数对不上（Length of values / Length mismatch）",
+      "patterns": [
+        "Length of values",
+        "ValueError: Length mismatch",
+        "Length of values does not match length of index"
+      ],
+      "meaning": "你给某一列赋值时，给的列表长度和表格行数不一样。pandas 要求两边严格等长，多一个少一个都不行。",
+      "causes": [
+        "df['新列'] = 一个长度不等于行数的列表",
+        "筛选过数据后没重置索引，用原表长度去赋值",
+        "分组聚合的结果直接赋回原表",
+        "从别的表按不同顺序取列来对拷"
+      ],
+      "fixes": [
+        "先看行数：len(df)，再确认赋值列表长度一致",
+        "筛选后重置索引：df = df[条件].reset_index(drop=True)",
+        "按索引对齐再赋值：df['新列'] = 另一列.reindex(df.index)",
+        "确实要广播同一个值就用标量：df['新列'] = 0",
+        "分组结果要合并回原表用 df.merge(分组结果, on='键')"
+      ],
+      "tags": [
+        "pandas",
+        "ml",
+        "长度不匹配",
+        "赋值",
+        "reset_index",
+        "数据处理"
+      ],
+      "note": "报错里的 Length of values 是「你给的长度」，length of index 是「表有多少行」，对着这两个数找就快了。"
+    },
+    {
+      "id": "pandas-duplicate-index",
+      "category": "ml",
+      "title": "pandas：索引有重复值，没法对齐（Reindexing only valid with uniquely valued Index）",
+      "patterns": [
+        "Reindexing only valid with uniquely valued Index objects",
+        "cannot reindex on an axis with duplicate labels",
+        "DuplicateLabelError",
+        "Index has duplicates"
+      ],
+      "meaning": "表里的行标签（索引）有重复，pandas 不知道该把新数据对到哪一行，所以拒绝重排。常见于拼接、去重、透视之后。",
+      "causes": [
+        "concat 多张表时没加 ignore_index，索引重复",
+        "groupby 或 drop_duplicates 之后索引不唯一",
+        "从 Excel 读进来时某一列被当成了索引且有重复值",
+        "手工 set_index 到有重复值的列上"
+      ],
+      "fixes": [
+        "重置成默认整数索引：df = df.reset_index(drop=True)",
+        "拼接时加参数：pd.concat([a, b], ignore_index=True)",
+        "先看重复在哪：df.index.duplicated().sum()",
+        "确实要用该列当索引用之前先去重：df.drop_duplicates(subset='键')",
+        "读表时避免把重复列设成索引：pd.read_excel(路径, index_col=None)"
+      ],
+      "tags": [
+        "pandas",
+        "ml",
+        "索引重复",
+        "reindex",
+        "concat",
+        "数据处理"
+      ],
+      "note": "这条和 Length mismatch 常一起出现：索引重复导致对齐失败，先 reset_index 往往两个都好了。"
+    },
+    {
+      "id": "numpy-too-many-indices",
+      "category": "ml",
+      "title": "NumPy：下标层数给多了（too many indices for array）",
+      "patterns": [
+        "too many indices for array",
+        "IndexError: too many indices"
+      ],
+      "meaning": "你用 arr[i, j] 取二维，但数组其实是一维的。NumPy 只允许维数以内的下标个数。",
+      "causes": [
+        "以为读进来的是二维表，其实是一维数组（少了 reshape 或少了列）",
+        "对一维数组用了 [:, 0] 这种二维写法",
+        "数据加载时只取了一列，形状是 (n,) 不是 (n, 1)",
+        "用 np.array 包列表时嵌套层数不够"
+      ],
+      "fixes": [
+        "先打印形状：print(arr.shape)，看是几维",
+        "一维要取第 i 个就用 arr[i]，不要 arr[i, 0]",
+        "需要二维就升一维：arr.reshape(-1, 1)",
+        "取一整列想要列向量：arr[:, None]",
+        "从 pandas 转过来时用 df.values 前先确认 df.shape"
+      ],
+      "tags": [
+        "numpy",
+        "ml",
+        "ndarray",
+        "下标",
+        "维度",
+        "shape",
+        "数据处理"
+      ],
+      "note": "和 broadcast 那条不同：那条是形状对不上算不了，这条是下标个数超了维数。"
+    },
+    {
+      "id": "numpy-axis-out-of-bounds",
+      "category": "ml",
+      "title": "NumPy：axis 写超了（axis N is out of bounds for array of dimension M）",
+      "patterns": [
+        "axis .* is out of bounds for array of dimension",
+        "AxisError: axis"
+      ],
+      "meaning": "你让 NumPy 沿第 N 个方向算，但数组只有 M 维。二维数组只有 axis=0 和 axis=1，写 axis=2 就越界了。",
+      "causes": [
+        "把一维数组当二维用，写了 axis=1",
+        "从 pandas 转过来时以为一定有行和列两个方向",
+        "reduce/sum/mean 时 axis 参数写错数字",
+        "数据被 squeeze 掉了一维，形状悄悄变了"
+      ],
+      "fixes": [
+        "先看维数：print(arr.ndim) 和 arr.shape",
+        "一维数组只能用 axis=0（或不写 axis）",
+        "需要按列算就先升维：arr.reshape(-1, 1)",
+        "沿行求和用 axis=1，沿列求和用 axis=0，别记反",
+        "用 numpy 的报错原文里的 dimension 数字直接对：dimension 1 就说明只有 axis=0 可用"
+      ],
+      "tags": [
+        "numpy",
+        "ml",
+        "axis",
+        "维度",
+        "ndim",
+        "数据处理"
+      ],
+      "note": "axis=0 是「沿着行往下压」，结果按列；axis=1 是「沿着列往右压」，结果按行。新手最容易记反。"
+    },
+    {
+      "id": "browser-resource-404",
+      "category": "frontend",
+      "title": "浏览器：资源加载失败 404 / 403（Failed to load resource）",
+      "patterns": [
+        "Failed to load resource",
+        "the server responded with a status of 404",
+        "the server responded with a status of 403",
+        "Failed to load resource: net::ERR"
+      ],
+      "meaning": "页面去要一个文件，服务器说没有（404）或不让看（403）。页面本身可能还能显示，但样式、图片、脚本会缺一块。",
+      "causes": [
+        "文件路径写错：相对路径的层级不对，或大小写和实际文件名不一致",
+        "文件根本没上传到服务器，本地有线上没有",
+        "部署到了子目录，但引用写的是根路径 /xxx.js",
+        "服务器权限配置拒绝访问（403），或目录没有默认首页",
+        "请求被后端路由拦截，接口地址写错"
+      ],
+      "fixes": [
+        "在浏览器 Network 面板点那条红色请求，看完整 URL 和你以为的是否一致",
+        "对着 URL 在地址栏直接打开，确认服务器上真有这个文件",
+        "静态资源用相对路径或以 / 开头的正确绝对路径，别混着写",
+        "检查文件名大小写（Linux 服务器区分大小写，Windows 不区分）",
+        "403 时看服务器目录权限和访问控制配置",
+        "部署到子目录时给构建工具配 base / publicPath"
+      ],
+      "tags": [
+        "前端",
+        "frontend",
+        "404",
+        "403",
+        "资源加载",
+        "路径",
+        "部署",
+        "浏览器"
+      ],
+      "note": "最常见的坑：本地 Windows 上文件名大小写随便写都能开，传到 Linux 服务器就 404。"
+    },
+    {
+      "id": "browser-net-err",
+      "category": "frontend",
+      "title": "浏览器：连不上或域名解析不了（net::ERR_CONNECTION_REFUSED / ERR_NAME_NOT_RESOLVED）",
+      "patterns": [
+        "net::ERR_CONNECTION_REFUSED",
+        "net::ERR_NAME_NOT_RESOLVED",
+        "net::ERR_ADDRESS_UNREACHABLE",
+        "net::ERR_CONNECTION_TIMED_OUT"
+      ],
+      "meaning": "浏览器这一侧连不上目标。ERR_CONNECTION_REFUSED 是对方端口没开，ERR_NAME_NOT_RESOLVED 是域名查不到 IP。",
+      "causes": [
+        "后端服务没启动，或启动在了别的端口",
+        "前端请求的端口和后端实际监听端口不一致",
+        "域名拼错、DNS 没生效，或本地 hosts 没配",
+        "服务只监听了 127.0.0.1，外部访问不到",
+        "代理或 VPN 把请求劫持了"
+      ],
+      "fixes": [
+        "先确认后端在跑：命令行 curl 目标地址看有没有响应",
+        "核对端口：前端请求的端口要和后端监听的一致",
+        "命令行查域名：nslookup 域名 / ping 域名，不通就是 DNS 问题",
+        "本地开发可以直接用 127.0.0.1 代替域名排除解析因素",
+        "服务要对外就监听 0.0.0.0 而不是 127.0.0.1",
+        "关掉代理或 VPN 再试一次"
+      ],
+      "tags": [
+        "前端",
+        "frontend",
+        "net::ERR",
+        "连接被拒",
+        "DNS",
+        "端口",
+        "浏览器"
+      ],
+      "note": "和 Node 里的 ECONNREFUSED 是同一件事的两侧：那条是服务端脚本连不上，这条是浏览器连不上。"
+    },
+    {
+      "id": "win-0xc000007b",
+      "category": "windows",
+      "title": "Windows：程序启动就报 0xc000007b（应用程序无法正常启动）",
+      "patterns": [
+        "0xc000007b",
+        "应用程序无法正常启动",
+        "The application was unable to start correctly"
+      ],
+      "meaning": "程序加载了位数不对或版本不对的动态库，32 位和 64 位混在一起了。系统能读到文件，但装不进进程。",
+      "causes": [
+        "64 位程序配了 32 位的 DLL，或反过来",
+        "运行库不全或版本太旧（常见于新装的系统、精简版系统）",
+        "从别处拷来的 DLL 覆盖了系统自带的同名文件",
+        "游戏或软件缺少对应的运行环境组件"
+      ],
+      "fixes": [
+        "先确认程序位数：任务管理器里看是 32 位还是 64 位，DLL 必须同位数",
+        "装齐运行库（常用的那套运行环境组件），装完重启",
+        "把程序目录里来路不明的 DLL 删掉，让它用系统的",
+        "用 Dependency Walker 一类工具看缺哪个 DLL、位数对不对",
+        "别从网上随手下一个 dll 丢进 System32，很容易把系统搞坏"
+      ],
+      "tags": [
+        "Windows",
+        "windows",
+        "0xc000007b",
+        "DLL",
+        "位数",
+        "运行库",
+        "启动失败"
+      ],
+      "note": "这条和「找不到 xxx.dll」不同：那条是文件没有，这条是文件在但加载不进去。"
+    },
+    {
+      "id": "win-drive-needs-format",
+      "category": "windows",
+      "title": "Windows：U 盘/磁盘打不开，提示需要格式化",
+      "patterns": [
+        "需要将其格式化",
+        "You need to format the disk",
+        "is not formatted. Do you want to format it",
+        "驱动器中的磁盘未被格式化"
+      ],
+      "meaning": "系统读不懂这个分区的文件系统了。多半是拔盘没安全弹出、断电，或者分区表/引导记录被写坏。这时别急着点格式化，一点数据就难救了。",
+      "causes": [
+        "读写过程中直接拔 U 盘或断电",
+        "分区表或文件系统元数据损坏",
+        "U 盘出现坏块，或主控不稳定",
+        "在别的系统上写成了 Windows 不认的文件系统"
+      ],
+      "fixes": [
+        "先别点格式化，把盘拔下来换台电脑或换个接口再试，确认不是接口问题",
+        "用系统自带的磁盘检查工具修：右键盘符 → 属性 → 工具 → 检查",
+        "命令行修：chkdsk X: /f（X 换成实际盘符，先关掉所有占用它的窗口）",
+        "数据重要就先做镜像备份再修，别在原盘上反复写",
+        "确实修不好再格式化，格式化前用数据恢复工具把文件导出来"
+      ],
+      "tags": [
+        "Windows",
+        "windows",
+        "U盘",
+        "磁盘",
+        "格式化",
+        "chkdsk",
+        "数据恢复"
+      ],
+      "note": "chkdsk 修复过程中如果卡住或报错，说明坏块较多，继续硬修可能让盘彻底不认，先备份再动手。"
+    },
+    {
+      "id": "win-write-protected",
+      "category": "windows",
+      "title": "Windows：磁盘被写保护，删不掉也存不进",
+      "patterns": [
+        "磁盘被写保护",
+        "The disk is write-protected",
+        "介质受写入保护",
+        "The media is write protected"
+      ],
+      "meaning": "系统把这块盘设成了只读。可能是 U 盘上的物理开关打开了，也可能是系统策略、注册表或盘本身坏了。",
+      "causes": [
+        "U 盘/SD 卡侧面有物理写保护开关，被拨到了锁定位",
+        "系统策略把可移动存储设成了只读",
+        "注册表里 WriteProtect 被设成了 1",
+        "U 盘主控进入保护状态（常见于寿命将尽的盘，为防写坏）"
+      ],
+      "fixes": [
+        "先看 U 盘/SD 卡侧面有没有小开关，拨到另一边再试",
+        "用命令行清只读属性：diskpart → list disk → select disk N → attributes disk clear readonly",
+        "检查注册表写入保护项，改为 0 后重启",
+        "换一台电脑试，排除是这台机器的策略问题",
+        "都不行说明盘可能已进入保护状态，尽快把数据拷出来换盘"
+      ],
+      "tags": [
+        "Windows",
+        "windows",
+        "写保护",
+        "U盘",
+        "只读",
+        "diskpart",
+        "可移动存储"
+      ],
+      "note": "diskpart 的 select disk 一定要认准编号，选错会把别的盘清成只读，操作前先 list disk 核对容量。"
+    },
+    {
+      "id": "mysql-caching-sha2",
+      "category": "mysql",
+      "title": "MySQL：8.0 的认证方式老客户端不认（caching_sha2_password）",
+      "patterns": [
+        "caching_sha2_password",
+        "Authentication plugin 'caching_sha2_password' cannot be loaded",
+        "Plugin caching_sha2_password could not be loaded"
+      ],
+      "meaning": "MySQL 8 默认用 caching_sha2_password 认证，老版本的客户端/驱动不认识这个插件，于是连不上。",
+      "causes": [
+        "客户端版本太老（5.x 时代的驱动或图形工具）",
+        "服务端是 MySQL 8，用户是按默认插件建的",
+        "驱动装了但版本不匹配，找不到这个插件的实现"
+      ],
+      "fixes": [
+        "优先升级客户端或驱动到支持 MySQL 8 的版本",
+        "临时改用户认证方式：ALTER USER '用户名'@'%' IDENTIFIED WITH mysql_native_password BY '密码'（改完记得 FLUSH PRIVILEGES）",
+        "确认服务端默认插件：SHOW VARIABLES LIKE 'default_authentication_plugin'",
+        "应用侧连接串加认证参数，或用支持该插件的新驱动",
+        "生产环境别为了省事长期用 native_password，安全性会降"
+      ],
+      "tags": [
+        "MySQL",
+        "mysql",
+        "caching_sha2",
+        "认证",
+        "8.0",
+        "驱动",
+        "连接失败"
+      ],
+      "note": "这条和「Access denied」不同：那条是账号密码不对，这条是压根没走到验密码，卡在认证插件协商阶段。"
+    },
+    {
+      "id": "pdf-cannot-open",
+      "category": "wps",
+      "title": "PDF：文件打不开或提示已损坏",
+      "patterns": [
+        "There was an error opening this document",
+        "The file is damaged and could not be repaired",
+        "not a valid PDF",
+        "PDF 文件已损坏",
+        "文件已损坏，无法打开"
+      ],
+      "meaning": "PDF 的结构被破坏了，阅读器读不到完整的文件目录（xref 表）。常见于下载中断、传输不完整、或从网页强行另存。",
+      "causes": [
+        "下载没下完就打开，文件大小比原始的小",
+        "用浏览器打开在线预览时直接另存，存成了网页而不是 PDF",
+        "文件传输过程被截断或编码转换过",
+        "文件加密或有权限限制，阅读器打不开",
+        "磁盘写入错误导致尾部数据缺失"
+      ],
+      "fixes": [
+        "先看文件大小是否和来源标注的一致，不一致就重新下载",
+        "换个阅读器试（不同阅读器容错能力不一样）",
+        "用浏览器直接打开该 PDF，浏览器自带的解析器往往更宽容",
+        "确认不是加密文件：看打开时是否要求输入密码",
+        "重要文件用专门的 PDF 修复工具处理，别在原文件上反复覆盖",
+        "从聊天软件/网盘转存时用「下载原文件」，不要用预览另存"
+      ],
+      "tags": [
+        "PDF",
+        "wps",
+        "文件损坏",
+        "打不开",
+        "下载不完整",
+        "阅读器"
+      ],
+      "note": "文件大小对得上还是打不开，多半是内部结构坏了，先复制一份再修，原件别动。"
+    },
+    {
+      "id": "zip-corrupt",
+      "category": "archive",
+      "title": "压缩包：解压报损坏（不可预料的压缩文件末端 / Unexpected end of archive）",
+      "patterns": [
+        "不可预料的压缩文件末端",
+        "Unexpected end of archive",
+        "The archive is either in unknown format or damaged",
+        "CRC failed",
+        "压缩文件已损坏"
+      ],
+      "meaning": "压缩包的尾部数据没到，或者内部校验对不上。最常见的原因是下载没下完，文件大小比原本小一截。",
+      "causes": [
+        "下载中断、断点续传失败，文件没下完整",
+        "从网盘/聊天软件复制时被截断",
+        "U 盘拷贝过程中拔盘或断电",
+        "压缩包本身在上传端就已经损坏",
+        "分卷压缩只拿到其中一卷"
+      ],
+      "fixes": [
+        "先比对文件大小和来源标注的是否一致，不一致就重新下载",
+        "用「下载原文件」而不是在线预览另存，网盘和聊天软件都要这样",
+        "换一个解压工具试，不同工具容错能力不一样",
+        "分卷压缩要确保所有分卷在同一目录且文件名连续",
+        "重要内容先在原压缩包上做副本，再用修复功能处理副本"
+      ],
+      "tags": [
+        "压缩包",
+        "archive",
+        "解压",
+        "损坏",
+        "CRC",
+        "下载不完整",
+        "zip",
+        "rar"
+      ],
+      "note": "「CRC failed」和「不可预料的压缩文件末端」是同一类问题：前者是内容校验不过，后者是数据直接缺了一截。"
+    },
+    {
+      "id": "zip-encrypted",
+      "category": "archive",
+      "title": "压缩包：需要密码或密码不对（encrypted archive）",
+      "patterns": [
+        "Enter password for the encrypted file",
+        "The specified file is encrypted",
+        "cannot open encrypted archive",
+        "该文件已加密"
+      ],
+      "meaning": "这个压缩包被设了密码，解压工具要么没收到密码，要么收到的密码不对。",
+      "causes": [
+        "压缩包创建时勾选了「添加密码」",
+        "密码里有中文、空格或特殊符号，输入时被吞掉或编码不一致",
+        "从别人那里拿到的密码本身不对，或分卷密码不一致",
+        "文件头信息被加密（文件名也看不到），只能靠密码打开"
+      ],
+      "fixes": [
+        "向压缩包的提供者确认密码，注意大小写和是否有空格",
+        "密码含中文时，换个解压工具或改在英文输入法下输入",
+        "确认不是「加密文件名」模式：那种连文件列表都要先输密码",
+        "自己设的密码记不清了，只能找回原始未加密版本，压缩包密码无法绕过"
+      ],
+      "tags": [
+        "压缩包",
+        "archive",
+        "加密",
+        "密码",
+        "解压",
+        "zip",
+        "rar"
+      ],
+      "note": "别去下所谓的「压缩包密码破解工具」，多数带木马；正规加密压缩包本身设计上就是不可逆的。"
+    },
+    {
+      "id": "win-installer-1603",
+      "category": "windows",
+      "title": "Windows：安装程序报 1603 致命错误",
+      "patterns": [
+        "Error 1603",
+        "错误 1603",
+        "A fatal error occurred during installation"
+      ],
+      "meaning": "安装过程在写文件或写注册表时被打断了。1603 是个笼统的「装不下去」，真正原因要看安装日志。",
+      "causes": [
+        "上一个版本的残留没清干净，或已有一个同名程序在运行",
+        "没有管理员权限，写不进 Program Files 或注册表",
+        "安装包下载不完整或被杀毒软件拦了部分文件",
+        "磁盘空间不足或目标目录被占用",
+        "系统的 Windows Installer 服务异常"
+      ],
+      "fixes": [
+        "先彻底退出同名程序，包括右下角托盘里的后台进程",
+        "右键安装包，选「以管理员身份运行」",
+        "重新下载安装包，安装前临时关掉杀毒软件的实时防护",
+        "清掉旧版残留：控制面板卸载旧版，再删掉安装目录",
+        "还不行就看安装日志：安装时加参数生成日志，搜 Return value 3 定位失败点",
+        "确认 Windows Installer 服务在运行（services.msc 里找）"
+      ],
+      "tags": [
+        "Windows",
+        "windows",
+        "安装失败",
+        "1603",
+        " installer",
+        "权限",
+        "卸载残留"
+      ],
+      "note": "1603 本身不说明原因，日志里的 Return value 3 前面几行才是真正的错误点。"
+    },
+    {
+      "id": "win-installer-2503",
+      "category": "windows",
+      "title": "Windows：安装时报 2502 / 2503（权限不足装不了）",
+      "patterns": [
+        "Error 2503",
+        "Error 2502",
+        "错误 2503",
+        "错误 2502",
+        "called RunScript when not marked in progress"
+      ],
+      "meaning": "安装程序想调系统的安装服务，但当前账户没有权限操作临时目录或安装服务，被挡在门外。",
+      "causes": [
+        "没以管理员身份运行安装包",
+        "当前账户对 C:\\Windows\\Temp 没有写权限",
+        "系统临时目录的权限被优化软件改坏了",
+        "UAC 被关掉或调得过低，反而让安装服务调用失败"
+      ],
+      "fixes": [
+        "右键安装包 → 以管理员身份运行（最常见就这一步解决）",
+        "给临时目录补权限：右键 C:\\Windows\\Temp → 属性 → 安全 → 当前用户给完全控制",
+        "用管理员命令行装：msiexec /i \"安装包路径\" /qb",
+        "确认 UAC 没被关到底，恢复默认档位再试",
+        "装完把临时目录权限改回去不是必须，但别长期给 Everyone 完全控制"
+      ],
+      "tags": [
+        "Windows",
+        "windows",
+        "安装失败",
+        "2503",
+        "2502",
+        "权限",
+        "msiexec",
+        "临时目录"
+      ],
+      "note": "2502 和 2503 是同一类权限问题的两个编号，处理方法一样，不用分开找。"
+    },
+    {
+      "id": "excel-name-error",
+      "category": "excel",
+      "title": "Excel：#NAME? 公式里的名字不认识",
+      "patterns": [
+        "#NAME?",
+        "#NAME！"
+      ],
+      "meaning": "公式里有个名字 Excel 认不出来。要么函数名拼错，要么引用的名称没定义，要么中文引号混进去了。",
+      "causes": [
+        "函数名拼写错误（VLOOKUP 写成 VLOOKUPP、SUMIF 写成 SUMIFS 参数不对）",
+        "文本没加英文双引号，被当成了名称",
+        "用了自定义名称但没定义，或定义被删了",
+        "从网页/文档复制公式带进了中文引号或全角符号",
+        "加载项没启用，函数不存在（如某些分析函数）"
+      ],
+      "fixes": [
+        "看公式里被高亮的那一段，多半就是拼错的名字",
+        "文本参数补英文双引号：\"是\" 而不是 是",
+        "公式 → 名称管理器，确认引用的名称存在",
+        "把公式重新手打一遍，排除复制带进来的隐形字符",
+        "需要分析工具的函数据启用对应加载项"
+      ],
+      "tags": [
+        "Excel",
+        "excel",
+        "公式",
+        "#NAME?",
+        "函数名",
+        "名称管理器",
+        "全角符号"
+      ],
+      "note": "从网页复制公式最常见的坑是全角括号和中文引号，肉眼几乎看不出来，重打一遍最快。"
+    },
+    {
+      "id": "excel-na-error",
+      "category": "excel",
+      "title": "Excel：#N/A 查找不到对应值",
+      "patterns": [
+        "#N/A",
+        "VLOOKUP 找不到",
+        "找不到匹配值"
+      ],
+      "meaning": "查找类函数在数据源里没找到要查的那个值。不是公式写错，是数据里真的没有，或者两边格式对不上。",
+      "causes": [
+        "查找值在源表里确实不存在",
+        "两边数据类型不一致：一边是文本数字，一边是数值",
+        "查找值或源表带了看不见的空格",
+        "VLOOKUP 的查找列不在区域第一列",
+        "近似匹配模式下源表没排序"
+      ],
+      "fixes": [
+        "用 COUNTIF 先确认源表里到底有没有这个值",
+        "统一格式：文本数字转数值，或用 VALUE / TEXT 函数对齐",
+        "用 TRIM 去空格：=VLOOKUP(TRIM(A2), ...)",
+        "VLOOKUP 的查找列必须是所选区域的第一列，否则改用 INDEX+MATCH",
+        "精确查找把第四个参数写 0 或 FALSE",
+        "用 IFERROR 包一层，让没找到时显示空白而不是 #N/A"
+      ],
+      "tags": [
+        "Excel",
+        "excel",
+        "公式",
+        "#N/A",
+        "VLOOKUP",
+        "查找",
+        "格式不一致"
+      ],
+      "note": "#N/A 是「没找到」不是「出错」，所以别急着改公式，先确认数据本身对不对。"
+    },
+    {
+      "id": "win-printer-0x709",
+      "category": "windows",
+      "title": "Windows：设置默认打印机报 0x00000709",
+      "patterns": [
+        "0x00000709",
+        "Operation could not be completed. The printer"
+      ],
+      "meaning": "系统想把某台打印机设为默认，但注册表里记录默认打印机的那一项写不进去或指向了已失效的打印机。",
+      "causes": [
+        "旧的默认打印机已被删除，但注册表里还留着它的名字",
+        "系统里同时装了多台同型号打印机，名字冲突",
+        "打印服务（Print Spooler）状态异常",
+        "用网络打印机，连接凭据失效",
+        "Windows 更新后打印机相关组件被改坏"
+      ],
+      "fixes": [
+        "重启打印服务：services.msc → Print Spooler → 重新启动",
+        "删掉不用的打印机，只留要用的那台，再设默认",
+        "把要用的打印机设成默认后重启电脑，让注册表落盘",
+        "网络打印机重新添加一次，删除旧的连接",
+        "检查是否有同名的重复打印机条目，删掉多余的那个"
+      ],
+      "tags": [
+        "Windows",
+        "windows",
+        "打印机",
+        "0x00000709",
+        "默认打印机",
+        "Print Spooler"
+      ],
+      "note": "这条和「打印后台程序服务没有运行」常一起出现，先重启 Print Spooler 往往两个都好。"
+    },
+    {
+      "id": "win-print-spooler",
+      "category": "windows",
+      "title": "Windows：打印后台程序服务没有运行",
+      "patterns": [
+        "打印后台程序服务没有运行",
+        "Print Spooler",
+        "the print spooler service is not running",
+        "Windows cannot print due to a problem with the current printer setup"
+      ],
+      "meaning": "负责排队送打印任务的服务停了。所有打印请求都要经过它，它不在，打印机就用不了。",
+      "causes": [
+        "服务被手动停止，或被优化软件/安全软件禁用",
+        "打印队列里堆了坏任务，把服务卡死了",
+        "打印驱动崩溃，连带服务一起挂掉",
+        "系统更新后服务启动类型被改成了禁用"
+      ],
+      "fixes": [
+        "services.msc → 找到 Print Spooler → 启动，并把启动类型设为自动",
+        "清空打印队列：停掉服务后删 C:\\Windows\\System32\\spool\\PRINTERS 下的文件，再启动服务",
+        "重装出问题那台打印机的驱动",
+        "检查安全软件是否拦了这个服务，加白名单",
+        "命令行也能起：net start spooler（管理员权限）"
+      ],
+      "tags": [
+        "Windows",
+        "windows",
+        "打印机",
+        "Print Spooler",
+        "打印队列",
+        "服务未运行"
+      ],
+      "note": "清打印队列前一定要先停服务，否则文件被占用删不掉。"
+    },
+    {
+      "id": "win-share-0x80070035",
+      "category": "network",
+      "title": "局域网：访问共享文件夹报 0x80070035 找不到网络路径",
+      "patterns": [
+        "0x80070035",
+        "找不到网络路径",
+        "The network path was not found",
+        "你不能访问此共享文件夹"
+      ],
+      "meaning": "系统按你给的地址去找那台电脑，但在网络上没找到。要么地址错了，要么对方没开共享，要么被网络策略挡住了。",
+      "causes": [
+        "电脑名或 IP 写错，或对方已经换了 IP",
+        "对方没开文件和打印机共享，或共享名拼错",
+        "两台机器不在同一网段（一个连 WiFi 一个连有线，走了不同网络）",
+        "Windows 把网络识别成「公用网络」，默认禁止发现",
+        "SMB 1.0 被禁用，而对方是老系统或老 NAS"
+      ],
+      "fixes": [
+        "先用 IP 试：\\\\192.168.x.x，能通就是名字解析的问题",
+        "ping 一下对方 IP，ping 不通先查是不是同一网段",
+        "把网络位置改成「专用网络」，再打开网络发现和文件共享",
+        "确认共享名：在对方机器上右键共享文件夹看实际名称",
+        "老设备才需要开 SMB 1.0，新系统默认关着且有安全风险，能不用就不用",
+        "检查防火墙是否放行了文件和打印机共享"
+      ],
+      "tags": [
+        "局域网",
+        "network",
+        "共享文件夹",
+        "0x80070035",
+        "SMB",
+        "网络发现",
+        "Windows"
+      ],
+      "note": "先 ping 通再谈共享，ping 不通就根本不是权限问题，别在共享设置上白折腾。"
+    },
+    {
+      "id": "matlab-license-error",
+      "category": "matlab",
+      "title": "MATLAB：许可证检出不通过（License Manager Error -9）",
+      "patterns": [
+        "License Manager Error -9",
+        "License checkout failed",
+        "License Manager Error"
+      ],
+      "meaning": "MATLAB 启动时向许可证服务申请授权，被拒了。-9 通常表示这台机器的身份和许可证绑定的不一致。",
+      "causes": [
+        "换了电脑、重装系统或换了网卡，机器标识变了",
+        "许可证绑定的是登录名，当前用别的账户登录",
+        "学校/公司网络许可证服务器连不上",
+        "许可证文件过期或没激活",
+        "同时登录的设备数超过许可证允许的数量"
+      ],
+      "fixes": [
+        "确认登录用户名和许可证绑定的用户名一致（这是 -9 最常见的原因）",
+        "校园版/浮动版确认能连到学校的许可证服务器（可能要连校园网或 VPN）",
+        "重新激活：在安装目录下运行激活程序，按提示走一遍",
+        "换硬件后需要重新申请绑定，联系许可证管理员",
+        "检查系统时间是否正确，时间偏差过大会导致校验失败"
+      ],
+      "tags": [
+        "MATLAB",
+        "matlab",
+        "许可证",
+        "License",
+        "激活",
+        "校园版",
+        "启动失败"
+      ],
+      "note": "学校机房/校园版最常见的是 -9（用户名或机器绑定不符）和 -15（连不上许可证服务器），先分清这两个编号。"
+    },
+    {
+      "id": "jupyter-iopub-rate",
+      "category": "ml",
+      "title": "Jupyter：输出太多被判超限（IOPub data rate exceeded）",
+      "patterns": [
+        "IOPub data rate exceeded",
+        "The notebook server will temporarily stop sending output"
+      ],
+      "meaning": "一个单元格一次吐出的内容超过了笔记本的推送上限（默认约 1MB/秒），服务端主动把输出掐了。多半是打印了大表或超长列表。",
+      "causes": [
+        "直接 print 了一个几十万行的 DataFrame 或大数组",
+        "循环里每个元素都 print",
+        "画了大量子图或输出了超大 JSON",
+        "打开了调试输出或日志级别调到了最详细"
+      ],
+      "fixes": [
+        "看前几行就够：df.head() 代替 print(df)",
+        "先看形状和摘要：df.shape、df.info()、df.describe()",
+        "循环里别逐个 print，改成收集后统计或每隔 N 个打印一次",
+        "确实要全量输出就写到文件，别走笔记本通道",
+        "需要放宽上限时启动加参数：jupyter notebook --NotebookApp.iopub_data_rate_limit=10000000"
+      ],
+      "tags": [
+        "Jupyter",
+        "ml",
+        "IOPub",
+        "输出超限",
+        "notebook",
+        "DataFrame",
+        "数据分析"
+      ],
+      "note": "默认限流是为了防止浏览器卡死，调大上限只是绕过症状，真正该做的是别把整张表打进输出。"
+    },
+    {
+      "id": "browser-aw-snap",
+      "category": "frontend",
+      "title": "浏览器：页面崩了（Aw, Snap! / STATUS_BREAKPOINT）",
+      "patterns": [
+        "Aw, Snap",
+        "STATUS_BREAKPOINT",
+        "STATUS_ACCESS_VIOLATION",
+        "Something went wrong while displaying this webpage"
+      ],
+      "meaning": "渲染这个页面的进程崩了，不是网络问题也不是服务器问题，是浏览器这一侧把标签页进程杀掉了。",
+      "causes": [
+        "页面占用内存过大（超大表格、无限滚动、大量图片）",
+        "显卡加速和驱动不兼容，渲染时崩",
+        "某个扩展注入了有问题的脚本",
+        "浏览器缓存或配置损坏",
+        "页面里的 JS 触发了浏览器 bug"
+      ],
+      "fixes": [
+        "先刷新一次，偶发崩溃刷新就好",
+        "关掉硬件加速再试（设置里搜「硬件加速」）",
+        "用无痕窗口打开，能正常就是扩展的问题，逐个禁用排查",
+        "清缓存，或换一个浏览器对比",
+        "反复只在某个页面崩，多半是该页面的前端代码问题，反馈给网站",
+        "更新显卡驱动和浏览器版本"
+      ],
+      "tags": [
+        "浏览器",
+        "frontend",
+        "Aw Snap",
+        "页面崩溃",
+        "STATUS_BREAKPOINT",
+        "硬件加速",
+        "扩展"
+      ],
+      "note": "和「页面打不开」不同：这条是页面已经开始渲染后崩掉，网络和服务器都可能是好的。"
+    },
+    {
+      "id": "py-is-a-directory",
+      "category": "python",
+      "title": "Python：把文件夹当文件打开了（IsADirectoryError / Errno 21）",
+      "patterns": [
+        "IsADirectoryError",
+        "[Errno 21] Is a directory",
+        "Errno 21"
+      ],
+      "meaning": "open() 拿到的是一个目录路径，不是文件。目录不能用 open 读内容，得先指定里面的具体文件。",
+      "causes": [
+        "路径最后少写了一层文件名，只给到了文件夹",
+        "循环里把目录名当成文件名拼进去了",
+        "用 os.listdir 得到名字后忘了拼父目录，或把子目录也当文件处理",
+        "变量名和目录同名，覆盖了原本的文件路径"
+      ],
+      "fixes": [
+        "打印实际路径确认：print(repr(路径))，看结尾是不是少了文件名",
+        "用 os.path.isdir(路径) 先判断，是目录就跳过或继续往里找",
+        "遍历目录时过滤：只处理 os.path.isfile 为真的项",
+        "批量读文件用 pathlib：Path(目录).glob('*.csv')",
+        "路径拼接一律用 os.path.join 或 pathlib，别手工加斜杠"
+      ],
+      "tags": [
+        "Python",
+        "python",
+        "IsADirectoryError",
+        "Errno 21",
+        "路径",
+        "文件读写",
+        "目录"
+      ],
+      "note": "和 FileNotFoundError 正好相反：那条是路径不存在，这条是路径存在但它是文件夹。"
+    },
+    {
+      "id": "py-eof-when-reading",
+      "category": "python",
+      "title": "Python：输入读到头了（EOFError: EOF when reading a line）",
+      "patterns": [
+        "EOFError: EOF when reading a line",
+        "EOF when reading a line",
+        "EOFError"
+      ],
+      "meaning": "程序在等输入，但输入流已经结束，一行都读不到。Python 的 input() 遇到文件末尾不返回空串，而是直接抛这个异常。",
+      "causes": [
+        "OJ 或管道里实际数据行数比代码要读的少",
+        "多组输入写成 while True 却没有退出条件",
+        "交互式运行时误按 Ctrl+D（Linux/macOS）或 Ctrl+Z 再回车（Windows）",
+        "输入重定向的文件是空的"
+      ],
+      "fixes": [
+        "多组输入用 try/except EOFError 把 input() 包起来",
+        "改用 while (行 := sys.stdin.readline()) 判断空串后退出",
+        "一次性读完再分配：sys.stdin.read().split()",
+        "本地调试时先确认输入文件每行都有内容、末尾没有多余空行"
+      ],
+      "tags": [
+        "Python",
+        "EOFError",
+        "输入",
+        "多组输入",
+        "input",
+        "OJ",
+        "文件末尾"
+      ],
+      "note": "input() 和 sys.stdin.readline() 在流结束时都抛 EOFError，只有 sys.stdin.read() 返回空串。C 语言里对应的是 scanf 返回 EOF。"
+    },
+    {
+      "id": "py-math-domain",
+      "category": "python",
+      "title": "Python：数学函数参数超出定义域（math domain error）",
+      "patterns": [
+        "math domain error",
+        "ValueError: math domain error"
+      ],
+      "meaning": "传给 math 模块函数的参数不在它的定义域内。最常见的是对负数开平方、对 0 或负数取对数。",
+      "causes": [
+        "math.sqrt(负数)",
+        "math.log(0) 或 math.log(负数)",
+        "math.acos / math.asin 的参数超出 [-1, 1]",
+        "浮点误差让本该是 0 的量变成 -1e-17"
+      ],
+      "fixes": [
+        "开根号前判断参数 >= 0，不满足就走异常分支",
+        "取对数前判断参数 > 0",
+        "需要负数开根号时用 cmath 模块，结果是复数",
+        "浮点误差用 max(0.0, x) 兜底"
+      ],
+      "tags": [
+        "Python",
+        "ValueError",
+        "math",
+        "开根号",
+        "对数",
+        "定义域",
+        "负数"
+      ],
+      "note": "math.sqrt(-1) 抛 ValueError，但 (-1) ** 0.5 会返回复数不报错——同一个数学问题，两种写法两种结局。"
+    },
+    {
+      "id": "py-oserror-invalid-argument",
+      "category": "python",
+      "title": "Python：打开或写入文件时参数非法（OSError: [Errno 22]）",
+      "patterns": [
+        "OSError: [Errno 22] Invalid argument",
+        "Errno 22",
+        "[Errno 22]"
+      ],
+      "meaning": "系统调用收到了它无法接受的参数。在 Windows 上最常见的是文件名里混进了不允许的字符，或者路径长得超过了系统限制。",
+      "causes": [
+        "文件名含 Windows 禁止的字符：冒号、星号、问号、双引号、尖括号、竖线",
+        "把时间戳直接当文件名，里面带冒号（如 12:30:00.jpg）",
+        "路径超过 260 字符且没开长路径支持",
+        "以写入模式打开了一个目录，或路径中间少了一层"
+      ],
+      "fixes": [
+        "文件名里的冒号换成短横线或下划线",
+        "用 os.path.join 拼路径，别手写反斜杠",
+        "需要超长路径时加 \\\\?\\ 前缀，或开启注册表 LongPathsEnabled",
+        "打印 repr(路径) 看有没有隐藏字符混进去"
+      ],
+      "tags": [
+        "Python",
+        "OSError",
+        "Errno 22",
+        "文件名非法",
+        "路径",
+        "Windows",
+        "Invalid argument"
+      ],
+      "note": "Unix 文件名可以带冒号，Windows 不行。同一段代码在 Linux 跑得通、在 Windows 报 Errno 22，八成就是这个原因。"
+    },
+    {
+      "id": "py-relative-import",
+      "category": "python",
+      "title": "Python：相对导入在脚本里跑不通（attempted relative import）",
+      "patterns": [
+        "attempted relative import with no known parent package",
+        "attempted relative import"
+      ],
+      "meaning": "代码里用了 from . import xxx 这种相对导入，但当前文件是被当脚本直接运行的，Python 判断不出它属于哪个包。",
+      "causes": [
+        "直接运行 python 子目录/模块.py",
+        "包内用相对导入，但入口不是 python -m 包.模块",
+        "包目录缺 __init__.py（旧版本 Python）",
+        "IDE 的运行配置把工作目录设成了模块所在目录"
+      ],
+      "fixes": [
+        "改成绝对导入：from 包名.模块 import xxx",
+        "用 python -m 包.模块 运行，而不是直接跑文件",
+        "确认包的每一层目录都有 __init__.py",
+        "把入口脚本放到包外面，只调用包内函数"
+      ],
+      "tags": [
+        "Python",
+        "ImportError",
+        "相对导入",
+        "包",
+        "__init__",
+        "python -m"
+      ],
+      "note": "相对导入的层级由 __name__ 和 __package__ 决定。直接跑文件时 __package__ 是空，Python 就不知道那个点指的是谁。"
+    },
+    {
+      "id": "py-return-outside-function",
+      "category": "python",
+      "title": "Python：return 写在了函数外面（'return' outside function）",
+      "patterns": [
+        "'return' outside function",
+        "return outside function"
+      ],
+      "meaning": "return 必须出现在 def 定义的函数体内部。写在模块顶层或者类体里都会触发这个语法错误。",
+      "causes": [
+        "缩进少了，return 从函数体里掉到了外面",
+        "把 return 写在了 if __name__ == '__main__' 下面",
+        "类体里直接写 return（类体不算函数）",
+        "复制代码时漏掉了 def 那一行"
+      ],
+      "fixes": [
+        "检查 return 那行的缩进，要和同层语句严格对齐",
+        "确认 return 上面最近的一层是 def，不是 if 或 class",
+        "想提前结束脚本用 sys.exit()，不要用 return",
+        "编辑器里打开缩进参考线，一眼能看出层级"
+      ],
+      "tags": [
+        "Python",
+        "SyntaxError",
+        "return",
+        "缩进",
+        "函数",
+        "outside function"
+      ],
+      "note": "这个报错几乎百分之百是缩进问题，先数 return 前面有几个空格，再看它该属于哪个 def。"
+    },
+    {
+      "id": "py-numpy-truth-ambiguous",
+      "category": "python",
+      "title": "Python/numpy：数组拿去当条件判断（truth value is ambiguous）",
+      "patterns": [
+        "truth value of an array with more than one element is ambiguous",
+        "The truth value of an array",
+        "Use a.any() or a.all()"
+      ],
+      "meaning": "numpy 数组参与 if、and、or 时，Python 要求得到一个明确的真假值，但数组里有很多元素，没法压成一个 True/False。",
+      "causes": [
+        "写了 if 数组: 或 if 数组 == 某值:",
+        "pandas 的 Series 直接当条件用（同样的报错）",
+        "用 and / or 连接两个数组比较",
+        "把数组传给了要求 bool 的参数"
+      ],
+      "fixes": [
+        "判断全部为真：if 数组.all():",
+        "判断任意一个为真：if 数组.any():",
+        "逐元素组合用 & 和 |，并且每个比较都要加括号",
+        "判空用 .size == 0 或 .empty，不要直接 if 数组"
+      ],
+      "tags": [
+        "Python",
+        "numpy",
+        "pandas",
+        "数组",
+        "if",
+        "truth value",
+        "ambiguous"
+      ],
+      "note": "and 和 or 不能用于数组，必须换成 & 和 |。运算符优先级会让 a > 0 & b < 0 变成完全不同的意思，括号不能省。"
+    },
+    {
+      "id": "py-overflow-int-to-float",
+      "category": "python",
+      "title": "Python：整数太大转不成浮点数（OverflowError）",
+      "patterns": [
+        "int too large to convert to float",
+        "OverflowError: int too large"
+      ],
+      "meaning": "Python 的整数可以任意大，但浮点数有上限（约 1.8e308）。把超大整数转成 float 时就会溢出。",
+      "causes": [
+        "阶乘、幂运算的结果超过 1e308 后参与了浮点运算",
+        "直接写 float(10**400)",
+        "把超出 float64 范围的整数塞进 numpy 数组",
+        "用 math 模块的函数处理超大整数（内部会转 float）"
+      ],
+      "fixes": [
+        "保持整数运算，不要中途转成浮点",
+        "需要大数精确计算用 decimal 或 fractions",
+        "只比较大小的话取对数：math.log10 而不是先算出来",
+        "numpy 里改用 object dtype，或直接用 Python 原生整数"
+      ],
+      "tags": [
+        "Python",
+        "OverflowError",
+        "浮点数",
+        "大整数",
+        "阶乘",
+        "float",
+        "溢出"
+      ],
+      "note": "10**400 本身不报错，float(10**400) 才报错。Python 整数的精度没有上限，浮点数有——这个差别是很多数值 bug 的源头。"
+    },
+    {
+      "id": "py-fullwidth-punctuation",
+      "category": "python",
+      "title": "Python：代码里混进了中文全角标点（SyntaxError: invalid character）",
+      "patterns": [
+        "SyntaxError: invalid character",
+        "invalid character '，'",
+        "invalid character '：'",
+        "invalid non-printable character"
+      ],
+      "meaning": "Python 3 的源码只认英文半角标点。中文输入法下打出来的逗号、冒号、括号、引号都是全角字符，解析器不认识，直接算语法错误。",
+      "causes": [
+        "中文输入法没切换，打出了全角逗号、全角冒号、全角括号",
+        "从网页或 Word 复制代码，带进了全角符号",
+        "中文引号 “” 代替了英文双引号",
+        "全角空格（U+3000）混进缩进里"
+      ],
+      "fixes": [
+        "看报错里的码位定位字符：U+FF0C 是全角逗号，U+FF1A 是全角冒号，U+FF08/FF09 是全角括号",
+        "把报错那一行的标点删掉重打，确保输入法是英文状态",
+        "VS Code 打开 editor.renderWhitespace 让空白字符可见",
+        "装 ruff 或 flake8，保存时就能提前拦下"
+      ],
+      "tags": [
+        "Python",
+        "SyntaxError",
+        "全角",
+        "中文标点",
+        "全角逗号",
+        "全角冒号",
+        "输入法"
+      ],
+      "note": "U+FF00 到 U+FFEF 这一段基本都是全角字符。报错里看到这个码位范围，就去那一行找中文标点。"
+    },
+    {
+      "id": "c-c99-for-loop",
+      "category": "c",
+      "title": "C：for 循环里声明变量不被允许（C99 模式问题）",
+      "patterns": [
+        "'for' loop initial declarations are only allowed",
+        "for loop initial declarations are only allowed in C99 or C11 mode"
+      ],
+      "meaning": "写的是 for (int i = 0; ...)，这种在循环头里声明变量的写法是 C99 才有的特性。当前编译器按更老的 C89/C90 标准在编译。",
+      "causes": [
+        "Dev-C++ 默认用 C89 标准编译 .c 文件",
+        "gcc 命令行没加 -std=c99 或 -std=c11",
+        "Visual Studio 老项目把 C 语言标准设成了 Legacy MSVC",
+        "项目 CMakeLists 里把 C_STANDARD 设成了 90"
+      ],
+      "fixes": [
+        "把变量声明提到循环外面：int i; for (i = 0; ...)",
+        "gcc 加参数 -std=c99 或 -std=c11",
+        "Dev-C++ 在「工具 → 编译选项」里加 -std=c99",
+        "文件后缀改成 .cpp，C++ 一直支持这种写法"
+      ],
+      "tags": [
+        "C",
+        "C99",
+        "for",
+        "Dev-C++",
+        "编译标准",
+        "C89",
+        "循环变量"
+      ],
+      "note": "这是国内教材配 Dev-C++ 的头号报错：教材代码用的是 C99 写法，编译器默认按 C89 标准来。"
+    },
+    {
+      "id": "c-arrow-invalid-type",
+      "category": "c",
+      "title": "C：对非指针用了 -> 取成员（invalid type argument of '->'）",
+      "patterns": [
+        "invalid type argument of '->'",
+        "invalid type argument of '->' (have"
+      ],
+      "meaning": "箭头运算符只能用在指针上。你对一个普通结构体变量写了 ->，编译器发现左边根本不是指针。",
+      "causes": [
+        "结构体变量该用 . 却写成了 ->",
+        "结构体指针变量忘了加 *，声明成了普通变量",
+        "结构体数组的元素不是指针，却用了 ->",
+        "typedef 掩盖了真实类型，看不出到底是不是指针"
+      ],
+      "fixes": [
+        "变量用点：stu.name",
+        "指针用箭头：p->name",
+        "回头检查定义处有没有漏掉 *",
+        "记住等价关系：p->x 就是 (*p).x"
+      ],
+      "tags": [
+        "C",
+        "结构体",
+        "指针",
+        "箭头运算符",
+        "invalid type argument",
+        "成员访问"
+      ],
+      "note": "点和箭头的区别只有一句话：左边是不是指针。这是 C 语言最高频的编译错误之一。"
+    },
+    {
+      "id": "c-subscript-not-integer",
+      "category": "c",
+      "title": "C：数组下标不是整数（array subscript is not an integer）",
+      "patterns": [
+        "array subscript is not an integer",
+        "subscripted value is not an integer"
+      ],
+      "meaning": "a[i] 里的 i 必须是整数类型，你传进去的是浮点数或者指针。",
+      "causes": [
+        "下标用了 float 或 double 变量",
+        "下标表达式算出了浮点结果，比如 a[n/2.0]",
+        "把指针当成了下标塞进去",
+        "宏展开之后那个位置变成了浮点表达式"
+      ],
+      "fixes": [
+        "下标强制转整数：a[(int)x]",
+        "整数除法写 n/2，不要写 n/2.0",
+        "检查下标变量的声明类型",
+        "需要四舍五入时用 (int)round(x)，并确认这样取整是否符合题意"
+      ],
+      "tags": [
+        "C",
+        "数组",
+        "下标",
+        "浮点数",
+        "array subscript",
+        "整数"
+      ],
+      "note": "C 不会帮你把 2.0 悄悄截断成 2，它直接拒绝编译。这是好事——用浮点当下标，多半是逻辑本身就写错了。"
+    },
+    {
+      "id": "c-expected-identifier-paren",
+      "category": "c",
+      "title": "C：这里该出现标识符或左括号（expected identifier or '('）",
+      "patterns": [
+        "expected identifier or '(' before",
+        "expected identifier before numeric constant"
+      ],
+      "meaning": "编译器在这个位置期待一个变量名、函数名或者左括号，结果遇到了别的东西。绝大多数情况是函数定义写坏了。",
+      "causes": [
+        "函数定义前面多了一个分号：int add(int a, int b); { ... }",
+        "宏定义少了行尾反斜杠，把下一行整行吞掉了",
+        "结构体定义结尾漏了分号",
+        "在函数外面直接写了语句"
+      ],
+      "fixes": [
+        "检查报错行的上一行，有没有多余的分号",
+        "多行宏每一行末尾都要有反斜杠续行",
+        "struct 的右大括号后面补上分号",
+        "所有语句都必须写在函数体内"
+      ],
+      "tags": [
+        "C",
+        "编译错误",
+        "分号",
+        "宏定义",
+        "函数定义",
+        "expected identifier"
+      ],
+      "note": "报错位置常常比真正的问题晚一行——编译器是读到这里才发现前面结构不对的。"
+    },
+    {
+      "id": "c-redeclared-different-kind",
+      "category": "c",
+      "title": "C：同一个名字被声明成不同类型的东西（redeclared as different kind）",
+      "patterns": [
+        "redeclared as different kind of symbol",
+        "as different kind of symbol"
+      ],
+      "meaning": "这个名字之前已经当过变量、函数或者类型了，现在你又把它当作另一种东西来用。",
+      "causes": [
+        "变量名和函数名撞了：int sum; 又写 int sum(int a, int b)",
+        "自定义类型名和变量名重名",
+        "include 的头文件里已经声明过同名符号",
+        "全局变量和局部变量同名，但类型不一致"
+      ],
+      "fixes": [
+        "给其中一个改名",
+        "全局搜索这个名字，找出所有声明处",
+        "类型名加 _t 后缀，变量名加模块前缀，避免撞车",
+        "检查 include 进来的头文件里有没有同名宏或全局变量"
+      ],
+      "tags": [
+        "C",
+        "重定义",
+        "命名冲突",
+        "符号",
+        "redeclared",
+        "different kind"
+      ],
+      "note": "C 没有命名空间，所有全局名字挤在同一个平面里——这就是为什么 C 项目习惯给函数加模块前缀。"
+    },
+    {
+      "id": "c-vla-initializer",
+      "category": "c",
+      "title": "C：用变量当长度的数组不能初始化（variable-sized object）",
+      "patterns": [
+        "variable-sized object may not be initialized",
+        "variable length array may not be initialized"
+      ],
+      "meaning": "int a[n] = {0}; 这种写法不合法。长度要运行时才知道的数组（变长数组）不能用初始化列表赋值。",
+      "causes": [
+        "写了 int a[n] = {0}; 而 n 是变量",
+        "想当然地以为 = {0} 可以清空变长数组",
+        "从 C++ 转过来，以为 C 也支持这种写法"
+      ],
+      "fixes": [
+        "先声明再清空：int a[n]; memset(a, 0, sizeof(a));",
+        "改用固定长度数组，用宏定义上限",
+        "需要动态长度就用 malloc 加 memset",
+        "干脆避开变长数组，它是 C99 特性、C11 里还变成了可选项"
+      ],
+      "tags": [
+        "C",
+        "变长数组",
+        "VLA",
+        "初始化",
+        "memset",
+        "variable-sized"
+      ],
+      "note": "变长数组在 C11 里是可选特性，很多编译器默认不支持。能不用就不用，改用 malloc 更稳妥。"
+    },
+    {
+      "id": "c-case-outside-switch",
+      "category": "c",
+      "title": "C：case 写在了 switch 外面（case label not within a switch）",
+      "patterns": [
+        "case label not within a switch statement",
+        "case label not within a switch",
+        "default label not within a switch statement"
+      ],
+      "meaning": "case 和 default 标签只能出现在 switch 语句的语句块内部。",
+      "causes": [
+        "switch 的大括号提前闭合了",
+        "该写 switch 的地方写成了 if",
+        "case 的缩进掉出了 switch 的块",
+        "宏展开破坏了 switch 的结构"
+      ],
+      "fixes": [
+        "检查 switch 的左右大括号是否配对",
+        "确认所有 case 都在 switch 的大括号里面",
+        "确认 switch 括号内是整型表达式（字符串不行）",
+        "从报错行往上找最近的 switch，看它在哪一层"
+      ],
+      "tags": [
+        "C",
+        "switch",
+        "case",
+        "default",
+        "大括号",
+        "语法错误"
+      ],
+      "note": "switch 只接受整型和枚举，传字符串或浮点会先报别的错。case 位置不对，八成还是大括号层级的问题。"
+    },
+    {
+      "id": "c-declaration-specifiers",
+      "category": "c",
+      "title": "C：声明位置出现了不该有的东西（expected declaration specifiers）",
+      "patterns": [
+        "expected declaration specifiers or '.*' before",
+        "expected declaration specifiers"
+      ],
+      "meaning": "编译器在期待一个类型说明符（int、char、struct 之类），结果遇到了别的符号。通常是在函数外写了语句，或者声明本身写坏了。",
+      "causes": [
+        "在函数外面写了赋值或函数调用语句",
+        "结构体成员声明漏了类型：struct A { x; };",
+        "宏展开后语法不完整",
+        "函数参数列表写法错误"
+      ],
+      "fixes": [
+        "语句必须写在函数体内",
+        "每个结构体成员都要带类型：int x;",
+        "检查报错行前面的宏定义是否完整",
+        "用 gcc -E 看预处理之后的真实代码长什么样"
+      ],
+      "tags": [
+        "C",
+        "编译错误",
+        "声明",
+        "类型说明符",
+        "宏展开",
+        "declaration specifiers"
+      ],
+      "note": "这类「期待 A 却遇到 B」的报错，答案几乎总在报错行的上一行，或者在宏展开之后的代码里。"
+    },
+    {
+      "id": "java-arithmetic-div-zero",
+      "category": "java",
+      "title": "Java：整数除以零（ArithmeticException: / by zero）",
+      "patterns": [
+        "java.lang.ArithmeticException: / by zero",
+        "ArithmeticException: / by zero",
+        "ArithmeticException"
+      ],
+      "meaning": "整数除法或取模时分母是 0，Java 抛 ArithmeticException。注意浮点除零不抛异常，得到的是 Infinity 或 NaN。",
+      "causes": [
+        "除数变量算出来是 0",
+        "用户输入了 0 但没有校验",
+        "取模运算 % 的右边是 0（同样抛这个异常）",
+        "整数除法先算完再转 double，结果在整数阶段就炸了"
+      ],
+      "fixes": [
+        "除法前判断 if (除数 != 0)",
+        "需要小数结果时先转类型：(double) a / b",
+        "要精确小数用 BigDecimal，并指定舍入模式",
+        "从输入读到数字后立刻校验范围"
+      ],
+      "tags": [
+        "Java",
+        "ArithmeticException",
+        "除零",
+        "by zero",
+        "整数除法",
+        "异常"
+      ],
+      "note": "1/0 抛异常，1.0/0 得到 Infinity。Java 浮点遵循 IEEE 754 标准，所以两种情况的表现完全不同。"
+    },
+    {
+      "id": "java-input-mismatch",
+      "category": "java",
+      "title": "Java：Scanner 读到的类型不对（InputMismatchException）",
+      "patterns": [
+        "java.util.InputMismatchException",
+        "InputMismatchException"
+      ],
+      "meaning": "调用 nextInt() 之类的方法时，下一个输入不是能解析成该类型的值。Scanner 会先检查，检查不过就抛这个，而且不会把那一段输入消费掉。",
+      "causes": [
+        "输入里混进了字母、符号或全角字符",
+        "nextInt() 之后换行符留在缓冲区，下一个 nextLine() 读到空串",
+        "用中文逗号分隔数据",
+        "输入的数字超出了 int 的取值范围"
+      ],
+      "fixes": [
+        "读之前先用 hasNextInt() 判断",
+        "混用 nextInt 和 nextLine 时，中间补一个 nextLine() 把换行吃掉",
+        "统一用 nextLine() 读整行，再自己 split 解析",
+        "catch 住异常后调 next() 跳过坏数据，否则会死循环"
+      ],
+      "tags": [
+        "Java",
+        "Scanner",
+        "InputMismatchException",
+        "输入",
+        "nextInt",
+        "死循环"
+      ],
+      "note": "Scanner 类型不匹配后不会前进。如果把这个调用放在 while 里又不处理异常，就会无限循环刷同一个异常。"
+    },
+    {
+      "id": "java-nosuch-element",
+      "category": "java",
+      "title": "Java：没有下一个元素可读（NoSuchElementException）",
+      "patterns": [
+        "java.util.NoSuchElementException",
+        "NoSuchElementException: No line found",
+        "NoSuchElementException"
+      ],
+      "meaning": "调用了 next()、nextInt() 或 nextLine()，但输入流里已经没有下一个元素了。迭代器的 next() 在无元素时也抛这个。",
+      "causes": [
+        "输入行数比代码期望的少",
+        "循环里多读了一次",
+        "同时开了两个 Scanner 读同一个流，数据被另一个读光了",
+        "读文件时文件是空的"
+      ],
+      "fixes": [
+        "读之前用 hasNext() 或 hasNextLine() 判断",
+        "整个程序只用一个 Scanner 实例",
+        "多组数据用 while (sc.hasNext()) 包住读逻辑",
+        "读文件前确认文件非空、内容完整"
+      ],
+      "tags": [
+        "Java",
+        "NoSuchElementException",
+        "Scanner",
+        "输入",
+        "hasNext",
+        "迭代器"
+      ],
+      "note": "nextLine() 在流已结束时抛异常，不是返回 null——这点和 BufferedReader.readLine() 完全不一样。如果你是在跑 Selenium 找页面元素时看到这个类名，那是元素定位失败，不是输入问题。"
+    },
+    {
+      "id": "java-might-not-initialized",
+      "category": "java",
+      "title": "Java：局部变量可能没初始化（might not have been initialized）",
+      "patterns": [
+        "might not have been initialized",
+        "variable x might not have been initialized",
+        "not have been initialized"
+      ],
+      "meaning": "Java 要求局部变量在使用前必须被明确赋过值。编译器分析所有分支后，发现存在一条路径绕过了赋值。",
+      "causes": [
+        "声明了 int x; 却只在 if 分支里赋值，没有 else",
+        "在 while 循环里赋值，但循环可能一次都不执行",
+        "try 块里赋值，catch 块里没赋",
+        "switch 没有 default 分支"
+      ],
+      "fixes": [
+        "声明时直接给初值：int x = 0;",
+        "每个分支包括 else 都赋值",
+        "switch 补上 default",
+        "把变量声明挪到真正要用的位置，缩小作用域"
+      ],
+      "tags": [
+        "Java",
+        "编译错误",
+        "初始化",
+        "局部变量",
+        "might not have been initialized"
+      ],
+      "note": "成员变量有默认值（int 是 0），局部变量没有。这就是为什么类的字段不初始化不报错，方法里的变量会报。"
+    },
+    {
+      "id": "java-unmappable-character",
+      "category": "java",
+      "title": "Java：编译时中文编码不认（不可映射字符 / unmappable character）",
+      "patterns": [
+        "编码GBK的不可映射字符",
+        "不可映射字符",
+        "unmappable character",
+        "unmappable character for encoding"
+      ],
+      "meaning": "源文件里有些字符在当前编译编码下表示不出来。最常见的是文件存成 UTF-8，javac 却按系统默认的 GBK 去读。",
+      "causes": [
+        "源文件是 UTF-8，javac 默认按系统编码 GBK 读",
+        "Windows 命令行是 chcp 936，与源文件编码不一致",
+        "注释或字符串里有生僻字、emoji，GBK 字符集里没有",
+        "IDE 的 File Encodings 设置和命令行不一致"
+      ],
+      "fixes": [
+        "编译时显式指定：javac -encoding UTF-8 Hello.java",
+        "把源文件另存为 ANSI/GBK 编码",
+        "IDEA 里把 File Encodings 全部统一成 UTF-8",
+        "Maven 里配 project.build.sourceEncoding 为 UTF-8"
+      ],
+      "tags": [
+        "Java",
+        "编译错误",
+        "编码",
+        "GBK",
+        "UTF-8",
+        "不可映射字符",
+        "中文乱码"
+      ],
+      "note": "报错会给出具体字节值和行号。unmappable character (0xE4) 里的 0xE4，就是 UTF-8 中文三字节的第一个字节。"
+    },
+    {
+      "id": "java-override-error",
+      "category": "java",
+      "title": "Java：@Override 标注的方法在父类里找不到（does not override）",
+      "patterns": [
+        "does not override or implement a method from a supertype",
+        "method does not override or implement a method"
+      ],
+      "meaning": "给方法加了 @Override 注解，但父类或接口里没有签名完全一样的方法，编译器认为你标错了地方。",
+      "causes": [
+        "方法名大小写和父类不一致",
+        "参数列表的类型或个数不同，实际写成了重载",
+        "父类方法是 private 或被 final 修饰，子类无法重写",
+        "返回值类型不兼容"
+      ],
+      "fixes": [
+        "对照父类方法的完整签名逐字核对",
+        "先删掉 @Override，看它是不是变成了重载而不是重写",
+        "确认父类方法不是 private、static 或 final",
+        "用 IDE 自动生成重写模板，不要手敲"
+      ],
+      "tags": [
+        "Java",
+        "Override",
+        "重写",
+        "编译错误",
+        "父类",
+        "方法签名"
+      ],
+      "note": "@Override 是好东西：它把「以为在重写、其实写了新方法」这种静默 bug 变成了编译期错误。"
+    },
+    {
+      "id": "java-unsupported-operation",
+      "category": "java",
+      "title": "Java：这个集合不支持该操作（UnsupportedOperationException）",
+      "patterns": [
+        "java.lang.UnsupportedOperationException",
+        "UnsupportedOperationException"
+      ],
+      "meaning": "调用的方法在运行时这个对象上不允许执行。最常见的是往 Arrays.asList() 返回的固定长度列表里增删元素。",
+      "causes": [
+        "Arrays.asList(...) 之后调用 add() 或 remove()",
+        "List.of() 或 Collections.unmodifiableList() 之后修改",
+        "Collections.emptyList() 之后修改",
+        "Iterator.remove() 用在不支持删除的迭代器上"
+      ],
+      "fixes": [
+        "包一层可变集合：new ArrayList<>(Arrays.asList(...))",
+        "需要可变就直接 new ArrayList<>() 再逐个 add",
+        "确认用的是不是只读工厂方法",
+        "查方法文档，看它是否声明了会抛这个异常"
+      ],
+      "tags": [
+        "Java",
+        "UnsupportedOperationException",
+        "Arrays.asList",
+        "集合",
+        "只读",
+        "add"
+      ],
+      "note": "Arrays.asList 返回的是 Arrays 的内部类，长度固定：set() 可以改元素，add() 和 remove() 直接抛异常。"
+    },
+    {
+      "id": "java-illegal-start-expression",
+      "category": "java",
+      "title": "Java：表达式开头非法（illegal start of expression）",
+      "patterns": [
+        "illegal start of expression",
+        "error: not a statement"
+      ],
+      "meaning": "编译器在期待一个合法表达式的地方，遇到了不能作为表达式开头的东西。绝大多数情况是括号、分号或大括号错位。",
+      "causes": [
+        "多写了一个分号，或者少了一个括号",
+        "在方法外面写了语句",
+        "if / for 的括号不配对",
+        "字符串引号没闭合，把后面的代码整段吞掉了"
+      ],
+      "fixes": [
+        "从报错行往上找最近的括号或分号问题",
+        "数一数左右大括号的数量是否相等",
+        "检查字符串字面量有没有正确闭合",
+        "用 IDE 的括号匹配高亮逐层对照"
+      ],
+      "tags": [
+        "Java",
+        "编译错误",
+        "表达式",
+        "括号",
+        "分号",
+        "illegal start"
+      ],
+      "note": "javac 的报错位置会漂移：真正的错误在前面的行，它是读到后面才发现前面不对劲的。"
+    },
+    {
+      "id": "java-class-interface-expected",
+      "category": "java",
+      "title": "Java：这里该是类或接口定义（class, interface, enum expected）",
+      "patterns": [
+        "class, interface, enum, or record expected",
+        "class, interface, or enum expected"
+      ],
+      "meaning": "Java 文件的最外层只能放类、接口、枚举、record 的定义。出现语句或者多余的大括号就报这个。",
+      "causes": [
+        "类的大括号多闭合了一次",
+        "在类外面直接写了语句",
+        "package 或 import 之后出现了非声明内容",
+        "复制粘贴时带进了多余的反括号"
+      ],
+      "fixes": [
+        "数大括号，把多余的右括号删掉",
+        "确认所有语句都在方法体内部",
+        "检查文件末尾有没有落单的 }",
+        "用 IDE 格式化代码，层级错乱会立刻现形"
+      ],
+      "tags": [
+        "Java",
+        "编译错误",
+        "大括号",
+        "类定义",
+        "class expected",
+        "括号不配对"
+      ],
+      "note": "这个报错后面常常跟着一长串 cannot find symbol，因为多出来的右括号让后面的类定义跑到外面去了。"
+    },
+    {
+      "id": "java-illegal-argument",
+      "category": "java",
+      "title": "Java：方法参数值不合法（IllegalArgumentException）",
+      "patterns": [
+        "java.lang.IllegalArgumentException",
+        "IllegalArgumentException"
+      ],
+      "meaning": "参数类型没错，但值不在方法允许的范围内。比如给 Thread.sleep 传负数、给 nextInt(n) 传 0。",
+      "causes": [
+        "传了负数给要求非负的方法（sleep、nextInt、数组长度）",
+        "字符串格式不符合要求就丢给解析方法",
+        "枚举 valueOf 传了不存在的名字",
+        "集合的初始容量传了 0 或负数"
+      ],
+      "fixes": [
+        "仔细读异常消息，Java 通常会写清楚哪个参数不合法",
+        "调用前校验取值范围",
+        "用 Objects.checkIndex 或 Preconditions.checkArgument 主动校验",
+        "字符串转枚举前先遍历 values() 比对"
+      ],
+      "tags": [
+        "Java",
+        "IllegalArgumentException",
+        "参数",
+        "异常",
+        "取值范围"
+      ],
+      "note": "和 NullPointerException 的区别：那个是对象根本不存在，这个是对象在但值不合适。"
+    },
+    {
+      "id": "java-identifier-expected",
+      "category": "java",
+      "title": "Java：这里该有个名字（<identifier> expected）",
+      "patterns": [
+        "<identifier> expected",
+        "identifier expected"
+      ],
+      "meaning": "编译器期待一个标识符（变量名、方法名、类名），结果没找到。通常是语句写在了方法外面，或者变量声明缺了名字。",
+      "causes": [
+        "类体里直接写了语句，比如 System.out.println(...)",
+        "变量声明忘了写名字：int = 5;",
+        "方法声明缺了方法名",
+        "多写一个分号把声明截断了"
+      ],
+      "fixes": [
+        "语句必须写在方法内部",
+        "检查声明是否完整：类型 + 名字 + 分号",
+        "把代码移进 main 或其它方法里",
+        "看 IDE 的红色波浪线定位第一处出错的位置"
+      ],
+      "tags": [
+        "Java",
+        "编译错误",
+        "标识符",
+        "identifier expected",
+        "语句",
+        "方法体"
+      ],
+      "note": "和 illegal start of expression 属于同一类问题，都是括号层级乱了之后的不同表现形式。"
+    },
+    {
+      "id": "java-main-method-not-found",
+      "category": "java",
+      "title": "Java：类里找不到 main 方法（Main method not found）",
+      "patterns": [
+        "Main method not found in class",
+        "please define the main method as",
+        "main method not found"
+      ],
+      "meaning": "运行的类里没有符合签名的 main 方法。JVM 只认 public static void main(String[] args) 这一种写法。",
+      "causes": [
+        "main 少写了 static，写成 public void main(...)",
+        "参数写成了 String args 之外的形态，或漏了方括号",
+        "main 写在别的类里，运行的却是这个类",
+        "类名拼错，运行了一个同名的空壳类"
+      ],
+      "fixes": [
+        "严格写成 public static void main(String[] args)",
+        "检查 IDEA 运行配置里的 Main class 指向是否正确",
+        "一个文件多个类时，确认 public 类名和文件名一致",
+        "重新编译，别运行了旧的 .class 文件"
+      ],
+      "tags": [
+        "Java",
+        "main",
+        "入口方法",
+        "static",
+        "JVM",
+        "Main method not found"
+      ],
+      "note": "main 必须同时是 public、static、void，三个修饰缺一个 JVM 都进不去——这是启动器的硬约定，不是语法糖。"
+    },
+    {
+      "id": "java-array-required",
+      "category": "java",
+      "title": "Java：把非数组当数组用下标访问（array required）",
+      "patterns": [
+        "array required, but .* found",
+        "array required, but String found",
+        "array required, but int found"
+      ],
+      "meaning": "你用 x[i] 这种下标语法访问，但 x 的类型不是数组。Java 的 String 不能用方括号取字符。",
+      "causes": [
+        "对 String 用了 s[i]，Java 必须写 s.charAt(i)",
+        "变量本该是数组，却声明成了单个对象",
+        "方法返回的是 List 而不是数组",
+        "数组名写错，撞上了同名的普通变量"
+      ],
+      "fixes": [
+        "字符串取字符用 s.charAt(i)",
+        "检查声明，需要数组就在类型后加 []",
+        "List 用 list.get(i)",
+        "数组长度用 arr.length，不是 length()"
+      ],
+      "tags": [
+        "Java",
+        "数组",
+        "String",
+        "charAt",
+        "array required",
+        "下标"
+      ],
+      "note": "Java 的 String 和 C 不一样：s[i] 在语法上就不合法，取字符只有 charAt 和 toCharArray 两条路。"
+    },
+    {
+      "id": "java-bad-operand-binary",
+      "category": "java",
+      "title": "Java：运算符两边类型不支持（bad operand types）",
+      "patterns": [
+        "bad operand types for binary operator",
+        "bad operand types for binary operator '.*'"
+      ],
+      "meaning": "Java 的 + 只能用于数值相加或字符串拼接。两边类型既不都是数值、也没有一边是 String 时，编译就报这个。",
+      "causes": [
+        "两个不相关的对象用 + 相加",
+        "boolean 参与了算术运算",
+        "数组用了 + 想拼接",
+        "char 和 String 混用时的意外结果"
+      ],
+      "fixes": [
+        "先确认参与运算的两边到底是什么类型",
+        "字符串拼接确保至少一边是 String",
+        "数组拼接用 Arrays.toString 或 StringBuilder",
+        "数值运算前先做显式类型转换"
+      ],
+      "tags": [
+        "Java",
+        "编译错误",
+        "运算符",
+        "类型",
+        "bad operand types",
+        "binary operator"
+      ],
+      "note": "Java 里 + 是唯一被重载的运算符：数值相加、字符串拼接，其他类型组合一律编译错误。"
+    },
+    {
+      "id": "np-div-zero-warning",
+      "category": "ml",
+      "title": "NumPy：除零或无效运算警告（divide by zero / invalid value encountered）",
+      "patterns": [
+        "divide by zero encountered in",
+        "invalid value encountered in",
+        "RuntimeWarning: divide by zero",
+        "RuntimeWarning: invalid value"
+      ],
+      "meaning": "数组运算遇到除零、对负数开根号或取对数，结果变成 inf 或 NaN。这是警告不是异常，程序会继续跑，但后面的数值可能已经全是 NaN。",
+      "causes": [
+        "分母数组里有 0",
+        "对负数开根号或取对数",
+        "log 传入了 0",
+        "浮点误差产生了极小负数"
+      ],
+      "fixes": [
+        "先把 0 和负数过滤掉再运算",
+        "用 np.where 避开非法位置",
+        "结果里检查 np.isnan / np.isinf",
+        "看到这个警告就要回头查数据范围，别忽略"
+      ],
+      "tags": [
+        "numpy",
+        "RuntimeWarning",
+        "除零",
+        "inf",
+        "NaN",
+        "警告",
+        "数组运算"
+      ],
+      "note": "警告和异常的区别：异常会中断程序，警告不会。很多数据分析 bug 就是被忽略的警告一路带成了全 NaN 的结果表。"
+    },
+    {
+      "id": "numpy-singular-matrix",
+      "category": "ml",
+      "title": "NumPy：矩阵不可逆（Singular matrix）",
+      "patterns": [
+        "LinAlgError: Singular matrix",
+        "Singular matrix"
+      ],
+      "meaning": "求逆矩阵或解线性方程组时，矩阵是奇异的（行列式为 0），不存在逆矩阵。",
+      "causes": [
+        "某一行/列是另一行/列的线性组合",
+        "矩阵里有全零行或全零列",
+        "特征列高度相关（多重共线性）",
+        "数据缺失导致某列变成常数"
+      ],
+      "fixes": [
+        "检查是否有重复或高度相关的列",
+        "用 np.linalg.det 看行列式是否接近 0",
+        "求逆改成最小二乘 np.linalg.lstsq",
+        "数据先做标准化和缺失值填充"
+      ],
+      "tags": [
+        "numpy",
+        "LinAlgError",
+        "奇异矩阵",
+        "求逆",
+        "线性代数",
+        "行列式"
+      ],
+      "note": "奇异矩阵不一定是代码错，很多真实数据本身就共线；这时候不该硬求逆，改用伪逆或最小二乘。"
+    },
+    {
+      "id": "numpy-must-be-square",
+      "category": "ml",
+      "title": "NumPy：矩阵运算要求方阵（must be square）",
+      "patterns": [
+        "Last 2 dimensions of the array must be square",
+        "must be square"
+      ],
+      "meaning": "求逆、特征值、行列式这类操作只接受方阵（行数等于列数），传进去的是矩形矩阵。",
+      "causes": [
+        "求逆时传了 m×n 矩阵",
+        "特征值分解用在了非方阵上",
+        "矩阵乘法左右维度搞反",
+        "数据行列读反了"
+      ],
+      "fixes": [
+        "确认目标操作是否只支持方阵",
+        "求逆前打印矩阵 shape",
+        "非方阵改用 lstsq 或 pinv",
+        "检查数据是不是被转置了"
+      ],
+      "tags": [
+        "numpy",
+        "LinAlgError",
+        "方阵",
+        "shape",
+        "矩阵",
+        "特征值"
+      ],
+      "note": "报错里的 square 不是代码整洁的意思，是数学上的方阵。"
+    },
+    {
+      "id": "sklearn-x-y-length",
+      "category": "ml",
+      "title": "sklearn：特征和样本标签长度不一致（X and y must have same first dimension）",
+      "patterns": [
+        "X and y must have same first dimension",
+        "Found input variables with inconsistent numbers of samples"
+      ],
+      "meaning": "训练集 X 的样本数和标签 y 的条数对不上，模型没法把每行特征对应到标签。",
+      "causes": [
+        "切分训练集后只删了 X 没删 y",
+        "标签文件行数和特征表行数不一致",
+        "合并数据时多丢了一列",
+        "去重/过滤只作用在其中一边"
+      ],
+      "fixes": [
+        "打印 X.shape 和 y.shape 核对样本数",
+        "特征和标签在同一张表上做完清洗再切分",
+        "检查 join/merge 后行数有没有变",
+        "标签缺失的样本要从 X 里一起去掉"
+      ],
+      "tags": [
+        "sklearn",
+        "机器学习",
+        "X",
+        "y",
+        "样本数",
+        "训练集",
+        "长度不一致"
+      ],
+      "note": "这是建模阶段最常见的数据对齐问题：先保证每行特征都有对应标签，再谈模型参数。"
+    },
+    {
+      "id": "sklearn-expected-2d",
+      "category": "ml",
+      "title": "sklearn：传成了一维数组（Expected 2D array）",
+      "patterns": [
+        "Expected 2D array, got 1D array instead",
+        "Reshape your data either using array.reshape"
+      ],
+      "meaning": "模型要求传入二维特征矩阵（样本 × 特征），给的是一维向量。常见于只有一列特征或单个样本预测。",
+      "causes": [
+        "只有一个特征列，取出来是 Series/一维数组",
+        "predict 时传了单个样本没包成二维",
+        "从 DataFrame 取列用了 [] 而不是 [[]]",
+        "标签 y 被当成了特征传进去"
+      ],
+      "fixes": [
+        "单列特征用 df[[\"列名\"]] 取，保留二维",
+        "单个样本用 X.reshape(1, -1) 或 [x]",
+        "检查传进去的数组 ndim 是不是 2",
+        "标签向量本身是一维，不要 reshape 成二维"
+      ],
+      "tags": [
+        "sklearn",
+        "维度",
+        "2D array",
+        "reshape",
+        "特征矩阵",
+        "一维数组"
+      ],
+      "note": "特征要二维、标签要一维——两个方向的维度要求正好相反，混了就报这个。"
+    },
+    {
+      "id": "ml-convergence-warning",
+      "category": "ml",
+      "title": "机器学习：模型没收敛（ConvergenceWarning / Solver terminated early）",
+      "patterns": [
+        "ConvergenceWarning",
+        "Solver terminated early",
+        "did not converge",
+        "Maximum number of iterations"
+      ],
+      "meaning": "迭代求解在达到收敛条件前就到了最大迭代次数，模型结果可能不可靠。这是警告，不是报错。",
+      "causes": [
+        "max_iter 设得太小",
+        "特征没标准化，梯度下降难收敛",
+        "学习率/正则参数不合适",
+        "数据本身有噪声或共线严重"
+      ],
+      "fixes": [
+        "适当调大 max_iter 看警告是否消失",
+        "特征先做标准化/归一化",
+        "调整正则强度和学习率",
+        "确认收敛后的指标是否仍然可用，不要忽略警告直接出模型"
+      ],
+      "tags": [
+        "机器学习",
+        "ConvergenceWarning",
+        "收敛",
+        "max_iter",
+        "迭代",
+        "梯度下降"
+      ],
+      "note": "看到这个警告先别急着调大迭代次数——如果数据没标准化，加再多迭代也可能只是慢收敛。"
+    },
+    {
+      "id": "pandas-column-attribute",
+      "category": "ml",
+      "title": "pandas：不能用属性方式新增列（new attribute name）",
+      "patterns": [
+        "Pandas doesn't allow columns to be created via a new attribute name",
+        "doesn't allow columns to be created via"
+      ],
+      "meaning": "想通过 df.新列 = 值 这种写法加列，pandas 不允许。DataFrame 的列只能用方括号赋值。",
+      "causes": [
+        "写了 df.score = 规则 想新增列",
+        "把列名当成属性名用",
+        "列名和 DataFrame 自带方法（如 index、items）重名"
+      ],
+      "fixes": [
+        "改成 df[\"新列\"] = 值",
+        "批量赋值用 df.assign(...)",
+        "检查新列名是不是和内置属性撞了",
+        "读取已有列可以用属性，但新增必须用方括号"
+      ],
+      "tags": [
+        "pandas",
+        "新增列",
+        "属性",
+        "UserWarning",
+        "DataFrame",
+        "方括号"
+      ],
+      "note": "df.score 能读到已有列，但 df.score = 新值不会变成新列——这是 pandas 刻意的限制，避免和内置属性冲突。"
+    },
+    {
+      "id": "py-invalid-escape",
+      "category": "python",
+      "title": "Python：字符串里的反斜杠转义不认识（invalid escape sequence）",
+      "patterns": [
+        "SyntaxWarning: invalid escape sequence",
+        "invalid escape sequence"
+      ],
+      "meaning": "普通字符串里写了 \\d、\\x 这类 Python 不认识的转义序列，Python 把它原样保留并发警告。正则和路径字符串最常踩。",
+      "causes": [
+        "正则字符串没加 r 前缀：'\\d+'",
+        "Windows 路径写在普通字符串里",
+        "换行、制表符之外的组合被当成转义",
+        "从别处复制的字符串带了反斜杠"
+      ],
+      "fixes": [
+        "正则和路径用原始字符串 r'\\d+'",
+        "Windows 路径用反斜杠转义或用正斜杠",
+        "检查字符串里的反斜杠是不是真要转义",
+        "Python 3.12 起这类写法会从警告升级成错误"
+      ],
+      "tags": [
+        "Python",
+        "SyntaxWarning",
+        "转义",
+        "反斜杠",
+        "正则",
+        "原始字符串"
+      ],
+      "note": "3.12 之前只是警告，3.12 之后 invalid escape sequence 会直接当语法错误处理，建议现在就统一加 r 前缀。"
+    },
+    {
+      "id": "py-unsupported-format-char",
+      "category": "python",
+      "title": "Python：格式化字符串里的格式符不认识（unsupported format character）",
+      "patterns": [
+        "unsupported format character",
+        "ValueError: unsupported format character"
+      ],
+      "meaning": "用 % 格式化时，% 后面跟了一个不是合法格式符的字符。最常见是文本里本来就有一个裸百分号。",
+      "causes": [
+        "文本里写了 100% 又用 % 格式化，裸 % 被当成格式符",
+        "格式符写成了 %# 之类不合法组合",
+        "混用 % 格式化和 f-string"
+      ],
+      "fixes": [
+        "文本里的百分号写成 %%",
+        "改用 f-string 或 str.format()，就不用转义 %",
+        "检查 % 后面跟的是不是 d/f/s/2f 这类合法格式符",
+        "拼 SQL/HTML 时注意裸百分号"
+      ],
+      "tags": [
+        "Python",
+        "ValueError",
+        "格式化",
+        "百分号",
+        "格式符",
+        "字符串"
+      ],
+      "note": "这个报错的位置往往指向字符串里第一个裸 %，而不是真正想格式化的那个值。"
+    },
+    {
+      "id": "sklearn-nan-in-input",
+      "category": "ml",
+      "title": "sklearn：输入数据含 NaN 或无穷值（Input contains NaN）",
+      "patterns": [
+        "Input contains NaN, infinity or a value too large",
+        "contains NaN, infinity"
+      ],
+      "meaning": "模型不接受缺失值或 inf，在拟合/预测前数据里还有空值或无穷大。",
+      "causes": [
+        "缺失值没填充",
+        "除零/对数负数产生的 NaN/inf 留在了特征里",
+        "文本列被错误转成数值后变成 NaN",
+        "标准化前有异常大的离群值"
+      ],
+      "fixes": [
+        "fit 前检查 np.isnan / np.isinf",
+        "缺失值用 fillna 或删除",
+        "inf 替换成有限值",
+        "离群值先做截断或标准化",
+        "把非数值列剔出特征矩阵"
+      ],
+      "tags": [
+        "sklearn",
+        "NaN",
+        "inf",
+        "缺失值",
+        "数据清洗",
+        "fit"
+      ],
+      "note": "这个报错会直接中断训练，比 ConvergenceWarning 硬——先把数据洗干净再调模型。"
+    },
+    {
+      "id": "pandas-merge-overlap",
+      "category": "ml",
+      "title": "pandas：合并时列名重名又没给后缀（columns overlap）",
+      "patterns": [
+        "columns overlap but no suffix specified",
+        "columns overlap but no suffix"
+      ],
+      "meaning": "merge/concat 后两张表有同名列，pandas 不知道该在重名列后面加什么后缀，拒绝自动改名。",
+      "causes": [
+        "两张表都有 name、id 这类同名列",
+        "merge 没传 suffixes",
+        "concat 后列名重复",
+        "合并前没挑掉重复列"
+      ],
+      "fixes": [
+        "merge 时指定 suffixes=(\"_左\", \"_右\")",
+        "合并前先对重名列改名",
+        "确认是不是该用 join 键而不是普通列",
+        "合并后用 df.columns.duplicated() 复查"
+      ],
+      "tags": [
+        "pandas",
+        "merge",
+        "concat",
+        "列重名",
+        "suffix",
+        "数据处理"
+      ],
+      "note": "报错里说的 suffix 就是 _x/_y 这类后缀，不指定 pandas 就分不清哪列来自哪张表。"
+    },
+    {
+      "id": "java-array-store",
+      "category": "java",
+      "title": "Java：数组里存了不兼容类型（ArrayStoreException）",
+      "patterns": [
+        "java.lang.ArrayStoreException",
+        "ArrayStoreException"
+      ],
+      "meaning": "往一个元素类型固定的数组里塞了另一种类型的对象。编译期检查不到，运行时抛这个。",
+      "causes": [
+        "Object[] 数组实际指向 String[]，再往里放 Integer",
+        "数组向上转型后写入子类对象",
+        "泛型数组类型擦除后类型不匹配",
+        "反射创建的数组和写入类型不一致"
+      ],
+      "fixes": [
+        "写入前确认数组的实际组件类型",
+        "需要存异构对象用 List<Object>",
+        "泛型集合不要转成数组混用",
+        "调试时打印数组 getClass().getComponentType()"
+      ],
+      "tags": [
+        "Java",
+        "ArrayStoreException",
+        "数组",
+        "类型",
+        "异常"
+      ],
+      "note": "数组是协变的：String[] 可以当 Object[] 用，但写入时编译器没法拦，只能运行时炸。"
+    },
+    {
+      "id": "java-illegal-state",
+      "category": "java",
+      "title": "Java：对象当前状态不允许这个操作（IllegalStateException）",
+      "patterns": [
+        "java.lang.IllegalStateException",
+        "IllegalStateException"
+      ],
+      "meaning": "方法被调用时，对象处在它不允许的状态。比如已经关闭的资源再操作、迭代器已经失效还在删除。",
+      "causes": [
+        "关闭后的流/连接继续读写",
+        "迭代器失效后调 remove",
+        "线程生命周期方法调用顺序错了",
+        "对象初始化没完成就被使用"
+      ],
+      "fixes": [
+        "读异常消息里的具体状态描述",
+        "检查资源有没有提前 close",
+        "迭代删除用迭代器自己的 remove 方法",
+        "梳理对象状态流转顺序，非法状态提前判空或检查"
+      ],
+      "tags": [
+        "Java",
+        "IllegalStateException",
+        "状态",
+        "异常",
+        "资源",
+        "迭代器"
+      ],
+      "note": "和 IllegalArgumentException 的区别：那个是参数值不对，这个是对象状态不对。"
+    },
+    {
+      "id": "java-negative-array-size",
+      "category": "java",
+      "title": "Java：数组长度传了负数（NegativeArraySizeException）",
+      "patterns": [
+        "NegativeArraySizeException",
+        "java.lang.NegativeArraySizeException"
+      ],
+      "meaning": "new 数组时长度表达式算出来是负数，Java 不允许负长度数组。",
+      "causes": [
+        "用户输入或计算结果是负数却直接当长度",
+        "size 变量被错误减成了负",
+        "集合大小判断写反",
+        "除法/减法结果没校验"
+      ],
+      "fixes": [
+        "创建数组前判断长度 >= 0",
+        "size 来自输入时先校验范围",
+        "用 Math.max(0, 长度) 兜底",
+        "定位是哪个表达式算出了负数"
+      ],
+      "tags": [
+        "Java",
+        "NegativeArraySizeException",
+        "数组长度",
+        "异常"
+      ],
+      "note": "这个异常运行时才抛，编译期不检查长度表达式是否为负。"
+    },
+    {
+      "id": "java-reflection-invocation-target",
+      "category": "java",
+      "title": "Java：反射调用包装了被调方法的异常（InvocationTargetException）",
+      "patterns": [
+        "java.lang.reflect.InvocationTargetException",
+        "InvocationTargetException"
+      ],
+      "meaning": "通过反射 Method.invoke 调用的方法自己抛了异常，反射机制把它包进了 InvocationTargetException。真正的错误在 cause 里。",
+      "causes": [
+        "反射调用的方法内部抛了业务异常",
+        "被调方法抛受检异常",
+        "反射访问了不允许的方法",
+        "注解处理器/动态代理链路里的异常被层层包装"
+      ],
+      "fixes": [
+        "取 e.getCause() 看被包装的原始异常",
+        "顺着 cause 链一层层往下找真正出错的方法",
+        "别在反射调用处吞异常",
+        "优先避免反射，直接调用便于定位栈"
+      ],
+      "tags": [
+        "Java",
+        "反射",
+        "InvocationTargetException",
+        "cause",
+        "异常包装"
+      ],
+      "note": "这个异常本身不说明问题，真正的报错永远在它的 cause 字段里，先拆包装再排查。"
+    },
+    {
+      "id": "java-instantiation",
+      "category": "java",
+      "title": "Java：反射实例化对象失败（InstantiationException）",
+      "patterns": [
+        "java.lang.InstantiationException",
+        "InstantiationException"
+      ],
+      "meaning": "Class.newInstance 或反射构造对象时，这个类没法被实例化：是抽象类、接口、没有无参构造，或者构造器不可见。",
+      "causes": [
+        "类是抽象类或接口",
+        "没有无参构造方法",
+        "构造器是 private",
+        "类定义在内部且不可访问"
+      ],
+      "fixes": [
+        "检查类是不是抽象/接口",
+        "确认有无公开无参构造",
+        "反射时直接取明确的构造器 newInstance",
+        "优先用工厂方法或直接 new"
+      ],
+      "tags": [
+        "Java",
+        "反射",
+        "InstantiationException",
+        "实例化",
+        "构造器"
+      ],
+      "note": "和 IllegalAccessException 常成对出现：一个是类不能实例化，一个是你没权限调构造器。"
+    },
+    {
+      "id": "java-illegal-access",
+      "category": "java",
+      "title": "Java：没有权限调用成员（IllegalAccessException）",
+      "patterns": [
+        "java.lang.IllegalAccessException",
+        "IllegalAccessException"
+      ],
+      "meaning": "反射访问了 private/包私有/protected 的字段、方法或构造器，当前类没有访问权限。",
+      "causes": [
+        "反射读写 private 成员没 setAccessible(true)",
+        "类或构造器是包私有",
+        "模块系统（JPMS）限制了反射",
+        "访问权限被安全管理器拦截"
+      ],
+      "fixes": [
+        "反射前调用 setAccessible(true) 并检查是否被模块禁止",
+        "确认成员的修饰符和当前类的包位置",
+        "优先用公开 API，不要反射私有成员",
+        "模块化项目检查 --add-opens 参数"
+      ],
+      "tags": [
+        "Java",
+        "反射",
+        "IllegalAccessException",
+        "权限",
+        "private",
+        "setAccessible"
+      ],
+      "note": "setAccessible 只是绕过 Java 访问检查，模块层（JPMS）的限制它绕不过去，需要额外开 --add-opens。"
+    },
+    {
+      "id": "java-stream-closed",
+      "category": "java",
+      "title": "Java：流已经关闭还在读写（Stream closed）",
+      "patterns": [
+        "java.io.IOException: Stream closed",
+        "Stream closed"
+      ],
+      "meaning": "Reader/Writer/InputStream 被 close 之后，又对它调用了 read/write。",
+      "causes": [
+        "try-finally 里关流太早，后面代码还用",
+        "多个方法共用同一个流，一处关闭后别处继续",
+        "try-with-resources 范围外还在用",
+        "异常分支提前关闭了流"
+      ],
+      "fixes": [
+        "用 try-with-resources 自动管理生命周期",
+        "一个流只在一个方法内使用",
+        "关闭前确认所有读写都已完成",
+        "检查是不是重复 close 之后又操作"
+      ],
+      "tags": [
+        "Java",
+        "IOException",
+        "Stream closed",
+        "流",
+        "关闭",
+        "IO"
+      ],
+      "note": "流关闭后再操作不会静默失败，会直接抛 IOException——但栈位置往往不在真正 close 的地方。"
+    },
+    {
+      "id": "java-eof-exception",
+      "category": "java",
+      "title": "Java：读到流末尾还在继续读（EOFException）",
+      "patterns": [
+        "java.io.EOFException",
+        "EOFException"
+      ],
+      "meaning": "按数据块读（readObject、readInt、readFully）时，流已经结束，没有更多数据可读。和读到 -1 的普通读不一样。",
+      "causes": [
+        "文件/流比预期短，数据不完整",
+        "序列化数据损坏或版本不一致",
+        "读循环没判断结束条件",
+        "通信流被对端提前关闭"
+      ],
+      "fixes": [
+        "读取前确认数据完整、长度匹配",
+        "序列化确认两端类版本一致",
+        "循环里按返回值判断是否结束",
+        "检查是不是把文本文件当二进制流读"
+      ],
+      "tags": [
+        "Java",
+        "EOFException",
+        "IO",
+        "流末尾",
+        "序列化",
+        "异常"
+      ],
+      "note": "readLine 读到末尾返回 null，readInt/readObject 读到末尾直接抛 EOFException，两类读取行为不同。"
+    },
+    {
+      "id": "java-nosuch-file-nio",
+      "category": "java",
+      "title": "Java：文件或目录不存在（NoSuchFileException）",
+      "patterns": [
+        "java.nio.file.NoSuchFileException",
+        "NoSuchFileException"
+      ],
+      "meaning": "NIO.2 文件操作（Files.readAllLines、Files.copy 等）找不到目标文件或目录。是 FileNotFoundException 的 NIO 版本。",
+      "causes": [
+        "路径写错或相对路径基准目录不对",
+        "文件被移动/删除",
+        "父目录不存在就直接建文件",
+        "权限看不到该文件"
+      ],
+      "fixes": [
+        "打印 toAbsolutePath() 确认实际路径",
+        "先 Files.exists 检查",
+        "父目录用 Files.createDirectories 创建",
+        "区分是文件不存在还是没权限"
+      ],
+      "tags": [
+        "Java",
+        "NoSuchFileException",
+        "nio",
+        "文件路径",
+        "IO",
+        "异常"
+      ],
+      "note": "老的 FileInputStream 抛 FileNotFoundException，新的 Files API 抛 NoSuchFileException，两者本质相同。"
+    },
+    {
+      "id": "java-not-serializable",
+      "category": "java",
+      "title": "Java：对象没实现序列化（NotSerializableException）",
+      "patterns": [
+        "java.io.NotSerializableException",
+        "NotSerializableException"
+      ],
+      "meaning": "要写入序列化流或通过网络传输的对象，它（或它持有的成员）没有实现 Serializable 接口。",
+      "causes": [
+        "类没 implements Serializable",
+        "成员字段是不可序列化类型且没标 transient",
+        "内部类对象持有外部类引用",
+        "集合里装了不可序列化的对象"
+      ],
+      "fixes": [
+        "类实现 Serializable 接口",
+        "不需要序列化的字段标 transient",
+        "检查嵌套对象是否也可序列化",
+        "内部类改成静态嵌套类"
+      ],
+      "tags": [
+        "Java",
+        "NotSerializableException",
+        "序列化",
+        "Serializable",
+        "transient",
+        "IO"
+      ],
+      "note": "报错类型名往往是成员字段的类型，顺着对象图一层层找不可序列化的那个类。"
+    },
+    {
+      "id": "java-missing-resource",
+      "category": "java",
+      "title": "Java：找不到资源包或资源键（MissingResourceException）",
+      "patterns": [
+        "java.util.MissingResourceException",
+        "MissingResourceException"
+      ],
+      "meaning": "读国际化资源文件（ResourceBundle / properties）时，资源包不存在，或者包里找不到这个键。",
+      "causes": [
+        "properties 文件不在 classpath",
+        "资源名/语言后缀拼错",
+        "properties 里缺这个键",
+        "编码导致文件没被加载"
+      ],
+      "fixes": [
+        "确认资源文件在 resources 目录且打进了 classpath",
+        "对照 properties 里的键名逐字核对",
+        "检查默认语言环境匹配的文件名",
+        "加载失败时打印资源包的实际路径"
+      ],
+      "tags": [
+        "Java",
+        "MissingResourceException",
+        "国际化",
+        "ResourceBundle",
+        "properties",
+        "资源"
+      ],
+      "note": "报错消息会写明是哪个 bundle、哪个 key 找不到，先分清是文件没加载还是键缺失。"
+    },
+    {
+      "id": "java-invalid-class",
+      "category": "java",
+      "title": "Java：序列化类版本不兼容（InvalidClassException）",
+      "patterns": [
+        "java.io.InvalidClassException",
+        "InvalidClassException",
+        "local class incompatible"
+      ],
+      "meaning": "反序列化时，流里记录的类版本和本地类对不上：结构改过、serialVersionUID 不一致，或类根本不存在。",
+      "causes": [
+        "序列化后类字段增删改了",
+        "没显式声明 serialVersionUID，编译器生成的变了",
+        "两边类路径/包名不一致",
+        "流数据损坏"
+      ],
+      "fixes": [
+        "显式声明固定的 serialVersionUID",
+        "兼容升级时保留旧字段",
+        "确认反序列化端类版本和写入端一致",
+        "不要把序列化数据当长期存储格式"
+      ],
+      "tags": [
+        "Java",
+        "InvalidClassException",
+        "序列化",
+        "serialVersionUID",
+        "版本兼容"
+      ],
+      "note": "只要类结构动过又没固定 serialVersionUID，反序列化大概率炸；显式声明一个常量是最稳的做法。"
+    },
+    {
+      "id": "java-file-not-found",
+      "category": "java",
+      "title": "Java：文件找不到（FileNotFoundException）",
+      "patterns": [
+        "java.io.FileNotFoundException.*",
+        "FileNotFoundException"
+      ],
+      "meaning": "老的 IO 流（FileInputStream/FileReader/FileOutputStream）打开文件时目标不存在，或路径是目录、没有写权限。",
+      "causes": [
+        "相对路径基准目录和预期不同",
+        "文件被移动或删除",
+        "父目录不存在",
+        "只读位置尝试写入"
+      ],
+      "fixes": [
+        "打印绝对路径核对",
+        "先判断文件是否存在、是不是目录",
+        "父目录先创建",
+        "区分『不存在』和『权限不足』两种情况"
+      ],
+      "tags": [
+        "Java",
+        "FileNotFoundException",
+        "文件路径",
+        "IO",
+        "异常"
+      ],
+      "note": "NIO 的 Files API 抛 NoSuchFileException，老 IO 抛这个；两者都表示目标文件不在。"
+    },
+    {
+      "id": "java-socket-timeout",
+      "category": "java",
+      "title": "Java：网络读超时（SocketTimeoutException: Read timed out）",
+      "patterns": [
+        "java.net.SocketTimeoutException.*",
+        "SocketTimeoutException"
+      ],
+      "meaning": "连接已经建立，但在设定时间内没等到对端响应数据。是读超时，不是连不上。",
+      "causes": [
+        "服务端处理慢或卡住",
+        "网络延迟高/丢包",
+        "超时阈值设太短",
+        "对端没返回就一直阻塞等待"
+      ],
+      "fixes": [
+        "区分连接超时和读超时，分别设阈值",
+        "确认服务端是否真的响应",
+        "超时后重试并控制次数",
+        "用异步或连接池避免线程长时间阻塞"
+      ],
+      "tags": [
+        "Java",
+        "SocketTimeoutException",
+        "网络",
+        "读超时",
+        "Socket",
+        "异常"
+      ],
+      "note": "ConnectException 是连不上，SocketTimeoutException 是连上了但等不到数据——排查方向完全不同。"
+    },
+    {
+      "id": "java-index-out-of-bounds",
+      "category": "java",
+      "title": "Java：集合/列表下标越界（IndexOutOfBoundsException）",
+      "patterns": [
+        "java.lang.IndexOutOfBoundsException.*",
+        "IndexOutOfBoundsException: Index"
+      ],
+      "meaning": "按下标访问 List、字符串或数组时，下标超出了实际长度。List 抛这个，数组抛 ArrayIndexOutOfBoundsException。",
+      "causes": [
+        "下标从 1 而不是 0 开始算",
+        "列表为空却取 get(0)",
+        "边遍历边删除导致长度变短",
+        "下标用了 size 而不是 size-1"
+      ],
+      "fixes": [
+        "访问前判断下标在 [0, size) 范围内",
+        "空集合先判空",
+        "边遍历边删除用迭代器 remove",
+        "长度比较用 size()，最大下标是 size()-1"
+      ],
+      "tags": [
+        "Java",
+        "IndexOutOfBoundsException",
+        "下标越界",
+        "List",
+        "集合",
+        "异常"
+      ],
+      "note": "数组越界抛 ArrayIndexOutOfBoundsException，List 越界抛 IndexOutOfBoundsException，两者根因一样。"
+    },
+    {
+      "id": "c-implicit-int",
+      "category": "c",
+      "title": "C：函数默认返回 int（旧标准隐式 int）",
+      "patterns": [
+        "return type defaults to",
+        "implicit int",
+        "default return type"
+      ],
+      "meaning": "老 C 标准允许不写返回类型、默认 int。现代编译器（C99 起）把它当警告或错误。",
+      "causes": [
+        "函数定义漏写返回类型",
+        "按老教材写法省略了 int",
+        "C89 项目里的旧代码",
+        "函数名前直接跟参数列表"
+      ],
+      "fixes": [
+        "函数签名显式写返回类型 int/void",
+        "无返回值的函数标 void",
+        "编译器加 -Werror=implicit-int 提前拦",
+        "检查是不是把返回类型漏在了上一行"
+      ],
+      "tags": [
+        "C",
+        "隐式int",
+        "implicit int",
+        "返回类型",
+        "编译告警",
+        "C89"
+      ],
+      "note": "这个问题常和 implicit declaration 一起出现：函数没写类型，编译器又按旧规则猜。"
+    },
+    {
+      "id": "c-expected-paren",
+      "category": "c",
+      "title": "C：少了右括号（expected ')' before）",
+      "patterns": [
+        "expected ')' before"
+      ],
+      "meaning": "编译器期待一个右括号，结果先遇到了分号或别的符号。通常是函数调用或声明的左括号没配平。",
+      "causes": [
+        "函数参数列表少写 )",
+        "条件表达式括号没配对",
+        "宏展开后括号数量不对",
+        "上一行多写了一个左括号"
+      ],
+      "fixes": [
+        "数一下该语句的左右括号",
+        "从报错位置往上找最近的未闭合 (",
+        "检查宏定义展开后的完整代码",
+        "用编辑器括号高亮逐层对照"
+      ],
+      "tags": [
+        "C",
+        "括号",
+        "expected ')'",
+        "编译错误",
+        "配对"
+      ],
+      "note": "和 expected ';' 是同类问题：报错符号是结果，真正没配平的括号往往在前面几行。"
+    },
+    {
+      "id": "c-struct-in-param-list",
+      "category": "c",
+      "title": "C：结构体先在参数列表里出现（declared inside parameter list）",
+      "patterns": [
+        "declared inside parameter list",
+        "struct Node' declared inside parameter list"
+      ],
+      "meaning": "函数参数里用了某个 struct 指针，但这个结构体类型还没定义过，编译器在参数列表里第一次见到它。",
+      "causes": [
+        "struct 定义写在了函数后面",
+        "头文件声明了函数但没包含结构体定义",
+        "类型名拼写和定义处不一致",
+        "前向声明缺失"
+      ],
+      "fixes": [
+        "把 struct 定义放到函数声明/定义之前",
+        "需要前向引用时先写 struct Node;",
+        "确认结构体定义在对应的头文件里被 include",
+        "检查类型名大小写和拼写"
+      ],
+      "tags": [
+        "C",
+        "结构体",
+        "参数列表",
+        "前向声明",
+        "编译错误"
+      ],
+      "note": "这个警告后面往往跟着 dereferencing pointer to incomplete type——同一个根因：类型还没看见。"
+    },
+    {
+      "id": "c-pointer-types-cast",
+      "category": "c",
+      "title": "C：比较了不同类型的指针（distinct pointer types lacks a cast）",
+      "patterns": [
+        "comparison of distinct pointer types lacks a cast"
+      ],
+      "meaning": "拿两种不同类型的指针做比较或赋值，编译器怀疑类型对不上，要求显式转换。",
+      "causes": [
+        "void* 和具体类型指针比较",
+        "不同结构体指针直接比较",
+        "指针类型写漏了 *",
+        "数组名和指针类型混淆"
+      ],
+      "fixes": [
+        "比较前统一成同类型指针",
+        "必要处显式 (类型*) 转换",
+        "检查变量声明的指针类型",
+        "确认是不是把 int 当指针用了"
+      ],
+      "tags": [
+        "C",
+        "指针",
+        "类型转换",
+        "编译告警",
+        "cast",
+        "比较"
+      ],
+      "note": "编译器不是禁止你比较，而是提醒：跨类型比较前先想清楚两边是不是真的同一种东西。"
+    },
+    {
+      "id": "c-discards-const",
+      "category": "c",
+      "title": "C：丢掉了 const 限定符（discards const qualifier）",
+      "patterns": [
+        "assignment discards 'const' qualifier",
+        "discards 'const' qualifier"
+      ],
+      "meaning": "把指向 const 数据的指针赋给了非 const 指针，等于绕过只读保护去写。编译器报警。",
+      "causes": [
+        "const char* 赋给 char*",
+        "函数参数声明成非 const 但传入了 const 指针",
+        "返回 const 指针却存进非 const 变量",
+        "宏或类型转换掩盖了限定符差异"
+      ],
+      "fixes": [
+        "接收方也加上 const 修饰",
+        "接口参数尽量按 const 声明",
+        "确需修改时去掉数据源的 const",
+        "检查是不是把只读缓冲区传进了会写入的函数"
+      ],
+      "tags": [
+        "C",
+        "const",
+        "指针",
+        "编译告警",
+        "只读",
+        "限定符"
+      ],
+      "note": "const 在指针上的位置决定修饰谁：const char* 指向只读，char* const 指针本身不可改。"
+    },
+    {
+      "id": "c-incompatible-pointer-types",
+      "category": "c",
+      "title": "C：传参的指针类型不匹配（incompatible pointer types）",
+      "patterns": [
+        "incompatible pointer types passing",
+        "incompatible pointer types"
+      ],
+      "meaning": "传给函数的实参指针类型，和形参要求的类型对不上。比如 int* 传给 char* 参数。",
+      "causes": [
+        "函数形参类型和实参类型不一致",
+        "结构体类型名写错导致看成另一种",
+        "指针少了一层 *",
+        "头文件里的原型和定义不一致"
+      ],
+      "fixes": [
+        "对照函数原型核对指针类型",
+        "必要时显式强制转换并确认安全",
+        "检查是不是漏写了一级指针",
+        "确认头文件原型与函数定义一致"
+      ],
+      "tags": [
+        "C",
+        "指针",
+        "类型不匹配",
+        "函数参数",
+        "编译错误"
+      ],
+      "note": "这个报错常和 distinct pointer types 一起出现，根因都是指针类型两边没对上。"
+    },
+    {
+      "id": "cpp-expected-unqualified-id",
+      "category": "cpp",
+      "title": "C++：表达式位置出现了类型/关键字（expected unqualified-id）",
+      "patterns": [
+        "expected unqualified-id"
+      ],
+      "meaning": "编译器期待一个名字（变量、函数、类），结果遇到了类型名、关键字或符号。常见于缺少模板参数、分号错位、using 冲突。",
+      "causes": [
+        "类定义结尾漏分号",
+        "模板类没带模板参数",
+        "命名空间别名写错",
+        "函数体外面漏了大括号"
+      ],
+      "fixes": [
+        "检查类/结构体定义结尾的分号",
+        "模板类型补齐参数",
+        "检查是不是把类型名当成了对象名",
+        "从报错行往上找大括号和分号错位"
+      ],
+      "tags": [
+        "C++",
+        "编译错误",
+        "unqualified-id",
+        "类型名",
+        "模板"
+      ],
+      "note": "这是 g++/clang++ 的报错措辞，C 编译器一般报 expected expression 或 expected identifier。"
+    },
+    {
+      "id": "c-unused-result",
+      "category": "c",
+      "title": "C：没检查函数返回值（unused result of scanf）",
+      "patterns": [
+        "unused result of scanf",
+        "unused result of",
+        "result of scanf"
+      ],
+      "meaning": "scanf 等函数的返回值没被使用。scanf 返回成功读入的项数，不检查就无法判断输入是否合法。",
+      "causes": [
+        "调用 scanf 后没判断返回值",
+        "编译器开了 -Wunused-result",
+        "习惯忽略返回值",
+        "函数返回值被前面的语句打断"
+      ],
+      "fixes": [
+        "判断 scanf 返回值是否等于预期项数",
+        "输入校验失败后走错误分支",
+        "不需要返回值的函数别标成返回 int",
+        "编译告警逐项消除而不是关闭告警"
+      ],
+      "tags": [
+        "C",
+        "scanf",
+        "返回值",
+        "编译告警",
+        "输入校验"
+      ],
+      "note": "scanf 返回值是成功匹配的个数，不是读到的字符数；不检查它，输入错了程序也不知道。"
+    },
+    {
+      "id": "c-nested-function",
+      "category": "c",
+      "title": "C：嵌套函数是 GCC 扩展（nested functions）",
+      "patterns": [
+        "nested functions are a GCC extension",
+        "nested function"
+      ],
+      "meaning": "在一个函数内部又定义了另一个函数。标准 C 不允许，这是 GCC 独有的扩展，别的编译器（MSVC、Clang 默认）不认。",
+      "causes": [
+        "把函数定义写在了另一个函数体里",
+        "从 GCC 项目复制代码到别的编译器",
+        "缩进误导，以为是局部函数",
+        "标准 C 项目开了 GNU 扩展"
+      ],
+      "fixes": [
+        "内层函数移到外层，变成普通函数",
+        "需要回调时用函数指针配合静态数据",
+        "确保项目编译器统一支持该扩展",
+        "检查是不是把大括号位置放错导致函数嵌套"
+      ],
+      "tags": [
+        "C",
+        "嵌套函数",
+        "GCC 扩展",
+        "编译错误",
+        "可移植性"
+      ],
+      "note": "嵌套函数配合取地址会生成 trampoline，可移植性很差；跨编译器的代码不要用。"
+    },
+    {
+      "id": "go-missing-return",
+      "category": "go",
+      "title": "Go：函数末尾缺 return（missing return）",
+      "patterns": [
+        "missing return at end of function"
+      ],
+      "meaning": "函数声明了返回值类型，但编译器分析所有分支后，走到函数末尾没有返回语句。",
+      "causes": [
+        "条件分支里有 return，但函数末尾路径没有",
+        "循环/switch 后漏了返回",
+        "返回值分支不完整",
+        "改了函数签名加返回类型，旧分支没补"
+      ],
+      "fixes": [
+        "确保每条可达路径都有 return",
+        "函数末尾补兜底返回值",
+        "switch 覆盖不全时加 default 分支",
+        "用命名返回值简化早期返回"
+      ],
+      "tags": [
+        "Go",
+        "missing return",
+        "返回值",
+        "编译错误",
+        "分支"
+      ],
+      "note": "Go 要求返回值函数的每个出口都显式 return，不会像有些语言默认返回零值走完函数体。"
+    },
+    {
+      "id": "spring-no-unique-bean",
+      "category": "spring",
+      "title": "Spring：同类型 Bean 有多个候选（NoUniqueBeanDefinitionException）",
+      "patterns": [
+        "NoUniqueBeanDefinitionException"
+      ],
+      "meaning": "按类型注入时，容器里找到了多个同类型 Bean，Spring 不知道该注入哪一个，启动或注入阶段报错。",
+      "causes": [
+        "同一接口写了多个实现类，都被纳入容器",
+        "多个实现都标了 @Component/@Service",
+        "注入字段只按类型声明，没指定 Bean 名",
+        "继承关系导致父类型能匹配到多个子类"
+      ],
+      "fixes": [
+        "用 @Qualifier 指定具体 Bean 名",
+        "在主实现类上标 @Primary",
+        "注入改成按 Bean 名接收",
+        "确认多实现里哪些其实不该被扫描"
+      ],
+      "tags": [
+        "Java",
+        "Spring",
+        "Bean",
+        "依赖注入",
+        "多候选",
+        "启动"
+      ],
+      "note": "和 NoSuchBeanDefinitionException 方向相反：一个是找不到，一个是找到太多。"
+    },
+    {
+      "id": "spring-method-not-supported",
+      "category": "spring",
+      "title": "Spring：请求方法不支持 405（HttpRequestMethodNotSupportedException）",
+      "patterns": [
+        "HttpRequestMethodNotSupportedException",
+        "Request method '.*' not supported"
+      ],
+      "meaning": "后端接口只注册了某一种方法（如 GET），前端却用另一种方法（如 POST）访问，返回 405 Method Not Allowed。",
+      "causes": [
+        "控制器方法标了 @GetMapping，前端用 POST 提交",
+        "表单 method 和接口注解不一致",
+        "接口路径写对了但方法写错了",
+        "前端把查询接口当成提交接口调用"
+      ],
+      "fixes": [
+        "核对前端请求方法和控制器注解是否一致",
+        "需要提交就改成 @PostMapping",
+        "同一路径支持多方法就加多个映射注解",
+        "检查前端表单的 method 字段"
+      ],
+      "tags": [
+        "Java",
+        "Spring",
+        "405",
+        "HTTP",
+        "请求方法",
+        "接口"
+      ],
+      "note": "404 是路径不存在，405 是路径存在但方法不对，排查方向完全不同。"
+    },
+    {
+      "id": "spring-message-not-readable",
+      "category": "spring",
+      "title": "Spring：请求体 JSON 解析失败（HttpMessageNotReadableException）",
+      "patterns": [
+        "HttpMessageNotReadableException",
+        "JSON parse error"
+      ],
+      "meaning": "后端想把请求体反序列化成对象，但 JSON 格式不对、字段类型对不上或请求体为空，读不出来。",
+      "causes": [
+        "请求体不是合法 JSON（逗号、引号写错）",
+        "字段类型不匹配（数字位传了字符串）",
+        "Content-Type 没设成 application/json",
+        "必填字段缺失或传了 null"
+      ],
+      "fixes": [
+        "先把请求体贴到 JSON 校验工具里看格式",
+        "核对前后端字段名和类型",
+        "确认请求头 Content-Type 是 application/json",
+        "对照 DTO 检查必填字段是否齐全"
+      ],
+      "tags": [
+        "Java",
+        "Spring",
+        "JSON",
+        "反序列化",
+        "请求体",
+        "400"
+      ],
+      "note": "报错信息里通常会带具体行号和字段名，先看 parse error 后面的细节。"
+    },
+    {
+      "id": "spring-missing-request-param",
+      "category": "spring",
+      "title": "Spring：缺少必填请求参数（MissingServletRequestParameterException）",
+      "patterns": [
+        "MissingServletRequestParameterException"
+      ],
+      "meaning": "控制器用 @RequestParam 声明了必填参数，但请求里没带这个参数，后端拒绝处理。",
+      "causes": [
+        "前端 URL 上漏拼了查询参数",
+        "参数名和注解里写的不一致",
+        "必填参数没给默认值",
+        "表单控件没提交这个字段"
+      ],
+      "fixes": [
+        "核对请求参数名和 @RequestParam 名称",
+        "非必填参数加 required = false 或默认值",
+        "检查前端 URL 查询串是否完整",
+        "确认表单字段 name 属性一致"
+      ],
+      "tags": [
+        "Java",
+        "Spring",
+        "请求参数",
+        "RequestParam",
+        "400",
+        "接口"
+      ],
+      "note": "和 MissingServletRequestParameterException 相邻的是类型转换失败，后者归 MethodArgumentTypeMismatchException。"
+    },
+    {
+      "id": "spring-empty-result",
+      "category": "spring",
+      "title": "Spring：查询结果为空但代码要求必须有一条（EmptyResultDataAccessException）",
+      "patterns": [
+        "EmptyResultDataAccessException"
+      ],
+      "meaning": "用 JdbcTemplate 或相关 DAO 方法按单条记录查询，库里实际一条都没有，方法却被设计成查到空就抛异常。",
+      "causes": [
+        "按主键或条件查的数据在库里不存在",
+        "查询条件拼错，匹配不到记录",
+        "数据刚被删除还没同步",
+        "把可能为空的查询当成必查到单条处理"
+      ],
+      "fixes": [
+        "先按条件手动查库确认是否有记录",
+        "可能为空的查询改用返回列表的方法",
+        "对空结果做显式判空处理",
+        "检查查询条件参数是否传错"
+      ],
+      "tags": [
+        "Java",
+        "Spring",
+        "DAO",
+        "查询",
+        "数据访问",
+        "空结果"
+      ],
+      "note": "和普通业务上的 null 不同，这条是数据访问层方法主动抛出的异常。"
+    },
+    {
+      "id": "spring-argument-mismatch",
+      "category": "spring",
+      "title": "Spring：请求参数类型转换失败（MethodArgumentTypeMismatchException）",
+      "patterns": [
+        "MethodArgumentTypeMismatchException"
+      ],
+      "meaning": "参数带到了，但字符串转不成目标类型，比如要整数却传了字母，路径变量或请求参数类型不匹配。",
+      "causes": [
+        "整数/长整数位传了非数字内容",
+        "路径变量格式不对（UUID 传成随机串）",
+        "日期格式和后端期望不一致",
+        "前端把空字符串传给了数字类型"
+      ],
+      "fixes": [
+        "看异常里的参数名和期望类型",
+        "核对前端传值格式是否合法",
+        "日期字段统一格式后再传",
+        "必要时在后端加类型转换校验和提示"
+      ],
+      "tags": [
+        "Java",
+        "Spring",
+        "参数绑定",
+        "类型转换",
+        "400",
+        "接口"
+      ],
+      "note": "和 MissingServletRequestParameterException 的区别：这条是参数有但转不动，那条是参数压根没带。"
+    },
+    {
+      "id": "spring-access-denied",
+      "category": "spring",
+      "title": "Spring：权限不足拒绝访问（AccessDeniedException）",
+      "patterns": [
+        "AccessDeniedException"
+      ],
+      "meaning": "用户已登录但当前角色/权限访问不了这个接口，被 Spring Security 拦截，属于授权失败而不是认证失败。",
+      "causes": [
+        "账号角色不够，接口要求更高权限",
+        "权限注解和实际角色配置不一致",
+        "接口路径没放行，未登录或低权限被挡",
+        "登录态过期后又访问受保护资源"
+      ],
+      "fixes": [
+        "确认当前账号具备接口要求的角色",
+        "检查 @PreAuthorize 等权限注解配置",
+        "核对安全配置里的路径放行规则",
+        "区分 401（没登录）和 403（没权限）"
+      ],
+      "tags": [
+        "Java",
+        "Spring",
+        "Security",
+        "403",
+        "权限",
+        "授权"
+      ],
+      "note": "401 是身份没验过，403 是验过了但权限不够；这条对应后者。"
+    },
+    {
+      "id": "django-no-reverse-match",
+      "category": "django",
+      "title": "Django：URL 反向解析找不到名字（NoReverseMatch）",
+      "patterns": [
+        "NoReverseMatch",
+        "Reverse for '.*' not found"
+      ],
+      "meaning": "在模板或代码里用 URL 名字反查路径，但 urls.py 里注册的 URL 没有这个名字，反向解析失败。",
+      "causes": [
+        "{% url %} 里写的名字和 path 的 name 不一致",
+        "URL 模块没被 include 进来",
+        "名字打错或大小写不一致",
+        "带参数的 URL 反解时漏传参数"
+      ],
+      "fixes": [
+        "对照 urls.py 里 path 的 name 核对名字",
+        "确认对应应用的 urls 已在主路由 include",
+        "带参数的反向解析把参数一起传上",
+        "用命名空间时注意 app_name 前缀"
+      ],
+      "tags": [
+        "Django",
+        "URL",
+        "反向解析",
+        "路由",
+        "模板"
+      ],
+      "note": "NoReverseMatch 是反解名字时出错，和访问路径 404 不是一回事。"
+    },
+    {
+      "id": "django-template-syntax",
+      "category": "django",
+      "title": "Django：模板标签语法错误（TemplateSyntaxError）",
+      "patterns": [
+        "TemplateSyntaxError",
+        "Invalid block tag"
+      ],
+      "meaning": "模板里写的标签、过滤器或语法块解析不了，常见于标签拼写错误、块没闭合或用了没加载的标签。",
+      "causes": [
+        "标签名拼错，或漏写了标签参数",
+        "{% if %} / {% for %} 没有对应结束标签",
+        "自定义标签没在模板顶部 load",
+        "过滤器写法或管道符用错"
+      ],
+      "fixes": [
+        "按报错行号定位到具体标签",
+        "检查块标签是否成对闭合",
+        "自定义标签确认已 load 且已注册",
+        "核对过滤器和参数写法"
+      ],
+      "tags": [
+        "Django",
+        "模板",
+        "TemplateSyntaxError",
+        "标签",
+        "渲染"
+      ],
+      "note": "报错通常会指出 Invalid block tag 后面跟的是哪个标签，优先核对那个名字。"
+    },
+    {
+      "id": "django-field-error",
+      "category": "django",
+      "title": "Django：查询关键字和模型字段对不上（FieldError: Cannot resolve keyword）",
+      "patterns": [
+        "FieldError: Cannot resolve keyword",
+        "Cannot resolve keyword"
+      ],
+      "meaning": "用 ORM 过滤时写的字段名在模型里不存在，ORMM 解析不到这个关键字。",
+      "causes": [
+        "filter / exclude 里的字段名拼错",
+        "字段名和数据库列名记混",
+        "用了不存在的关联查询字段",
+        "模型改名后查询代码没同步"
+      ],
+      "fixes": [
+        "对照模型定义核对字段名",
+        "关联查询双下划线字段写法是否正确",
+        "打印模型 _meta.fields 查看可用字段",
+        "检查是否把字段名写成了列名"
+      ],
+      "tags": [
+        "Django",
+        "ORM",
+        "查询",
+        "FieldError",
+        "模型"
+      ],
+      "note": "这条出现在查询构造阶段，不是数据库返回的错。"
+    },
+    {
+      "id": "django-related-does-not-exist",
+      "category": "django",
+      "title": "Django：关联对象不存在（RelatedObjectDoesNotExist）",
+      "patterns": [
+        "RelatedObjectDoesNotExist"
+      ],
+      "meaning": "通过外键或一对一关系访问关联对象，但关联指向的记录在库里不存在。",
+      "causes": [
+        "关联记录被删除了，主记录还引用着它",
+        "外键字段允许为空，代码没判空就访问",
+        "创建主记录时关联对象没保存成功",
+        "关联字段填了错误的 id"
+      ],
+      "fixes": [
+        "访问关联对象前先判空",
+        "检查外键/一对一字段是否为 None",
+        "核对关联记录是否真的存在",
+        "需要时把关联查询改成可空处理"
+      ],
+      "tags": [
+        "Django",
+        "ORM",
+        "外键",
+        "关联对象",
+        "模型"
+      ],
+      "note": "和模型自身的 DoesNotExist 类似，但它出现在跨表关联访问上。"
+    },
+    {
+      "id": "django-naive-datetime",
+      "category": "django",
+      "title": "Django：传入了不带时区的 datetime（naive datetime 警告）",
+      "patterns": [
+        "received a naive datetime",
+        "naive datetime"
+      ],
+      "meaning": "模型启用了时区支持，代码却传了一个不带时区信息的 datetime，Django 发出警告，跨时区比较可能出错。",
+      "causes": [
+        "用 datetime.now() 而不是 timezone.now()",
+        "从字符串解析出的时间没附加时区",
+        "混用了 naive 和 aware 两种 datetime",
+        "测试代码里直接构造了裸时间对象"
+      ],
+      "fixes": [
+        "统一用 django.utils.timezone.now 取当前时间",
+        "解析字符串后按当前时区附加时区信息",
+        "避免 naive/aware 对象直接比较",
+        "确认模型字段和设置里的时区配置一致"
+      ],
+      "tags": [
+        "Django",
+        "datetime",
+        "时区",
+        "警告",
+        "模型"
+      ],
+      "note": "这是警告不是异常，但时间比较和存储出错时它往往是源头。"
+    },
+    {
+      "id": "django-validation-error",
+      "category": "django",
+      "title": "Django：表单/模型字段校验不通过（ValidationError: This field is required）",
+      "patterns": [
+        "This field is required",
+        "ValidationError: ["
+      ],
+      "meaning": "提交的数据没通过表单或模型校验，必填字段为空、格式非法或取值不被允许。",
+      "causes": [
+        "必填字段没填或传了空字符串",
+        "字段格式不符合要求（邮箱、数字等）",
+        "模型层 clean 方法主动抛出校验错误",
+        "表单字段定义和提交数据不匹配"
+      ],
+      "fixes": [
+        "看报错里具体是哪个字段不合法",
+        "检查前端是否把必填值提交上来",
+        "对照表单/模型字段要求修正格式",
+        "保存前调用 full_clean 触发模型校验"
+      ],
+      "tags": [
+        "Django",
+        "校验",
+        "表单",
+        "模型",
+        "ValidationError"
+      ],
+      "note": "DRF 序列化器抛的校验错误形态相近，前端先按字段名定位问题。"
+    },
+    {
+      "id": "django-no-http-response",
+      "category": "django",
+      "title": "Django：视图没有返回 HttpResponse 对象",
+      "patterns": [
+        "didn't return an HttpResponse object",
+        "return an HttpResponse"
+      ],
+      "meaning": "视图函数执行完返回了 None 或其他类型，Django 要求视图必须返回一个 HttpResponse（或其子类）对象。",
+      "causes": [
+        "分支里漏写 return，默认返回 None",
+        "把渲染结果赋给变量却没返回",
+        "异步/普通视图混用导致返回值不对",
+        "中间件或辅助函数吞掉了返回值"
+      ],
+      "fixes": [
+        "检查每个分支是否都有 return",
+        "确认 render / JsonResponse 结果被返回",
+        "打印视图实际返回值类型",
+        "排查视图内部是否提前结束"
+      ],
+      "tags": [
+        "Django",
+        "视图",
+        "HttpResponse",
+        "返回值",
+        "报错"
+      ],
+      "note": "常见于 if 分支里返回了响应，else 分支忘了 return。"
+    },
+    {
+      "id": "jinja-undefined-error",
+      "category": "flask",
+      "title": "Jinja2：模板变量未定义（UndefinedError）",
+      "patterns": [
+        "jinja2.exceptions.UndefinedError",
+        "UndefinedError"
+      ],
+      "meaning": "模板访问了一个后端没有传过来的变量，或访问了未定义变量的属性，Jinja2 渲染时报 UndefinedError。",
+      "causes": [
+        "render_template 传的变量名和模板里不一致",
+        "分支里没传变量却在模板无条件使用",
+        "变量是 None，又访问了它的属性",
+        "模板里打错了变量名"
+      ],
+      "fixes": [
+        "核对后端传入的变量名和模板写法",
+        "模板里用 {% if 变量 %} 先判空",
+        "确认 None 场景下不要访问其属性",
+        "检查模板变量拼写和层级"
+      ],
+      "tags": [
+        "Jinja2",
+        "Flask",
+        "模板",
+        "变量",
+        "渲染"
+      ],
+      "note": "和 TemplateNotFound 不同：那条是模板文件找不到，这条是模板找到了但变量缺。"
+    },
+    {
+      "id": "pydantic-validation-error",
+      "category": "fastapi",
+      "title": "Pydantic：模型数据校验失败（ValidationError: N validation error for）",
+      "patterns": [
+        "1 validation error for",
+        "validation error for"
+      ],
+      "meaning": "在代码里直接构造或解析 Pydantic 模型时，传入的数据不符合模型定义，字段类型、必填或取值范围没过校验。",
+      "causes": [
+        "必填字段缺失",
+        "字段类型和模型声明不一致",
+        "字符串转数字/日期失败",
+        "嵌套模型的内层数据不合规"
+      ],
+      "fixes": [
+        "看报错里每个字段的具体错误类型",
+        "对照模型定义核对字段名和类型",
+        "修正传入数据的格式",
+        "嵌套模型逐层检查内层字段"
+      ],
+      "tags": [
+        "Pydantic",
+        "FastAPI",
+        "校验",
+        "模型",
+        "数据解析"
+      ],
+      "note": "接口请求被 422 拦截走 fastapi-422 分类；这条是后端代码里直接抛的模型校验异常。"
+    },
+    {
+      "id": "express-middleware-not-function",
+      "category": "node",
+      "title": "Express：传给 app.use 的不是中间件函数",
+      "patterns": [
+        "app.use() requires a middleware function",
+        "requires a middleware function"
+      ],
+      "meaning": "app.use() 期望接收一个中间件函数，传进去的却是 undefined、字符串或其他类型，Express 初始化就报错。",
+      "causes": [
+        "中间件模块导出了对象，代码却按函数直接用",
+        "import 路径写错，拿到了 undefined",
+        "把路由字符串当成中间件传进去",
+        "中间件函数名拼写错误"
+      ],
+      "fixes": [
+        "确认模块导出的是函数本身",
+        "核对 import 路径和默认/命名导出写法",
+        "检查传给 app.use 的变量类型",
+        "看报错指向的是哪一行 use 调用"
+      ],
+      "tags": [
+        "Node",
+        "Express",
+        "中间件",
+        "app.use",
+        "初始化"
+      ],
+      "note": "这条通常在服务启动阶段就炸，属于装配错误而不是请求阶段错误。"
+    },
+    {
+      "id": "mongoose-validation-error",
+      "category": "node",
+      "title": "Mongoose：文档保存校验失败（validation failed / Path required）",
+      "patterns": [
+        "Path `.*` is required",
+        "validation failed: "
+      ],
+      "meaning": "按 Schema 保存文档时，必填字段缺失或字段类型、取值范围没通过 Mongoose 校验。",
+      "causes": [
+        "Schema 里标了 required 的字段没传",
+        "字段类型和 Schema 声明不一致",
+        "字符串长度、数值范围超出约束",
+        "嵌套字段或数组元素没按 Schema 提供"
+      ],
+      "fixes": [
+        "看报错里 Path 后面是哪个字段",
+        "对照 Schema 核对必填项和类型",
+        "修正前端/接口传入的数据",
+        "保存前在业务层先补默认值"
+      ],
+      "tags": [
+        "Node",
+        "Mongoose",
+        "MongoDB",
+        "校验",
+        "Schema",
+        "保存"
+      ],
+      "note": "报错里 Path 反引号包住的就是违规字段名，先从这个字段查起。"
+    },
+    {
+      "id": "react-invalid-child",
+      "category": "frontend",
+      "title": "React：把函数当成了渲染内容（Functions are not valid as a React child）",
+      "patterns": [
+        "Functions are not valid as a React child",
+        "not valid as a React child"
+      ],
+      "meaning": "组件返回或塞进 JSX 的是一个函数本身，而不是调用后得到的元素/文本，React 不知道怎么渲染这个函数。",
+      "causes": [
+        "把事件处理函数直接写进了 JSX 内容里",
+        "渲染列表时漏调用函数，传成了函数引用",
+        "条件渲染返回了函数而不是元素",
+        "高阶组件或包装函数没正确执行"
+      ],
+      "fixes": [
+        "检查 JSX 内容里是不是只写了函数名没加括号",
+        "需要展示值就调用函数取结果",
+        "事件回调单独放到 onClick 等属性里",
+        "确认组件返回的是合法元素或文本"
+      ],
+      "tags": [
+        "React",
+        "JSX",
+        "渲染",
+        "组件",
+        "前端"
+      ],
+      "note": "典型写法错误：直接把 handler 写进花括号内容，而不是绑定到事件属性。"
+    },
+    {
+      "id": "vue-component-lib-undefined",
+      "category": "frontend",
+      "title": "Vue：组件库全局对象未导入就使用",
+      "patterns": [
+        "ElementPlus is not defined"
+      ],
+      "meaning": "脚本里直接引用了组件库的全局对象，但既没导入也没在挂载时注册，浏览器/构建环境找不到这个全局变量。",
+      "causes": [
+        "组件库只装了包没写导入和注册代码",
+        "按需引入时漏了对应组件",
+        "在模板/脚本里直接用了全局变量名",
+        "挂载插件的代码位置或执行顺序不对"
+      ],
+      "fixes": [
+        "按官方方式导入组件库并在应用上注册",
+        "按需引入时确认用到的组件都已注册",
+        "不要在脚本里直接引用未导入的全局对象",
+        "检查插件挂载代码是否在创建应用之后执行"
+      ],
+      "tags": [
+        "Vue",
+        "组件库",
+        "未定义",
+        "导入",
+        "前端"
+      ],
+      "note": "如果是模板标签解析失败，归 Vue 组件未注册分类；这条是脚本里全局对象找不到。"
+    },
+    {
+      "id": "ts-unknown-property",
+      "category": "typescript",
+      "title": "TypeScript：对象字面量多了类型里没有的属性（TS2353）",
+      "patterns": [
+        "TS2353",
+        "Object literal may only specify known properties"
+      ],
+      "meaning": "传给类型的对象字面量里包含一个类型定义中不存在的属性，TS 认为这是拼写错误或多余字段。",
+      "causes": [
+        "属性名拼错，和类型定义对不上",
+        "类型定义漏写了这个可选属性",
+        "把别的接口的字段塞进了当前对象",
+        "接口更新后本地类型声明没同步"
+      ],
+      "fixes": [
+        "对照类型定义核对属性名",
+        "类型里确实需要就补上该字段",
+        "确认对象没有混入其他接口的字段",
+        "重新生成或拉取最新类型声明"
+      ],
+      "tags": [
+        "TypeScript",
+        "TS2353",
+        "对象字面量",
+        "类型",
+        "编译"
+      ],
+      "note": "TS2353 通常是拼写错误，先查属性名和类型定义是否一致。"
+    },
+    {
+      "id": "ts-missing-property",
+      "category": "typescript",
+      "title": "TypeScript：对象缺少必填属性（TS2741）",
+      "patterns": [
+        "TS2741",
+        "Property '.*' is missing in type"
+      ],
+      "meaning": "构造的对象少了类型要求的必填属性，类型检查不通过。",
+      "causes": [
+        "必填字段漏传",
+        "类型声明后加了必填字段，调用处没跟上",
+        "对象是从部分数据构造的，没补全字段",
+        "字段名和类型定义不一致导致看似漏传"
+      ],
+      "fixes": [
+        "按报错补上缺失的属性",
+        "确认字段是否真的必填，可改可选就标可选",
+        "检查属性名拼写",
+        "核对类型定义和构造对象的代码"
+      ],
+      "tags": [
+        "TypeScript",
+        "TS2741",
+        "必填属性",
+        "类型",
+        "编译"
+      ],
+      "note": "和 TS2353 方向相反：这条是少了字段，那条是多了字段。"
+    },
+    {
+      "id": "ts-no-declaration-file",
+      "category": "typescript",
+      "title": "TypeScript：第三方包没有类型声明文件（TS7016）",
+      "patterns": [
+        "TS7016",
+        "Could not find a declaration file for module"
+      ],
+      "meaning": "导入的 npm 包自带类型声明，项目里也找不到对应的 @types 包，TS 把它当成隐式 any。",
+      "causes": [
+        "包本身没附带类型定义",
+        "对应的 @types 包装漏了",
+        "类型声明路径没被 include 进来",
+        "声明文件写在了错误的目录"
+      ],
+      "fixes": [
+        "安装对应包的 @types 类型声明",
+        "包自带声明就检查 types 字段和 include 配置",
+        "临时可写 d.ts 声明模块，长期仍应补类型",
+        "确认 tsconfig 的 typeRoots 配置"
+      ],
+      "tags": [
+        "TypeScript",
+        "TS7016",
+        "类型声明",
+        "@types",
+        "编译"
+      ],
+      "note": "报错会给出建议命令提示安装类型包，按提示装对应 @types 即可。"
+    },
+    {
+      "id": "ts-type-not-defined",
+      "category": "typescript",
+      "title": "TypeScript：类型名称找不到（TS2538）",
+      "patterns": [
+        "TS2538",
+        "Type '.*' is not defined"
+      ],
+      "meaning": "代码引用了一个类型/接口/别名，但这个名称在当前作用域里定义不存在，或没有被导入。",
+      "causes": [
+        "类型名拼错或大小写不一致",
+        "定义该类型的文件没 import",
+        "类型声明在别的文件里但没导出",
+        "混淆了类型名和变量名"
+      ],
+      "fixes": [
+        "核对类型名称拼写",
+        "补 import 对应类型声明",
+        "确认类型已 export 且作用域可见",
+        "区分类型导入和普通值导入"
+      ],
+      "tags": [
+        "TypeScript",
+        "TS2538",
+        "类型",
+        "导入",
+        "编译"
+      ],
+      "note": "TS2307 是找不到模块，这条是模块找到了但里面的类型名找不到。"
+    },
+    {
+      "id": "ts-no-exported-member",
+      "category": "typescript",
+      "title": "TypeScript：模块没有导出该成员（TS2305）",
+      "patterns": [
+        "TS2305",
+        "Module '.*' has no exported member"
+      ],
+      "meaning": "从模块里导入的函数/类型/常量在该模块的导出列表里不存在，名字对不上或导出方式不对。",
+      "causes": [
+        "导入的成员名拼错",
+        "该成员是内部定义，没 export",
+        "默认导出和命名导出混用",
+        "包版本更新后成员被改名或移除"
+      ],
+      "fixes": [
+        "核对模块实际导出的成员名",
+        "确认成员是否需要 export",
+        "区分默认导出和命名导入写法",
+        "升级或回退到匹配的包版本"
+      ],
+      "tags": [
+        "TypeScript",
+        "TS2305",
+        "导入",
+        "导出",
+        "编译"
+      ],
+      "note": "常见于命名导入和默认导出搞混，先看模块是怎么导出的。"
+    },
+    {
+      "id": "ts-expected-semicolon",
+      "category": "typescript",
+      "title": "TypeScript：语法上缺少分号（TS1005）",
+      "patterns": [
+        "TS1005",
+        "expected, ';'"
+      ],
+      "meaning": "编译器在当前位置期望看到分号或其他结束标记，说明上一行/上一个表达式没写完，或标点位置写错。",
+      "causes": [
+        "语句结尾漏写分号且换行规则被破坏",
+        "上一行表达式没闭合（括号、引号）",
+        "两行表达式被连写导致解析中断",
+        "中文标点混进了代码"
+      ],
+      "fixes": [
+        "按报错行号检查上一条语句",
+        "确认括号、引号都成对闭合",
+        "补全缺失的分号或换行",
+        "排查是否混入全角标点"
+      ],
+      "tags": [
+        "TypeScript",
+        "TS1005",
+        "分号",
+        "语法",
+        "编译"
+      ],
+      "note": "TS1005 只是表面报错，真正原因往往在上一行没闭合。"
     }
   ]
 }
