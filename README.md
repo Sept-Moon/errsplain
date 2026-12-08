@@ -384,16 +384,16 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 
 ## 收录的报错
 
-目前 **609 条**，覆盖 **85 个分类**，仍在持续增加：
+目前 **799 条**，覆盖 **150 个分类**，仍在持续增加：
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **go** | 17 | 未使用变量、类型不匹配、import cycle、死锁、nil 指针、并发写 map、模块代理 |
-| **python** | 45 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在 |
-| **java** | 26 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突 |
-| **cpp** | 29 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库、重载歧义、模板推导、vtable、STL 运行时、LNK2019 |
-| **c** | 26 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界 |
+| **python** | 48 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在、引号括号未配对 |
+| **java** | 25 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突、缺分号 |
+| **cpp** | 31 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库、重载歧义、模板推导、vtable、STL 运行时、LNK2019 |
+| **c** | 31 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界、全角标点、注释未闭合、除零崩溃、结构体成员访问 |
 | **csharp** | 17 | CS0103/CS1061/CS0029/CS0161/CS0120/CS1503/CS7036、空引用、索引越界、集合修改、程序集加载、SDK 缺失 |
 | **typescript** | 7 | TS2304/2322/2339/2531/7006、找不到模块、属性无初始化 |
 | **spring** | 3 | Bean 创建失败、数据源配置、端口占用 |
@@ -405,6 +405,26 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **wordpress** | 5 | 连不上数据库、卡维护模式、站点严重错误、上传目录没权限、REST 返回非 JSON |
 | **symfony** | 4 | 缓存目录不可写、服务不存在、路由找不到、Doctrine 关联映射错 |
 | **scala / swift / perl / lua / r / elixir / haskell / zig** | 各 1-3 | 各自的编译/依赖/类型错误、模块找不到 |
+| **fortran** | 1 | 运行时数组越界、格式串与变量类型不符、forrtl 严重错误 |
+| **pascal** | 1 | Can't find unit、标识符未声明 |
+| **objc** | 1 | ARC 禁止手动 release、unrecognized selector |
+| **clojure** | 1 | 命名空间不在 classpath、符号解析不了 |
+| **erlang** | 1 | undefined function、arity 对不上 |
+| **asm** | 1 | 操作数组合非法、位宽不匹配、内存到内存 mov |
+| **awk / sed** | 各 1 | 脚本语法错、替换表达式写错、引号转义 |
+| **groovy / ocaml / crystal / racket** | 各 1 | 类/属性方法找不到、类型不匹配、泛型重载分派失败、合约违例、未绑定标识符 |
+
+### Web 后端与前端工程
+| 分类 | 数量 | 典型报错 |
+|------|------|----------|
+| **flask** | 3 | TemplateNotFound、没设 secret_key、请求上下文外用了 request |
+| **fastapi** | 4 | 422 参数校验、Pydantic v1→v2 迁移、uvicorn 加载不了 ASGI、response_model 不符 |
+| **django** | 3 | DisallowedHost、CSRF 403、TemplateDoesNotExist |
+| **nestjs / koa** | 各 1 | 依赖注入解析不了、next() 调用多次 |
+| **sass** | 2 | 变量未定义、导入的文件找不到 |
+| **svelte / nuxt / astro** | 各 1 | 组件导入解析不到、SSR 报错、.nuxt 缓存损坏、.astro 组件找不到 |
+| **postman** | 1 | 代理/证书导致请求发不出去 |
+| **openapi** | 1 | 接口规范校验不通过、schema/operationId 报错 |
 
 ### 嵌入式与单片机
 | 分类 | 数量 | 典型报错 |
@@ -414,6 +434,10 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **verilog** | 5 | 语法错误、隐式线网、多驱动、标识符未声明、位宽不匹配 |
 | **vhdl** | 5 | 语法错误、标识符未声明、类型不匹配、信号多处驱动、设计单元找不到 |
 | **fpga** | 5 | 时序 slack 不满足、引脚未约束、组合逻辑成环、比特流生成失败、资源超容量 |
+| **esp32** | 3 | 烧录连不上芯片、Brownout 供电不足、Guru Meditation 崩溃 |
+| **arduino** | 2 | 没选开发板/端口、串口被别的程序占着 |
+| **freertos** | 2 | 任务栈溢出、堆分配失败 |
+| **platformio** | 1 | board ID 不认识、env 配错 |
 
 ### 游戏、科学计算与办公
 | 分类 | 数量 | 典型报错 |
@@ -424,53 +448,70 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 | **matlab** | 5 | 下标越界、函数或变量未定义、矩阵维度不匹配、输入参数不足、下标类型不合法 |
 | **julia** | 5 | UndefVarError、MethodError、BoundsError、包不在当前环境、矩阵维度不匹配 |
 | **vba** | 6 | Run-time error 9/13/91/1004/438、Compile error |
-| **excel** | 4 | #REF!、#VALUE!、#DIV/0!、循环引用 |
+| **excel** | 5 | #REF!、#VALUE!、#DIV/0!、循环引用、openpyxl 读不了文件 |
+| **latex** | 7 | Undefined control sequence、Missing $ inserted、文件找不到、表格列数不符、Unicode 字符错、引用未定义、Overfull hbox |
+| **matplotlib** | 1 | 中文显示成方块（缺字体） |
+| **wps** | 1 | 文档打不开、文件已损坏、格式兼容问题 |
 
 ### 数据库与消息队列
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **network** | 28 | curl 全套错误码(6/7/28/35/51/56/60)、wget、ssh、DNS、HTTP 4xx/5xx、代理、ECONNRESET |
 | **oracle** | 5 | ORA-12541、ORA-12514、ORA-00942、ORA-01017、ORA-28000 |
 | **sql** | 19 | 语法错误、表/列不存在、列数不匹配、主键冲突、外键约束、GROUP BY 校验、子查询多行、锁等待与死锁、字段超长、字符集、导入导出限制 |
-| **postgresql / mysql / sqlite** | 4/3/3 | 表不存在、唯一键冲突、认证失败、连接拒绝、数据库被锁、打不开文件 |
+| **postgresql / mysql / sqlite** | 4/4/3 | 表不存在、唯一键冲突、认证失败、连接拒绝、数据库被锁、打不开文件 |
 | **sqlserver** | 3 | 登录失败(18456)、连接超时、死锁 |
 | **elasticsearch** | 3 | 集群 RED、磁盘水位只读、mapping 冲突 |
 | **clickhouse** | 2 | 内存超限(Code 241)、分区片段过多(Code 252) |
-| **redis / mongodb / cassandra / neo4j / mariadb** | 1-3 | 连接拒绝、认证失败、副本不足、WRONGTYPE |
-| **rabbitmq / rocketmq / kafka** | 1-3 | 连接拒绝、队列积压、队列不存在、NameServer 不通、请求超时、连不上 broker |
+| **redis / mongodb / cassandra / neo4j / mariadb** | 6/5/1/2/1 | 连接拒绝、认证失败、副本不足、WRONGTYPE、内存超限、集群不可用、RDB 持久化失败、副本集无主、唯一索引冲突 |
+| **rabbitmq / rocketmq / kafka** | 3/1/2 | 连接拒绝、队列积压、队列不存在、NameServer 不通、请求超时、连不上 broker |
+| **dm / kingbase / oceanbase / tidb / gaussdb** | 各 1 | 表空间不足、连接被拒、租户内存超限、Region 不可用、认证被拒 |
+| **dynamodb / influxdb / hive / spark / bigquery** | 各 1 | 预置吞吐超限、字段类型冲突、Metastore 连不上、容器内存超限、查询配额超了 |
+| **flink / hbase / hadoop** | 2/1/1 | JobManager 提交失败、Checkpoint 做不出来、连不上 Master/ZK、YARN 容器内存超限被驱逐 |
+| **grpc** | 1 | 服务/方法找不到、proto 描述符与生成代码版本不一致 |
 
 ### 前端与移动端
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **frontend** | 28 | 原生 JS（读空值、不是函数、未声明、JSON 解析、栈溢出、promise、模块化、SSR 环境判断）、CORS、Vite、Webpack、ESLint、React Hooks、React 列表 key、Vue、Angular、Next.js 水合 |
-| **npm / node** | 7/5 | 找不到模块、EACCES、ERESOLVE、EADDRINUSE、ENOENT、Jest、JS TypeError |
+| **frontend** | 29 | 原生 JS（读空值、不是函数、未声明、JSON 解析、栈溢出、promise、模块化、SSR 环境判断）、CORS、Vite、Webpack、ESLint、React Hooks、React 列表 key、Vue、Angular、Next.js 水合与 use client |
+| **npm / node / yarn** | 7/6/1 | 找不到模块、EACCES、ERESOLVE、EADDRINUSE、ENOENT、Jest、JS TypeError、Express 重复发送响应、Yarn 版本解析失败与锁文件不一致 |
+| **pnpm** | 2 | store 损坏、peer 依赖冲突 |
 | **android** | 5 | Gradle 同步失败、SDK 未配置、INSTALL_FAILED_*、adb 离线、构建 OOM |
 | **ios** | 2 | 代码签名失败、CocoaPods 报错 |
 | **mobile** | 2 | React Native Metro 打包、Android 构建失败 |
+| **wxmp** | 2 | 请求域名不在白名单、分包体积超限 |
+| **harmony** | 2 | hvigor/ohpm 同步失败、hdc 找不到设备 |
+| **electron** | 1 | 主进程入口找不到、启动即退出 |
 
 ### 云原生与基础设施
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **kubernetes** | 7 | ImagePullBackOff、CrashLoopBackOff、Pending、PVC 未绑定、OOMKilled、x509、Helm 发布失败 |
-| **docker** | 6 | 守护进程未启动、端口占用、entrypoint、Compose 端口冲突、依赖未就绪 |
+| **kubernetes** | 9 | ImagePullBackOff、CrashLoopBackOff、Pending、PVC 未绑定、OOMKilled、x509、Helm 发布失败、探针失败、RBAC forbidden |
+| **docker** | 14 | 守护进程未启动、端口占用、entrypoint、Compose 端口冲突、依赖未就绪、删除冲突、容器名占用、构建步骤失败、COPY 找不到文件、挂载权限、磁盘满、架构不匹配、Compose 文件语法错/服务找不到 |
 | **terraform** | 3 | 状态锁、Provider 下载失败、状态不一致 |
 | **aws / ansible** | 3/2 | 凭证缺失、AccessDenied、区域未配置、主机不可达、sudo 密码 |
-| **ci** | 4 | GitHub Actions、Jenkins、GitLab CI 配置错误 |
-| **nginx / apache / tomcat / iis** | 3/2/2/2 | 端口占用、配置语法、502、403、500.19、应用池崩溃、组件启动失败 |
+| **ci** | 8 | GitHub Actions 失败/密钥缺失/workflow 语法/job 超时/权限不足、Jenkins 构建失败与沙箱拦截、GitLab CI 配置错误 |
+| **azure / gcp / aliyun / cloudflare / vercel** | 各 1 | AADSTS 登录失败、ADC 凭证缺失、OSS AccessKey 无效、Cloudflare 52x 回源失败、Vercel 构建退出码非零 |
+| **nginx / apache / tomcat / iis** | 3/3/2/2 | 端口占用、配置语法、502、403、500.19、应用池崩溃、组件启动失败 |
+| **poetry / conda** | 2/2 | 锁文件与 pyproject 不一致、解释器版本不符、依赖解不出、渠道连不上 |
+| **vcpkg / conan / bazel / ninja / meson / autotools** | 各 1 | 编译依赖失败、profile 缺失、目标不存在、构建中断、依赖探测不到、configure 跑不起来 |
 
 ### 系统、工具与运维
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **windows** | 7 | 命令找不到、执行策略禁止脚本、拒绝访问、端口占用、文件被占用、DLL 缺失 |
-| **linux** | 24 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter、CRLF、段错误、OOM、磁盘/inode 满、动态库缺失、glibc 版本、只读文件系统、sudo、make、SSH |
-| **system** | 5 | Too many open files、OOM Killed、inode 耗尽、Resource unavailable、systemd 失败 |
-| **git** | 10 | 无关历史、detached HEAD、合并冲突、SSH 密钥、Git LFS、文件名过长 |
-| **security** | 7 | 证书过期、certbot 续期失败、SSH 私钥权限过松、证书域名不匹配、TLS 版本谈不拢、GPG 缺公钥、DH 密钥过短 |
+| **windows** | 10 | 命令找不到、执行策略禁止脚本、拒绝访问、端口占用、文件被占用、DLL 缺失、蓝屏崩溃、驱动缺失(Code 28/43)、注册表导入被拒 |
+| **wsl** | 2 | 分发版未安装/注册失败、网络不通或 DNS 解析不了 |
+| **macos** | 4 | xcrun 路径不对、dyld 找不到库、bad CPU type、Gatekeeper 拦截 |
+| **linux** | 26 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter、CRLF、段错误、OOM、磁盘/inode 满、动态库缺失、glibc 版本、只读文件系统、sudo、make、SSH、串口没权限 |
+| **network** | 30 | curl 全套错误码(6/7/28/35/51/56/60)、wget、ssh、DNS、HTTP 4xx/5xx、代理、ECONNRESET、WebSocket 握手、HTTP/2 协议错误 |
+| **system** | 6 | Too many open files、OOM Killed、inode 耗尽、Resource unavailable、systemd 失败 |
+| **git** | 17 | 无关历史、detached HEAD、合并冲突、SSH 密钥、Git LFS、文件名过长、本地修改会被覆盖、index.lock、rebase 中断、对象损坏、没配身份、子模块未初始化、被服务端钩子拒绝 |
+| **security** | 12 | 证书过期、certbot 续期失败、SSH 私钥权限过松、证书域名不匹配、TLS 版本谈不拢、GPG 缺公钥、DH 密钥过短、混合内容、JWT 失效、密钥泄露被拦、OAuth 回调不匹配、CSP 拦截 |
 | **test** | 6 | JUnit、PHPUnit、RSpec、Cypress、Playwright、Selenium |
 | **lint** | 5 | Prettier、Black、Ruff、Flake8、mypy |
-| **ml** | 16 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致 |
+| **ml** | 29 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致、TF 用了 CPU 版、Keras 输入形状、HuggingFace tokenizer、大模型 API 限流与超长上下文、FAISS/Chroma 检索、OpenCV 无显示、sklearn 未 fit |
 | **version / package** | 3/2 | nvm、pyenv、rbenv、apt/dpkg、Homebrew |
 | **editor / email / encoding** | 3/2/1 | Vim swap、tmux 会话、SMTP 认证、BOM 编码 |
+| **mcp** | 1 | 服务端启动失败、JSON-RPC 握手阶段退出断开 |
 | **oj** | 8 | 判题结果：Wrong Answer、Time Limit Exceeded、Memory Limit Exceeded、Runtime Error、Presentation Error、Compilation Error、Output Limit Exceeded、多组输入读不对 |
 | **general** | 6 | 权限不足、连接拒绝、连接超时、SSL 证书、磁盘已满 |
 
@@ -484,7 +525,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**609 条词库下单次匹配约 5ms**。
+性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**799 条词库下单次匹配中位约 9ms，P90 约 19ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -495,7 +536,7 @@ errsplain clip --force             # 强制翻译（即使看起来不像报错�
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 231 项：默认 230 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 232 项：默认 231 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m build                            # 构建源码包和 wheel（开发依赖已包含 build）
 ```
@@ -504,7 +545,7 @@ python -m build                            # 构建源码包和 wheel（开发�
 
 词库质量有自动化测试守护：每条词条必须能命中自己、原始 JSON 的 id 不重复、字段类型正确、不含有害泛化 pattern、没有完全重复的 pattern 集，词条数只增不减。加词时如果引入了坏 pattern 或重复数据，测试会直接失败。
 
-另有一套 185 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
+另有一套 216 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
 CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 

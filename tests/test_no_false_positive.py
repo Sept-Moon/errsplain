@@ -75,6 +75,26 @@ UNRELATED: tuple[str, ...] = (
     "INFO  Starting application on port 8080",
     "On branch main\nnothing to commit, working tree clean",
     "Successfully installed numpy-2.1.0 pandas-2.2.3",
+    # 本轮新增：4 条修复词条的相邻正常输出，防止 pattern 越收越泛
+    "make: Entering directory '/home/user/project'\ngcc -c main.c -o main.o\nmake: Leaving directory '/home/user/project'",
+    "make: Nothing to be done for 'all'.",
+    "To https://github.com/a/b.git\n   abc1234..def5678  main -> main",
+    "Everything up-to-date",
+    "int printf(const char *fmt, ...);",
+    "mysql> SELECT VERSION();\n+-----------+\n| 8.0.36    |\n+-----------+",
+    "tcp        0      0 0.0.0.0:3306            0.0.0.0:*               LISTEN",
+    # 本轮新增：10 条新词条的相邻正常输出
+    "gcc -c main.c -o main.o -Wall -O2",
+    "g++ -std=c++17 -o app main.cpp",
+    "int add(int a, int b) {\n    return a + b;\n}",
+    "Successfully installed requests-2.32.3",
+    "Usage: pip install [options] <requirement specifier>",
+    "Already up to date.",
+    "Deleted: sha256:abc123def456",
+    "Successfully built 3f2a1b9c\nSuccessfully tagged myapp:latest",
+    "[mpm_event:notice] AH00489: Apache/2.4.57 configured -- resuming normal operations",
+    "[    0.000000] Linux version 6.1.0-18-amd64 (gcc 12.2.0) #1 SMP",
+    "CONTAINER ID   IMAGE     STATUS         PORTS     NAMES\nabc123         nginx     Up 2 hours     80/tcp    web",
 )
 
 

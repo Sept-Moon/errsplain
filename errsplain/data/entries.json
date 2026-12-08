@@ -68,7 +68,8 @@
         "non-fast-forward",
         "(fetch first)",
         "Updates were rejected because the remote contains work that you do",
-        "Updates were rejected because the remote contains work"
+        "Updates were rejected because the remote contains work",
+        "failed to push some refs"
       ],
       "meaning": "远端分支比你本地新——别人推了代码，或你在网页上改过文件。Git 不允许你直接用旧版本覆盖掉新版本。",
       "causes": [
@@ -90,7 +91,7 @@
         "推送",
         "远程"
       ],
-      "note": "永远优先 --force-with-lease 而不是 --force，前者会在远端有你没见过的提交时拒绝覆盖。"
+      "note": "`failed to push some refs` 是 git 拒绝推送时最常打的那句，真正的原因在它上面一行：要么是 `non-fast-forward`（远端有你没有的提交，先 pull），要么是 `Updates were rejected`（分支保护或权限），要么是 `fetch first`。别直接加 --force，先确认远端那些提交能不能丢。"
     },
     {
       "id": "git-remote-permission-denied-publickey",
@@ -576,7 +577,8 @@
         "连接超时",
         "请求超时",
         "响应超时",
-        "等待响应超时"
+        "等待响应超时",
+        "requests.exceptions.Timeout"
       ],
       "meaning": "程序发出请求后，等了很久都没收到对方回应，超过设定的时间就放弃了。和 ECONNREFUSED（没人应答直接拒绝）不同，超时是对端或中间网络「不理你」。",
       "causes": [
@@ -4886,7 +4888,8 @@
       "title": "Flutter：类型上没有这个方法（isn't defined for the class）",
       "patterns": [
         "The method '.*' isn't defined for the class",
-        "isn't defined for the type"
+        "isn't defined for the type",
+        "No named parameter with the name"
       ],
       "meaning": "这个静态类型上没有这个方法。Dart 在编译期就能发现，不用等运行。",
       "causes": [
@@ -5593,7 +5596,10 @@
         "json.decoder.JSONDecodeError",
         "Expecting value",
         "Expecting property name enclosed in double quotes",
-        "Unexpected token .* in JSON"
+        "Unexpected token .* in JSON",
+        "Unterminated string",
+        "Unterminated array",
+        "Unterminated object"
       ],
       "meaning": "要解析的内容不是合法 JSON——空响应、HTML 错误页、或编码问题。",
       "causes": [
@@ -5725,7 +5731,8 @@
         "TypeError: Cannot read properties of undefined",
         "TypeError: xxx is not a function",
         "is not a function",
-        "of null"
+        "of null",
+        "is not a constructor"
       ],
       "meaning": "要么在 undefined/null 上取属性，要么把不是函数的东西加括号调用了。报错会写出具体是哪个属性名、哪个名字不是函数，照着它往上找是谁没给值。",
       "causes": [
@@ -6146,7 +6153,8 @@
         "InvalidClientTokenId",
         "The security token included in the request is invalid",
         "AuthFailure",
-        "NoCredentialProviders"
+        "NoCredentialProviders",
+        "security token included in the request is expired"
       ],
       "meaning": "AWS CLI 找不到有效凭证，请求被拒。",
       "causes": [
@@ -6207,8 +6215,7 @@
       "patterns": [
         "You must specify a region",
         "Could not connect to the endpoint URL",
-        "Invalid endpoint",
-        "region"
+        "Invalid endpoint"
       ],
       "meaning": "AWS CLI 不知道该往哪个区域发请求。",
       "causes": [
@@ -6394,8 +6401,7 @@
       "patterns": [
         "Process completed with exit code",
         "Error: Process completed with exit code 1",
-        "The workflow is not valid",
-        "Resource not accessible by integration"
+        "The workflow is not valid"
       ],
       "meaning": "CI 里某一步返回非零退出码，或工作流配置不合法。",
       "causes": [
@@ -6522,7 +6528,8 @@
       "patterns": [
         "ORA-12541",
         "TNS:no listener",
-        "TNS:could not resolve the connect identifier"
+        "TNS:could not resolve the connect identifier",
+        "ORA-12154"
       ],
       "meaning": "Oracle 客户端连不上数据库的监听服务——监听没起，或地址/端口不对。",
       "causes": [
@@ -8229,7 +8236,8 @@
       "title": "PHP：类没找到（Class not found）",
       "patterns": [
         "Class \".*\" not found",
-        "Uncaught Error: Class"
+        "Uncaught Error: Class",
+        "Class '.*' not found"
       ],
       "meaning": "类没被加载——autoload 没生效，或者命名空间和文件路径对不上。",
       "causes": [
@@ -8679,8 +8687,7 @@
         "org.junit.ComparisonFailure",
         "AssertionFailedError",
         "expected:<",
-        "but was:<",
-        "AssertionError"
+        "but was:<"
       ],
       "meaning": "JUnit 断言失败——实际值和期望值不符。报错会直接给出 expected 和 actual。",
       "causes": [
@@ -9397,7 +9404,7 @@
         "不足",
         "训练"
       ],
-      "note": "先降 batch size 或图像分辨率；再考虑清理缓存（torch.cuda.empty_cache()）和混合精度。OOM 是可用显存不够，不是显卡坏了。"
+      "note": "先降 batch size 或图像分辨率；再考虑清理缓存（torch.cuda.empty_cache()）和混合精度。OOM 是可用显存不够，不是显卡坏了。推理（generate）时爆显存和训练不太一样：除了 batch 和参数量，还要看序列长度——KV cache 随 token 数线性增长，prompt 写太长一样会炸，这时候该限制 max_new_tokens 或开 8bit 量化。"
     },
     {
       "id": "cuda-driver-mismatch",
@@ -9405,8 +9412,8 @@
       "title": "CUDA：驱动与运行时版本不匹配（CUDA driver version is insufficient）",
       "patterns": [
         "CUDA driver version is insufficient for CUDA runtime version",
-        "no CUDA-capable device is detected",
-        "CUDA error: unknown error"
+        "CUDA error: unknown error",
+        "CUDA driver version"
       ],
       "meaning": "NVIDIA 驱动版本太旧，支撑不了 PyTorch 等库编译时用的 CUDA 运行时版本。",
       "causes": [
@@ -9428,7 +9435,7 @@
         "版本",
         "不匹配"
       ],
-      "note": "nvidia-smi 右上角显示的 CUDA Version 是驱动支持的最高版本，不是已装的。"
+      "note": "nvidia-smi 右上角显示的 CUDA Version 是驱动支持的最高版本，不是已安装的运行时版本。驱动版本必须 ≥ 运行时需要的版本。如果报的是「no CUDA-capable device / CUDA_ERROR_NO_DEVICE」，那不是版本问题，是根本找不到显卡（没插、没驱动、容器没透传），看另一条。"
     },
     {
       "id": "jupyter-kernel-died",
@@ -9715,8 +9722,6 @@
       "patterns": [
         "Permission denied",
         "EACCES",
-        "Operation not permitted",
-        "EPERM",
         "权限不足",
         "没有权限",
         "无权限访问",
@@ -9742,7 +9747,7 @@
         "没权限",
         "权限被拒绝"
       ],
-      "note": "提示：如果报错里带了具体工具名（如 npm/pip/docker），按那个工具的方式处理更准确。"
+      "note": "这条只管 EACCES / Permission denied——「你的身份或权限位不够」，chmod / chown 能解决。如果报的是 Operation not permitted / EPERM，那是系统级拦截（SIP、chattr +i、AppArmor），改权限位没用，看另一条。"
     },
     {
       "id": "general-connection-refused",
@@ -10547,11 +10552,12 @@
     {
       "id": "c-implicit-declaration",
       "category": "c",
-      "title": "C：函数没声明就直接用（implicit declaration）",
+      "title": "C/C++：函数没声明就直接用（implicit declaration / was not declared in this scope）",
       "patterns": [
         "implicit declaration of function",
         "call to undeclared function",
-        "implicitly declaring library function"
+        "implicitly declaring library function",
+        "was not declared in this scope"
       ],
       "meaning": "调用了一个还没声明的函数。C99 之后这是错误而不是警告；不声明就调用，编译器只能瞎猜参数和返回值类型。",
       "causes": [
@@ -10571,7 +10577,7 @@
         "undeclared",
         "头文件"
       ],
-      "note": "C99 起标准要求先声明后使用，所以这条在新编译器里是 error。"
+      "note": "C 和 C++ 的说法不同但根因一样：C 编译器报 `implicit declaration of function`，g++ 报 `was not declared in this scope`。多数情况是漏了对应的头文件（printf 要 <stdio.h>，sqrt 要 <cmath>），也可能是函数写在调用点之后且没提前声明。新版 GCC 把隐式声明升级成了错误，必须修，不能靠警告糊过去。"
     },
     {
       "id": "c-undeclared-identifier",
@@ -12678,8 +12684,7 @@
       "patterns": [
         "cannot import name .* from partially initialized module",
         "partially initialized module",
-        "most likely due to a circular import",
-        "importerror: cannot import name"
+        "most likely due to a circular import"
       ],
       "meaning": "两个模块互相导入，或模块名和标准库重名，导致导入时对方还没初始化完。",
       "causes": [
@@ -14107,7 +14112,6 @@
       "category": "linux",
       "title": "Linux：权限被拒的三种常见真实原因",
       "patterns": [
-        "operation not permitted",
         "cannot open.*for writing: permission",
         "chmod: changing permissions"
       ],
@@ -15774,7 +15778,7 @@
       "patterns": [
         "memory limit exceeded",
         "内存超限",
-        "memory limit"
+        "MLE"
       ],
       "meaning": "程序占的内存超过了题目限制。一个 int 占 4 字节，开 10⁸ 个就是 400MB，开数组前先算一下。",
       "causes": [
@@ -15797,7 +15801,7 @@
         "数组",
         "算法"
       ],
-      "note": "一个 int 占 4 字节，10⁸ 个就是 400MB——开数组前先算一下。"
+      "note": "只认「Memory Limit Exceeded」这个判题机的完整判定词。裸的 memory limit 太泛——数据库的租户内存、容器的内存上限都会带这几个字，加进去会把它们全抢走。"
     },
     {
       "id": "oj-runtime-error",
@@ -16456,7 +16460,9 @@
       "patterns": [
         "Could not resolve all files for configuration",
         "Could not resolve all dependencies",
-        "Could not GET '"
+        "Could not GET '",
+        "Could not resolve com.",
+        "Could not resolve .*:"
       ],
       "meaning": "某个 configuration 的依赖没法解析——仓库地址错、网络不通、或者版本不存在。",
       "causes": [
@@ -17643,8 +17649,7 @@
       "title": "Julia：没有匹配的方法（MethodError: no method matching）",
       "patterns": [
         "MethodError: no method matching",
-        "no method matching",
-        "MethodError:"
+        "no method matching"
       ],
       "meaning": "函数存在，但没有一个方法签名能接受你传进去的参数类型或个数。",
       "causes": [
@@ -18439,6 +18444,6264 @@
         "长度"
       ],
       "note": "这是 2021 年后大量老设备突然连不上的主因，不是配置写错而是安全基线提高了。"
+    },
+    {
+      "id": "cpp-make-target-failed",
+      "category": "cpp",
+      "title": "make：构建目标失败（recipe for target failed / Error 2）",
+      "patterns": [
+        "make: *** [.*] Error",
+        "make[.*]: *** [.*] Error",
+        "recipe for target .* failed"
+      ],
+      "meaning": "make 本身跑通了，是它调用的那条编译/链接命令返回了非零退出码。make 只负责转述，真正的原因在这行**上面**的报错里。",
+      "causes": [
+        "上面几行里有编译错误（语法、缺头文件、类型不匹配）",
+        "链接阶段缺库或符号对不上（undefined reference / cannot find -lxxx）",
+        "命令里引用的路径或文件名不存在",
+        "编译器版本太老，不认某个语法或选项",
+        "内存不足，编译器被系统杀掉"
+      ],
+      "fixes": [
+        "往上翻日志，找第一条真正的 error，make 的这行只是汇总",
+        "单独手动跑一遍那条失败的命令，看完整输出",
+        "加 -j1 关掉并行，避免多条报错交错在一起看不清",
+        "确认依赖库装好、链接参数里有 -L 和 -l",
+        "用 make VERBOSE=1 或 V=1 打印出实际执行的命令"
+      ],
+      "tags": [
+        "make",
+        "makefile",
+        "构建",
+        "编译",
+        "error 2",
+        "recipe",
+        "target",
+        "失败"
+      ],
+      "note": "和「没有规则可制作目标（No rule to make target）」的区别：那条是 make 压根不知道该怎么造这个目标（缺 Makefile 规则、依赖文件不存在）；这条是规则有、命令跑了、但命令失败了。Exit code 1 和 2 都是失败，数字本身不代表原因。"
+    },
+    {
+      "id": "mysql-connection-refused",
+      "category": "mysql",
+      "title": "MySQL：连不上服务器（ERROR 2003 / Can't connect to MySQL server）",
+      "patterns": [
+        "Can't connect to MySQL server",
+        "ERROR 2003",
+        "Connection to .*:3306 refused",
+        "port 3306"
+      ],
+      "meaning": "客户端连不上 MySQL 服务。服务没起、端口不对、或者只监听了 127.0.0.1 而你在从外面连——这几种都会报同一个错。",
+      "causes": [
+        "MySQL 服务没启动，或者刚崩了",
+        "端口不是 3306（改过配置或跑在容器里映射成了别的端口）",
+        "服务只监听 127.0.0.1，远程连接进不来",
+        "防火墙/安全组没放行 3306",
+        "Docker 里用 localhost 连宿主机上的 MySQL"
+      ],
+      "fixes": [
+        "确认服务在跑：systemctl status mysql 或 docker ps",
+        "看它到底在听哪个端口：netstat -ano | findstr 3306（Windows）或 ss -lntp | grep 3306",
+        "要远程连就改 bind-address 为 0.0.0.0 并重启",
+        "Docker 连宿主机用 host.docker.internal，容器之间用服务名而不是 localhost",
+        "先排除网络：telnet 主机 3306 看端口通不通"
+      ],
+      "tags": [
+        "mysql",
+        "3306",
+        "connection",
+        "connect",
+        "refused",
+        "连接",
+        "端口",
+        "连不上"
+      ],
+      "note": "和「MySQL：访问被拒绝（Access denied for user）」的区别：这条是连接根本没建立起来（TCP 层就被拒）；那条是连上了、但账号密码或权限不对。看到 Access denied 说明服务是活的、网络是通的。"
+    },
+    {
+      "id": "c-source-file-not-found",
+      "category": "c",
+      "title": "C/C++：源文件找不到（gcc: error: xxx.c: No such file or directory）",
+      "patterns": [
+        "gcc: error: .*: No such file or directory",
+        "cc1: error: .*: No such file",
+        "g++: error: .*: No such file or directory"
+      ],
+      "meaning": "编译器找不到你让它编译的那个源文件。路径写错、文件名拼错、或者构建脚本里的工作目录不对，都会报这个。",
+      "causes": [
+        "命令行里的源文件路径写错了（相对路径是相对当前目录，不是相对 Makefile）",
+        "文件名大小写不对——Linux 区分大小写，Windows 不区分",
+        "Makefile / CMake 里 cd 到了别的目录，相对路径就失效了",
+        "文件被 git 忽略或没 checkout 下来",
+        "在容器里编译，但源文件没挂载进去"
+      ],
+      "fixes": [
+        "先 ls 一下那个路径，确认文件真的在",
+        "注意相对路径的基准目录，必要时改成绝对路径",
+        "Makefile 里用 $(CURDIR) 或 $(dir $(lastword $(MAKEFILE_LIST))) 定位",
+        "容器场景检查 -v 挂载和 WORKDIR",
+        "确认大小写和实际文件名一致"
+      ],
+      "tags": [
+        "c",
+        "cpp",
+        "gcc",
+        "g++",
+        "源文件",
+        "找不到",
+        "编译",
+        "no such file"
+      ],
+      "note": "和「头文件找不到（fatal error: xxx.h: No such file or directory）」的区别：那条是 #include 的头文件缺失，编译器报 fatal error；这条是你传给编译器的源文件本身就不存在，gcc 报的是 error。两者的修法完全不同。"
+    },
+    {
+      "id": "cpp-no-return-type",
+      "category": "cpp",
+      "title": "C++：声明缺返回类型（ISO C++ forbids declaration with no type）",
+      "patterns": [
+        "ISO C++ forbids declaration of .* with no type",
+        "-Wreturn-type",
+        "ISO C++ forbids declaration"
+      ],
+      "meaning": "函数声明或定义前面没写返回类型。老 C 允许省略（默认 int），C++ 不允许，编译器直接报错或给出 -Wreturn-type 警告。",
+      "causes": [
+        "从 C 代码直接搬到 C++ 里，没补返回类型",
+        "把构造/析构函数写成了带返回类型的样子",
+        "漏写了 void / int / auto",
+        "用了宏拼函数声明，宏展开后把类型吃掉了"
+      ],
+      "fixes": [
+        "补上明确的返回类型，不需要返回值就写 void",
+        "确认这不是构造函数——构造函数和析构函数不能有返回类型",
+        "C++ 里别再依赖隐式 int，编译选项加上 -Werror=return-type 让它早点暴露",
+        "检查是不是宏展开导致的，单独把宏展开结果打出来看"
+      ],
+      "tags": [
+        "cpp",
+        "c++",
+        "返回类型",
+        "声明",
+        "return-type",
+        "编译",
+        "警告"
+      ],
+      "note": "和「有返回值的函数没有 return（control reaches end of non-void function）」是两种错：这条是声明本身缺类型，那条是函数体里漏了 return 语句。"
+    },
+    {
+      "id": "python-msvc-build-tools-required",
+      "category": "python",
+      "title": "Python：装包时缺 MSVC 编译工具（Microsoft Visual C++ 14.0 or greater is required）",
+      "patterns": [
+        "Microsoft Visual C++ 14.0 or greater is required",
+        "Microsoft Visual C++ 14.0 is required",
+        "error: Microsoft Visual C++"
+      ],
+      "meaning": "pip 要装的包没有对应你 Python 版本的预编译 wheel，只能在本地从源码编译，而 Windows 上编译 C 扩展需要 MSVC 工具链。",
+      "causes": [
+        "这个包没发布你 Python 版本对应的 wheel（比如新版本 Python 刚出）",
+        "包本身只有源码分发（sdist），必须本地编译",
+        "Python 是 3.13/3.14 这类很新的版本，老包还没跟上",
+        "装的是 32 位 Python，而 wheel 只有 64 位"
+      ],
+      "fixes": [
+        "装 Microsoft C++ Build Tools（勾选「使用 C++ 的桌面开发」）",
+        "优先找有预编译 wheel 的版本：pip install 包名==老一点的版本",
+        "换个 Python 版本试，比如用 3.11/3.12 这种生态成熟的",
+        "确认 Python 位数：python -c \"import struct;print(struct.calcsize('P')*8)\"",
+        "用 conda 装，conda 渠道通常带预编译二进制"
+      ],
+      "tags": [
+        "python",
+        "pip",
+        "msvc",
+        "visual c++",
+        "编译",
+        "wheel",
+        "windows",
+        "安装"
+      ],
+      "note": "关键判断：报错里如果出现「Failed building wheel for xxx」，说明它确实在尝试编译；如果只是找不到版本，那是另一个错（No matching distribution）。另外 Build Tools 装完要重开终端，环境变量才生效。"
+    },
+    {
+      "id": "pip-launcher-broken",
+      "category": "python",
+      "title": "pip：启动器损坏（fatal error in launcher: Unable to create process using）",
+      "patterns": [
+        "fatal error in launcher",
+        "Unable to create process using",
+        "pip: fatal error in launcher"
+      ],
+      "meaning": "pip 的启动器（pip.exe）里写死了当初安装时的 Python 路径，现在那个路径不存在或换了，导致它找不到解释器。",
+      "causes": [
+        "Python 装过多个版本，或者被移动/改名了",
+        "升级 Python 后旧版本目录被删，pip.exe 还指向旧路径",
+        "用 pyinstaller 之类的工具打包过，launcher 被改坏",
+        "PATH 里排在前面的 pip 属于另一个已卸载的 Python"
+      ],
+      "fixes": [
+        "绕开 launcher：python -m pip install xxx（这个最稳）",
+        "确认用的是哪个 pip：where pip（Windows）/ which -a pip（Linux）",
+        "重装 pip：python -m pip install --force-reinstall --upgrade pip",
+        "如果 Python 已被移动，用 python -m pip 重装比改 PATH 可靠",
+        "虚拟环境里重建：python -m venv --clear .venv"
+      ],
+      "tags": [
+        "python",
+        "pip",
+        "launcher",
+        "启动器",
+        "损坏",
+        "路径",
+        "安装"
+      ],
+      "note": "只要 python -m pip 还能用，就说明 Python 本身没坏，坏的只是那个 exe 启动器。长期建议一律用 python -m pip，它不依赖写死的路径。"
+    },
+    {
+      "id": "git-local-changes-overwritten",
+      "category": "git",
+      "title": "Git：本地修改会被合并覆盖（would be overwritten by merge）",
+      "patterns": [
+        "Your local changes to the following files would be overwritten by merge",
+        "would be overwritten by merge",
+        "would be overwritten by checkout",
+        "Please commit your changes or stash them before you merge"
+      ],
+      "meaning": "你要拉取/合并的改动和你工作区里还没提交的改动改的是同一批文件，git 不敢替你决定留哪份，于是整个操作中止。",
+      "causes": [
+        "工作区有未提交的修改，同时又要 pull / merge / checkout",
+        "切分支时目标分支会覆盖当前改过的文件",
+        "pull 之前没先提交或暂存"
+      ],
+      "fixes": [
+        "先提交：git add -A && git commit -m \"wip\"",
+        "不想提交就暂存：git stash，完事再 git stash pop",
+        "只要那几处改动不要了：git checkout -- 文件名 或 git restore 文件名",
+        "确认改动不要了再强制：git reset --hard（会丢工作区改动，别手滑）",
+        "stash 之后 pull 完记得 pop，否则改动一直躺在 stash 里"
+      ],
+      "tags": [
+        "git",
+        "merge",
+        "pull",
+        "checkout",
+        "本地修改",
+        "覆盖",
+        "stash",
+        "合并"
+      ],
+      "note": "和「合并冲突（CONFLICT）」的区别：这条是 git 在合并**之前**就拦下来了，工作区还是干净的，什么都没改；冲突是合并已经进行到一半，文件里留下了<<<<<<< 标记需要你手动挑。"
+    },
+    {
+      "id": "docker-remove-conflict",
+      "category": "docker",
+      "title": "Docker：删除镜像被拒（conflict: unable to remove repository reference）",
+      "patterns": [
+        "conflict: unable to remove repository reference",
+        "unable to remove repository reference",
+        "Error response from daemon: conflict"
+      ],
+      "meaning": "镜像正被某个容器（哪怕是已经停止的）引用着，Docker 不允许删，因为删了容器就找不到镜像了。",
+      "causes": [
+        "有停止状态的容器还在引用这个镜像",
+        "同一个镜像被多个 tag 指向，只删了其中一个",
+        "镜像是某个运行中容器的父镜像"
+      ],
+      "fixes": [
+        "找出谁在用：docker ps -a --filter ancestor=镜像名",
+        "删掉那些容器：docker rm 容器id",
+        "只想强制删镜像：docker rmi -f 镜像名（容器会变成无镜像状态）",
+        "批量清理停止的容器：docker container prune",
+        "一条命令清干净：docker system prune -a（会删所有未用镜像，先看清）"
+      ],
+      "tags": [
+        "docker",
+        "镜像",
+        "删除",
+        "conflict",
+        "repository",
+        "容器",
+        "rmi"
+      ],
+      "note": "docker ps 默认只列运行中的容器，漏掉的那批停止容器才是常见元凶，一定要加 -a。"
+    },
+    {
+      "id": "docker-container-name-in-use",
+      "category": "docker",
+      "title": "Docker：容器名已被占用（The container name is already in use）",
+      "patterns": [
+        "is already in use by container",
+        "container name .* is already in use",
+        "The container name"
+      ],
+      "meaning": "你想用的容器名已经被另一个容器占了。Docker 的容器名全局唯一，包括已经停止的容器也算。",
+      "causes": [
+        "上一次用同名跑的容器没删，停止后名字还占着",
+        "docker compose up 重复执行，旧容器没被回收",
+        "手敲 docker run 时名字和已有的撞了"
+      ],
+      "fixes": [
+        "看看是谁：docker ps -a --filter name=容器名",
+        "删掉旧的：docker rm 容器名",
+        "只想重启它：docker start 容器名，而不是新建",
+        "让 Docker 自动起名：docker run 时不写 --name",
+        "compose 场景：docker compose down 再 up"
+      ],
+      "tags": [
+        "docker",
+        "容器",
+        "名字",
+        "占用",
+        "already in use",
+        "run",
+        "compose"
+      ],
+      "note": "和「端口已被占用（port is already allocated）」是两回事：这条是名字冲突，容器压根没启动；端口占用是容器启动了但绑不上端口，报错在后面。"
+    },
+    {
+      "id": "docker-build-step-failed",
+      "category": "docker",
+      "title": "Docker：构建步骤失败（failed to solve: process did not complete successfully）",
+      "patterns": [
+        "failed to solve: process",
+        "did not complete successfully: exit code",
+        "executor failed running",
+        "ERROR: failed to solve"
+      ],
+      "meaning": "docker build 里某一层的 RUN 命令返回了非零退出码，整次构建中止。Dockerfile 本身没问题，是那层命令跑挂了。",
+      "causes": [
+        "RUN 里的命令本身失败（装包失败、找不到文件、权限不够）",
+        "构建时没有网络，apt/npm/pip 拉不下来",
+        "RUN 里用了 && 串联，前面某步失败后面就不执行",
+        "构建上下文里缺文件（.dockerignore 把需要的文件排除了）",
+        "多阶段构建里 COPY --from 引用的阶段名写错或产物不存在"
+      ],
+      "fixes": [
+        "看完整日志：docker build --progress=plain .（默认输出会折叠）",
+        "定位到失败那层，把它的 RUN 命令拿出来单独在容器里跑一遍",
+        "确认 .dockerignore 没把要 COPY 的文件排除掉",
+        "网络问题加代理或换镜像源",
+        "临时调试：在失败那层前面插一行 RUN sleep 3600 或直接 docker run 进去手动执行"
+      ],
+      "tags": [
+        "docker",
+        "build",
+        "dockerfile",
+        "构建",
+        "failed to solve",
+        "RUN",
+        "exit code"
+      ],
+      "note": "关键技巧：docker build 默认会把输出折叠成一行，看不出哪层挂了。加 --progress=plain 就能看到每层的完整输出。"
+    },
+    {
+      "id": "apache-fqdn-warning",
+      "category": "apache",
+      "title": "Apache：无法确定服务器域名（AH00558 Could not reliably determine FQDN）",
+      "patterns": [
+        "AH00558",
+        "Could not reliably determine the server's fully qualified domain name",
+        "httpd: Could not reliably determine"
+      ],
+      "meaning": "Apache 启动时不知道自己的完整域名（FQDN），于是拿系统 hostname 凑了一个。这只是个警告，不影响服务正常提供，但它会让 Apache 的行为依赖机器名。",
+      "causes": [
+        "配置里没写 ServerName",
+        "系统 hostname 不是完整域名（没有域名部分）",
+        "/etc/hosts 里没有把本机 IP 映射到域名",
+        "容器里跑 Apache，容器 hostname 是随机生成的"
+      ],
+      "fixes": [
+        "在 httpd.conf / apache2.conf 里加一行：ServerName localhost",
+        "要对外服务就写实际域名：ServerName example.com",
+        "容器里直接写 ServerName localhost 最省事",
+        "改完重启：systemctl restart apache2 或 httpd -k restart",
+        "确认生效：apachectl configtest 应该没有这条警告"
+      ],
+      "tags": [
+        "apache",
+        "httpd",
+        "ah00558",
+        "servername",
+        "fqdn",
+        "域名",
+        "警告"
+      ],
+      "note": "纯警告，服务是能正常访问的。但建议还是配上 ServerName——否则 Apache 会用系统 hostname 生成自引用 URL 和日志里的服务器标识，换机器后行为会变。"
+    },
+    {
+      "id": "linux-kernel-panic",
+      "category": "linux",
+      "title": "Linux：内核崩溃（Kernel panic - not syncing）",
+      "patterns": [
+        "Kernel panic - not syncing",
+        "Kernel panic",
+        "Attempted to kill init",
+        "not syncing: VFS"
+      ],
+      "meaning": "内核遇到了它自己无法恢复的严重错误，整台机器停止工作。这是系统级故障，不是某个程序的问题。",
+      "causes": [
+        "init 进程（PID 1）挂掉了——通常意味着根文件系统或 init 本身有问题",
+        "根文件系统损坏或挂载失败（not syncing: VFS: Unable to mount root fs）",
+        "内存硬件故障或内核 bug",
+        "initramfs 里缺驱动，找不到根设备",
+        "升级内核后新内核和硬件/文件系统不兼容"
+      ],
+      "fixes": [
+        "记下 panic 上面几行的具体信息，那里写着真正的原因",
+        "VFS: Unable to mount root fs → 检查 initramfs、磁盘 UUID、fstab",
+        "Attempted to kill init → 多半是根文件系统没挂上或 init 路径不对",
+        "开机选旧内核试试（GRUB 菜单里选上一个版本）",
+        "硬件问题跑 memtest86+，文件系统问题用 live CD 跑 fsck",
+        "虚拟机场景检查磁盘是否被写满、磁盘文件是否损坏"
+      ],
+      "tags": [
+        "linux",
+        "kernel",
+        "panic",
+        "内核",
+        "崩溃",
+        "init",
+        "vfs",
+        "启动"
+      ],
+      "note": "Kernel panic 本身只是最后一句，真正的原因在它**上面**。拍照或截图时一定要把上面几行一起拍进去，只截这一行没法诊断。"
+    },
+    {
+      "id": "latex-undefined-control-sequence",
+      "category": "latex",
+      "title": "LaTeX：命令没定义（Undefined control sequence）",
+      "patterns": [
+        "! Undefined control sequence",
+        "Undefined control sequence \\\\"
+      ],
+      "meaning": "用了一个 LaTeX 不认识的命令。要么命令拼错了，要么它所在的宏包没在导言区加载。",
+      "causes": [
+        "命令拼写错误，比如 \\textbf 写成 \\textbff",
+        "用了某个宏包提供的命令，但忘了 \\usepackage{...}",
+        "用了 xeCJK / ctex 的命令却在 pdfLaTeX 下编译",
+        "宏包版本太老，没有这个命令",
+        "从别处复制的代码里带了不可见字符"
+      ],
+      "fixes": [
+        "看报错下面那几行，LaTeX 会告诉你出错的命令名和行号",
+        "查这个命令属于哪个宏包，在导言区加对应的 \\usepackage",
+        "中文文档直接用 ctex 文档类（\\documentclass{ctexart}），别自己拼宏包",
+        "用 XeLaTeX 编译中文文档，pdflatex 对中文支持弱",
+        "把出错那几行注释掉，二分定位到具体是哪个命令"
+      ],
+      "tags": [
+        "latex",
+        "tex",
+        "命令",
+        "宏包",
+        "编译",
+        "论文",
+        "undefined"
+      ],
+      "note": "最常见的坑：用了 \\includegraphics 却没加 \\usepackage{graphicx}，或者用了 \\toprule 却没加 booktabs。报错只给行号不给原因，对新手很不友好。"
+    },
+    {
+      "id": "latex-missing-dollar",
+      "category": "latex",
+      "title": "LaTeX：数学模式没切换（Missing $ inserted）",
+      "patterns": [
+        "! Missing $ inserted",
+        "Missing $ inserted",
+        "! Missing } inserted"
+      ],
+      "meaning": "在正文里直接写了下划线、上标、希腊字母这类只有数学模式才认识的符号，LaTeX 猜你想进数学模式，但没看到 $。",
+      "causes": [
+        "变量名带下划线（如 my_var）没放进数学模式或没转义",
+        "直接用 ^ 或 _ 做上标下标",
+        "用 \\alpha、\\beta 这类希腊字母没加 $",
+        "数学环境没闭合（$ 少了一个）",
+        "表格或标题里写了下划线"
+      ],
+      "fixes": [
+        "真要用下划线字符：my\\_var（反斜杠转义）",
+        "要排版公式：$my_{var}$ 或 \\[ ... \\]",
+        "希腊字母包在数学模式里：$\\alpha$",
+        "检查 $ 是否成对，编辑器里搜一下 $ 的个数",
+        "文件名、URL 里的下划线用 \\url{} 或 \\texttt{} 配合转义"
+      ],
+      "tags": [
+        "latex",
+        "tex",
+        "数学模式",
+        "下划线",
+        "编译",
+        "公式"
+      ],
+      "note": "这个报错的行号经常指在真正出问题的**下一行**，因为 LaTeX 是读到后面才发现前面缺 $。找不到就把上下三行一起看。"
+    },
+    {
+      "id": "latex-file-not-found",
+      "category": "latex",
+      "title": "LaTeX：宏包或文件找不到（File xxx.sty not found）",
+      "patterns": [
+        "LaTeX Error: File `.*' not found",
+        "! LaTeX Error: File",
+        "I can't find file"
+      ],
+      "meaning": "编译需要的宏包（.sty）或图片/代码文件不在搜索路径里。TeX 发行版没装这个包，或者文件名写错、扩展名不对。",
+      "causes": [
+        "TeX 发行版是精简安装，没装这个宏包",
+        "宏包名拼错，或者这个宏包属于某个更大的包集合",
+        "图片路径写错，或者用了中文/空格文件名",
+        "图片扩展名没写，而 LaTeX 找不到同名文件",
+        "用了 Minted 却没装 Python 和 pygments"
+      ],
+      "fixes": [
+        "装包：tlmgr install 包名（TeX Live）或从 MiKTeX 的包管理器装",
+        "Linux 上直接装全集最省事：apt install texlive-full",
+        "图片路径用相对路径，文件名别带空格和中文",
+        "图片写全扩展名：\\includegraphics{fig.png}",
+        "实在装不上就用替代宏包，比如用 listings 代替 minted"
+      ],
+      "tags": [
+        "latex",
+        "tex",
+        "宏包",
+        "sty",
+        "安装",
+        "编译",
+        "tlmgr"
+      ],
+      "note": "报错里的文件名就是缺的包名，直接 tlmgr install 去掉 .sty 后缀即可。Windows 上 MiKTeX 有自动安装宏包的功能，可以打开让它自己装。"
+    },
+    {
+      "id": "latex-table-column-mismatch",
+      "category": "latex",
+      "title": "LaTeX：表格列数和声明对不上（Extra alignment tab / Misplaced &）",
+      "patterns": [
+        "Extra alignment tab has been changed to \\cr",
+        "Misplaced alignment tab character &",
+        "! Extra alignment tab"
+      ],
+      "meaning": "表格里一行写的 & 个数超过了表头声明的列数，或者 & 用在了表格环境外面。",
+      "causes": [
+        "\\begin{tabular}{ccc} 声明了 3 列，某行写了 4 个单元格",
+        "合并单元格（\\multicolumn）算错列数",
+        "& 写在正文里做普通字符用（应该写 \\&）",
+        "嵌套表格时内外层列数混了",
+        "从 Excel 复制的表格列数对不上"
+      ],
+      "fixes": [
+        "数一下每行的 & 个数，应该等于列数减一",
+        "\\multicolumn{2}{c}{内容} 占两列，后面就少写一个 &",
+        "正文里要显示 & 就写 \\&",
+        "复杂表格改用 tabularx 或直接 regen 一遍",
+        "编译日志里会指出第几行第几列，从那里往后查"
+      ],
+      "tags": [
+        "latex",
+        "tex",
+        "表格",
+        "tabular",
+        "列数",
+        "对齐",
+        "编译"
+      ],
+      "note": "报错只说 alignment tab，不说哪一行。行号之后第一个 & 数量不对的行就是它。中文表格推荐 booktabs 的三线表，观感好得多。"
+    },
+    {
+      "id": "latex-unicode-error",
+      "category": "latex",
+      "title": "LaTeX：编码不认识的字符（Unicode character not set up）",
+      "patterns": [
+        "Unicode character .* not set up for use with LaTeX",
+        "Package inputenc Error",
+        "! Package inputenc Error"
+      ],
+      "meaning": "文档里出现了当前编码设置处理不了的字符。中文、emoji、特殊符号都可能是元凶，根因通常是编译器选错了（用了 pdfLaTeX 编中文）。",
+      "causes": [
+        "用 pdfLaTeX 编译含中文的文档",
+        "文档里有 emoji 或生僻符号，字体里没有对应字形",
+        "文件实际是 UTF-8，但声明成了别的编码",
+        "从网页复制的文本里带了不可见字符",
+        "用了 \\usepackage[utf8]{inputenc} 却没配字体"
+      ],
+      "fixes": [
+        "中文文档换 XeLaTeX 或 LuaLaTeX 编译",
+        "直接用 ctex 文档类，它会自动配好字体和编码",
+        "emoji 用 xelatex + 支持 emoji 的字体（如 Noto Color Emoji）",
+        "把报错里那个字符找出来删掉或换掉",
+        "别在 XeLaTeX 下再写 inputenc，它不需要"
+      ],
+      "tags": [
+        "latex",
+        "tex",
+        "编码",
+        "中文",
+        "unicode",
+        "xelatex",
+        "编译"
+      ],
+      "note": "关键判断：报错里会给出具体是哪个 Unicode 码位（如 U+4E2D）。如果是中文，九成是编译器选错了，换 XeLaTeX 立刻好。"
+    },
+    {
+      "id": "latex-undefined-reference",
+      "category": "latex",
+      "title": "LaTeX：交叉引用没解析（There were undefined references）",
+      "patterns": [
+        "There were undefined references",
+        "LaTeX Warning: Reference .* on page .* undefined",
+        "LaTeX Warning: Citation .* undefined",
+        "Label(s) may have changed. Rerun"
+      ],
+      "meaning": "\\ref / \\cite 引用的标签或文献还没写进 .aux 文件。LaTeX 需要编译两遍才能把编号对上，只编一遍就会出现问号。",
+      "causes": [
+        "只编译了一遍——交叉引用需要两遍以上",
+        "\\label 写在了 \\caption 前面（应该写在后面）",
+        "标签名拼错，或者标签在另一个没被 include 的文件里",
+        "参考文献没跑 BibTeX / Biber",
+        "改了标签后没重新编译"
+      ],
+      "fixes": [
+        "再编译一遍；有参考文献就跑完整链条：xelatex → bibtex → xelatex → xelatex",
+        "\\label 一定放在 \\caption 之后，否则引用编号会错",
+        "用 latexmk -xelatex 自动处理多轮编译",
+        "检查标签名有没有打错（区分大小写）",
+        "引用文献用 \\citep / \\citet，确认 .bib 里有那个 key"
+      ],
+      "tags": [
+        "latex",
+        "tex",
+        "交叉引用",
+        "参考文献",
+        "编译",
+        "bibtex",
+        "label"
+      ],
+      "note": "看到 ?? 就是这个问题。判断方法：如果只是问号但能编译出 PDF，基本就是少编了一遍。latexmk 一次性解决，不用自己记编译顺序。"
+    },
+    {
+      "id": "latex-overfull-hbox",
+      "category": "latex",
+      "title": "LaTeX：内容超出页面宽度（Overfull \\hbox）",
+      "patterns": [
+        "Overfull \\hbox",
+        "Underfull \\hbox",
+        "Overfull \\vbox"
+      ],
+      "meaning": "某一行（或某个盒子）比可用宽度宽，内容顶出了页边距。这是警告不是错误，PDF 照样能生成，但排版会难看。",
+      "causes": [
+        "长 URL 或长英文单词无法断行",
+        "图片比文本宽度还宽",
+        "表格列太宽，总宽超过 \\textwidth",
+        "代码块里的长行没折行",
+        "公式太长，一行放不下"
+      ],
+      "fixes": [
+        "长链接用 \\usepackage{xurl}，允许在任意位置断行",
+        "图片限制宽度：\\includegraphics[width=\\textwidth]{...}",
+        "表格用 tabularx 并指定 X 列自动伸缩",
+        "代码用 listings 的 breaklines=true",
+        "长公式手动换行：\\begin{split} 或 \\resizebox"
+      ],
+      "tags": [
+        "latex",
+        "tex",
+        "排版",
+        "溢出",
+        "警告",
+        "表格",
+        "图片"
+      ],
+      "note": "纯警告，不影响出 PDF，赶论文时可以暂时忽略。但答辩前最好清掉——超出行会在打印时被裁掉。日志里会给出超出多少 pt，超过 10pt 就值得修。"
+    },
+    {
+      "id": "macos-xcrun-invalid-path",
+      "category": "macos",
+      "title": "macOS：Xcode 命令行工具失效（xcrun: error: invalid active developer path）",
+      "patterns": [
+        "xcrun: error: invalid active developer path",
+        "xcode-select: error",
+        "active developer path .* does not exist"
+      ],
+      "meaning": "系统里记录的 Xcode 命令行工具路径不存在了。通常是升级 macOS 大版本后旧路径被清掉，或者手动删过 Xcode。",
+      "causes": [
+        "升级 macOS 后旧版 Command Line Tools 被移除",
+        "卸载了 Xcode 但系统还指向它",
+        "用 xcode-select 手动切换到了一个不存在的路径"
+      ],
+      "fixes": [
+        "重装命令行工具：xcode-select --install",
+        "重置路径：sudo xcode-select --reset",
+        "如果装了完整 Xcode：sudo xcode-select -s /Applications/Xcode.app/Contents/Developer",
+        "确认当前指向：xcode-select -p",
+        "同意许可：sudo xcodebuild -license accept"
+      ],
+      "tags": [
+        "macos",
+        "xcode",
+        "xcrun",
+        "命令行工具",
+        "git",
+        "编译"
+      ],
+      "note": "最典型的症状：git、gcc、make 全都报这个错。因为它们其实来自 Command Line Tools，不是系统自带。装一次就好，装完可能要重开终端。"
+    },
+    {
+      "id": "macos-dyld-library-not-loaded",
+      "category": "macos",
+      "title": "macOS：动态库加载失败（dyld: Library not loaded）",
+      "patterns": [
+        "dyld: Library not loaded",
+        "Library not loaded: @rpath",
+        "dyld: Symbol not found",
+        "Referenced from: .*\\.dylib"
+      ],
+      "meaning": "程序启动时要加载的 .dylib 找不到，或者版本不对。macOS 的动态链接器叫 dyld，相当于 Linux 的 ld.so。",
+      "causes": [
+        "依赖的库没装，或者装在了非标准路径",
+        "库的版本变了，程序还指向旧版本",
+        "@rpath 没配好，找不到打包进来的库",
+        "用 Homebrew 装的东西被 brew upgrade 换了版本号",
+        "架构不匹配（arm64 程序加载 x86 库）"
+      ],
+      "fixes": [
+        "看报错里缺的是哪个库，brew install 对应包",
+        "查程序依赖：otool -L 可执行文件",
+        "Homebrew 装完重装那个程序，让它重新链接",
+        "设置搜索路径：export DYLD_LIBRARY_PATH=/opt/homebrew/lib",
+        "架构问题用 file 命令确认，必要时用 arch -x86_64 跑"
+      ],
+      "tags": [
+        "macos",
+        "dyld",
+        "动态库",
+        "dylib",
+        "homebrew",
+        "链接"
+      ],
+      "note": "M1/M2 芯片上特别常见：/opt/homebrew 是 arm64，/usr/local 是 x86。两个 Homebrew 混用就会互相找不到库。统一用 /opt/homebrew 最省事。"
+    },
+    {
+      "id": "sys-operation-not-permitted",
+      "category": "system",
+      "title": "系统级拦截：Operation not permitted（不是普通的权限位问题）",
+      "patterns": [
+        "Operation not permitted",
+        "EPERM: operation not permitted",
+        "cannot be opened because you don't have permission",
+        "com.apple.quarantine"
+      ],
+      "meaning": "不是 Unix 权限位不够（那是 Permission denied / EACCES，chmod 能解决），而是被操作系统的安全机制挡住了。chmod 改了也没用，方向完全不同。",
+      "causes": [
+        "macOS 的 SIP（系统完整性保护）保护该路径",
+        "macOS 的 TCC 隐私授权没给（终端没拿到磁盘访问权限）",
+        "Linux 上文件被加了不可变标志（chattr +i）",
+        "Linux 上被 AppArmor / SELinux 策略拦截",
+        "macOS 上文件带 com.apple.quarantine 隔离属性"
+      ],
+      "fixes": [
+        "先分清是哪种：ls -lO 看标志位（macOS），lsattr 看属性（Linux）",
+        "macOS 给终端授权：系统设置 → 隐私与安全性 → 完全磁盘访问权限",
+        "macOS 去隔离属性：xattr -d com.apple.quarantine 路径",
+        "Linux 去不可变标志：sudo chattr -i 文件",
+        "确认是不是被安全策略拦的：dmesg | grep -i denied 或看 audit 日志"
+      ],
+      "tags": [
+        "权限",
+        "EPERM",
+        "operation not permitted",
+        "SIP",
+        "TCC",
+        "chattr",
+        "AppArmor",
+        "系统拦截"
+      ],
+      "note": "关键区别：Permission denied 说明「你的身份不够」，chmod / chown 能解决；Operation not permitted 说明「系统不让你碰」，改权限位没用。macOS 上最常见是 SIP 和隐私授权，Linux 上是 chattr +i 和 LSM 策略。"
+    },
+    {
+      "id": "macos-bad-cpu-type",
+      "category": "macos",
+      "title": "macOS：CPU 架构不匹配（Bad CPU type in executable）",
+      "patterns": [
+        "Bad CPU type in executable",
+        "have the wrong architecture",
+        "building for macOS-arm64 but attempting to link"
+      ],
+      "meaning": "要运行的二进制是另一种 CPU 架构的。Apple Silicon（arm64）上跑纯 x86 程序时最常见。",
+      "causes": [
+        "在 M 系列芯片上跑只编译了 Intel 版本的程序",
+        "Rosetta 2 没装",
+        "用 x86 版 Homebrew 装的工具，在 arm64 环境里跑",
+        "交叉编译时目标架构写错",
+        "依赖链里混了两种架构的库"
+      ],
+      "fixes": [
+        "装 Rosetta：softwareupdate --install-rosetta",
+        "确认程序架构：file 可执行文件",
+        "用 arch -x86_64 显式跑 Intel 版本",
+        "重装 arm64 原生版本（Homebrew 用 /opt/homebrew）",
+        "编译时确认 -arch 参数和自己的机器一致"
+      ],
+      "tags": [
+        "macos",
+        "arm64",
+        "rosetta",
+        "架构",
+        "m1",
+        "apple silicon"
+      ],
+      "note": "file 命令输出里 x86_64 是 Intel，arm64 是 Apple Silicon，universal 是两者都有。报这个错说明当前进程架构和二进制对不上。"
+    },
+    {
+      "id": "macos-gatekeeper-blocked",
+      "category": "macos",
+      "title": "macOS：应用被安全机制拦截（cannot be opened because the developer cannot be verified）",
+      "patterns": [
+        "cannot be opened because the developer cannot be verified",
+        "is damaged and can't be opened",
+        "app is not notarized"
+      ],
+      "meaning": "Gatekeeper 拦下了一个没有苹果签名/公证的程序。系统不认为它来自可信开发者。",
+      "causes": [
+        "程序没做代码签名或公证（notarization）",
+        "从网上下载的破解/第三方工具",
+        "下载不完整导致签名校验失败",
+        "文件被解压工具改动了元数据"
+      ],
+      "fixes": [
+        "右键点应用 → 打开，绕过这一次拦截",
+        "系统设置 → 隐私与安全性 → 仍要打开",
+        "去掉隔离属性：xattr -d com.apple.quarantine 应用路径",
+        "确认下载完整（对比官网哈希）",
+        "自己编译的程序可以本地签名：codesign --force --deep -s - 应用路径"
+      ],
+      "tags": [
+        "macos",
+        "gatekeeper",
+        "签名",
+        "公证",
+        "安全",
+        "隔离属性"
+      ],
+      "note": "提示「已损坏」但其实是能用的，就是隔离属性没去掉。xattr -d com.apple.quarantine 是最常用的一招，注意路径要对准 .app 本身。"
+    },
+    {
+      "id": "matplotlib-cjk-font-missing",
+      "category": "matplotlib",
+      "title": "matplotlib：中文显示成方块（missing from font / Glyph missing）",
+      "patterns": [
+        "Glyph .* missing from current font",
+        "findfont: Font family .* not found",
+        "UserWarning: Glyph",
+        "missing from font(s)"
+      ],
+      "meaning": "matplotlib 默认字体不含中文字形，中文标签全变成小方块。这是国内用户第一张图就会遇到的问题。",
+      "causes": [
+        "默认字体是 DejaVu Sans，不含汉字",
+        "设置了中文字体名但系统里没有这个字体",
+        "字体名写的是中文名（如「微软雅黑」）而 matplotlib 认英文名",
+        "只设了 font.family 没设 sans-serif 列表",
+        "负号显示成方块（Unicode 减号问题）"
+      ],
+      "fixes": [
+        "设字体：plt.rcParams['font.sans-serif'] = ['SimHei']（Windows）或 ['Arial Unicode MS']（macOS）",
+        "同时修负号：plt.rcParams['axes.unicode_minus'] = False",
+        "Linux 上先装中文字体再刷新缓存：rm -rf ~/.cache/matplotlib",
+        "查系统有哪些字体：from matplotlib.font_manager import fontManager; [f.name for f in fontManager.ttflist]",
+        "字体名要用英文名，微软雅黑是 Microsoft YaHei"
+      ],
+      "tags": [
+        "matplotlib",
+        "中文",
+        "字体",
+        "乱码",
+        "方块",
+        "绘图",
+        "glyph"
+      ],
+      "note": "两行必备：font.sans-serif 设中文字体 + axes.unicode_minus 设 False。缺了第二行，负号照样是方块。Linux 容器里没有中文字体，要先把 ttf 拷进去再刷缓存。"
+    },
+    {
+      "id": "pandas-settingwithcopy",
+      "category": "python",
+      "title": "pandas：链式赋值警告（SettingWithCopyWarning）",
+      "patterns": [
+        "SettingWithCopyWarning",
+        "A value is trying to be set on a copy of a slice"
+      ],
+      "meaning": "你对一个切片赋值，pandas 不确定你改的是原表还是副本。这不是错误，但赋值可能根本没生效——这是最坑的地方。",
+      "causes": [
+        "df[df.a > 1]['b'] = 0 这种链式索引赋值",
+        "先 df2 = df[条件] 再改 df2，改的是副本",
+        "在 groupby 结果上直接赋值",
+        "用了 .copy() 之前的视图"
+      ],
+      "fixes": [
+        "一步到位：df.loc[df.a > 1, 'b'] = 0",
+        "确实要独立副本就显式 .copy()：df2 = df[条件].copy()",
+        "想清楚要改原表还是副本，别靠警告猜",
+        "新版 pandas 建议开 copy-on-write：pd.options.mode.copy_on_write = True",
+        "别用链式索引（df[...][...]），一律用 .loc"
+      ],
+      "tags": [
+        "pandas",
+        "警告",
+        "赋值",
+        "切片",
+        "copy",
+        "loc",
+        "数据"
+      ],
+      "note": "这个警告最危险的地方是「可能没生效」——代码跑完不报错，但数据没改。看到它就改成 .loc[行条件, 列名] 一步写完，别链式。"
+    },
+    {
+      "id": "openpyxl-invalid-file",
+      "category": "excel",
+      "title": "openpyxl：读不了这个 Excel 文件（InvalidFileException / not a zip file）",
+      "patterns": [
+        "openpyxl.utils.exceptions.InvalidFileException",
+        "File is not a zip file",
+        "BadZipFile: File is not a zip file",
+        "openpyxl does not support the old .xls"
+      ],
+      "meaning": "openpyxl 只能读 .xlsx（本质是 zip 压缩包）。拿到 .xls 老格式或者伪装成 xlsx 的文件就会报这个。",
+      "causes": [
+        "文件其实是 .xls（Excel 97-2003 格式），只是改了扩展名",
+        "文件是 CSV 或 HTML 表格，扩展名写成了 xlsx",
+        "文件损坏或下载不完整",
+        "文件被加密了（需要密码）",
+        "路径指向了目录而不是文件"
+      ],
+      "fixes": [
+        "老格式用 xlrd：pd.read_excel(path, engine='xlrd')（xlrd 2.x 只支持 xls）",
+        "确认真实格式：file 文件名，或看文件头是不是 PK",
+        "在 Excel 里另存为 .xlsx 再读",
+        "CSV 就别用 openpyxl，用 pd.read_csv",
+        "加密文件先手动解密，或用 msoffcrypto-tool 处理"
+      ],
+      "tags": [
+        "openpyxl",
+        "excel",
+        "xlsx",
+        "xls",
+        "读取",
+        "python",
+        "格式"
+      ],
+      "note": "判断技巧：xlsx 文件头是 PK（zip），xls 是 D0 CF 11 E0（OLE）。用 file 命令一看就知道是不是改扩展名骗人的。"
+    },
+    {
+      "id": "jupyter-port-in-use",
+      "category": "ml",
+      "title": "Jupyter：端口被占用起不来（Address already in use / port 8888）",
+      "patterns": [
+        "The port 8888 is already in use",
+        "jupyter.*port .* is already in use",
+        "Address already in use.*8888"
+      ],
+      "meaning": "默认端口 8888 上已经有别的 Jupyter 实例（或别的程序）在跑，新的起不来。",
+      "causes": [
+        "上一个 Jupyter 没关，还在后台跑",
+        "同时开了多个 Jupyter 实例",
+        "别的程序占了 8888 端口",
+        "容器里映射了同样的端口"
+      ],
+      "fixes": [
+        "换个端口：jupyter notebook --port 8889",
+        "让 Jupyter 自动找空闲端口：--port 0 不行，用 --portretries 参数或直接指定",
+        "找出占用者：lsof -i :8888 或 netstat -ano | findstr 8888",
+        "关掉旧的：jupyter notebook stop 8888",
+        "查在跑的实例：jupyter server list"
+      ],
+      "tags": [
+        "jupyter",
+        "端口",
+        "占用",
+        "8888",
+        "notebook",
+        "启动"
+      ],
+      "note": "jupyter server list 能列出所有在跑的实例和它们的 token，比盲猜端口方便。老版本用 jupyter notebook list。"
+    },
+    {
+      "id": "tf-cpu-vs-gpu",
+      "category": "ml",
+      "title": "TensorFlow：GPU 不可用 / 装成了 CPU 版（No GPU devices / cannot be found）",
+      "patterns": [
+        "No GPU devices found",
+        "Could not find cuda drivers",
+        "failed call to cuInit: CUDA_ERROR_NO_DEVICE",
+        "tensorflow/stream_executor/cuda",
+        "Cannot dlopen some GPU libraries"
+      ],
+      "meaning": "TensorFlow 启动时找不到能用的 GPU，于是退回 CPU。常见于装成了 tensorflow 而不是 tensorflow-gpu，或 CUDA/cuDNN 版本对不上。",
+      "causes": [
+        "装的是 CPU 版包（tensorflow），它根本不带 GPU 支持",
+        "CUDA 版本和 TensorFlow 版本不匹配",
+        "cuDNN 没装或版本不对",
+        "NVIDIA 驱动太老",
+        "在 WSL / 容器里没把 GPU 透传进去"
+      ],
+      "fixes": [
+        "确认版本对应关系（TensorFlow 官网有兼容表，版本错一格就跑不起来）",
+        "TF 2.11 之后 Windows 原生不再支持 GPU，要用 WSL2",
+        "检查驱动：nvidia-smi 能不能正常输出",
+        "验证：tf.config.list_physical_devices('GPU')",
+        "实在配不好就用 PyTorch，它的 CUDA 轮子自带运行时，省事得多"
+      ],
+      "tags": [
+        "tensorflow",
+        "gpu",
+        "cuda",
+        "cudnn",
+        "深度学习",
+        "环境"
+      ],
+      "note": "新版 TensorFlow（2.11+）把 GPU 支持从 pip 包里拆掉了，Linux 上装 tensorflow[and-cuda]，Windows 只能走 WSL2。这一步坑了很多人。"
+    },
+    {
+      "id": "keras-input-shape",
+      "category": "ml",
+      "title": "Keras：输入形状不匹配（expected shape / got shape）",
+      "patterns": [
+        "Input 0 of layer .* is incompatible with the layer",
+        "expected shape=.*, found shape=",
+        "ValueError: Input 0 is incompatible"
+      ],
+      "meaning": "喂给模型的数据形状和第一层声明的 input_shape 对不上。多数是漏了 batch 维度，或者通道顺序反了。",
+      "causes": [
+        "单条数据没加 batch 维（应该是 (1, 28, 28) 却传了 (28, 28)）",
+        "图片通道顺序不同（channels_first vs channels_last）",
+        "训练集和验证集的预处理不一致",
+        "模型定义时 input_shape 写错",
+        "改过网络结构但没重建模型"
+      ],
+      "fixes": [
+        "打印形状：print(x.shape)，和 model.input_shape 对一下",
+        "加 batch 维：x = x[None, ...] 或 np.expand_dims(x, 0)",
+        "Keras 默认 channels_last，PyTorch 是 channels_first，别混",
+        "统一用 tf.keras.utils.image_dataset_from_directory 做预处理",
+        "看 model.summary() 确认每层的输入输出形状"
+      ],
+      "tags": [
+        "keras",
+        "tensorflow",
+        "形状",
+        "shape",
+        "深度学习",
+        "模型"
+      ],
+      "note": "最典型的错：训练时用 (batch, 28, 28)，预测时传了单张 (28, 28)。Keras 的 predict 也需要 batch 维，加个 [None] 就好。"
+    },
+    {
+      "id": "hf-tokenizer-not-found",
+      "category": "ml",
+      "title": "HuggingFace：模型或分词器下载失败（Can't load tokenizer / not a local folder）",
+      "patterns": [
+        "Can't load tokenizer for",
+        "not a local folder and is not a valid model identifier",
+        "OSError: .* is not a valid model identifier",
+        "Couldn't reach .* on the Hub",
+        "couldn't connect to 'https://huggingface.co'",
+        "curl: (28) Failed to connect to huggingface.co"
+      ],
+      "meaning": "transformers 要加载的模型名拼错了，或者连不上 HuggingFace Hub 下载不下来。国内网络环境下后者极常见。",
+      "causes": [
+        "模型名拼错，或者作者名/模型名顺序反了",
+        "没有网络，或 huggingface.co 访问不了",
+        "本地路径写错，缓存目录里也没有",
+        "需要登录的私有/受限模型没配 token",
+        "transformers 版本太老，不认新的模型架构"
+      ],
+      "fixes": [
+        "用国内镜像：export HF_ENDPOINT=https://hf-mirror.com",
+        "先手动下载再加载本地路径：from_pretrained('./local-dir')",
+        "检查模型名：到 Hub 上复制完整 id，形如 bert-base-chinese",
+        "受限模型先登录：huggingface-cli login",
+        "升级：pip install -U transformers"
+      ],
+      "tags": [
+        "huggingface",
+        "transformers",
+        "模型",
+        "下载",
+        "tokenizer",
+        "镜像"
+      ],
+      "note": "国内最实用的一招是设 HF_ENDPOINT 镜像，设完 huggingface-cli download 和 from_pretrained 都走镜像。模型名一定要从 Hub 页面复制，别手打。"
+    },
+    {
+      "id": "openai-rate-limit",
+      "category": "ml",
+      "title": "大模型 API：限流或被拒（429 / rate limit / quota exceeded）",
+      "patterns": [
+        "Error code: 429",
+        "Rate limit reached for requests",
+        "You exceeded your current quota",
+        "insufficient_quota",
+        "Request too large for .* on tokens per min"
+      ],
+      "meaning": "调用大模型 API 时被服务端限流或额度用尽。分两种：请求太快（RPM/TPM 超限），或账户余额/配额没了。",
+      "causes": [
+        "短时间内请求太多，超过每分钟请求数（RPM）",
+        "单次请求 token 太多，超过每分钟 token 数（TPM）",
+        "账户额度用完或没绑支付方式",
+        "并发太高，没做退避重试",
+        "用了共享 key，额度被别人用光"
+      ],
+      "fixes": [
+        "加指数退避重试：失败后等 1s、2s、4s 再试",
+        "控制并发：用信号量或队列限流",
+        "拆分长请求，或换上下文更长的模型",
+        "查额度：到控制台看用量和余额",
+        "区分错误类型：429 可重试，insufficient_quota 重试也没用，得充值"
+      ],
+      "tags": [
+        "api",
+        "大模型",
+        "限流",
+        "429",
+        "配额",
+        "重试",
+        "openai"
+      ],
+      "note": "关键区分：429 是「太快了」，退避重试有效；insufficient_quota 是「没钱了」，重试一万次也没用。代码里要分开处理，别一律重试。"
+    },
+    {
+      "id": "openai-context-length",
+      "category": "ml",
+      "title": "大模型 API：输入超长（context length exceeded / maximum tokens）",
+      "patterns": [
+        "This model's maximum context length is",
+        "context_length_exceeded",
+        "maximum context length",
+        "reduce the length of the messages"
+      ],
+      "meaning": "发过去的 token 数超过了模型上下文窗口。system prompt + 历史对话 + 本次输入，加起来超了。",
+      "causes": [
+        "对话历史没截断，越聊越长",
+        "塞了整篇文档做上下文",
+        "system prompt 写得太长",
+        "模型本身窗口小（如 4k），又想做长文档问答",
+        "中文 token 消耗比英文高，估算时低估了"
+      ],
+      "fixes": [
+        "截断历史：只保留最近 N 轮，或做摘要压缩",
+        "换长上下文模型（32k / 128k）",
+        "RAG 代替全文塞入：先检索相关片段再喂",
+        "用 tiktoken 之类先算 token 数再发",
+        "中文按 1 字 ≈ 1.5 token 粗略估算，留足余量"
+      ],
+      "tags": [
+        "api",
+        "大模型",
+        "上下文",
+        "token",
+        "超长",
+        "rag"
+      ],
+      "note": "中文的 token 消耗容易被低估：同样意思，中文往往比英文多 1.5～2 倍 token。做长文档问答别硬塞，老老实实上 RAG。"
+    },
+    {
+      "id": "faiss-dimension-mismatch",
+      "category": "ml",
+      "title": "FAISS：向量维度对不上（assert d == self.d）",
+      "patterns": [
+        "AssertionError: assert d == self.d",
+        "AssertionError: .*k == self.d",
+        "faiss.*dimension"
+      ],
+      "meaning": "往索引里加向量或查询时，向量维度与建索引时声明的维度不一致。换了 embedding 模型却复用旧索引是最常见的原因。",
+      "causes": [
+        "换了 embedding 模型（如 768 维换 1024 维）但索引还是旧的",
+        "embedding 输出没 flatten，多了一维",
+        "批量和一个一个加的时候形状不一致",
+        "索引文件是别人给的，维度和你现在的模型不同"
+      ],
+      "fixes": [
+        "打印维度：print(vec.shape)，和 index.d 对一下",
+        "确保是二维：(n, d)，单个向量要 reshape(1, -1)",
+        "换模型就重建索引，别复用",
+        "用 numpy 统一成 float32：vec.astype('float32')",
+        "建索引时把维度存进元数据，加载时校验"
+      ],
+      "tags": [
+        "faiss",
+        "向量",
+        "维度",
+        "embedding",
+        "rag",
+        "检索"
+      ],
+      "note": "FAISS 只认 float32。用 float64 会报类型错，用 list 会报类型错，这两个坑比维度错还常见。统一 astype('float32') 最稳。"
+    },
+    {
+      "id": "chroma-collection-not-found",
+      "category": "ml",
+      "title": "Chroma：集合不存在或已被删（Collection does not exist）",
+      "patterns": [
+        "Collection .* does not exist",
+        "chromadb.errors.InvalidCollectionException",
+        "NotFoundError: Collection"
+      ],
+      "meaning": "要查的 collection 在当前持久化目录里没有。要么名字写错，要么换了工作目录，要么之前根本没 persist。",
+      "causes": [
+        "collection 名字拼错（区分大小写）",
+        "客户端指向了别的持久化目录",
+        "旧版本需要显式 persist()，数据没落盘",
+        "同一路径被多个进程同时写，数据损坏",
+        "用的是 ephemeral 内存客户端，进程一退就没了"
+      ],
+      "fixes": [
+        "列出现有的：client.list_collections()",
+        "确认持久化路径：PersistentClient(path='./chroma_db')",
+        "新版会自动持久化，老代码里的 persist() 可以删",
+        "固定用一个路径，别每次换个目录跑",
+        "生产环境别用内存版客户端"
+      ],
+      "tags": [
+        "chroma",
+        "向量库",
+        "collection",
+        "rag",
+        "持久化"
+      ],
+      "note": "Chroma 0.4 之后 API 变过一轮：Settings、PersistentClient 都是新的。网上老教程里的写法在新版本上会直接报错，注意对版本。"
+    },
+    {
+      "id": "cv2-imshow-no-display",
+      "category": "ml",
+      "title": "OpenCV：无界面环境调 imshow（cv2.error: The function is not implemented / GTK）",
+      "patterns": [
+        "cv2.error: OpenCV.*The function is not implemented",
+        "Rebuild the library with Windows, GTK+ 2.x",
+        "cannot open display:",
+        "cv2.error: .*gui"
+      ],
+      "meaning": "cv2.imshow 需要有图形界面。在服务器、Docker、SSH 无 X11 转发的环境里调它就会崩。",
+      "causes": [
+        "在无头服务器上跑带 imshow 的代码",
+        "Docker 容器里没装图形库",
+        "装了 opencv-python-headless（本来就不带 GUI）",
+        "SSH 连过去没开 X11 转发",
+        "WSL 里没配 WSLg 或 X server"
+      ],
+      "fixes": [
+        "别用 imshow：改成 cv2.imwrite('out.jpg', img)",
+        "服务器上就用 headless 版：pip install opencv-python-headless",
+        "非要显示就 SSH 加 -X，本机装 X server",
+        "Docker 里挂载 X11 socket 并设 DISPLAY",
+        "调试时打印图像统计量代替肉眼看图"
+      ],
+      "tags": [
+        "opencv",
+        "cv2",
+        "imshow",
+        "无头",
+        "服务器",
+        "docker",
+        "图像"
+      ],
+      "note": "判断方法：代码在本地跑得好好的，一上服务器就报这个，就是无头环境问题。改 imwrite 或换 headless 包，两者选一。"
+    },
+    {
+      "id": "sklearn-not-fitted",
+      "category": "ml",
+      "title": "scikit-learn：模型还没训练就预测（NotFittedError）",
+      "patterns": [
+        "NotFittedError: This .* instance is not fitted yet",
+        "NotFittedError",
+        "Call 'fit' with appropriate arguments before using this estimator"
+      ],
+      "meaning": "调 predict / transform 之前没调 fit，模型里还没有任何参数。",
+      "causes": [
+        "忘了 fit 直接 predict",
+        "用 Pipeline 时只 fit 了其中一步",
+        "重新创建了模型对象，把 fit 过的那个覆盖掉了",
+        "从文件加载模型失败，拿到的是空对象",
+        "在交叉验证外面单独调了 transform 而不是 fit_transform"
+      ],
+      "fixes": [
+        "先 fit 再 predict：model.fit(X_train, y_train)",
+        "Pipeline 要整体 fit，别单独 fit 中间步骤",
+        "用 joblib 保存训练好的模型：joblib.dump(model, 'm.pkl')",
+        "预处理用 fit_transform（训练集）和 transform（测试集）",
+        "加个断言：hasattr(model, 'classes_') 判断是否已训练"
+      ],
+      "tags": [
+        "sklearn",
+        "机器学习",
+        "fit",
+        "模型",
+        "训练",
+        "pipeline"
+      ],
+      "note": "sklearn 的模型有没有训练过，看有没有以 _ 结尾的属性（如 coef_、classes_）。这也是 NotFittedError 的判断依据。"
+    },
+    {
+      "id": "sklearn-unknown-category",
+      "category": "ml",
+      "title": "scikit-learn：预测时遇到训练集没见过的类别（unknown category）",
+      "patterns": [
+        "Found unknown categories",
+        "unknown categories in column",
+        "y contains previously unseen labels"
+      ],
+      "meaning": "编码器（OneHotEncoder / LabelEncoder）在训练时没见过这个类别值，预测时遇到了就没法编码。",
+      "causes": [
+        "测试集里出现了训练集没有的类别",
+        "训练集太小，类别不全",
+        "线上来了新数据（新城市、新商品类目）",
+        "两边数据源的取值口径不一致",
+        "字符串里有空格或大小写差异，被当成新类别"
+      ],
+      "fixes": [
+        "建编码器时加 handle_unknown='ignore'（OneHot 会全编码成 0）",
+        "LabelEncoder 改成 OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1)",
+        "把未知类别单独归为「其他」",
+        "统一清洗：strip() + lower() 再编码",
+        "线上场景要监控未知类别比例，超阈值就重训"
+      ],
+      "tags": [
+        "sklearn",
+        "编码",
+        "类别",
+        "unknown",
+        "机器学习",
+        "特征"
+      ],
+      "note": "OneHotEncoder 默认遇到未知类别直接抛错，加 handle_unknown='ignore' 才能在线上稳住。但这只是止血，长期还得靠重训覆盖新类别。"
+    },
+    {
+      "id": "torch-model-load-strict",
+      "category": "ml",
+      "title": "PyTorch：加载权重时键对不上（Missing key(s) / Unexpected key(s)）",
+      "patterns": [
+        "Missing key(s) in state_dict",
+        "Unexpected key(s) in state_dict",
+        "Error(s) in loading state_dict for",
+        "size mismatch for .*: copying a param"
+      ],
+      "meaning": "checkpoint 里的参数名和当前模型结构对不上。多半是模型定义改了，或者保存时多包了一层。",
+      "causes": [
+        "训练后改了网络结构（加/删了层）",
+        "保存的是整个模型而不是 state_dict",
+        "用了 DataParallel / DDP，权重名多了 module. 前缀",
+        "加载的是别人的权重，结构本来不同",
+        "类别数变了（分类头维度不同）"
+      ],
+      "fixes": [
+        "打印对比：set(model.state_dict()) ^ set(ckpt.keys())",
+        "去掉前缀：{k.replace('module.', ''): v for k, v in ckpt.items()}",
+        "只加载主干：model.load_state_dict(ckpt, strict=False)（慎用，会掩盖真问题）",
+        "改类别数：model.fc = nn.Linear(in_features, 新类别数)",
+        "保存时只存 state_dict：torch.save(model.state_dict(), ...)"
+      ],
+      "tags": [
+        "pytorch",
+        "权重",
+        "state_dict",
+        "加载",
+        "模型",
+        "深度学习"
+      ],
+      "note": "strict=False 能跑通但很危险——它会把真正该报的错一起吞掉，模型带着随机初始化的层照样训练，loss 还降得下去，最后精度莫名很低。先修 key，别急着 strict=False。"
+    },
+    {
+      "id": "ml-no-samples-split",
+      "category": "ml",
+      "title": "scikit-learn：样本太少分不了（With n_samples=0 / test_size）",
+      "patterns": [
+        "With n_samples=.*, test_size=.* is invalid",
+        "The resulting train set will be empty",
+        "Found array with 0 sample(s)"
+      ],
+      "meaning": "样本数太少，按比例切分后某一侧变成空集。数据读进来是空的，或者筛选条件太严。",
+      "causes": [
+        "数据文件读进来就是 0 行（路径错、分隔符错）",
+        "筛选条件把所有行都过滤掉了",
+        "test_size 设得太大，样本又太少",
+        "标签列全是 NaN，dropna 之后空了",
+        "只读了一个空 sheet"
+      ],
+      "fixes": [
+        "先查形状：print(df.shape)，确认不是 0 行",
+        "检查读取参数（sep、encoding、header）",
+        "放宽筛选条件，或先看 value_counts",
+        "样本少时用交叉验证代替固定切分",
+        "确认 dropna 前后的行数变化"
+      ],
+      "tags": [
+        "sklearn",
+        "样本",
+        "切分",
+        "train_test_split",
+        "数据",
+        "机器学习"
+      ],
+      "note": "这类报错九成是数据没读进来，而不是切分参数的问题。先 print(df.shape) 和 df.head()，比调 test_size 有用得多。"
+    },
+    {
+      "id": "dm-tablespace-full",
+      "category": "dm",
+      "title": "达梦：表空间不足（[-6001] 表空间不足 / tablespace is full）",
+      "patterns": [
+        "表空间.*不足",
+        "-6001",
+        "DM.*tablespace.*full",
+        "达梦.*表空间"
+      ],
+      "meaning": "达梦数据库的表空间文件写不下了，插入或索引扩展都失败。表空间对应实际的数据文件，不是逻辑概念。",
+      "causes": [
+        "表空间数据文件到了 MAXSIZE，没开自动扩展",
+        "磁盘本身满了",
+        "临时表空间不够，大查询排序写不下",
+        "大量删除后空间没回收（达梦不像 Oracle 有自动回收）"
+      ],
+      "fixes": [
+        "查使用率：SELECT * FROM V$TABLESPACE 或管理工具里看",
+        "加数据文件：ALTER TABLESPACE 表空间名 ADD DATAFILE '路径' SIZE 1024M AUTOEXTEND ON",
+        "调大现有文件：ALTER TABLESPACE 名 RESIZE DATAFILE '路径' TO 4096M",
+        "查磁盘：df -h 确认不是系统盘满",
+        "大查询临时空间不足就调 TEMP 表空间"
+      ],
+      "tags": [
+        "达梦",
+        "dm",
+        "dm8",
+        "表空间",
+        "数据库",
+        "空间不足"
+      ],
+      "note": "达梦的错误码经常只有数字（-6001），不带英文说明。看到纯负数错误码就去查达梦官方错误码手册，别按 MySQL 的经验猜。"
+    },
+    {
+      "id": "kingbase-connection-refused",
+      "category": "kingbase",
+      "title": "人大金仓：连不上数据库（could not connect to server / 端口 54321）",
+      "patterns": [
+        "could not connect to server: Connection refused",
+        "kingbase.*Connection refused",
+        "端口 54321",
+        "ksql: error: connection to server"
+      ],
+      "meaning": "金仓基于 PostgreSQL，连接报错形态几乎一样。默认端口是 54321 而不是 5432，这是最容易搞错的地方。",
+      "causes": [
+        "服务没启动（kingbase 服务名和服务管理命令都与 PG 不同）",
+        "端口记成了 5432（金仓默认 54321）",
+        "kingbase.conf 里的 listen_addresses 没放开",
+        "sys_hba.conf 没放行来源地址（金仓把 pg_hba 改名了）"
+      ],
+      "fixes": [
+        "查服务：systemctl status kingbase 或 kserver 状态",
+        "确认端口：看 kingbase.conf 里的 port",
+        "改监听：listen_addresses = '*'",
+        "改认证：编辑 sys_hba.conf，不是 pg_hba.conf",
+        "测试：ksql -h 主机 -p 54321 -U 用户名 -d 库名"
+      ],
+      "tags": [
+        "人大金仓",
+        "kingbase",
+        "金仓",
+        "ksql",
+        "54321",
+        "connection",
+        "refused",
+        "数据库",
+        "连接"
+      ],
+      "note": "金仓基于 PostgreSQL，报错文本几乎一样，54321 这个默认端口是最可靠的区分点（PG 是 5432）。配置文件也叫 kingbase.conf / sys_hba.conf，命令是 ksql。"
+    },
+    {
+      "id": "oceanbase-ob-error",
+      "category": "oceanbase",
+      "title": "OceanBase：租户资源不足或连接失败（OB_ERR / 4012 / 4013）",
+      "patterns": [
+        "ERROR 4012",
+        "ERROR 4013",
+        "OceanBase.*timeout",
+        "ob_error",
+        "ORA-00600.*OceanBase"
+      ],
+      "meaning": "OceanBase 报错码多为 4xxx。4012 是执行超时，4013 是租户内存不足，这两个是运维最常撞的。",
+      "causes": [
+        "租户内存配额给少了",
+        "SQL 太慢超过 ob_query_timeout",
+        "OBServer 节点负载过高",
+        "连接串里的租户名写错（格式是 用户@租户#集群）",
+        "合并（major freeze）期间性能下降"
+      ],
+      "fixes": [
+        "查租户资源：SELECT * FROM oceanbase.DBA_OB_TENANTS",
+        "调内存：ALTER RESOURCE UNIT 单元名 MEMORY_SIZE='4G'",
+        "调超时：SET ob_query_timeout = 10000000（微秒）",
+        "连接串确认三段式：用户名@租户名#集群名",
+        "避开合并窗口做大批量操作"
+      ],
+      "tags": [
+        "oceanbase",
+        "ob",
+        "蚂蚁",
+        "分布式数据库",
+        "租户",
+        "4012",
+        "4013"
+      ],
+      "note": "OceanBase 的连接串格式很特殊：用户@租户#集群，少一段就连不上。这是从 MySQL 迁过来最容易踩的坑。"
+    },
+    {
+      "id": "tidb-region-unavailable",
+      "category": "tidb",
+      "title": "TiDB：Region 不可用或 PD 连不上（region is unavailable / PD server timeout）",
+      "patterns": [
+        "region is unavailable",
+        "PD server timeout",
+        "tikv server timeout",
+        "Error 9001",
+        "Error 9002"
+      ],
+      "meaning": "TiDB 的存储层（TiKV）某个 Region 没有可用副本，或者调度组件 PD 联系不上。这是分布式架构特有的故障。",
+      "causes": [
+        "TiKV 节点挂了，副本数不够",
+        "PD 集群失去 leader",
+        "网络分区导致节点互相看不见",
+        "Region 正在分裂/迁移，短暂不可用",
+        "磁盘故障导致 TiKV 拒绝服务"
+      ],
+      "fixes": [
+        "看集群状态：tiup cluster display 集群名",
+        "查 PD 健康：pd-ctl -u http://pd地址:2379 health",
+        "确认 TiKV 存活：curl http://tikv地址:20180/status",
+        "副本不足先恢复节点，别急着强制下线",
+        "查日志：TiKV 的日志里会有 region 具体 id 和原因"
+      ],
+      "tags": [
+        "tidb",
+        "tikv",
+        "pd",
+        "分布式数据库",
+        "region",
+        "集群"
+      ],
+      "note": "9001/9002 是 TiDB 把底层错误包装后的码。真正的根因要看 TiKV 日志，TiDB 层面的报错只是转述。"
+    },
+    {
+      "id": "gaussdb-connection-failed",
+      "category": "gaussdb",
+      "title": "GaussDB：连接失败或认证被拒（FATAL: Invalid username/password）",
+      "patterns": [
+        "FATAL:  Invalid username/password",
+        "gaussdb.*authentication failed",
+        "GAUSS.*ERROR",
+        "gsql: error while loading shared libraries"
+      ],
+      "meaning": "华为 GaussDB 的连接/认证问题。语法接近 PostgreSQL，但工具链（gsql、gs_ctl）和配置都自成一套。",
+      "causes": [
+        "密码错或账号被锁",
+        "pg_hba.conf（GaussDB 里叫 pg_hba.conf）没放行来源",
+        "gsql 客户端的动态库路径没配（LD_LIBRARY_PATH）",
+        "端口不对（默认 8000 而不是 5432）"
+      ],
+      "fixes": [
+        "确认端口：GaussDB 默认 8000",
+        "配库路径：export LD_LIBRARY_PATH=$GAUSSHOME/lib:$LD_LIBRARY_PATH",
+        "改 pg_hba.conf 放行来源 IP",
+        "用 gsql -d 库名 -p 8000 -U 用户 -W 密码 连接",
+        "账号被锁就找管理员解锁，别反复试"
+      ],
+      "tags": [
+        "gaussdb",
+        "华为",
+        "高斯",
+        "数据库",
+        "gsql",
+        "连接"
+      ],
+      "note": "GaussDB 兼容 Oracle 语法，Invalid username/password 和 Oracle 的 ORA-01017 是同一条报错文本，单看这句分不出来。区分靠上下文：出现 FATAL: 前缀 + gsql 客户端是 GaussDB，出现 ORA- 编号是 Oracle。默认端口 8000（不是 PG 的 5432）。"
+    },
+    {
+      "id": "dynamodb-provisioned-exceeded",
+      "category": "dynamodb",
+      "title": "DynamoDB：预置吞吐量被超（ProvisionedThroughputExceededException）",
+      "patterns": [
+        "ProvisionedThroughputExceededException",
+        "The level of configured provisioned throughput for the table was exceeded",
+        "ThrottlingException.*dynamodb"
+      ],
+      "meaning": "请求速率超过了表的预置读写容量。DynamoDB 按容量单位计费，超了就限流。",
+      "causes": [
+        "突发流量超过预置 RCU/WCU",
+        "分区键设计有热点（某几个 key 承受大部分请求）",
+        "用了扫描（Scan）而不是查询（Query），消耗巨大",
+        "GSI 的容量和主表不匹配"
+      ],
+      "fixes": [
+        "改成按需模式（On-Demand）：不用预估容量，自动伸缩",
+        "优化分区键，避免热点",
+        "用 Query 代替 Scan，并加合适的条件",
+        "客户端加退避重试（AWS SDK 内置了，要开启）",
+        "提高 GSI 的预置容量"
+      ],
+      "tags": [
+        "dynamodb",
+        "aws",
+        "限流",
+        "吞吐量",
+        "nosql",
+        "数据库"
+      ],
+      "note": "Scan 是最贵的操作——它要读整张表。很多「莫名其妙被限流」其实是代码里藏了一个全表扫描。"
+    },
+    {
+      "id": "influxdb-field-type-conflict",
+      "category": "influxdb",
+      "title": "InfluxDB：字段类型冲突（field type conflict）",
+      "patterns": [
+        "field type conflict",
+        "partial write: field type conflict",
+        "influxdb.*type conflict"
+      ],
+      "meaning": "同一个 measurement 的同一个 field，之前写的是数字，现在写字符串。InfluxDB 要求一个 field 在一个 shard 内的类型必须固定。",
+      "causes": [
+        "同一字段有时写整数、有时写浮点（InfluxDB 认为类型不同）",
+        "代码改了字段含义但没改字段名",
+        "不同服务往同一个 measurement 写同名 field",
+        "从 JSON 反序列化时类型不确定"
+      ],
+      "fixes": [
+        "统一类型：整数统一转 float 再写",
+        "换字段名区分：value_num / value_str",
+        "丢掉的点可以查：SHOW STATS 或日志里的 partial write",
+        "实在要改类型只能新建 measurement 或等 shard 过期",
+        "写入前做类型校验，别让脏数据进库"
+      ],
+      "tags": [
+        "influxdb",
+        "时序数据库",
+        "字段",
+        "类型",
+        "写入",
+        "监控"
+      ],
+      "note": "最坑的是 int 和 float 在 InfluxDB 里算不同类型。Python 里 1 和 1.0 看着一样，写进去就冲突。统一 float(value) 最省事。"
+    },
+    {
+      "id": "hive-metastore-connection",
+      "category": "hive",
+      "title": "Hive：元数据库连不上（Unable to instantiate / metastore）",
+      "patterns": [
+        "Unable to instantiate org.apache.hadoop.hive.metastore",
+        "Could not connect to meta store",
+        "MetaException.*metastore",
+        "hive.*metastore.*Connection refused"
+      ],
+      "meaning": "Hive 的元数据服务（metastore）连不上它背后的数据库（通常是 MySQL）。Hive 本身不存元数据，全靠这个库。",
+      "causes": [
+        "metastore 服务没启动",
+        "后端 MySQL 挂了或连不上",
+        "hive-site.xml 里的连接串/账号密码不对",
+        "MySQL 驱动 jar 没放进 lib 目录",
+        "元数据库的字符集不是 latin1/utf8 导致建表失败"
+      ],
+      "fixes": [
+        "先确认 MySQL 活着，能手动连上",
+        "启动 metastore：hive --service metastore",
+        "检查 hive-site.xml 的 javax.jdo.option.ConnectionURL",
+        "把 mysql-connector-java.jar 拷到 $HIVE_HOME/lib",
+        "初始化 schema：schematool -dbType mysql -initSchema"
+      ],
+      "tags": [
+        "hive",
+        "metastore",
+        "大数据",
+        "hadoop",
+        "元数据",
+        "mysql"
+      ],
+      "note": "Hive 的报错经常把真正的根因埋在 Caused by 里。一定往下翻到最后一个 Caused by，那里才是 MySQL 连不上还是驱动缺失。"
+    },
+    {
+      "id": "spark-out-of-memory",
+      "category": "spark",
+      "title": "Spark：执行器内存溢出（Container killed by YARN / OutOfMemoryError）",
+      "patterns": [
+        "Container killed by YARN for exceeding memory limits",
+        "java.lang.OutOfMemoryError: Java heap space",
+        "org.apache.spark.SparkException: Job aborted",
+        "Container exited with a non-zero exit code 143"
+      ],
+      "meaning": "Spark 任务的内存不够。要区分是 JVM 堆内存溢出，还是堆外/容器总内存超限——两者的调参方向完全不同。",
+      "causes": [
+        "数据倾斜，某个 key 的数据量远超其他",
+        "collect() 把大结果拉到 driver",
+        "broadcast join 的表太大",
+        "executor 内存配小了，或 overhead 不够",
+        "缓存（persist）了太多数据"
+      ],
+      "fixes": [
+        "看是 heap 还是 container：heap 调 executor-memory，container 调 memoryOverhead",
+        "处理数据倾斜：加随机前缀打散，或改用 salting",
+        "别 collect 大结果，改用 write 落盘",
+        "大表 join 不要 broadcast，改 shuffle join",
+        "Spark UI 的 Stage 页看每个 task 的数据量，倾斜一眼可见"
+      ],
+      "tags": [
+        "spark",
+        "大数据",
+        "内存",
+        "oom",
+        "yarn",
+        "数据倾斜"
+      ],
+      "note": "143 = 128 + 15（SIGTERM），是 YARN 主动杀的，通常是容器总内存超了而不是 JVM 堆。这种情况调 spark.executor.memoryOverhead，不是调 executor-memory。"
+    },
+    {
+      "id": "bigquery-quota-exceeded",
+      "category": "bigquery",
+      "title": "BigQuery：配额超限（Quota exceeded / billingTierLimit）",
+      "patterns": [
+        "Quota exceeded: Your project exceeded quota",
+        "billingTierLimitExceeded",
+        "Exceeded rate limits: too many table update operations"
+      ],
+      "meaning": "BigQuery 有多个维度的配额：每日查询量、并发数、表更新次数。超了就得等或提额。",
+      "causes": [
+        "单次查询扫描的数据量太大（按扫描量计费）",
+        "并发查询数超过项目配额",
+        "对同一张表的高频 streaming insert",
+        "免费额度用完了"
+      ],
+      "fixes": [
+        "加分区和聚簇，只扫需要的分区",
+        "用 SELECT 具体列，别 SELECT *",
+        "先 dry run 看会扫多少：加 --dry_run",
+        "高频写入改用 Storage Write API（配额更宽）",
+        "到控制台看配额用量，必要时申请提额"
+      ],
+      "tags": [
+        "bigquery",
+        "gcp",
+        "大数据",
+        "配额",
+        "查询",
+        "计费"
+      ],
+      "note": "BigQuery 按扫描量计费，SELECT * 在大表上能把免费额度一次烧完。养成先 dry run 的习惯，能看到这次查询要扫多少 GB。"
+    },
+    {
+      "id": "redis-oom-maxmemory",
+      "category": "redis",
+      "title": "Redis：内存到上限，写入被拒（OOM command not allowed）",
+      "patterns": [
+        "OOM command not allowed when used memory",
+        "maxmemory.*reached",
+        "Redis is configured to save RDB snapshots"
+      ],
+      "meaning": "Redis 用的内存到了 maxmemory 上限，且淘汰策略不允许再写。读通常还能用，写全拒。",
+      "causes": [
+        "maxmemory 设得比机器内存还大，或压根没设",
+        "淘汰策略是 noeviction（默认），满了就拒写",
+        "有大 key 占了几百 MB",
+        "没设过期时间，数据只增不减",
+        "从库/持久化 fork 时内存翻倍"
+      ],
+      "fixes": [
+        "设上限和策略：maxmemory 4gb + maxmemory-policy allkeys-lru",
+        "找出大 key：redis-cli --bigkeys",
+        "给缓存加 TTL，别永久存",
+        "看内存分布：INFO memory",
+        "持久化时 fork 会占额外内存，留 50% 余量"
+      ],
+      "tags": [
+        "redis",
+        "内存",
+        "oom",
+        "maxmemory",
+        "缓存",
+        "驱逐"
+      ],
+      "note": "默认策略是 noeviction，也就是「满了就报错」而不是「淘汰旧数据」。很多人不知道这点，以为 Redis 会自动清。缓存场景记得改成 allkeys-lru。"
+    },
+    {
+      "id": "redis-cluster-down",
+      "category": "redis",
+      "title": "Redis 集群：槽位不全 / 节点不可达（CLUSTERDOWN / CLUSTER_REDIRECT）",
+      "patterns": [
+        "CLUSTERDOWN",
+        "CLUSTER_REDIRECT",
+        "Cluster nodes not correctly configured",
+        "MOVED .* slot"
+      ],
+      "meaning": "Redis Cluster 有槽位没有归属（主节点挂了且没故障转移），整个集群拒绝服务。或者客户端没按集群模式连。",
+      "causes": [
+        "某个主节点挂了，副本没顶上",
+        "集群还没完成初始化（槽位没分配满）",
+        "客户端用的是单机模式连集群",
+        "节点间网络不通，互相认为对方死了"
+      ],
+      "fixes": [
+        "看集群状态：redis-cli --cluster check 任意节点",
+        "查节点：CLUSTER NODES，看有没有 fail 状态",
+        "槽位不全就修复：redis-cli --cluster fix",
+        "客户端必须用集群模式（ClusterClient）",
+        "主从切换要等 cluster-node-timeout，短的会误判"
+      ],
+      "tags": [
+        "redis",
+        "集群",
+        "cluster",
+        "槽位",
+        "故障转移",
+        "缓存"
+      ],
+      "note": "MOVED 不是错误而是重定向指令——正常的集群客户端会自动跟着跳。如果它冒到业务层，说明客户端没开集群模式。"
+    },
+    {
+      "id": "redis-rdb-persist-failed",
+      "category": "redis",
+      "title": "Redis：持久化写盘失败（MISCONF Redis is configured to save RDB snapshots）",
+      "patterns": [
+        "MISCONF Redis is configured to save RDB snapshots",
+        "Can't save in background: fork",
+        "Background saving error"
+      ],
+      "meaning": "Redis 后台存盘失败，于是拒绝所有写操作，防止数据继续丢。fork 失败或磁盘写不进去都会这样。",
+      "causes": [
+        "磁盘满了",
+        "内存不足导致 fork 失败（overcommit 关着）",
+        "dump.rdb 所在目录没写权限",
+        "容器里的 /data 没挂载，写进了只读层"
+      ],
+      "fixes": [
+        "先查磁盘：df -h 看还剩多少",
+        "查内存：free -m，并确认 vm.overcommit_memory=1",
+        "查权限：ls -ld /var/lib/redis",
+        "临时止血：CONFIG SET stop-writes-on-bgsave-error no（治标不治本）",
+        "根治还是解决磁盘/内存问题，别长期关这个保护"
+      ],
+      "tags": [
+        "redis",
+        "持久化",
+        "rdb",
+        "写盘",
+        "fork",
+        "磁盘"
+      ],
+      "note": "这个「拒绝写入」是保护机制不是 bug：存不了盘就干脆不让你写，免得你以为数据安全。关掉保护（stop-writes-on-bgsave-error no）只是让它继续带病运行。"
+    },
+    {
+      "id": "mongo-replica-set-no-primary",
+      "category": "mongodb",
+      "title": "MongoDB：副本集没有主节点（No primary / NotWritablePrimary）",
+      "patterns": [
+        "NotWritablePrimary",
+        "no primary found in replica set",
+        "MongoServerError: not primary",
+        "ReplicaSetNoPrimary"
+      ],
+      "meaning": "副本集里没有节点被选成 primary，写操作无法进行。选举需要多数派存活。",
+      "causes": [
+        "存活节点数不到半数（3 节点挂了 2 个）",
+        "网络分区，节点互相看不到",
+        "副本集配置和实际节点不一致",
+        "新节点刚加入还在同步"
+      ],
+      "fixes": [
+        "看状态：rs.status()，关注 stateStr 和 health",
+        "确认多数节点存活，挂了就重启",
+        "看选举日志：db.adminCommand({getLog:'global'})",
+        "配置错了重建：rs.reconfig(cfg, {force:true})（谨慎）",
+        "读操作可以先走 secondary：readPreference=secondaryPreferred"
+      ],
+      "tags": [
+        "mongodb",
+        "副本集",
+        "选举",
+        "primary",
+        "集群",
+        "数据库"
+      ],
+      "note": "副本集必须多数派存活才能选主：3 节点能挂 1 个，5 节点能挂 2 个。只部署 2 个节点是常见错误——挂一个就再也选不出主了。"
+    },
+    {
+      "id": "mongo-duplicate-key",
+      "category": "mongodb",
+      "title": "MongoDB：唯一索引冲突（E11000 duplicate key error）",
+      "patterns": [
+        "E11000 duplicate key error",
+        "duplicate key error collection",
+        "MongoServerError: E11000"
+      ],
+      "meaning": "插入的文档在某个唯一索引上和已有文档撞了。注意不只是 _id，任何 unique 索引都会。",
+      "causes": [
+        "重复插入同一条数据",
+        "唯一索引不只 _id 一个，撞的是别的字段",
+        "并发写入没做幂等",
+        "历史脏数据里已有重复值，建唯一索引时失败"
+      ],
+      "fixes": [
+        "看报错里的 index 名，确认撞的是哪个索引",
+        "写入改成 upsert：update_one(..., upsert=True)",
+        "用 insert_many(ordered=False) 跳过重复继续插",
+        "建索引前先查重：aggregate 找出重复值并清理",
+        "并发场景用唯一索引 + 捕获异常做幂等"
+      ],
+      "tags": [
+        "mongodb",
+        "唯一索引",
+        "e11000",
+        "重复",
+        "数据库",
+        "写入"
+      ],
+      "note": "报错里会明确写「dup key: { 字段: 值 }」，那个字段才是元凶。很多人以为是 _id 撞了，其实是别的唯一索引。"
+    },
+    {
+      "id": "flask-template-not-found",
+      "category": "flask",
+      "title": "Flask：模板找不到（jinja2.exceptions.TemplateNotFound）",
+      "patterns": [
+        "jinja2.exceptions.TemplateNotFound",
+        "TemplateNotFound:",
+        "TemplateNotFound: index.html"
+      ],
+      "meaning": "render_template 要的模板文件在模板目录里不存在。",
+      "causes": [
+        "模板没放在 templates/ 目录，或放到了 static/ 下",
+        "文件名拼错、大小写不对（Linux 区分大小写）",
+        "Flask 应用不是用包结构创建的，templates 目录位置不对",
+        "多蓝图时用了错误的模板相对路径"
+      ],
+      "fixes": [
+        "确认文件在 项目根/templates/ 下，与 app.py 同级",
+        "用 Flask(__name__, template_folder=...) 显式指定目录",
+        "包结构下把 templates 放到包目录里",
+        "蓝图用 render_template('子目录/页.html')"
+      ],
+      "tags": [
+        "Flask",
+        "Jinja2",
+        "模板",
+        "templates",
+        "render_template"
+      ],
+      "note": "Flask 默认只认应用同级或包内的 templates 目录，换个目录就必须显式告诉它。"
+    },
+    {
+      "id": "flask-secret-key-missing",
+      "category": "flask",
+      "title": "Flask：没设置 secret_key，session 用不了",
+      "patterns": [
+        "The session is unavailable because no secret key was set",
+        "Set the app.secret_key attribute",
+        "no secret key was set"
+      ],
+      "meaning": "用到 session 或 flash 时，Flask 需要一个密钥来签名 Cookie，但 app.secret_key 是空的。",
+      "causes": [
+        "从来没设过 app.secret_key",
+        "只在开发环境设了，生产环境读环境变量拿到了空值",
+        "密钥配置写在 if __name__ == '__main__' 里，被 gunicorn 绕过了"
+      ],
+      "fixes": [
+        "在创建 app 之后立刻写 app.secret_key = '随机长字符串'",
+        "生产环境从环境变量读：os.environ['SECRET_KEY']",
+        "用 secrets.token_hex(32) 生成一个",
+        "多个实例要共用同一个密钥，否则会话会互相踢掉"
+      ],
+      "tags": [
+        "Flask",
+        "session",
+        "secret_key",
+        "密钥",
+        "配置"
+      ],
+      "note": "密钥要放在模块顶层，别塞进 __main__ 分支——用 gunicorn 启动时那段根本不执行。"
+    },
+    {
+      "id": "flask-request-context",
+      "category": "flask",
+      "title": "Flask：不在请求上下文里用了 request/session",
+      "patterns": [
+        "Working outside of request context",
+        "Working outside of application context",
+        "This typically means that you attempted to use functionality that needed"
+      ],
+      "meaning": "request、session、g 这些对象只有在一次请求处理过程中才存在，在请求外调用就拿不到。",
+      "causes": [
+        "在模块顶层或线程/定时任务里直接用了 request",
+        "在 after_request 之外的钩子里访问了已销毁的上下文",
+        "多线程里把 request 传给了子线程",
+        "单元测试里没建测试上下文"
+      ],
+      "fixes": [
+        "把逻辑挪进视图函数，或把需要的值当参数传出去",
+        "后台任务用 app.app_context() 包起来",
+        "测试用 app.test_request_context() 或 test_client()",
+        "线程里先 request.args.get 取值再传参，别传 request 对象"
+      ],
+      "tags": [
+        "Flask",
+        "request",
+        "上下文",
+        "context",
+        "session"
+      ],
+      "note": "先在视图里把要用的值取成普通变量，再往下传，是最省事的解法。"
+    },
+    {
+      "id": "fastapi-422-validation",
+      "category": "fastapi",
+      "title": "FastAPI：422 Unprocessable Entity（请求参数没通过校验）",
+      "patterns": [
+        "422 Unprocessable Entity",
+        "field required",
+        "value is not a valid",
+        "detail.*loc.*msg.*type"
+      ],
+      "meaning": "请求发出了，但参数不符合接口声明的类型或必填约束，FastAPI 在进到你函数之前就挡下来了。",
+      "causes": [
+        "必填字段前端没传",
+        "字段名拼错（大小写、下划线）",
+        "类型对不上：声明 int 传了 \"abc\"",
+        "用了 Pydantic 模型但请求体不是 JSON，或 Content-Type 不对",
+        "嵌套模型里某层字段缺失"
+      ],
+      "fixes": [
+        "看响应体 detail 里的 loc，它精确指出是哪个字段",
+        "对照函数签名和前端请求体逐字段核",
+        "数字别加引号，布尔别传字符串 \"true\"",
+        "POST 请求加上 Content-Type: application/json",
+        "可选字段给默认值 None"
+      ],
+      "tags": [
+        "FastAPI",
+        "422",
+        "校验",
+        "Pydantic",
+        "参数",
+        "validation"
+      ],
+      "note": "422 的 detail 数组就是答案本身，loc 指到哪一层就查哪一层，不用猜。"
+    },
+    {
+      "id": "fastapi-pydantic-v2",
+      "category": "fastapi",
+      "title": "FastAPI/Pydantic：v1 到 v2 的写法不兼容",
+      "patterns": [
+        "PydanticUserError",
+        "has been moved to pydantic-settings",
+        "pydantic.errors.PydanticImportError",
+        "PydanticImportError"
+      ],
+      "meaning": "代码是按 Pydantic v1 写的，装的是 v2，或者反过来。",
+      "causes": [
+        "BaseSettings 在 v2 被拆到了独立的 pydantic-settings 包",
+        "@validator 改成了 @field_validator",
+        "Config 内部类改成了 model_config = SettingsConfigDict(...)",
+        ".dict() / .json() 改成了 .model_dump() / .model_dump_json()",
+        "某个依赖库锁死了旧版本，把 pydantic 顶回去了"
+      ],
+      "fixes": [
+        "pip install pydantic-settings，改 from pydantic_settings import BaseSettings",
+        "validator 改成 field_validator 并加 @classmethod",
+        "类内 Config 改写成 model_config",
+        "实在要兼容：pip install 'pydantic<2'，或引入 pydantic.v1 兼容层"
+      ],
+      "tags": [
+        "FastAPI",
+        "Pydantic",
+        "版本",
+        "v2",
+        "BaseSettings",
+        "迁移"
+      ],
+      "note": "报错里出现 PydanticImportError 或 moved to，基本都是版本迁移没跟上的问题，不是逻辑错。"
+    },
+    {
+      "id": "uvicorn-asgi-import-error",
+      "category": "fastapi",
+      "title": "Uvicorn：加载不了 ASGI 应用（Could not import module）",
+      "patterns": [
+        "Error loading ASGI app",
+        "Could not import module",
+        "uvicorn.importer"
+      ],
+      "meaning": "uvicorn 按你给的 \"模块:变量\" 去导入应用，但没导进来。",
+      "causes": [
+        "启动命令里的模块名写错，或没在项目根目录启动",
+        "变量名不是 app",
+        "应用对象在 if __name__ 里才创建，导入时为 None",
+        "依赖没装，导入时就抛了别的异常被 uvicorn 吞掉",
+        "包目录缺 __init__.py"
+      ],
+      "fixes": [
+        "确认命令是 uvicorn main:app，main.py 里 app = FastAPI()",
+        "在项目根目录启动，别在子目录里跑",
+        "先单独 python -c \"import main\" 看真实报错",
+        "改用 uvicorn main:app --reload 便于看到完整堆栈"
+      ],
+      "tags": [
+        "Uvicorn",
+        "FastAPI",
+        "ASGI",
+        "启动",
+        "导入",
+        "app"
+      ],
+      "note": "uvicorn 会把导入阶段的真实异常藏起来，先用 python -c 'import 模块' 手动导一遍才能看到根因。"
+    },
+    {
+      "id": "fastapi-response-validation",
+      "category": "fastapi",
+      "title": "FastAPI：返回值不符合 response_model",
+      "patterns": [
+        "ResponseValidationError",
+        "fastapi.exceptions.ResponseValidation",
+        "response_model"
+      ],
+      "meaning": "视图函数跑完了，但返回的数据和 response_model 声明的结构对不上，序列化阶段报错。",
+      "causes": [
+        "查出来的对象缺字段，或字段是 None 但声明为非空",
+        "返回了 ORM 对象但没开 from_attributes",
+        "时间/Decimal 等类型没配序列化",
+        "函数返回了元组或 Response 混用"
+      ],
+      "fixes": [
+        "给 Pydantic 模型加 model_config = ConfigDict(from_attributes=True)",
+        "把 response_model 的可空性写准：Optional[str] 或默认 None",
+        "return 之前先手工 model_validate 一遍看是哪个字段炸",
+        "类型转换统一在模型里做（field_serializer）"
+      ],
+      "tags": [
+        "FastAPI",
+        "response_model",
+        "序列化",
+        "校验",
+        "Pydantic"
+      ],
+      "note": "这类错发生在返回之后，堆栈会指向序列化内部，看着像框架的锅，实际是返回值和声明不一致。"
+    },
+    {
+      "id": "django-disallowed-host",
+      "category": "django",
+      "title": "Django：DisallowedHost（ALLOWED_HOSTS 没放行这个域名）",
+      "patterns": [
+        "DisallowedHost",
+        "Invalid HTTP_HOST header",
+        "You may need to add"
+      ],
+      "meaning": "请求带来的 Host 头不在 ALLOWED_HOSTS 白名单里，Django 直接拒绝。",
+      "causes": [
+        "ALLOWED_HOSTS 还是空列表（DEBUG=False 时必然触发）",
+        "用 IP 或局域网地址访问，但只写了域名",
+        "反向代理没传 X-Forwarded-Host，Django 看到的是内网地址",
+        "上线换了域名忘了加"
+      ],
+      "fixes": [
+        "settings.py 里写 ALLOWED_HOSTS = ['example.com', 'www.example.com']",
+        "本机调试可临时用 ['*']，但生产环境别这么干",
+        "nginx 加 proxy_set_header Host $host;",
+        "需要信任代理头时配 USE_X_FORWARDED_HOST = True"
+      ],
+      "tags": [
+        "Django",
+        "ALLOWED_HOSTS",
+        "DisallowedHost",
+        "部署",
+        "域名"
+      ],
+      "note": "报错信息里那个域名就是要加到 ALLOWED_HOSTS 的那个，直接复制。"
+    },
+    {
+      "id": "django-csrf-403",
+      "category": "django",
+      "title": "Django：CSRF 校验失败 403（CSRF verification failed）",
+      "patterns": [
+        "CSRF verification failed",
+        "CSRF token missing or incorrect",
+        "CSRF cookie not set"
+      ],
+      "meaning": "POST 表单没带 CSRF token，或带的 token 和服务器上的对不上。",
+      "causes": [
+        "模板里漏写 {% csrf_token %}",
+        "前端用 fetch/axios 发请求，没带 X-CSRFToken 头",
+        "Cookie 里的 csrftoken 因为跨域或 SameSite 没发出去",
+        "用了多个 worker 但 SECRET_KEY 不一致，签名对不上"
+      ],
+      "fixes": [
+        "表单里加 {% csrf_token %}",
+        "AJAX 从 cookie 取 csrftoken 放进 X-CSRFToken 请求头",
+        "跨域时配 CSRF_TRUSTED_ORIGINS 并允许携带凭证",
+        "确认 SECRET_KEY 在所有实例间一致"
+      ],
+      "tags": [
+        "Django",
+        "CSRF",
+        "403",
+        "表单",
+        "安全",
+        "token"
+      ],
+      "note": "纯 API 场景可以用 @csrf_exempt 跳过，但那是关掉防护，别当成常规解法。"
+    },
+    {
+      "id": "django-template-does-not-exist",
+      "category": "django",
+      "title": "Django：模板不存在（TemplateDoesNotExist）",
+      "patterns": [
+        "TemplateDoesNotExist",
+        "django.template.exceptions.TemplateDoesNotExist",
+        "Template-loader postmortem"
+      ],
+      "meaning": "Django 按 TEMPLATES 里的 DIRS 和 APP_DIRS 找遍了也没找到这个模板。",
+      "causes": [
+        "模板没放在 app/templates/app/ 这层（少了同名子目录）",
+        "TEMPLATES 的 DIRS 没配项目级 templates 目录",
+        "app 没加进 INSTALLED_APPS，APP_DIRS 就不会去它下面找",
+        "扩展名或路径大小写不对"
+      ],
+      "fixes": [
+        "按 app/templates/应用名/页.html 放，避免重名覆盖",
+        "在 DIRS 里加 BASE_DIR / 'templates'",
+        "确认应用已注册进 INSTALLED_APPS",
+        "看报错里的 Template-loader postmortem，它会列出所有找过的路径"
+      ],
+      "tags": [
+        "Django",
+        "模板",
+        "TemplateDoesNotExist",
+        "templates",
+        "INSTALLED_APPS"
+      ],
+      "note": "postmortem 那段把搜索过的目录全列出来了，把模板挪到其中任意一个就能跑。"
+    },
+    {
+      "id": "nestjs-dependency-resolution",
+      "category": "nestjs",
+      "title": "NestJS：依赖注入解析不了（Nest can't resolve dependencies）",
+      "patterns": [
+        "Nest can't resolve dependencies",
+        "Nest can't resolve dependencies of the",
+        "dependency resolution at index"
+      ],
+      "meaning": "Nest 的 IoC 容器在创建某个 Provider 时，构造参数里有个依赖它拿不到。",
+      "causes": [
+        "服务没加进所在模块的 providers",
+        "服务在别的模块里，但那个模块没 exports，或本模块没 imports",
+        "循环依赖（A 服务注 B，B 注 A）",
+        "用了接口类型做注入但没给 token",
+        "forwardRef 漏写"
+      ],
+      "fixes": [
+        "把服务加到 providers 与 exports",
+        "在消费方模块的 imports 里引入提供方模块",
+        "循环依赖两边都用 @Inject(forwardRef(() => XxxService))",
+        "检查构造参数顺序，Nest 是靠类型元数据匹配的"
+      ],
+      "tags": [
+        "NestJS",
+        "依赖注入",
+        "DI",
+        "providers",
+        "模块",
+        "providers"
+      ],
+      "note": "报错里那个 index [0] 就是构造函数的第几个参数，照着数就知道缺的是谁。"
+    },
+    {
+      "id": "express-headers-already-sent",
+      "category": "node",
+      "title": "Express：响应已经发出去还在改写头（ERR_HTTP_HEADERS_SENT）",
+      "patterns": [
+        "ERR_HTTP_HEADERS_SENT",
+        "Cannot set headers after they are sent",
+        "headers after they are sent to the client"
+      ],
+      "meaning": "一次请求里调用了两次 res.send / res.json / res.end，第二次想改头时响应已经发走了。",
+      "causes": [
+        "if/else 没写 return，两个分支都执行了",
+        "异步回调里又 send 了一次",
+        "错误处理中间件里再 send，但业务代码已经 send 过",
+        "循环里对同一个 res 反复 send"
+      ],
+      "fixes": [
+        "每次 res.send 前加 return，或用 return res.json(...)",
+        "用 if (res.headersSent) return next(err) 兜底",
+        "错误统一交给 next(err) 处理，别在每个 catch 里直接 send",
+        "确认中间件链上只有一个地方写响应"
+      ],
+      "tags": [
+        "Express",
+        "Node",
+        "响应",
+        "headers",
+        "中间件",
+        "重复发送"
+      ],
+      "note": "本质是同一路径写了两次响应，顺着第一次 send 往下看哪个分支没 return。"
+    },
+    {
+      "id": "koa-next-called-twice",
+      "category": "koa",
+      "title": "Koa：next() 被调用了多次",
+      "patterns": [
+        "next() called multiple times",
+        "koa-compose",
+        "middleware compose"
+      ],
+      "meaning": "同一个中间件里对 next 调了不止一次，compose 的洋葱模型不允许。",
+      "causes": [
+        "在 if 内外各写了一次 await next()",
+        "循环或重试逻辑里重复调用",
+        "自己又手动调了一次下游中间件"
+      ],
+      "fixes": [
+        "确保每个中间件里 await next() 只出现一次",
+        "要提前结束就 return，不要再往下走",
+        "重试逻辑放在 next() 外层，别重复进入"
+      ],
+      "tags": [
+        "Koa",
+        "Node",
+        "中间件",
+        "next",
+        "洋葱模型"
+      ],
+      "note": "Koa 的中间件是一条链，每个环节只能往下走一次，走两次就断了。"
+    },
+    {
+      "id": "next-client-component-missing",
+      "category": "frontend",
+      "title": "Next.js：在服务端组件里用了客户端钩子（use client 缺失）",
+      "patterns": [
+        "only works in a Client Component",
+        "You're importing a component that needs",
+        "add the \"use client\" directive"
+      ],
+      "meaning": "App Router 下组件默认在服务端渲染，useState/useEffect 这些只能在客户端组件里用。",
+      "causes": [
+        "文件顶部没写 'use client'",
+        "指令写了但不在文件第一行（前面有注释或空行也算）",
+        "父组件是服务端组件，子组件要用钩子却没单独标",
+        "第三方库内部用了浏览器 API，被服务端组件直接引入"
+      ],
+      "fixes": [
+        "在该文件最顶部第一行写 'use client'",
+        "把用到钩子的部分抽成独立组件并标 use client",
+        "需要浏览器 API 的地方放到 useEffect 里",
+        "服务端组件里别直接 import 依赖 window 的库，用 dynamic 加 ssr: false"
+      ],
+      "tags": [
+        "Next.js",
+        "React",
+        "use client",
+        "服务端组件",
+        "App Router"
+      ],
+      "note": "'use client' 必须是最顶上第一行，前面有注释或空行都会失效。"
+    },
+    {
+      "id": "sass-undefined-variable",
+      "category": "sass",
+      "title": "Sass/SCSS：变量未定义（Undefined variable）",
+      "patterns": [
+        "SassError",
+        "Undefined variable.",
+        "Undefined variable: \""
+      ],
+      "meaning": "SCSS 里用了一个没声明过的变量，或者声明在别处但没导入进来。",
+      "causes": [
+        "变量名拼错，或 $ 漏写",
+        "变量定义在另一个文件里但没 @use / @import",
+        "@use 之后要用 命名空间.$变量 的形式",
+        "新版 Dart Sass 下 @import 的变量作用域变了"
+      ],
+      "fixes": [
+        "用 @use 'variables' as *; 引入变量文件",
+        "或者写 variables.$primary 带命名空间",
+        "全局变量统一放 _variables.scss 并确保被引入",
+        "升级后把 @import 逐步换成 @use"
+      ],
+      "tags": [
+        "Sass",
+        "SCSS",
+        "变量",
+        "Undefined variable",
+        "预处理"
+      ],
+      "note": "Dart Sass 之后 @use 是带命名空间的，直接写 $变量 会找不到。"
+    },
+    {
+      "id": "sass-import-not-found",
+      "category": "sass",
+      "title": "Sass：导入的文件找不到（Can't find stylesheet to import）",
+      "patterns": [
+        "Can't find stylesheet to import",
+        "SassError: Can't find",
+        "File to import not found"
+      ],
+      "meaning": "@use 或 @import 指向的文件在加载路径里不存在。",
+      "causes": [
+        "相对路径写错，或少了前导的 ./",
+        "文件名少了下划线前缀（_variables.scss 引用时写 variables）",
+        "loadPaths / includePaths 没配",
+        "在 Vite 里没配 css.preprocessorOptions.scss.additionalData"
+      ],
+      "fixes": [
+        "确认相对路径以 ./ 或 ../ 开头",
+        "部分文件引用时省略下划线和扩展名：@use './variables'",
+        "构建工具里配 loadPaths 指向 styles 根目录",
+        "Vite 用户配 additionalData: `@use \"@/styles/vars\" as *;`"
+      ],
+      "tags": [
+        "Sass",
+        "SCSS",
+        "导入",
+        "import",
+        "路径",
+        "loadPaths"
+      ],
+      "note": "Sass 的部分文件靠下划线标记，引用时要把 _ 和 .scss 都去掉。"
+    },
+    {
+      "id": "git-index-lock",
+      "category": "git",
+      "title": "Git：index.lock 存在，操作被锁住",
+      "patterns": [
+        "Unable to create .*index.lock",
+        "File exists.*index.lock",
+        "Another git process seems to be running",
+        "index.lock': File exists"
+      ],
+      "meaning": "Git 想给索引加锁，但 .git/index.lock 这个锁文件已经在那儿了，说明有另一个 Git 进程正在写，或者上次异常退出没清掉。",
+      "causes": [
+        "另一个终端/IDE 正在跑 Git 命令",
+        "上次操作被强杀（断电、Ctrl+C、崩溃），锁没释放",
+        "编辑器插件在后台持续跑 git status",
+        "网络盘/共享目录上多台机器同时操作"
+      ],
+      "fixes": [
+        "先确认没有别的 Git 进程在跑（任务管理器看 git.exe）",
+        "确认后手工删掉 .git/index.lock",
+        "关掉占用仓库的 IDE 再操作",
+        "别把这个仓库放在网络共享目录里多人同时用"
+      ],
+      "tags": [
+        "Git",
+        "index.lock",
+        "锁",
+        "锁文件",
+        "仓库"
+      ],
+      "note": "锁文件是防并发的，删之前先确认真的没有 Git 在跑，否则容易把索引写坏。"
+    },
+    {
+      "id": "git-rebase-in-progress",
+      "category": "git",
+      "title": "Git：rebase 卡住 / 有未完成的变基",
+      "patterns": [
+        "error: could not apply",
+        "Resolve all conflicts manually",
+        "rebase in progress",
+        "Cannot rebase: You have unstaged changes"
+      ],
+      "meaning": "rebase 在逐个重放提交时撞上冲突，停在中途等你解决；在解决完之前不能做别的操作。",
+      "causes": [
+        "被重放的提交和当前分支改了同一处代码",
+        "工作区有未提交的修改，Git 不让开始 rebase",
+        "冲突解决后忘了 git add，直接 --continue",
+        "中途想放弃但只用了 --abort 之外的手段"
+      ],
+      "fixes": [
+        "先 git status 看哪些文件冲突，手工改完",
+        "改完 git add 该文件，再 git rebase --continue",
+        "要整体放弃就 git rebase --abort 回到起点",
+        "开始前先 git stash 把工作区清干净"
+      ],
+      "tags": [
+        "Git",
+        "rebase",
+        "变基",
+        "冲突",
+        "could not apply"
+      ],
+      "note": "报错里的 could not apply 后面跟的就是卡住的那个提交，解决完 add 上去继续即可。"
+    },
+    {
+      "id": "git-corrupt-object",
+      "category": "git",
+      "title": "Git：对象损坏（loose object is corrupt / bad object）",
+      "patterns": [
+        "loose object .* is corrupt",
+        "bad object",
+        "object file .* is empty",
+        "fatal: .* does not point to a valid object",
+        "git fsck"
+      ],
+      "meaning": "仓库里的对象文件读不出来或内容对不上，通常是磁盘写坏、传输截断或强制中断导致。",
+      "causes": [
+        "克隆/拉取时网络中断，包文件没下完",
+        "磁盘坏道或突然断电",
+        "手工删改过 .git 目录里的东西",
+        "在 U 盘/网络盘上直接操作仓库"
+      ],
+      "fixes": [
+        "先跑 git fsck --full 定位是哪个对象坏了",
+        "能接受丢失就从远端重新 clone 一份，最稳",
+        "尝试 git fetch --all 后 git reset --hard origin/分支",
+        "本地有未推送的提交时，先把 .git 整个备份再折腾"
+      ],
+      "tags": [
+        "Git",
+        "对象",
+        "损坏",
+        "corrupt",
+        "fsck",
+        "仓库"
+      ],
+      "note": "对象损坏基本修不回来，最省时间的做法是备份后重新克隆，别在坏仓库上反复 reset。"
+    },
+    {
+      "id": "git-user-identity-missing",
+      "category": "git",
+      "title": "Git：没配置用户名和邮箱，提交被拒",
+      "patterns": [
+        "Please tell me who you are",
+        "unable to auto-detect email address",
+        "Run.*git config --global user.email",
+        "fatal: empty ident name"
+      ],
+      "meaning": "Git 每次提交都要记录作者信息，但 user.name / user.email 一个都没配。",
+      "causes": [
+        "新装的 Git 从来没配过身份",
+        "换了电脑/重装系统没迁移配置",
+        "在 CI 容器里跑，环境是空的",
+        "配置文件被覆盖或路径不对"
+      ],
+      "fixes": [
+        "git config --global user.name \"你的名字\"",
+        "git config --global user.email \"你的邮箱\"",
+        "只想对当前仓库生效就去掉 --global",
+        "用 git config --list 确认写进去了"
+      ],
+      "tags": [
+        "Git",
+        "身份",
+        "user.name",
+        "user.email",
+        "提交",
+        "配置"
+      ],
+      "note": "第一次用 Git 必踩的一步，配一次全局就永久生效。"
+    },
+    {
+      "id": "git-submodule-not-initialized",
+      "category": "git",
+      "title": "Git：子模块没初始化，目录是空的",
+      "patterns": [
+        "No url found for submodule path",
+        "Please make sure you have the correct access rights",
+        "Submodule .* registered for path",
+        "not a git repository: .*/.git/modules",
+        "git submodule update --init"
+      ],
+      "meaning": "主仓库只记录了子模块指向哪个提交，子模块的内容要单独拉，克隆时没拉就得到空目录。",
+      "causes": [
+        "clone 时没加 --recurse-submodules",
+        "子模块地址是 ssh，本机没配密钥",
+        ".gitmodules 里的 url 写错或已失效",
+        "子模块目录被手工删过，注册信息还留着"
+      ],
+      "fixes": [
+        "git submodule update --init --recursive",
+        "克隆时一步到位：git clone --recurse-submodules 地址",
+        "ssh 地址不通就改成 https，或先配好密钥",
+        "注册信息错乱时 git submodule sync --recursive 再 update"
+      ],
+      "tags": [
+        "Git",
+        "submodule",
+        "子模块",
+        "初始化",
+        "递归"
+      ],
+      "note": "子模块目录空着不代表克隆失败，是它本来就要额外一步。"
+    },
+    {
+      "id": "git-pre-receive-hook-declined",
+      "category": "git",
+      "title": "Git：推送被服务端钩子拒绝（pre-receive hook declined）",
+      "patterns": [
+        "pre-receive hook declined",
+        "remote rejected",
+        "protected branch",
+        "You are not allowed to push code to protected branches",
+        "push declined due to repository rule violations"
+      ],
+      "meaning": "推送到了服务端，但服务端的规则把这次推送挡了回来，跟你的网络和本地仓库都没关系。",
+      "causes": [
+        "目标分支是受保护分支，普通成员不能直接推",
+        "提交作者邮箱不是账号绑定邮箱",
+        "提交信息不符合规范（缺工单号、超长）",
+        "推的文件里有超过大小限制的",
+        "分支命名不符合团队规则"
+      ],
+      "fixes": [
+        "改走合并请求/PR，不要直推受保护分支",
+        "git config user.email 改成账号绑定邮箱后 amend 重提交",
+        "按团队规范重写提交信息：git commit --amend",
+        "大文件用 LFS 或从提交历史里剔除",
+        "看不懂规则就翻服务端返回的完整提示，它通常写清了是哪条"
+      ],
+      "tags": [
+        "Git",
+        "push",
+        "钩子",
+        "hook",
+        "保护分支",
+        "拒绝"
+      ],
+      "note": "被 hook 拒绝时服务端会打印具体原因，那几行比什么都准，别只看最后一句。"
+    },
+    {
+      "id": "docker-copy-failed",
+      "category": "docker",
+      "title": "Docker：COPY 失败，文件不在构建上下文里",
+      "patterns": [
+        "COPY failed",
+        "no such file or directory.*COPY",
+        "failed to compute cache key",
+        "failed to solve: failed to compute cache key"
+      ],
+      "meaning": "Dockerfile 里的 COPY/ADD 要在发送给守护进程的构建上下文里找文件，找不到就构建失败。",
+      "causes": [
+        "文件在 .dockerignore 里被排除了",
+        "路径是相对构建上下文，不是相对 Dockerfile",
+        "docker build 的最后一个参数没写对（少了个点）",
+        "在子目录里执行，上下文里根本没有上层文件"
+      ],
+      "fixes": [
+        "确认命令是 docker build -t 名字 .（结尾那个点就是上下文）",
+        "检查 .dockerignore 有没有把这个文件排掉",
+        "COPY 的源路径按上下文根来写，别写成宿主机绝对路径",
+        "需要上层文件就把构建上下文提到上层目录，用 -f 指定 Dockerfile"
+      ],
+      "tags": [
+        "Docker",
+        "COPY",
+        "构建上下文",
+        "dockerignore",
+        "构建"
+      ],
+      "note": "COPY 的源路径永远相对构建上下文，跟你 Dockerfile 放哪儿没关系——这是最容易搞混的一点。"
+    },
+    {
+      "id": "docker-volume-permission",
+      "category": "docker",
+      "title": "Docker：挂载目录权限不足（Permission denied）",
+      "patterns": [
+        "docker: Error response from daemon.*permission denied",
+        "error while creating mount source path",
+        "permission denied.*bind mount",
+        "Permission denied.*volume"
+      ],
+      "meaning": "容器里的进程以某个用户身份写挂载进来的宿主机目录，但没有对应权限。",
+      "causes": [
+        "容器内是普通用户（如 node、nginx），宿主机目录属主是 root",
+        "SELinux 拦截了 bind mount（CentOS/RHEL 常见）",
+        "Windows/macOS 的共享盘权限映射不全",
+        "目录创建时权限就是 700"
+      ],
+      "fixes": [
+        "docker run 加 --user $(id -u):$(id -g) 让容器用当前用户",
+        "宿主机上 chown -R 1000:1000 目标目录",
+        "SELinux 环境给挂载加 :z 或 :Z 后缀",
+        "Dockerfile 里 USER 指定的用户要和目录属主对上"
+      ],
+      "tags": [
+        "Docker",
+        "挂载",
+        "volume",
+        "权限",
+        "Permission denied",
+        "SELinux"
+      ],
+      "note": "容器里的 root 不等于宿主机的 root，uid 对不上就会写不进去。"
+    },
+    {
+      "id": "docker-disk-full",
+      "category": "docker",
+      "title": "Docker：镜像层写不进去，磁盘满了",
+      "patterns": [
+        "failed to register layer",
+        "failed to extract layer",
+        "Error processing tar file.*no space left",
+        "no space left on device.*var/lib/docker"
+      ],
+      "meaning": "拉取或构建时要把镜像层解到 /var/lib/docker，所在分区满了就写不进去。",
+      "causes": [
+        "长期不清理，悬空镜像和停止的容器越堆越多",
+        "容器日志没限制大小，涨到几十 G",
+        "构建缓存累积",
+        "/var/lib/docker 所在分区本来就小"
+      ],
+      "fixes": [
+        "docker system df 先看谁占的",
+        "docker system prune -a --volumes 清理（会删掉不用的卷，先确认）",
+        "给日志加限制：--log-opt max-size=10m --log-opt max-file=3",
+        "把数据目录迁到大分区（daemon.json 的 data-root）"
+      ],
+      "tags": [
+        "Docker",
+        "磁盘",
+        "空间",
+        "no space",
+        "清理",
+        "prune"
+      ],
+      "note": "docker system prune 带 --volumes 会删掉没挂载的卷，有数据的话先备份再执行。"
+    },
+    {
+      "id": "docker-platform-mismatch",
+      "category": "docker",
+      "title": "Docker：镜像架构对不上（exec format error）",
+      "patterns": [
+        "exec user process caused",
+        "standard_init_linux.go",
+        "no matching manifest for",
+        "WARNING: The requested image's platform",
+        "image platform .* does not match",
+        "cannot be used on this platform",
+        "operating system"
+      ],
+      "meaning": "拉下来的镜像 CPU 架构和当前机器不一致，跑起来直接报格式错误。",
+      "causes": [
+        "在 ARM 机器（M 系列芯片、鲲鹏）上拉了 amd64 镜像",
+        "在 x86 服务器上拉了 arm64 镜像",
+        "镜像本身只发布了单架构版本"
+      ],
+      "fixes": [
+        "docker buildx build --platform linux/amd64 明确指定架构",
+        "docker pull 时加 --platform linux/amd64",
+        "让镜像同时发布多架构（buildx --push 配合多平台）",
+        "ARM 上跨架构跑要装 qemu 模拟层"
+      ],
+      "tags": [
+        "Docker",
+        "架构",
+        "platform",
+        "arm64",
+        "amd64",
+        "exec format"
+      ],
+      "note": "M 系列芯片的 Mac 上这个问题最常见，拉镜像时显式带 --platform 最省事。"
+    },
+    {
+      "id": "k8s-probe-failed",
+      "category": "kubernetes",
+      "title": "Kubernetes：健康检查一直失败，Pod 反复重启",
+      "patterns": [
+        "Readiness probe failed",
+        "Liveness probe failed",
+        "Startup probe failed",
+        "probe failed.*connection refused",
+        "Back-off restarting failed container"
+      ],
+      "meaning": "kubelet 按配置去探 Pod，连续失败达到阈值就摘流量或者重启容器。",
+      "causes": [
+        "探针端口或路径写错",
+        "应用启动慢，initialDelaySeconds 给得太短",
+        "探针走的是 127.0.0.1，但应用只监听了容器内网卡",
+        "liveness 太激进，应用还在初始化就被杀掉重启，形成死循环"
+      ],
+      "fixes": [
+        "kubectl describe pod 看探针的具体失败原因",
+        "给启动慢的应用配 startupProbe，把 liveness 的 initialDelaySeconds 拉长",
+        "探针地址用 Pod IP 或 0.0.0.0 监听",
+        "readiness 和 liveness 分开配，别用同一套阈值"
+      ],
+      "tags": [
+        "Kubernetes",
+        "探针",
+        "probe",
+        "liveness",
+        "readiness",
+        "重启"
+      ],
+      "note": "liveness 配得太急会自己把自己重启死，启动慢的服务一定先加 startupProbe。"
+    },
+    {
+      "id": "k8s-forbidden-rbac",
+      "category": "kubernetes",
+      "title": "Kubernetes：权限不足（forbidden / cannot list resource）",
+      "patterns": [
+        "is forbidden: User",
+        "cannot list resource",
+        "cannot get resource",
+        "RBAC: .* permission",
+        "Error from server (Forbidden)"
+      ],
+      "meaning": "当前身份（用户或 ServiceAccount）没有被授权执行这个动作，被 API Server 的 RBAC 挡下。",
+      "causes": [
+        "kubeconfig 用的账号权限不够",
+        "Pod 里的 ServiceAccount 没绑定相应 Role",
+        "RoleBinding 建在了别的 namespace",
+        "ClusterRole 有了但没 bind"
+      ],
+      "fixes": [
+        "kubectl auth can-i list pods --as 用户名 先验证",
+        "kubectl describe rolebinding -n 命名空间 看绑的是谁",
+        "给 ServiceAccount 建 Role + RoleBinding（跨命名空间用 ClusterRole）",
+        "确认命令用的 namespace 和 RoleBinding 一致"
+      ],
+      "tags": [
+        "Kubernetes",
+        "RBAC",
+        "权限",
+        "forbidden",
+        "ServiceAccount",
+        "角色"
+      ],
+      "note": "Forbidden 基本都是绑定关系没对齐：要么 namespace 错，要么根本没 bind。"
+    },
+    {
+      "id": "poetry-lock-outdated",
+      "category": "poetry",
+      "title": "Poetry：poetry.lock 和 pyproject.toml 对不上了",
+      "patterns": [
+        "pyproject.toml changed significantly since poetry.lock was last generated",
+        "Run `poetry lock` to fix the lock file",
+        "poetry.lock is not consistent with pyproject.toml"
+      ],
+      "meaning": "改了 pyproject.toml 里的依赖或版本，但锁文件还是旧的，Poetry 拒绝继续装。",
+      "causes": [
+        "手工改过 pyproject.toml 的 dependencies",
+        "多人协作时锁文件冲突被草率解决",
+        "从旧版本 Poetry 迁移过来"
+      ],
+      "fixes": [
+        "poetry lock --no-update 只按新 pyproject 重算锁文件",
+        "要顺带升级依赖就用 poetry lock（不加 --no-update）",
+        "冲突时别手改锁文件内容，重新生成才可靠"
+      ],
+      "tags": [
+        "Poetry",
+        "Python",
+        "lock",
+        "依赖",
+        "pyproject"
+      ],
+      "note": "锁文件是生成物，永远重新生成，别手工编辑。"
+    },
+    {
+      "id": "poetry-python-version",
+      "category": "poetry",
+      "title": "Poetry：当前 Python 版本不在项目允许范围内",
+      "patterns": [
+        "current python version",
+        "is not allowed by the project",
+        "Python version constraint",
+        "requires a different Python"
+      ],
+      "meaning": "pyproject.toml 里声明了 python 版本范围，当前解释器不满足。",
+      "causes": [
+        "用了系统自带的老 Python",
+        "pyproject 里写死了 python = \"^3.11\"，本机是 3.9",
+        "虚拟环境是用另一个版本建的",
+        "多个 Python 共存时 poetry 用了错的那个"
+      ],
+      "fixes": [
+        "poetry env use 3.12 指定解释器",
+        "改 pyproject 的 python 约束放宽，或升级解释器",
+        "poetry env info 看当前用的是哪个解释器",
+        "poetry env remove --all 清掉旧环境重建"
+      ],
+      "tags": [
+        "Poetry",
+        "Python",
+        "版本",
+        "解释器",
+        "虚拟环境"
+      ],
+      "note": "pyproject 里那个 python 约束就是硬门槛，改约束或者换解释器，二选一。"
+    },
+    {
+      "id": "conda-solve-failed",
+      "category": "conda",
+      "title": "Conda：解不出依赖组合（Solving environment: failed）",
+      "patterns": [
+        "Solving environment: failed",
+        "PackagesNotFoundError",
+        "UnsatisfiableError",
+        "nothing provides",
+        "Conflicting dependencies"
+      ],
+      "meaning": "Conda 在渠道里找不到能同时满足所有版本约束的一套包。",
+      "causes": [
+        "包名写错，或该渠道里根本没有这个包",
+        "两个包对同一个依赖要求互斥的版本",
+        "只配了默认渠道，缺 conda-forge",
+        "python 版本和包的可用版本不匹配"
+      ],
+      "fixes": [
+        "conda config --add channels conda-forge 后重试",
+        "用 pip 装纯 Python 包，conda 管科学计算栈",
+        "把冲突的那个包版本放开：conda install 'pkg>=1.2'",
+        "建新环境隔离：conda create -n 新环境 python=3.11 包名",
+        "加 --no-deps 只装本体（风险自负）"
+      ],
+      "tags": [
+        "Conda",
+        "依赖",
+        "环境",
+        "Solving environment",
+        "conda-forge"
+      ],
+      "note": "Conda 的依赖求解很容易被一个卡死的版本拖垮，换个干净环境重来常常比硬修快。"
+    },
+    {
+      "id": "conda-channel-ssl",
+      "category": "conda",
+      "title": "Conda：下载渠道连不上（CondaHTTPError / SSL）",
+      "patterns": [
+        "CondaHTTPError",
+        "HTTP 000 CONNECTION FAILED",
+        "SSLError",
+        "CondaSSLError",
+        "An HTTP error occurred when trying to retrieve this URL"
+      ],
+      "meaning": "Conda 连不上配置的软件源，或 HTTPS 证书校验没过。",
+      "causes": [
+        "默认源在国外，网络不通",
+        "公司代理/校园网拦截",
+        "系统时间不对导致证书校验失败",
+        "配了失效的镜像源地址"
+      ],
+      "fixes": [
+        "换成国内镜像源（清华、中科大等），写进 .condarc",
+        "确认系统时间准确",
+        "conda config --set ssl_verify false 临时绕过（不安全，只用于排查）",
+        "设置 http_proxy / https_proxy 环境变量",
+        "conda clean -i 清掉索引缓存再试"
+      ],
+      "tags": [
+        "Conda",
+        "网络",
+        "SSL",
+        "镜像源",
+        "HTTP",
+        "代理"
+      ],
+      "note": "国内环境的 Conda 报错十有八九是源不通，先换镜像再谈别的。"
+    },
+    {
+      "id": "pnpm-store-broken",
+      "category": "pnpm",
+      "title": "pnpm：内容寻址仓库损坏（ERR_PNPM_*）",
+      "patterns": [
+        "ERR_PNPM_",
+        "ERR_PNPM_UNEXPECTED_STORE",
+        "The store is corrupted",
+        "pnpm store prune"
+      ],
+      "meaning": "pnpm 的全局 store 里文件坏了或者不完整，装包时读不出来。",
+      "causes": [
+        "上次安装被中断，文件写了一半",
+        "杀毒软件/网盘同步动了 store 目录",
+        "换磁盘、跨机器复制了 node_modules",
+        "磁盘满导致写入截断"
+      ],
+      "fixes": [
+        "pnpm store prune 清理未引用的文件",
+        "pnpm store path 拿到路径后整个删掉重下",
+        "rm -rf node_modules 后 pnpm install 重来",
+        "别把 node_modules 跨机器拷贝，pnpm 依赖硬链接，换机器就断"
+      ],
+      "tags": [
+        "pnpm",
+        "Node",
+        "store",
+        "损坏",
+        "依赖",
+        "硬链接"
+      ],
+      "note": "pnpm 靠硬链接复用全局 store，store 一坏全盘受影响，最干脆的是删掉重装。"
+    },
+    {
+      "id": "pnpm-peer-deps",
+      "category": "pnpm",
+      "title": "pnpm：peer 依赖缺失或版本冲突",
+      "patterns": [
+        "ERR_PNPM_PEER_DEP_ISSUES",
+        "peer dep",
+        "Unmet peer dependency",
+        "has an unmet peer"
+      ],
+      "meaning": "某个包声明需要宿主项目提供某个 peer 依赖，但没装或版本不对。",
+      "causes": [
+        "React 生态里插件要求的 React 大版本和项目不一致",
+        "pnpm 默认比 npm 严格，会直接报错而不是警告",
+        "hoisting 配置变了，依赖被提到别处"
+      ],
+      "fixes": [
+        "按提示把缺失的 peer 依赖装上：pnpm add 包名",
+        "确属可忽略时在 .npmrc 写 strict-peer-dependencies=false",
+        "用 pnpm.peerDependencyRules.allowedVersions 放行特定组合",
+        "在 package.json 的 pnpm.overrides 里统一定版本"
+      ],
+      "tags": [
+        "pnpm",
+        "Node",
+        "peer",
+        "依赖",
+        "版本冲突"
+      ],
+      "note": "pnpm 对 peer 依赖比 npm 严格得多，从 npm 迁过来常被这条卡住。"
+    },
+    {
+      "id": "vcpkg-build-failed",
+      "category": "vcpkg",
+      "title": "vcpkg：编译依赖失败 / 找不到包",
+      "patterns": [
+        "Error: while loading vcpkg",
+        "Building package .* failed",
+        "error: building .* failed with",
+        "vcpkg install failed"
+      ],
+      "meaning": "vcpkg 在按 triplet 编译这个库时失败了，或 CMake 找不到已经装好的包。",
+      "causes": [
+        "缺少编译器或 Windows SDK",
+        "triplet 选错（x64-windows vs x64-windows-static）",
+        "没跑 vcpkg integrate install，CMake 找不到路径",
+        "库本身依赖的东西在本地编不出来"
+      ],
+      "fixes": [
+        "先 vcpkg integrate install 做一次全局集成",
+        "CMake 里指定 CMAKE_TOOLCHAIN_FILE 指向 vcpkg.cmake",
+        "确认 triplet 和项目运行库设置一致（/MD 对 dynamic，/MT 对 static）",
+        "看 buildtrees/包名/ 下的日志定位真正的编译错误"
+      ],
+      "tags": [
+        "vcpkg",
+        "C++",
+        "构建",
+        "triplet",
+        "CMake",
+        "依赖"
+      ],
+      "note": "triplet 的静态/动态必须和项目运行库设置对上，对不上就是一堆链接错误。"
+    },
+    {
+      "id": "conan-profile-missing",
+      "category": "conan",
+      "title": "Conan：profile 不存在或配置缺失",
+      "patterns": [
+        "Profile not found",
+        "conan profile detect",
+        "ERROR: Profile",
+        "Invalid setting",
+        "conanfile.py not found"
+      ],
+      "meaning": "Conan 找不到指定的构建 profile，或者 profile 里的设置不被识别。",
+      "causes": [
+        "新装的 Conan 2 还没生成默认 profile",
+        "-pr 指定的文件路径不对",
+        "Conan 1 到 2 的 profile 语法变了",
+        "compiler 名称写得和 Conan 认识的对不上"
+      ],
+      "fixes": [
+        "conan profile detect --force 生成默认 profile",
+        "conan profile list 看现有 profile 名字",
+        "-pr:a 指定 profile 时确认路径与文件名",
+        "看 ~/.conan2/profiles/default 里的 settings 是否符合文档"
+      ],
+      "tags": [
+        "Conan",
+        "C++",
+        "profile",
+        "构建",
+        "依赖"
+      ],
+      "note": "Conan 2 第一次用必须跑 profile detect，否则什么命令都缺 profile。"
+    },
+    {
+      "id": "ninja-build-failed",
+      "category": "ninja",
+      "title": "Ninja：构建中断（build stopped: subcommand failed）",
+      "patterns": [
+        "ninja: build stopped",
+        "subcommand failed",
+        "ninja: error:",
+        "FAILED: CMakeFiles"
+      ],
+      "meaning": "Ninja 并行跑编译任务时某个子命令失败了，它停下来了。",
+      "causes": [
+        "某个源文件真的编译不过（类型、头文件、语法）",
+        "生成的 build.ninja 过期，和 CMakeLists 不一致",
+        "并行任务太多把内存吃满，编译器被杀",
+        "路径里有空格或中文导致命令行被截断"
+      ],
+      "fixes": [
+        "往上翻日志找第一个 FAILED: 那一条，那才是根因",
+        "重新 cmake -B build 生成构建文件",
+        "ninja -j 4 限制并行度，避免 OOM",
+        "项目路径别带空格和中文"
+      ],
+      "tags": [
+        "Ninja",
+        "构建",
+        "CMake",
+        "编译",
+        "并行"
+      ],
+      "note": "Ninja 只报最后一句，真正的原因在第一个 FAILED: 那里，往上翻。"
+    },
+    {
+      "id": "meson-dep-not-found",
+      "category": "meson",
+      "title": "Meson：依赖找不到（Dependency not found）",
+      "patterns": [
+        "meson.build",
+        "Dependency .* not found",
+        "Run-time dependency .* found: NO",
+        "ERROR: Dependency",
+        "meson setup failed"
+      ],
+      "meaning": "meson.build 里 dependency() 声明要用的库，在系统里探测不到。",
+      "causes": [
+        "库没装，或只装了运行时没装开发包（-dev/-devel）",
+        "pkg-config 找不到它的 .pc 文件",
+        "装在了非标准前缀，没告诉 Meson 去哪找",
+        "交叉编译时 pkg-config 指向了宿主机"
+      ],
+      "fixes": [
+        "按发行版装开发包：libfoo-dev / libfoo-devel",
+        "设置 PKG_CONFIG_PATH 指向 .pc 所在目录",
+        "用 --pkg-config-path 传给 meson setup",
+        "确实没有该依赖时改用 subprojects 里的 wrap 文件"
+      ],
+      "tags": [
+        "Meson",
+        "构建",
+        "依赖",
+        "pkg-config",
+        "开发包"
+      ],
+      "note": "Linux 上最常见的坑：装了库但没装 -dev 包，头文件和 .pc 都不在。"
+    },
+    {
+      "id": "bazel-target-not-found",
+      "category": "bazel",
+      "title": "Bazel：目标或包不存在（no such target / no such package）",
+      "patterns": [
+        "no such target",
+        "no such package",
+        "BUILD file not found",
+        "Target .* was not found in package"
+      ],
+      "meaning": "命令行里给的 //包:目标 在 WORKSPACE 里不存在，或 BUILD 文件没定义它。",
+      "causes": [
+        "路径写错，或漏了 // 前缀",
+        "BUILD 文件里没有对应 name 的规则",
+        "包目录里缺 BUILD / BUILD.bazel 文件",
+        "改了目录结构没同步 BUILD"
+      ],
+      "fixes": [
+        "bazel query //... 列出所有真实存在的目标",
+        "确认包目录下有 BUILD 或 BUILD.bazel",
+        "核对规则的 name 字段拼写",
+        "用 bazel query 'attr(name, 目标名, //...)' 反查"
+      ],
+      "tags": [
+        "Bazel",
+        "构建",
+        "target",
+        "BUILD",
+        "查询"
+      ],
+      "note": "bazel query 是排查这类问题的第一手段，先确认目标到底叫什么。"
+    },
+    {
+      "id": "autotools-configure-failed",
+      "category": "autotools",
+      "title": "autotools：configure 跑不起来或缺生成脚本",
+      "patterns": [
+        "./configure: No such file or directory",
+        "configure: error:",
+        "configure.ac:",
+        "autoreconf",
+        "aclocal-1"
+      ],
+      "meaning": "从源码装软件时，configure 脚本不存在或检查环境时判定不满足。",
+      "causes": [
+        "git 仓库里只有 configure.ac，没生成 configure",
+        "缺 autoconf/automake/libtool 工具链",
+        "缺编译所需的开发库，configure 检查失败",
+        "autotools 版本不匹配（aclocal-1.16 找不到）"
+      ],
+      "fixes": [
+        "先跑 autoreconf -ivf 生成 configure",
+        "装全工具链：autoconf automake libtool m4",
+        "看 config.log 末尾，configure 会把真实失败原因写进去",
+        "版本不匹配时装对应版本，或用 update-alternatives 切换"
+      ],
+      "tags": [
+        "autotools",
+        "configure",
+        "autoreconf",
+        "编译",
+        "源码安装"
+      ],
+      "note": "configure 失败的真实原因一定在 config.log 里，终端那几行只是结论。"
+    },
+    {
+      "id": "arduino-board-not-selected",
+      "category": "arduino",
+      "title": "Arduino：没选开发板或端口，编译上传直接失败",
+      "patterns": [
+        "avrdude: ser_open(): can't open device",
+        "Board at .* is not available",
+        "Please select a board",
+        "no upload port provided",
+        "avrdude: ser_open()"
+      ],
+      "meaning": "Arduino IDE 不知道往哪块板子、哪个串口烧程序。",
+      "causes": [
+        "工具菜单里开发板型号没选",
+        "串口没选，或选了但板子没插",
+        "驱动没装，系统里根本没出现 COM 口",
+        "板子型号选错（选了 Uno 实际是 Nano）"
+      ],
+      "fixes": [
+        "工具 → 开发板 选对型号",
+        "工具 → 端口 选出现的那个 COM 口",
+        "装 CH340 / CP2102 驱动后重插",
+        "设备管理器里确认端口是否出现、有没有黄色感叹号"
+      ],
+      "tags": [
+        "Arduino",
+        "开发板",
+        "串口",
+        "上传",
+        "avrdude",
+        "驱动"
+      ],
+      "note": "先看设备管理器有没有 COM 口，没有就是驱动的事，跟代码完全无关。"
+    },
+    {
+      "id": "arduino-serial-port-busy",
+      "category": "arduino",
+      "title": "Arduino：串口被别的程序占着（Access is denied）",
+      "patterns": [
+        "processing.app.SerialException",
+        "Error opening serial port",
+        "Serial port .* busy",
+        "Access is denied.*COM",
+        "PermissionError.*COM",
+        "the port is busy"
+      ],
+      "meaning": "串口是独占资源，同一时刻只能有一个程序打开它。",
+      "causes": [
+        "串口监视器还开着就想上传",
+        "另一个串口助手（XCOM、SSCOM）连着",
+        "上次的上传进程没退干净",
+        "Python 脚本还占着这个口"
+      ],
+      "fixes": [
+        "关掉串口监视器和所有串口工具再上传",
+        "任务管理器里结束残留的 avrdude / python 进程",
+        "拔插一次 USB 强制释放",
+        "换一个 USB 口排查是不是口坏了"
+      ],
+      "tags": [
+        "Arduino",
+        "串口",
+        "占用",
+        "Access is denied",
+        "串口监视器"
+      ],
+      "note": "上传前必须关串口监视器，这是 Arduino 最常见的一条报错。"
+    },
+    {
+      "id": "esp32-flash-connect-failed",
+      "category": "esp32",
+      "title": "ESP32：烧录时连不上芯片（Timed out waiting for packet header）",
+      "patterns": [
+        "Failed to connect to ESP32",
+        "Timed out waiting for packet header",
+        "Wrong boot mode detected",
+        "A fatal error occurred: Failed to connect",
+        "Connecting........_____"
+      ],
+      "meaning": "烧录工具在等芯片回应，但没等到，说明芯片没进下载模式或串口不通。",
+      "causes": [
+        "芯片没进 bootloader 模式（需要按住 BOOT 再按 RST）",
+        "串口选错，或串口被占用",
+        "USB 线是纯充电线，没有数据线芯",
+        "波特率太高，接触不良",
+        "板子供电不足"
+      ],
+      "fixes": [
+        "按住 BOOT 键 → 点下载 → 看到 Connecting 后松开",
+        "换一根确定能传数据的 USB 线",
+        "把上传波特率降到 115200",
+        "确认设备管理器里的 COM 口就是这块板",
+        "部分板子要按住 BOOT 全程，直到开始写入"
+      ],
+      "tags": [
+        "ESP32",
+        "烧录",
+        "下载",
+        "bootloader",
+        "BOOT",
+        "串口"
+      ],
+      "note": "九成是没进下载模式，手动按住 BOOT 再来一次基本都能过。"
+    },
+    {
+      "id": "esp32-brownout",
+      "category": "esp32",
+      "title": "ESP32：供电不足导致反复重启（Brownout detector）",
+      "patterns": [
+        "Brownout detector was triggered",
+        "brownout",
+        "rst:0x8 (TG1WDT_SYS_RESET)",
+        "RTCWDT_RTC_RESET"
+      ],
+      "meaning": "电压跌到芯片的工作下限以下，掉电检测触发复位，程序看起来就是不停重启。",
+      "causes": [
+        "USB 口供电能力不够（接了继电器、电机、WiFi 大电流发射时尤其明显）",
+        "电源线太细太长，压降大",
+        "接了舵机/继电器等瞬时大电流负载直接吃板子的 3.3V",
+        "电池电量低"
+      ],
+      "fixes": [
+        "换独立 5V 电源供电，别全靠 USB",
+        "在 3.3V 和 GND 之间并 100~470uF 电解电容",
+        "大电流外设单独供电，只共地不共电源",
+        "换短而粗的 USB 线，插机箱后面的口"
+      ],
+      "tags": [
+        "ESP32",
+        "供电",
+        "Brownout",
+        "重启",
+        "掉电",
+        "电容"
+      ],
+      "note": "Brownout 是硬件供电问题，改代码没用，先解决电。"
+    },
+    {
+      "id": "esp32-guru-meditation",
+      "category": "esp32",
+      "title": "ESP32：程序崩溃（Guru Meditation Error）",
+      "patterns": [
+        "Guru Meditation Error",
+        "Core .* panic'ed",
+        "LoadProhibited",
+        "StoreProhibited",
+        "InstrFetchProhibited",
+        "abort() was called at PC"
+      ],
+      "meaning": "ESP32 的异常处理器捕获到非法内存访问或断言失败，打印一堆寄存器后重启。",
+      "causes": [
+        "空指针解引用（LoadProhibited 最常见）",
+        "数组越界写坏了内存（StoreProhibited）",
+        "在中断里调用了不能阻塞的函数",
+        "任务栈太小，压栈压爆了",
+        "字符串没初始化就用了"
+      ],
+      "fixes": [
+        "看 Backtrace 里的地址，用 addr2line 或 ESP Exception Decoder 还原到行号",
+        "所有指针解引用前判空",
+        "中断处理函数只做标记，逻辑丢到任务里跑",
+        "加大 xTaskCreate 的栈深参数",
+        "开 Core Dump 保留现场，重启后能定位"
+      ],
+      "tags": [
+        "ESP32",
+        "Guru Meditation",
+        "崩溃",
+        "panic",
+        "Backtrace",
+        "指针"
+      ],
+      "note": "Backtrace 那串地址配合 ESP Exception Decoder 能直接定位到源码行，别只盯着报错名。"
+    },
+    {
+      "id": "platformio-board-not-found",
+      "category": "platformio",
+      "title": "PlatformIO：开发板 ID 不认识 / 环境配置错",
+      "patterns": [
+        "Unknown board ID",
+        "PlatformIO: Unknown environment",
+        "Error: Unknown development platform",
+        "Could not find the package with .* requirements",
+        "pio run failed"
+      ],
+      "meaning": "platformio.ini 里的 board / platform / env 名字写错了，或者对应的平台包没下下来。",
+      "causes": [
+        "board 字段填了开发板的商品名而不是官方 board id",
+        "env 名字和命令里的 -e 参数对不上",
+        "平台包下载失败（网络问题）",
+        "复数环境里某些 env 缺 platform 声明"
+      ],
+      "fixes": [
+        "pio boards 列出所有合法 board id，照抄",
+        "核对 [env:名字] 和 pio run -e 名字一致",
+        "pio pkg install 手动装平台包",
+        "国内网络配 PIP 镜像 + 设 HTTP_PROXY"
+      ],
+      "tags": [
+        "PlatformIO",
+        "嵌入式",
+        "board",
+        "platformio.ini",
+        "开发板"
+      ],
+      "note": "board 要填官方 id（如 esp32dev、nodemcuv2），不是淘宝标题上的名字。"
+    },
+    {
+      "id": "freertos-stack-overflow",
+      "category": "freertos",
+      "title": "FreeRTOS：任务栈溢出",
+      "patterns": [
+        "Stack overflow detected",
+        "vApplicationStackOverflowHook",
+        "configCHECK_FOR_STACK_OVERFLOW",
+        "stack overflow in task"
+      ],
+      "meaning": "某个任务的栈用超了，把相邻内存踩了，FreeRTOS 的检查钩子报了出来。",
+      "causes": [
+        "xTaskCreate 给的栈深太小（单位是字，不是字节）",
+        "任务里定义了大的局部数组",
+        "深层递归",
+        "用了 printf 这种吃栈大户",
+        "中断里栈也不够"
+      ],
+      "fixes": [
+        "把栈深参数调大（1024 表示 1024 个字，不是 1024 字节）",
+        "大数组改成 static 或全局，别放栈上",
+        "用 uxTaskGetStackHighWaterMark 看真实剩余水位",
+        "printf 换成更轻的日志输出"
+      ],
+      "tags": [
+        "FreeRTOS",
+        "栈",
+        "溢出",
+        "任务",
+        "xTaskCreate",
+        "嵌入式"
+      ],
+      "note": "栈深单位是字不是字节，4 字节的字长下 128 其实只有 512 字节，很容易配小。"
+    },
+    {
+      "id": "freertos-malloc-failed",
+      "category": "freertos",
+      "title": "FreeRTOS：堆内存分配失败",
+      "patterns": [
+        "pvPortMalloc",
+        "malloc failed",
+        "vApplicationMallocFailedHook",
+        "heap_4.c",
+        "Out of memory.*heap"
+      ],
+      "meaning": "FreeRTOS 的堆用完了，创建任务、队列、信号量时分配不出内存。",
+      "causes": [
+        "configTOTAL_HEAP_SIZE 配得太小",
+        "任务创建了没删，反复创建泄漏",
+        "队列/信号量只创建不释放",
+        "堆碎片严重（heap_4 合并能力有限）"
+      ],
+      "fixes": [
+        "调大 configTOTAL_HEAP_SIZE",
+        "xPortGetFreeHeapSize 打印实时剩余",
+        "用完的任务用 vTaskDelete 回收",
+        "长期运行的系统考虑 heap_5 或独立内存池"
+      ],
+      "tags": [
+        "FreeRTOS",
+        "堆",
+        "内存",
+        "malloc",
+        "heap",
+        "嵌入式"
+      ],
+      "note": "先在空闲时打印剩余堆大小，才知道到底是配小了还是漏了。"
+    },
+    {
+      "id": "serial-port-permission-denied",
+      "category": "linux",
+      "title": "Linux：串口没权限（Permission denied: /dev/ttyUSB0）",
+      "patterns": [
+        "/dev/ttyUSB",
+        "/dev/ttyACM",
+        "Permission denied.*ttyUSB",
+        "Permission denied.*ttyACM",
+        "dialout group",
+        "brltty"
+      ],
+      "meaning": "Linux 下串口设备属于 dialout 组，当前用户不在这个组里就打不开。",
+      "causes": [
+        "用户没加进 dialout 组",
+        "加了组但没重新登录，组权限没生效",
+        "brltty 服务抢占了 CH340 设备",
+        "ModemManager 占着 ttyACM"
+      ],
+      "fixes": [
+        "sudo usermod -aG dialout $USER 然后注销重新登录",
+        "临时验证用 sudo 跑一次（不是长久方案）",
+        "sudo systemctl stop brltty 并卸载 brltty",
+        "sudo systemctl disable ModemManager"
+      ],
+      "tags": [
+        "Linux",
+        "串口",
+        "权限",
+        "ttyUSB",
+        "dialout",
+        "嵌入式"
+      ],
+      "note": "加完组必须重新登录才生效，只在当前终端 source 一下是没用的。"
+    },
+    {
+      "id": "wxmp-request-domain",
+      "category": "wxmp",
+      "title": "微信小程序：请求域名不在白名单（url not in domain list）",
+      "patterns": [
+        "url not in domain list",
+        "request:fail url not in domain list",
+        "不在以下 request 合法域名列表中"
+      ],
+      "meaning": "小程序只能请求后台配置过的合法域名，其他地址一律拦掉。",
+      "causes": [
+        "服务器域名没在小程序后台配置",
+        "用了 http 而不是 https",
+        "域名没备案",
+        "开发时用了 localhost 或 IP",
+        "真机预览和开发者工具的校验策略不同"
+      ],
+      "fixes": [
+        "小程序后台 → 开发管理 → 服务器域名 里加上 request 合法域名",
+        "域名必须 https 且已备案",
+        "开发阶段可在开发者工具勾选「不校验合法域名」",
+        "真机调试时这个勾选不生效，必须真配域名"
+      ],
+      "tags": [
+        "微信小程序",
+        "域名",
+        "request",
+        "白名单",
+        "https"
+      ],
+      "note": "开发者工具里勾了不校验，真机上照样报错——上线前必须把域名配好。"
+    },
+    {
+      "id": "wxmp-subpackage-limit",
+      "category": "wxmp",
+      "title": "微信小程序：包体积超限（subPackage size exceed）",
+      "patterns": [
+        "subPackage size",
+        "exceed max size",
+        "代码包大小超过限制",
+        "分包大小超过限制",
+        "main package size"
+      ],
+      "meaning": "小程序主包或单个分包超过了平台规定的大小上限，传不上去。",
+      "causes": [
+        "图片、字体等静态资源直接打进了包",
+        "没做分包，所有页面堆在主包",
+        "引入了体积很大的第三方库",
+        "sourcemap 或未压缩代码被打进去了"
+      ],
+      "fixes": [
+        "图片走 CDN，别放本地",
+        "按业务拆分包，subpackages 配置",
+        "把不常用的页面放进分包",
+        "勾选压缩代码、去掉 sourcemap",
+        "用分包预下载优化体验"
+      ],
+      "tags": [
+        "微信小程序",
+        "分包",
+        "体积",
+        "subPackage",
+        "优化"
+      ],
+      "note": "主包只放首屏必需的，其余全拆分包，这是唯一可持续的做法。"
+    },
+    {
+      "id": "harmony-hvigor-sync-failed",
+      "category": "harmony",
+      "title": "鸿蒙：hvigor 同步失败 / ohpm 装依赖失败",
+      "patterns": [
+        "hvigor",
+        "ohpm install failed",
+        "Failed to install ohpm",
+        "hvigorw assembleHap"
+      ],
+      "meaning": "鸿蒙的构建工具 hvigor 或包管理器 ohpm 在拉依赖、建工程时出错。",
+      "causes": [
+        "ohpm 仓库连不上（默认源在国外）",
+        "SDK 版本和工程要求的 compileSdkVersion 不匹配",
+        "DevEco Studio 版本太旧，不认新工程格式",
+        "依赖名或版本写错"
+      ],
+      "fixes": [
+        "配国内 ohpm 镜像源（ohpmrc 里改 registry）",
+        "SDK Manager 里装齐对应 API 版本",
+        "升级 DevEco Studio 到与工程匹配的版本",
+        "删掉 oh_modules 和 .hvigor 缓存后重新 sync"
+      ],
+      "tags": [
+        "鸿蒙",
+        "HarmonyOS",
+        "hvigor",
+        "ohpm",
+        "DevEco",
+        "依赖"
+      ],
+      "note": "鸿蒙工程对 SDK 版本很敏感，报错先核对 compileSdkVersion 和本地装的是不是一套。"
+    },
+    {
+      "id": "harmony-hdc-device-not-found",
+      "category": "harmony",
+      "title": "鸿蒙：hdc 找不到设备",
+      "patterns": [
+        "hdc list targets",
+        "hdc: device not found",
+        "hdc server",
+        "need connect-key"
+      ],
+      "meaning": "hdc 是鸿蒙的调试桥，连不上真机或模拟器就没法安装调试。",
+      "causes": [
+        "手机没开开发者模式和 USB 调试",
+        "数据线只能充电",
+        "hdc 服务没起来或端口被占",
+        "设备授权弹窗没点允许",
+        "同时装了 adb 和 hdc，端口冲突"
+      ],
+      "fixes": [
+        "设置 → 关于手机 连点版本号开开发者模式，再开 USB 调试",
+        "hdc kill 后 hdc start 重启服务",
+        "手机上确认授权弹窗",
+        "换数据线，确认能传文件",
+        "先关掉 adb 服务避免抢端口"
+      ],
+      "tags": [
+        "鸿蒙",
+        "hdc",
+        "调试",
+        "设备",
+        "USB",
+        "DevEco"
+      ],
+      "note": "和安卓的 adb 是同类工具但两套端口，两个都装着时容易互相干扰。"
+    },
+    {
+      "id": "security-mixed-content",
+      "category": "security",
+      "title": "浏览器：HTTPS 页面里加载了 HTTP 资源被拦（Mixed Content）",
+      "patterns": [
+        "Mixed Content",
+        "was loaded over HTTPS, but requested an insecure",
+        "This request has been blocked; the content must be served over HTTPS",
+        "blocked:mixed-content"
+      ],
+      "meaning": "页面本身是 HTTPS，却去请求 HTTP 的图片/脚本/接口，浏览器出于安全直接拦掉。",
+      "causes": [
+        "代码里写死了 http:// 的接口地址",
+        "第三方脚本/CDN 只提供 http",
+        "后端返回的资源 URL 是 http",
+        "反向代理没传 X-Forwarded-Proto，后端以为自己在 http 下"
+      ],
+      "fixes": [
+        "把资源地址统一改成 https:// 或协议相对 //",
+        "nginx 加 proxy_set_header X-Forwarded-Proto $scheme;",
+        "后端拼 URL 时按请求协议动态生成",
+        "确实只有 http 的第三方资源，下载到自己域名下托管"
+      ],
+      "tags": [
+        "HTTPS",
+        "Mixed Content",
+        "混合内容",
+        "浏览器",
+        "安全",
+        "证书"
+      ],
+      "note": "HTTPS 页面里只要有一个 http 资源，浏览器就会拦，且控制台只报一条，容易漏看。"
+    },
+    {
+      "id": "security-jwt-invalid",
+      "category": "security",
+      "title": "JWT：令牌过期或签名校验失败",
+      "patterns": [
+        "jwt expired",
+        "invalid signature",
+        "JsonWebTokenError",
+        "TokenExpiredError",
+        "jwt malformed"
+      ],
+      "meaning": "服务端校验 JWT 时发现签名对不上、已过期或格式不对，拒绝这次请求。",
+      "causes": [
+        "令牌过期了，客户端没做刷新",
+        "签发和校验用的密钥不一致（多实例部署最常见）",
+        "用了不同的算法（HS256 签、RS256 验）",
+        "Authorization 头少了 Bearer 前缀",
+        "时钟不同步，服务器认为还没生效或已过期"
+      ],
+      "fixes": [
+        "客户端拦截 401 自动刷新 token",
+        "确认所有实例读的是同一个密钥（环境变量统一）",
+        "签发与校验的算法保持一致",
+        "请求头写成 Authorization: Bearer <token>",
+        "服务器之间做 NTP 时间同步"
+      ],
+      "tags": [
+        "JWT",
+        "token",
+        "签名",
+        "过期",
+        "认证",
+        "Bearer"
+      ],
+      "note": "多实例部署时密钥不一致是隐形杀手：单机测都好，一上集群就全 401。"
+    },
+    {
+      "id": "security-secret-leaked",
+      "category": "security",
+      "title": "GitHub：推送被拦，检测到密钥泄露",
+      "patterns": [
+        "Push cannot contain secrets",
+        "GH013",
+        "secret scanning",
+        "Repository rule violations found",
+        "GITHUB PUSH PROTECTION"
+      ],
+      "meaning": "提交里带了能识别的密钥/令牌，GitHub 的推送保护直接拒绝这次推送。",
+      "causes": [
+        "把 .env、密钥文件、私钥一起提交了",
+        "代码里硬编码了 API Key / 数据库密码",
+        "测试用的示例 token 长得像真的"
+      ],
+      "fixes": [
+        "把密钥移出代码，改读环境变量",
+        ".gitignore 里加上 .env、*.pem、*.key",
+        "已经提交过的要用 git filter-repo 从历史里剔除（只删最新提交不够）",
+        "立即去平台吊销这个已泄露的密钥"
+      ],
+      "tags": [
+        "GitHub",
+        "密钥",
+        "泄露",
+        "secret",
+        "push",
+        "安全"
+      ],
+      "note": "只要进过提交历史就算泄露，删掉当前文件没用，必须重写历史并吊销密钥。"
+    },
+    {
+      "id": "security-oauth-redirect-uri",
+      "category": "security",
+      "title": "OAuth：回调地址不匹配（redirect_uri_mismatch）",
+      "patterns": [
+        "redirect_uri_mismatch",
+        "invalid_redirect_uri",
+        "Redirect URI mismatch",
+        "The redirect URI in the request does not match"
+      ],
+      "meaning": "授权请求里的回调地址和平台上登记的地址不完全一致，被拒绝。",
+      "causes": [
+        "http 与 https 不一致",
+        "结尾多了或少了一个斜杠",
+        "端口号不同（3000 vs 8080）",
+        "用了 localhost 但平台只登记了 127.0.0.1",
+        "带 www 和不带 www 被当成两个地址"
+      ],
+      "fixes": [
+        "逐字符比对平台后台登记的回调地址",
+        "本地开发把 http://localhost:端口/回调 精确登记进去",
+        "结尾斜杠要和代码里完全一致",
+        "开发和生产各登记一条"
+      ],
+      "tags": [
+        "OAuth",
+        "redirect_uri",
+        "回调",
+        "授权",
+        "登录"
+      ],
+      "note": "这个错 99% 是字符串没逐字对上，斜杠、协议、端口任一处不同都不行。"
+    },
+    {
+      "id": "security-csp-blocked",
+      "category": "security",
+      "title": "浏览器：内容安全策略拦截了脚本或样式（CSP）",
+      "patterns": [
+        "Refused to load",
+        "Content Security Policy",
+        "violates the following Content Security Policy directive",
+        "Refused to execute inline script",
+        "Refused to connect to"
+      ],
+      "meaning": "页面的 CSP 响应头/元标签规定了允许加载哪些来源，当前资源不在白名单里。",
+      "causes": [
+        "CSP 的 script-src / connect-src 没包含这个域名",
+        "用了内联 script 但没开 unsafe-inline 或 nonce",
+        "第三方 SDK 从别的域加载",
+        "开发环境的 CSP 配得比生产还严"
+      ],
+      "fixes": [
+        "在对应指令里补上域名：script-src 'self' https://cdn.example.com",
+        "内联脚本改成带 nonce 的形式",
+        "优先用 report-only 模式先观察再加严",
+        "别为了图省事直接塞 unsafe-inline，等于关掉防护"
+      ],
+      "tags": [
+        "CSP",
+        "Content Security Policy",
+        "浏览器",
+        "安全",
+        "脚本",
+        "拦截"
+      ],
+      "note": "CSP 的报错会直接写明违反了哪条指令，照着那条改就行，不用猜。"
+    },
+    {
+      "id": "net-websocket-handshake",
+      "category": "network",
+      "title": "WebSocket：握手失败，连接建立不起来",
+      "patterns": [
+        "WebSocket connection to",
+        "Error during WebSocket handshake",
+        "Unexpected response code",
+        "failed: WebSocket is closed before the connection is established",
+        "ws connection failed"
+      ],
+      "meaning": "客户端发起了 Upgrade 请求，但服务端没按 WebSocket 协议回应，握手没完成。",
+      "causes": [
+        "反向代理没配 Upgrade / Connection 头",
+        "地址协议写错：https 页面该用 wss 却用了 ws",
+        "后端路由没挂 WebSocket 处理器",
+        "跨域被拦（WebSocket 也受 Origin 校验约束）",
+        "网关/负载均衡超时把长连接掐了"
+      ],
+      "fixes": [
+        "nginx 加 proxy_set_header Upgrade $http_upgrade; 和 Connection \"upgrade\"",
+        "HTTPS 页面统一用 wss://",
+        "确认后端已注册 WebSocket 路由",
+        "服务端校验 Origin 时把前端域名加白",
+        "调大代理的 read timeout"
+      ],
+      "tags": [
+        "WebSocket",
+        "握手",
+        "wss",
+        "Upgrade",
+        "长连接",
+        "代理"
+      ],
+      "note": "走 nginx 的 WebSocket 十有八九是漏了 Upgrade 头，这是最典型的一条。"
+    },
+    {
+      "id": "net-http2-protocol-error",
+      "category": "network",
+      "title": "浏览器：HTTP/2 协议错误（ERR_HTTP2_PROTOCOL_ERROR）",
+      "patterns": [
+        "ERR_HTTP2_PROTOCOL_ERROR",
+        "HTTP2_PROTOCOL_ERROR",
+        "HTTP/2 stream"
+      ],
+      "meaning": "浏览器和服务器在 HTTP/2 层的帧交互出了错，连接被重置。",
+      "causes": [
+        "中间设备（老代理、WAF、抓包工具）不理解 HTTP/2",
+        "服务端响应体长度和声明的不一致",
+        "nginx 的 http2 配置和上游协议不匹配",
+        "响应头里有非法字符"
+      ],
+      "fixes": [
+        "临时关掉浏览器/代理的 HTTP2 对比测试",
+        "确认所有中间层都支持 HTTP/2",
+        "检查响应头有没有中文或控制字符",
+        "nginx 里确认 listen 443 ssl http2; 写法与版本匹配"
+      ],
+      "tags": [
+        "HTTP/2",
+        "协议",
+        "浏览器",
+        "PROTOCOL_ERROR",
+        "nginx"
+      ],
+      "note": "这类错常常不是代码问题，是链路上某个中间设备不认 HTTP/2。"
+    },
+    {
+      "id": "azure-aadsts-error",
+      "category": "azure",
+      "title": "Azure：登录或授权失败（AADSTS 错误码）",
+      "patterns": [
+        "AADSTS",
+        "Please run 'az login'",
+        "az login",
+        "The subscription of .* doesn't exist",
+        "InteractiveBrowserCredential"
+      ],
+      "meaning": "Azure 的身份认证（Entra ID）拒绝了这次登录或令牌请求，错误码以 AADSTS 开头。",
+      "causes": [
+        "没登录或令牌过期",
+        "账号不在该租户里",
+        "订阅选错了（有权限但当前订阅不对）",
+        "条件访问策略要求 MFA 或合规设备"
+      ],
+      "fixes": [
+        "az login 重新登录，必要时 az login --tenant 指定租户",
+        "az account list 看有哪些订阅，az account set 切到正确的",
+        "AADSTS 后面的码去官方文档查具体含义",
+        "CI 里用服务主体：az login --service-principal"
+      ],
+      "tags": [
+        "Azure",
+        "AADSTS",
+        "登录",
+        "认证",
+        "订阅",
+        "租户"
+      ],
+      "note": "AADSTS 后面那串码就是答案，直接搜码比搜整句快得多。"
+    },
+    {
+      "id": "gcp-credentials-missing",
+      "category": "gcp",
+      "title": "GCP：找不到凭证或权限不足",
+      "patterns": [
+        "Could not automatically determine credentials",
+        "Application Default Credentials",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "The request had insufficient authentication scopes"
+      ],
+      "meaning": "Google Cloud 客户端库找不到可用的身份凭证，或这个身份没被授权。",
+      "causes": [
+        "没设 GOOGLE_APPLICATION_CREDENTIALS 环境变量",
+        "没跑 gcloud auth application-default login",
+        "服务账号缺对应角色",
+        "API 没在项目里启用"
+      ],
+      "fixes": [
+        "gcloud auth application-default login 本地登录",
+        "设环境变量指向服务账号 JSON",
+        "在 IAM 里给服务账号加对应角色",
+        "到 API 库页面启用要用的 API"
+      ],
+      "tags": [
+        "GCP",
+        "Google Cloud",
+        "凭证",
+        "ADC",
+        "权限",
+        "服务账号"
+      ],
+      "note": "本地开发用 ADC 登录，服务器上用服务账号文件，两条路别混。"
+    },
+    {
+      "id": "aliyun-oss-denied",
+      "category": "aliyun",
+      "title": "阿里云 OSS：AccessDenied 或 AccessKey 无效",
+      "patterns": [
+        "InvalidAccessKeyId",
+        "AccessDenied.*OSS",
+        "The OSS Access Key Id you provided does not exist",
+        "You have no right to access this object",
+        "oss: error"
+      ],
+      "meaning": "OSS 拒绝了这次请求：密钥不对、没这个 Bucket 的权限，或 Bucket 是私有的。",
+      "causes": [
+        "AccessKey 写错或已禁用",
+        "RAM 子账号没有该 Bucket 的权限",
+        "Bucket 私有读，但代码按公开读访问",
+        "Endpoint 区域填错，请求打到了别的地域",
+        "STS 临时凭证过期"
+      ],
+      "fixes": [
+        "核对 AccessKey ID 和 Secret 是否成对",
+        "给 RAM 用户授权 oss:GetObject 等具体动作",
+        "私有 Bucket 用签名 URL 访问",
+        "Endpoint 和 Bucket 所在地域保持一致",
+        "临时凭证记得在过期前刷新"
+      ],
+      "tags": [
+        "阿里云",
+        "OSS",
+        "AccessKey",
+        "AccessDenied",
+        "对象存储",
+        "RAM"
+      ],
+      "note": "InvalidAccessKeyId 是密钥不认，AccessDenied 是密钥认了但没权限，两者原因完全不同。"
+    },
+    {
+      "id": "cloudflare-52x-origin",
+      "category": "cloudflare",
+      "title": "Cloudflare：5xx 回源失败（521/522/524）",
+      "patterns": [
+        "521 Web Server Is Down",
+        "522 Connection timed out",
+        "524 A timeout occurred",
+        "523 Origin Is Unreachable",
+        "Error 520",
+        "Error 521",
+        "Error 522",
+        "Error 523",
+        "Error 524",
+        "cloudflare.*origin"
+      ],
+      "meaning": "Cloudflare 能收到用户请求，但连不上或等不到你的源站，于是返回 5xx。",
+      "causes": [
+        "源站服务挂了（521）",
+        "源站防火墙拦了 Cloudflare 的回源 IP（522）",
+        "源站处理太慢超过 100 秒（524）",
+        "SSL 模式设成 Full 但源站只有 http"
+      ],
+      "fixes": [
+        "先确认源站自己能访问",
+        "把 Cloudflare 的回源 IP 段加进服务器白名单",
+        "524 就从源站查慢在哪，或把大任务改成异步",
+        "SSL 模式按源站实际情况选 Flexible / Full / Full(strict)"
+      ],
+      "tags": [
+        "Cloudflare",
+        "521",
+        "522",
+        "524",
+        "回源",
+        "CDN",
+        "5xx"
+      ],
+      "note": "52x 一定是源站侧的问题，登录服务器直接 curl 本地端口就能定位。"
+    },
+    {
+      "id": "vercel-build-failed",
+      "category": "vercel",
+      "title": "Vercel：构建失败，命令以非零码退出",
+      "patterns": [
+        "Command \"npm run build\" exited with 1",
+        "Error: Command .* exited with",
+        "vercel build",
+        "vercel deploy"
+      ],
+      "meaning": "Vercel 在云端跑构建命令时失败了，通常是本地能跑但云端跑不了。",
+      "causes": [
+        "本地有 .env，云端没配环境变量",
+        "Node 版本不一致",
+        "大小写敏感：本地 Windows 不区分，云端 Linux 区分",
+        "依赖锁文件没提交，装的版本不一样",
+        "构建时访问了只能在运行时可用的接口"
+      ],
+      "fixes": [
+        "到项目设置里把环境变量补齐（注意区分环境）",
+        "在 package.json 里锁定 engines.node",
+        "文件名大小写和 import 路径严格一致",
+        "把锁文件提交进仓库",
+        "看部署日志里第一条报错，后面都是连锁反应"
+      ],
+      "tags": [
+        "Vercel",
+        "部署",
+        "构建",
+        "build",
+        "环境变量",
+        "CI"
+      ],
+      "note": "「本地能跑云端不能跑」基本就三类原因：环境变量、Node 版本、文件名大小写。"
+    },
+    {
+      "id": "fortran-runtime-error",
+      "category": "fortran",
+      "title": "Fortran：运行时错误（数组越界 / 格式不符）",
+      "patterns": [
+        "Fortran runtime error",
+        "forrtl: severe",
+        "Fortran runtime error: Index",
+        "list-directed I/O syntax error"
+      ],
+      "meaning": "编译过了，运行到某一步触发运行时检查：数组下标越界、格式串和变量类型对不上、读写失败。",
+      "causes": [
+        "数组下标从 0 开始用了（Fortran 默认从 1）",
+        "读写时格式符和变量类型不匹配",
+        "隐式类型（I-N 规则）导致了意外的整数/实数转换",
+        "文件不存在或没有读权限"
+      ],
+      "fixes": [
+        "开 -fcheck=all -g 让程序在越界处直接停下报行号",
+        "数组统一按 1 起始访问，或显式声明 lower bound",
+        "加上 implicit none，强制显式声明变量",
+        "检查 open 的路径与 status 参数"
+      ],
+      "tags": [
+        "Fortran",
+        "运行时",
+        "越界",
+        "数组",
+        "格式",
+        "科学计算"
+      ],
+      "note": "Fortran 数组默认从 1 开始，从 C 过来的人几乎必踩这一脚。"
+    },
+    {
+      "id": "pascal-unit-not-found",
+      "category": "pascal",
+      "title": "Pascal：找不到单元（Can't find unit）",
+      "patterns": [
+        "Fatal: Can't find unit",
+        "Can't find unit .* used by",
+        "Error: Identifier not found",
+        "unit not found"
+      ],
+      "meaning": "uses 子句里引用的单元编译时找不到，或者里面的标识符没声明。",
+      "causes": [
+        "单元名拼错，或文件不在搜索路径里",
+        "没在工程里添加对应的 .pas 文件",
+        "FPC 的 unit 路径没配 -Fu",
+        "标识符真的没声明（常见于忘了 uses SysUtils）"
+      ],
+      "fixes": [
+        "确认 .pas 文件名与 unit 名完全一致（大小写不敏感但要对）",
+        "编译时加 -Fu路径 指定单元搜索目录",
+        "需要常用函数时 uses SysUtils, Classes",
+        "看报错里的 used by，顺着调用链找上层单元"
+      ],
+      "tags": [
+        "Pascal",
+        "Delphi",
+        "FreePascal",
+        "unit",
+        "编译",
+        "单元"
+      ],
+      "note": "Pascal 的单元名必须和文件名一致，改文件名不改 unit 声明就会找不到。"
+    },
+    {
+      "id": "objc-arc-error",
+      "category": "objc",
+      "title": "Objective-C：ARC 下手动管理内存 / 消息发给了不认识的对象",
+      "patterns": [
+        "ARC forbids",
+        "unrecognized selector sent to instance",
+        "release' is unavailable",
+        "autorelease' is unavailable",
+        "does not recognize selector"
+      ],
+      "meaning": "开了自动引用计数（ARC）后不能再手写 retain/release；或者运行时给对象发了个它没实现的方法。",
+      "causes": [
+        "老代码迁到 ARC，里面还有 release / retain / autorelease",
+        "方法名拼错，或对象类型不对",
+        "代理方法没实现就被调用",
+        "分类（Category）里声明了方法但没写实现"
+      ],
+      "fixes": [
+        "ARC 下删掉所有 retain/release/autorelease，用 strong/weak 管理",
+        "老文件单独关 ARC：编译参数加 -fno-objc-arc",
+        "核对 selector 名字，注意冒号和参数个数",
+        "respondsToSelector 判断后再调用"
+      ],
+      "tags": [
+        "Objective-C",
+        "ARC",
+        "iOS",
+        "selector",
+        "内存管理",
+        "Xcode"
+      ],
+      "note": "unrecognized selector 是运行时找不到方法，先核对方法名和参数个数（冒号数量）。"
+    },
+    {
+      "id": "asm-invalid-operand",
+      "category": "asm",
+      "title": "汇编：操作数不合法或指令用错",
+      "patterns": [
+        "bad operand",
+        "invalid combination of opcode and operands",
+        "error: invalid use of register",
+        "nasm: error",
+        "Error: no instruction mnemonic suffix"
+      ],
+      "meaning": "汇编器看不懂这条指令的操作数组合：寄存器宽度不匹配、寻址方式不合法、操作数大小不确定。",
+      "causes": [
+        "操作数位宽不一致（8 位寄存器配 32 位内存）",
+        "内存到内存直接 mov（x86 不允许）",
+        "立即数写太大超出目标寄存器范围",
+        "AT&T 和 Intel 语法混用",
+        "缺 size 指示符（byte ptr / dword ptr）"
+      ],
+      "fixes": [
+        "给内存操作数加宽度：mov dword ptr [eax], 1",
+        "内存到内存拆成两步，借一个寄存器中转",
+        "确认汇编器语法模式（.intel_syntax noprefix 或默认 AT&T）",
+        "核对指令手册里的合法操作数组合"
+      ],
+      "tags": [
+        "汇编",
+        "asm",
+        "操作数",
+        "x86",
+        "nasm",
+        "语法"
+      ],
+      "note": "内存到内存不能直接 mov，这是 x86 汇编最基础的一条限制。"
+    },
+    {
+      "id": "awk-syntax-error",
+      "category": "awk",
+      "title": "awk：脚本语法错误",
+      "patterns": [
+        "awk: syntax error",
+        "awk: cmd. line",
+        "awk: fatal:",
+        "syntax error at source line"
+      ],
+      "meaning": "awk 脚本的语法不对，或者引号、括号没配对。",
+      "causes": [
+        "单引号和双引号在 shell 里嵌套错乱",
+        "大括号、圆括号没配对",
+        "在 awk 里用了 shell 变量的写法但没传 -v",
+        "正则里的斜杠没转义"
+      ],
+      "fixes": [
+        "awk 脚本整体用单引号包，内部字符串用双引号",
+        "shell 变量用 -v 传入：awk -v k=\"$K\" '{print k}'",
+        "报错会给出行列号，照那个位置数括号",
+        "复杂脚本先写成文件再 awk -f 执行，避免 shell 转义干扰"
+      ],
+      "tags": [
+        "awk",
+        "shell",
+        "文本处理",
+        "语法",
+        "引号"
+      ],
+      "note": "awk 报的 source line 是脚本内部的行号，不是 shell 命令的行号。"
+    },
+    {
+      "id": "sed-expression-error",
+      "category": "sed",
+      "title": "sed：表达式或命令写错",
+      "patterns": [
+        "sed: -e expression",
+        "sed: unknown command",
+        "sed: unmatched",
+        "sed: can't read",
+        "sed: no previous regular expression"
+      ],
+      "meaning": "sed 的替换表达式语法不对，或引用的文件读不到。",
+      "causes": [
+        "s 命令的分隔符在内容里出现了没转义",
+        "引号嵌套导致 shell 先吃掉了特殊字符",
+        "用了 -i 但没给备份后缀（macOS 必须给）",
+        "正则里的括号、点号没转义"
+      ],
+      "fixes": [
+        "换分隔符避开冲突：s#旧#新#g",
+        "整体用单引号包裹表达式",
+        "macOS 用 sed -i '' 's/a/b/' 文件，Linux 用 sed -i 's/a/b/'",
+        "先不加 -i 跑一遍看输出是否正确"
+      ],
+      "tags": [
+        "sed",
+        "shell",
+        "文本处理",
+        "替换",
+        "正则"
+      ],
+      "note": "macOS 和 Linux 的 sed -i 语法不同，跨平台脚本要单独处理。"
+    },
+    {
+      "id": "erlang-undefined-function",
+      "category": "erlang",
+      "title": "Erlang：调用了未定义的函数",
+      "patterns": [
+        "exception error: undefined function",
+        "** exception error",
+        "function_clause"
+      ],
+      "meaning": "运行时调用的 模块:函数/参数个数 在已加载的代码里不存在。",
+      "causes": [
+        "模块没编译或没加载",
+        "函数名拼错，或参数个数（arity）对不上",
+        "导出的函数列表里漏了这个函数",
+        "代码路径里是旧版本的 beam 文件"
+      ],
+      "fixes": [
+        "确认 -export([函数名/参数个数]) 里包含了它",
+        "code:which(模块) 看加载的是哪个 beam",
+        "重新编译：erlc 模块.erl 或 rebar3 compile",
+        "注意 Erlang 里 foo/1 和 foo/2 是两个不同函数"
+      ],
+      "tags": [
+        "Erlang",
+        "函数",
+        "undefined",
+        "arity",
+        "编译",
+        "beam"
+      ],
+      "note": "Erlang 的函数由名字加参数个数唯一确定，foo/1 和 foo/2 完全无关。"
+    },
+    {
+      "id": "clojure-classpath-missing",
+      "category": "clojure",
+      "title": "Clojure：依赖或命名空间不在 classpath 上",
+      "patterns": [
+        "Could not locate",
+        "on classpath",
+        "Unable to resolve symbol"
+      ],
+      "meaning": "require 的命名空间找不到对应文件，或者依赖没下载到本地仓库。",
+      "causes": [
+        "deps.edn / project.clj 里没声明这个依赖",
+        "命名空间名和文件路径不匹配（a.b.c 要放在 a/b/c.clj）",
+        "依赖下载失败，本地仓库是空的",
+        "用了 require 但没 :as 别名，后面又按别名用"
+      ],
+      "fixes": [
+        "确认命名空间与目录层级严格对应，中划线转下划线",
+        "clj -Sdeps '{:deps {...}}' 或改 deps.edn 后重新拉",
+        "leiningen 用户跑 lein deps",
+        "require 写成 [a.b.c :as c] 再用 c/函数"
+      ],
+      "tags": [
+        "Clojure",
+        "classpath",
+        "命名空间",
+        "依赖",
+        "require"
+      ],
+      "note": "Clojure 的命名空间名必须和文件路径一一对应，中划线在文件名里要写成下划线。"
+    },
+    {
+      "id": "gha-workflow-syntax-error",
+      "category": "ci",
+      "title": "GitHub Actions：工作流文件语法错或不合法",
+      "patterns": [
+        "Invalid workflow file",
+        "workflow is not valid",
+        "You have an error in your yaml syntax"
+      ],
+      "meaning": "工作流 YAML 解析不了，或用了不存在的键、缩进错了，导致整个 workflow 跑不起来。",
+      "causes": [
+        "缩进用了 Tab 或空格数不一致",
+        "用了不存在的键名（如 steps 写成 step）",
+        "表达式 ${{ }} 里语法错",
+        "同一个 workflow 里 job 名重复",
+        "YAML 里的冒号后面没加空格"
+      ],
+      "fixes": [
+        "报错会给文件名和行号，按行号看缩进",
+        "统一用两个空格缩进，禁用 Tab",
+        "表达式引用不存在的变量时会直接报错，逐个核对",
+        "本地用 actionlint 先校验一遍"
+      ],
+      "tags": [
+        "GitHub Actions",
+        "workflow",
+        "YAML",
+        "CI",
+        "语法"
+      ],
+      "note": "YAML 缩进错一位就整份失效，本地装个 actionlint 能省掉大量来回推。"
+    },
+    {
+      "id": "gha-job-timeout",
+      "category": "ci",
+      "title": "GitHub Actions：任务超时被取消",
+      "patterns": [
+        "has exceeded the maximum execution time",
+        "The job running on runner",
+        "job timeout"
+      ],
+      "meaning": "某个 job 跑的时间超过了设定上限，GitHub 强制取消。",
+      "causes": [
+        "跑测试/构建真的太久",
+        "某一步卡住等输入（交互式命令）",
+        "网络请求没设超时，一直挂着",
+        "依赖下载卡在镜像源"
+      ],
+      "fixes": [
+        "给 job 显式设个合理的 timeout-minutes",
+        "检查有没有需要交互输入的命令（CI 里必须加 -y / --no-input）",
+        "把测试拆成并行矩阵缩短总时长",
+        "依赖加缓存 actions/cache"
+      ],
+      "tags": [
+        "GitHub Actions",
+        "超时",
+        "timeout",
+        "CI",
+        "runner"
+      ],
+      "note": "CI 里任何等交互输入的命令都会一直挂到超时，这是最常见的隐形卡点。"
+    },
+    {
+      "id": "gha-permissions-denied",
+      "category": "ci",
+      "title": "GitHub Actions：权限不足（Resource not accessible）",
+      "patterns": [
+        "Resource not accessible by integration",
+        "permission to .* is required",
+        "GITHUB_TOKEN permissions",
+        "403 Resource not accessible",
+        "workflow permissions"
+      ],
+      "meaning": "工作流里的 GITHUB_TOKEN 或 PAT 权限不够，做不了这个操作。",
+      "causes": [
+        "仓库默认把 GITHUB_TOKEN 设成只读",
+        "workflow 里没声明 permissions",
+        "想给 PR 打标签/写评论但 token 没有 pull-requests: write",
+        "fork 来的 PR 触发的 workflow 默认权限更小"
+      ],
+      "fixes": [
+        "workflow 顶层加 permissions: contents: write / pull-requests: write",
+        "仓库设置里确认 Workflow permissions 允许读写",
+        "跨仓库操作要用 PAT 而不是默认 token",
+        "fork PR 的安全限制无法绕过，改用 pull_request_target 要谨慎"
+      ],
+      "tags": [
+        "GitHub Actions",
+        "权限",
+        "GITHUB_TOKEN",
+        "permissions",
+        "CI"
+      ],
+      "note": "默认 token 是只读的，要写东西必须在 workflow 里显式声明 permissions。"
+    },
+    {
+      "id": "jenkins-script-not-permitted",
+      "category": "ci",
+      "title": "Jenkins：脚本被沙箱拦下（Scripts not permitted）",
+      "patterns": [
+        "Scripts not permitted to use method",
+        "org.jenkinsci.plugins.scriptsecurity",
+        "RejectedAccessException",
+        "script security"
+      ],
+      "meaning": "Jenkins 的脚本安全沙箱不允许 Pipeline 调用这个方法，需要管理员批准。",
+      "causes": [
+        "Pipeline 里用了未在白名单的类或方法",
+        "插件升级后新 API 不在白名单",
+        "在沙箱外执行了文件/网络操作"
+      ],
+      "fixes": [
+        "到 管理 → In-process Script Approval 里批准这个签名",
+        "尽量用 Jenkins 官方的 step 而不是直接调底层 API",
+        "必要时用 @NonCPS 标注纯函数",
+        "让管理员评估后再批，别一股脑全批"
+      ],
+      "tags": [
+        "Jenkins",
+        "Pipeline",
+        "沙箱",
+        "script security",
+        "CI",
+        "权限"
+      ],
+      "note": "报错会把待批准的签名完整打印出来，复制到 Script Approval 页面即可。"
+    },
+    {
+      "id": "flink-job-submit-failed",
+      "category": "flink",
+      "title": "Flink：作业提交不到 JobManager",
+      "patterns": [
+        "Could not submit job",
+        "No leader found",
+        "Application does not exist",
+        "JobManager",
+        "flink.*Connection refused"
+      ],
+      "meaning": "客户端把作业发给 JobManager 时连不上，或集群里根本没有这个作业。",
+      "causes": [
+        "JobManager 没启动，或 8081 端口没人监听",
+        "HA 模式下找不到 leader，ZK 连接失败",
+        "作业已被取消/失败，ID 失效",
+        "submit 指向的 host:port 写错"
+      ],
+      "fixes": [
+        "浏览器打开 JobManager Web UI 确认集群活着",
+        "看 JobManager 日志有没有 No leader / ZK 报错",
+        "重新生成作业号再提交",
+        "核对 -m 提交地址与实际 JobManager 地址一致"
+      ],
+      "tags": [
+        "Flink",
+        "JobManager",
+        "提交",
+        "集群",
+        "流计算",
+        "HA"
+      ],
+      "note": "先确认 Web UI 能不能打开，打不开就是集群本身没起来，不是作业代码的问题。"
+    },
+    {
+      "id": "flink-checkpoint-failed",
+      "category": "flink",
+      "title": "Flink：Checkpoint 做不出来",
+      "patterns": [
+        "Checkpoint expired before completing",
+        "Checkpoint .* FAILED",
+        "Decline checkpoint",
+        "checkpoint cancelled",
+        "aligning"
+      ],
+      "meaning": "快照在规定时间内没对齐完成，或被某算子拒绝，Checkpoint 一直失败。",
+      "causes": [
+        "状态太大，对齐/存储写入超过超时时间",
+        "反压严重，算子处理不过来",
+        "State Backend 存储路径不通或没权限",
+        "某算子显式 decline 了 checkpoint",
+        "并行度调整后状态不兼容"
+      ],
+      "fixes": [
+        "调大 execution.checkpointing.timeout",
+        "看反压哪个算子卡住，先解决瓶颈",
+        "检查后端存储（S3/HDFS）路径与凭证",
+        "确认状态兼容性：改过 UID/序列化要清状态重启",
+        "看 checkpoint 日志里是哪个算子报错"
+      ],
+      "tags": [
+        "Flink",
+        "Checkpoint",
+        "快照",
+        "状态",
+        "反压",
+        "对齐"
+      ],
+      "note": "Checkpoint 失败多半是反压或状态后端不通，先看算子反压热力图。"
+    },
+    {
+      "id": "hbase-connection-refused",
+      "category": "hbase",
+      "title": "HBase：连不上 Master / ZooKeeper",
+      "patterns": [
+        "org.apache.hadoop.hbase",
+        "Master is initializing",
+        "hbase: Shell",
+        "HBaseConfiguration",
+        "ZooKeeper.*hbase"
+      ],
+      "meaning": "客户端或 RegionServer 连不上 HBase Master，或 ZK 上没有 hbase 节点信息。",
+      "causes": [
+        "HMaster 没起来或在初始化",
+        "ZooKeeper 没启动，hbase 根节点没注册",
+        "hbase-site.xml 里的 zookeeper 地址写错",
+        "防火墙拦了 2181 / 16000 端口"
+      ],
+      "fixes": [
+        "jps 确认 HMaster、HRegionServer、Zookeeper 都在",
+        "看 Master 日志卡在初始化还是报错退出",
+        "核对 hbase-site.xml 的 zookeeper.quorum",
+        "放行 2181 与 HBase 服务端口"
+      ],
+      "tags": [
+        "HBase",
+        "Master",
+        "ZooKeeper",
+        "连接",
+        "大数据",
+        "NoSQL"
+      ],
+      "note": "HBase 依赖 ZK 找 Master，ZK 不通时 HBase 客户端的报错都指向 ZK。"
+    },
+    {
+      "id": "hadoop-yarn-container-evicted",
+      "category": "hadoop",
+      "title": "YARN：容器内存超限被驱逐 / NodeManager 异常",
+      "patterns": [
+        "Container is running beyond physical memory",
+        "NodeManager",
+        "org.apache.hadoop.yarn",
+        "ApplicationMaster",
+        "container killed by nm"
+      ],
+      "meaning": "YARN 上的容器用超了分配的内存被 NodeManager 杀掉，或 NM 本身不可用。",
+      "causes": [
+        "容器堆外/本地缓存内存超了 YARN 分配上限",
+        "mapreduce/yarn 的内存配置偏小",
+        "NodeManager 磁盘/内存耗尽，掉线",
+        "ApplicationMaster 自己崩了"
+      ],
+      "fixes": [
+        "调大 yarn.scheduler.minimum-allocation-mb 与容器内存",
+        "区分堆内存与堆外内存，别只调 JVM Xmx",
+        "看 NM 日志确认是 OOM 还是磁盘满",
+        "ApplicationMaster 失败先查业务进程崩溃堆栈"
+      ],
+      "tags": [
+        "Hadoop",
+        "YARN",
+        "NodeManager",
+        "容器",
+        "内存",
+        "大数据"
+      ],
+      "note": "YARN 杀容器看的是整个进程的内存（含堆外），只调 Xmx 经常不够。"
+    },
+    {
+      "id": "wsl-distro-not-installed",
+      "category": "wsl",
+      "title": "WSL：分发版没装上或注册失败",
+      "patterns": [
+        "WslRegisterDistribution failed",
+        "has no installed distributions",
+        "distribution not found",
+        "wsl --install",
+        "0x80370102"
+      ],
+      "meaning": "WSL 里找不到可用的 Linux 分发版，或安装/注册时报错退出。",
+      "causes": [
+        "只启用了 WSL 组件，还没装具体发行版",
+        "虚拟化没在 BIOS/任务管理器里开启",
+        "安装被中断，注册项损坏",
+        "Windows 版本太旧，不支持当前 WSL 版本"
+      ],
+      "fixes": [
+        "先 wsl --install 装分发版",
+        "确认任务管理器→性能→虚拟化已启用",
+        "损坏就 wsl --unregister 名称 后重装",
+        "把 WSL 和 Windows 版本更新到最新"
+      ],
+      "tags": [
+        "WSL",
+        "Linux",
+        "分发版",
+        "安装",
+        "虚拟化",
+        "Windows"
+      ],
+      "note": "0x80370102 基本是虚拟化没开，先去 BIOS 和任务管理器确认。"
+    },
+    {
+      "id": "wsl-network-resolve",
+      "category": "wsl",
+      "title": "WSL：网络不通或 DNS 解析不了",
+      "patterns": [
+        "0x80370114",
+        "WSL service",
+        "resolv.conf",
+        "wsl.conf",
+        "localhost forwarding"
+      ],
+      "meaning": "WSL 内访问不了外网，或域名解析失败，往往是虚拟网络或 resolv.conf 配置问题。",
+      "causes": [
+        "resolv.conf 被生成成了不可写/内容错误",
+        "WSL 虚拟网卡被第三方 VPN/防火墙干扰",
+        "localhost 转发没生效，访问不到 Windows 侧服务",
+        "网络模式（NAT/镜像）配置不对"
+      ],
+      "fixes": [
+        "在 /etc/wsl.conf 关闭自动生成 resolv.conf 后手写 nameserver",
+        "wsl --shutdown 重启 WSL 虚拟网络",
+        "排查 VPN/防火墙是否拦了 WSL 网卡",
+        "需要访问 Windows 服务时用镜像网络模式或主机 IP"
+      ],
+      "tags": [
+        "WSL",
+        "网络",
+        "DNS",
+        "resolv.conf",
+        "nameserver",
+        "Linux"
+      ],
+      "note": "WSL 网络抽风先 wsl --shutdown 整体重启，比改配置快。"
+    },
+    {
+      "id": "win-blue-screen",
+      "category": "windows",
+      "title": "Windows：蓝屏崩溃（BugCheck / 停止代码）",
+      "patterns": [
+        "IRQL_NOT_LESS_OR_EQUAL",
+        "Your PC ran into a problem",
+        "KERNEL_SECURITY_CHECK_FAILURE",
+        "BUGCODE_",
+        "0x000000",
+        "BugCheck"
+      ],
+      "meaning": "内核检测到致命错误主动停机蓝屏，屏幕上会给出停止代码（如 0x0000007B）。",
+      "causes": [
+        "驱动不兼容或损坏（尤其显卡、网卡、外设驱动）",
+        "内存条故障或接触不良",
+        "系统文件损坏、最近装了问题更新",
+        "超频/供电不稳",
+        "磁盘错误"
+      ],
+      "fixes": [
+        "记下屏幕上的停止代码，用 WinDbg 分析 minidump",
+        "进安全模式卸载最近装的驱动/软件",
+        "跑内存诊断和磁盘检查",
+        "回滚最近的 Windows 更新",
+        "排查新加的硬件外设"
+      ],
+      "tags": [
+        "Windows",
+        "蓝屏",
+        "BSOD",
+        "BugCheck",
+        "驱动",
+        "停止代码"
+      ],
+      "note": "停止代码是定位方向的钥匙，通用做法是先安全模式排除新驱动。"
+    },
+    {
+      "id": "win-driver-missing",
+      "category": "windows",
+      "title": "Windows：设备驱动没装上（Code 28 / Code 43）",
+      "patterns": [
+        "The drivers for this device",
+        "This device is not working",
+        "Code 28",
+        "Code 43",
+        "unknown device"
+      ],
+      "meaning": "设备管理器里带感叹号，驱动缺失、损坏或系统识别不了硬件。",
+      "causes": [
+        "系统库里没有该设备的驱动",
+        "驱动安装中断或版本不兼容",
+        "硬件接触不良、USB 口供电不足",
+        "驱动签名被策略拦了"
+      ],
+      "fixes": [
+        "设备管理器看错误代码：28 是没驱动，43 是设备被报故障",
+        "从硬件厂商官网下对应型号驱动重装",
+        "换 USB 口/重新拔插排除接触问题",
+        "检查驱动签名与系统版本是否匹配"
+      ],
+      "tags": [
+        "Windows",
+        "驱动",
+        "设备管理器",
+        "Code 28",
+        "Code 43",
+        "硬件"
+      ],
+      "note": "Code 43 不一定是软件问题，先换口重插排除硬件接触。"
+    },
+    {
+      "id": "win-registry-access",
+      "category": "windows",
+      "title": "Windows：注册表导入/修改被拒或找不到项",
+      "patterns": [
+        "Cannot import .*.reg",
+        "access to the registry key",
+        "Cannot create key",
+        "registry editing has been disabled",
+        "Registry Editor"
+      ],
+      "meaning": "双击 .reg 导入失败，或编辑器提示无权访问某个注册表项。",
+      "causes": [
+        "没以管理员身份运行注册表编辑器",
+        "当前用户对该项没有写权限",
+        "组策略禁用了注册表编辑",
+        ".reg 文件路径/编码不对（UTF-16 BOM）"
+      ],
+      "fixes": [
+        "右键 regedit → 以管理员身份运行",
+        "注册表项权限里给当前用户分配写入",
+        "检查组策略是否禁用了注册表工具",
+        "确认 .reg 是 ANSI/Unicode 编码且路径正确"
+      ],
+      "tags": [
+        "Windows",
+        "注册表",
+        "regedit",
+        "权限",
+        ".reg"
+      ],
+      "note": "导入 .reg 报编码或路径错，先看文件是不是被存成了 UTF-8 无 BOM。"
+    },
+    {
+      "id": "electron-entry-missing",
+      "category": "electron",
+      "title": "Electron：主进程入口找不到或启动即退出",
+      "patterns": [
+        "Cannot find module .*main",
+        "main.js",
+        "main field",
+        "Electron failed to install",
+        "ELECTRON_RUN_AS_NODE"
+      ],
+      "meaning": "Electron 启动时按 package.json 的 main 找主进程文件，找不到或路径不对就直接退出。",
+      "causes": [
+        "package.json 的 main 指向的文件不存在或路径写错",
+        "打包后 dist 目录没把主进程打进去",
+        "node_modules 没装全，Electron 二进制缺失",
+        "主进程里 require 了不存在的模块"
+      ],
+      "fixes": [
+        "核对 package.json main 字段与实际入口文件路径",
+        "确认打包配置把主进程和资源都带上了",
+        "重装依赖并确认 Electron 二进制下载完整",
+        "看终端报错里缺的是哪个模块"
+      ],
+      "tags": [
+        "Electron",
+        "桌面端",
+        "主进程",
+        "main",
+        "打包",
+        "Node"
+      ],
+      "note": "Electron 一启动就退，先看终端而不是只看窗口没出来。"
+    },
+    {
+      "id": "svelte-component-not-found",
+      "category": "svelte",
+      "title": "Svelte：组件导入解析不到",
+      "patterns": [
+        ".svelte",
+        "Could not resolve",
+        "Svelte: component",
+        "self-closing component"
+      ],
+      "meaning": "模板里引用的 .svelte 组件路径解析不到，或导入的文件名/扩展名写错。",
+      "causes": [
+        "import 路径少了扩展名或相对层级错了",
+        "组件文件没保存/文件名大小写不一致",
+        "没从 src 目录正确引入，别名没配"
+      ],
+      "fixes": [
+        "核对 import 路径与实际 .svelte 文件一一对应",
+        "Linux 构建对大小写敏感，文件名和引用保持一致",
+        "确认配置里的路径别名生效"
+      ],
+      "tags": [
+        "Svelte",
+        "前端",
+        "组件",
+        "导入",
+        ".svelte"
+      ],
+      "note": "Svelte 对组件路径很严格，少个斜杠或大小写不对都会解析失败。"
+    },
+    {
+      "id": "nuxt-server-error",
+      "category": "nuxt",
+      "title": "Nuxt：服务端渲染报错或模块找不到",
+      "patterns": [
+        ".nuxt",
+        "useFetch",
+        "Nuxt module",
+        "Cannot find module .nuxt",
+        "nuxt.config"
+      ],
+      "meaning": "Nuxt 在 SSR/构建阶段加载模块或取数据失败，页面直接 500。",
+      "causes": [
+        ".nuxt 生成目录损坏，需要清缓存重跑",
+        "useFetch/useAsyncData 在错误位置调用",
+        "模块没装或 nuxt.config 配置写错",
+        "服务端取不到浏览器才有的数据（localStorage）"
+      ],
+      "fixes": [
+        "删掉 .nuxt 目录后重新 dev/build",
+        "确认组合式函数只在 setup/组件里调用",
+        "核对 nuxt.config 的模块声明与依赖版本",
+        "浏览器 API 放到客户端判断或动态引入"
+      ],
+      "tags": [
+        "Nuxt",
+        "Vue",
+        "SSR",
+        "useFetch",
+        ".nuxt",
+        "构建"
+      ],
+      "note": ".nuxt 是生成物，出怪事先删了重跑，比查配置快。"
+    },
+    {
+      "id": "postman-request-failed",
+      "category": "postman",
+      "title": "Postman：请求发不出去（代理/证书/连接）",
+      "patterns": [
+        "Could not get response",
+        "self signed certificate in chain",
+        "Postman",
+        "proxy error",
+        "SSL certificate verification"
+      ],
+      "meaning": "Postman 没能把请求送出去或拿到响应，常见于代理、自签名证书或本机网络。",
+      "causes": [
+        "配了公司代理但地址/端口不对",
+        "目标是自签名 HTTPS，证书校验没过",
+        "本机防火墙/杀毒拦截",
+        "接口地址或端口写错"
+      ],
+      "fixes": [
+        "Settings → Proxy 关闭代理直连测试",
+        "暂时关掉 SSL 证书校验定位是不是证书问题",
+        "核对 URL、端口与服务是否在跑",
+        "看 Postman Console 的详细报错"
+      ],
+      "tags": [
+        "Postman",
+        "接口测试",
+        "代理",
+        "SSL",
+        "证书",
+        "HTTP"
+      ],
+      "note": "拿不准是代理还是证书，先关代理再关证书校验，两步就能分开定位。"
+    },
+    {
+      "id": "groovy-compile-error",
+      "category": "groovy",
+      "title": "Groovy：编译不过 / 动态属性或方法找不到",
+      "patterns": [
+        "Groovy: unable to resolve class",
+        "groovy.lang.MissingPropertyException",
+        "groovy.lang.MissingMethodException",
+        "Compilation failed; see the Groovy compiler",
+        "Groovy: unable to resolve"
+      ],
+      "meaning": "Groovy 编译阶段解析不到类，或运行时访问了不存在的属性/方法。",
+      "causes": [
+        "依赖没引入，类不在 classpath",
+        "字段/方法名拼写或大小写不对",
+        "动态访问了一个未定义的属性",
+        "编译插件与 Groovy 版本不兼容"
+      ],
+      "fixes": [
+        "核对类名与依赖是否齐全",
+        "看 MissingProperty/MissingMethod 报的是哪个属性、哪个方法",
+        "确认对象类型上确实有该成员",
+        "对齐 Groovy 与构建插件版本"
+      ],
+      "tags": [
+        "Groovy",
+        "编译",
+        "MissingMethod",
+        "MissingProperty",
+        "JVM",
+        "动态语言"
+      ],
+      "note": "Groovy 编译期查不出动态属性，这类错误常在运行时才爆出来。"
+    },
+    {
+      "id": "ocaml-type-error",
+      "category": "ocaml",
+      "title": "OCaml：类型不匹配 / 名字未绑定",
+      "patterns": [
+        "This expression has type",
+        "unbound value",
+        "Error: This variant",
+        "cannot be bound to",
+        "OCaml"
+      ],
+      "meaning": "表达式类型和期望对不上，或引用了一个当前作用域里不存在的值。",
+      "causes": [
+        "函数返回类型与实现不一致",
+        "变量/构造器拼错，未在作用域内定义",
+        "模块没 open 或路径写错",
+        "多态类型被约束到了具体类型"
+      ],
+      "fixes": [
+        "按报错把实际类型和期望类型逐一对上",
+        "补全或拼写修正未绑定的名字",
+        "检查是否漏 open 模块或模块路径写错",
+        "用类型标注定位被约束的位置"
+      ],
+      "tags": [
+        "OCaml",
+        "类型",
+        "unbound value",
+        "函数式",
+        "编译"
+      ],
+      "note": "OCaml 报错会同时给出实际类型和期望类型，对照两段类型描述最快定位。"
+    },
+    {
+      "id": "crystal-type-error",
+      "category": "crystal",
+      "title": "Crystal：泛型约束 / 重载匹配不上",
+      "patterns": [
+        "Error: required generic",
+        "no overload matches",
+        "can't compile",
+        "Crystal::"
+      ],
+      "meaning": "编译期在泛型或重载分派阶段失败：没有能匹配实参的方法，或泛型类型没满足约束。",
+      "causes": [
+        "重载方法的参数类型/个数对不上",
+        "泛型类型缺少所需的实例方法",
+        "传入类型和方法签名预期不符",
+        "宏或泛型展开后类型推不出"
+      ],
+      "fixes": [
+        "看 no overload matches 下列出的候选方法签名",
+        "确认传入参数类型与其中某个重载一致",
+        "给泛型补上方法实现或类型标注",
+        "用 typeof 打印实际推断类型"
+      ],
+      "tags": [
+        "Crystal",
+        "泛型",
+        "重载",
+        "类型",
+        "编译"
+      ],
+      "note": "Crystal 编译期做泛型展开，类型问题通常在重载分派这一步集中暴露。"
+    },
+    {
+      "id": "racket-contract-error",
+      "category": "racket",
+      "title": "Racket：绑定未定义 / 合约违例",
+      "patterns": [
+        "unbound identifier",
+        "contract violation",
+        "read: syntax error",
+        "racket",
+        ": contract broke"
+      ],
+      "meaning": "引用了未绑定的标识符，或函数返回/传参违反了模块对外的合约。",
+      "causes": [
+        "标识符拼错或忘记 require 对应模块",
+        "传参类型/数量不符合合约声明",
+        "返回值不满足约定类型",
+        "读入阶段语法不配对"
+      ],
+      "fixes": [
+        "补 require 或修正未绑定标识符",
+        "对照 contract 声明检查入参与返回值",
+        "看合约违例里实际值和期望值各是什么",
+        "检查括号配对与读入语法"
+      ],
+      "tags": [
+        "Racket",
+        "Scheme",
+        "合约",
+        "unbound identifier",
+        "函数式",
+        "Lisp"
+      ],
+      "note": "contract violation 会标明哪一层合约被打破，顺着值与类型描述排查即可。"
+    },
+    {
+      "id": "astro-component-error",
+      "category": "astro",
+      "title": "Astro：组件找不到或 SSR 渲染报错",
+      "patterns": [
+        ".astro",
+        "Astro:",
+        "Cannot find .astro",
+        "Astro component"
+      ],
+      "meaning": "模板里引用的 .astro 组件解析不到，或组件在服务端渲染阶段抛错。",
+      "causes": [
+        "组件导入路径或文件名写错",
+        "组件在服务端用到了浏览器 API",
+        "组件 props 类型/必传项不符",
+        "别名配置没生效"
+      ],
+      "fixes": [
+        "核对 .astro 文件路径与 import 一致",
+        "浏览器 API 放到客户端脚本或用 island 模式",
+        "检查传入 props 是否齐全、类型对得上",
+        "确认路径别名在 astro 配置里生效"
+      ],
+      "tags": [
+        "Astro",
+        "前端",
+        "组件",
+        "SSR",
+        ".astro"
+      ],
+      "note": "Astro 默认服务端渲染，组件里直接用 window/document 最容易在构建期报错。"
+    },
+    {
+      "id": "openapi-validation-error",
+      "category": "openapi",
+      "title": "OpenAPI/Swagger：规范校验不通过",
+      "patterns": [
+        "OpenAPI",
+        "Swagger",
+        "schema is invalid",
+        "failed to validate spec",
+        "operationId"
+      ],
+      "meaning": "接口描述文件不符合 OpenAPI 规范，解析或发布时被校验器拦下。",
+      "causes": [
+        "字段层级或必填项缺失",
+        "operationId 重复、schema 引用写错",
+        "版本与字段不匹配（OpenAPI 2.0/3.x 混用）",
+        "示例值与声明类型不符"
+      ],
+      "fixes": [
+        "用在线/本地校验器定位具体行与字段",
+        "核对 $ref 指向的 schema 是否存在",
+        "保证 operationId 全局唯一",
+        "统一规范版本并修正示例类型"
+      ],
+      "tags": [
+        "OpenAPI",
+        "Swagger",
+        "接口文档",
+        "schema",
+        "规范校验",
+        "REST"
+      ],
+      "note": "先跑规范校验器拿到报错路径，比逐行翻 YAML 快。"
+    },
+    {
+      "id": "mcp-server-start-failed",
+      "category": "mcp",
+      "title": "MCP：服务端启动失败或握手断开",
+      "patterns": [
+        "MCP server",
+        "JSON-RPC",
+        "server process exited",
+        "Model Context Protocol"
+      ],
+      "meaning": "MCP 服务进程起不来，或启动后在 initialize 握手阶段退出/断连。",
+      "causes": [
+        "启动命令或入口路径写错",
+        "服务端依赖/运行时没装全",
+        "配置里的参数、环境变量缺失",
+        "进程启动后立刻崩溃，日志没留下"
+      ],
+      "fixes": [
+        "在终端手动跑配置里的启动命令复现",
+        "核对入口脚本/二进制路径与工作目录",
+        "补齐所需环境变量与依赖",
+        "看服务端 stderr 的实际崩溃堆栈"
+      ],
+      "tags": [
+        "MCP",
+        "Model Context Protocol",
+        "JSON-RPC",
+        "服务端",
+        "握手",
+        "工具集成"
+      ],
+      "note": "先把配置里的启动命令拷到终端手动跑，能直接看到进程退出原因。"
+    },
+    {
+      "id": "grpc-rpc-error",
+      "category": "grpc",
+      "title": "gRPC/Protobuf：服务找不到或描述符不对",
+      "patterns": [
+        "rpc error",
+        "unknown service",
+        "protobuf",
+        ".proto",
+        "grpc"
+      ],
+      "meaning": "RPC 调用失败：服务/方法不存在，或 proto 描述符、生成代码版本不一致。",
+      "causes": [
+        "服务名/方法名拼写不对，服务端没注册该服务",
+        "客户端和服务端 proto 版本不一致",
+        "生成代码没重新编译",
+        "网络或端口不通导致 UNAVAILABLE"
+      ],
+      "fixes": [
+        "对照 proto 定义核对 service/method 全名",
+        "重新生成 pb 代码并两端同步 proto",
+        "确认服务端已注册对应服务",
+        "排查端口、网络与鉴权"
+      ],
+      "tags": [
+        "gRPC",
+        "Protobuf",
+        "RPC",
+        "proto",
+        "微服务",
+        "序列化"
+      ],
+      "note": "unknown service 多半是 proto 生成代码或服务注册没对齐，先重新生成一遍。"
+    },
+    {
+      "id": "wps-file-corrupt",
+      "category": "wps",
+      "title": "Office/WPS：文件打不开或已损坏",
+      "patterns": [
+        "WPS Office",
+        "文件已损坏",
+        "打开失败",
+        "Word 无法打开",
+        "兼容模式"
+      ],
+      "meaning": "文档在打开时被判定损坏、无法读取，或处于不兼容的格式状态。",
+      "causes": [
+        "文件传输/保存中断导致写坏",
+        "扩展名与真实格式不符",
+        "文件被加密或受保护",
+        "版本太旧打不开新格式"
+      ],
+      "fixes": [
+        "用打开并修复功能尝试恢复",
+        "核对扩展名与真实格式（docx/xlsx/pptx）",
+        "确认文件没加密、没被只读锁定",
+        "从备份或云端恢复一份副本"
+      ],
+      "tags": [
+        "WPS",
+        "Office",
+        "Word",
+        "文件损坏",
+        "文档",
+        "兼容模式"
+      ],
+      "note": "先确认文件大小不是 0 字节，再判断是真损坏还是格式/加密问题。"
+    },
+    {
+      "id": "yarn-package-error",
+      "category": "yarn",
+      "title": "Yarn：依赖解析失败或锁文件不一致",
+      "patterns": [
+        "YN0001",
+        "Couldn't find version",
+        "yarn install",
+        "Yarn",
+        "Lockfile"
+      ],
+      "meaning": "Yarn 装依赖时解析不到版本、仓库连不上，或锁文件与 package.json 不一致。",
+      "causes": [
+        "依赖版本范围写错或包名不存在",
+        "registry 网络不通/镜像没配",
+        "Lockfile 与 package.json 不同步",
+        "缓存损坏或权限不足"
+      ],
+      "fixes": [
+        "核对包名与版本范围",
+        "检查 registry/镜像与网络连通",
+        "删 lockfile 重装或对齐锁文件",
+        "清缓存后重新 install"
+      ],
+      "tags": [
+        "Yarn",
+        "包管理",
+        "依赖",
+        "Lockfile",
+        "registry",
+        "Node"
+      ],
+      "note": "YN0001 是 Yarn 的通用错误码，后面跟随的子原因才是具体问题。"
+    },
+    {
+      "id": "compose-yml-invalid",
+      "category": "docker",
+      "title": "Docker Compose：Compose 文件语法错或服务找不到",
+      "patterns": [
+        "yaml: line",
+        "no such service",
+        "docker-compose config",
+        "Compose file",
+        "service .* depends on"
+      ],
+      "meaning": "docker-compose.yml 解析失败，或引用了不存在的服务名。",
+      "causes": [
+        "YAML 缩进/冒号/列表写错",
+        "depends_on 等引用的服务名不存在",
+        "compose 文件版本与字段不兼容",
+        "多文件合并时服务名冲突"
+      ],
+      "fixes": [
+        "跑 docker-compose config 校验并定位行号",
+        "核对被引用服务名与定义一致",
+        "检查缩进是空格而非 Tab",
+        "对齐 compose 文件版本与字段写法"
+      ],
+      "tags": [
+        "Docker",
+        "Compose",
+        "YAML",
+        "服务编排",
+        "depends_on",
+        "配置"
+      ],
+      "note": "先用 docker-compose config 做静态校验，能直接指出语法错误所在行。"
+    },
+    {
+      "id": "c-fullwidth-punctuation",
+      "category": "c",
+      "title": "C：混进了中文全角标点（unknown character / invalid character）",
+      "patterns": [
+        "unknown character",
+        "invalid character '",
+        "#1295-D",
+        "中文标点"
+      ],
+      "meaning": "代码里夹了中文输入法打出的全角符号（；，：（）“” 等），编译器按非法字符处理。",
+      "causes": [
+        "中文输入法下输入了全角分号、逗号、冒号或括号",
+        "从 Word/网页/聊天记录复制代码带进了全角符号",
+        "中文引号、全角空格混进了代码"
+      ],
+      "fixes": [
+        "把报错位置附近的全角符号逐个换成英文半角",
+        "切回英文输入法再重打标点",
+        "重点检查分号、逗号、括号、冒号这几个最容易打成全角的符号",
+        "怀疑有不可见全角空格时，重新敲一遍该行"
+      ],
+      "tags": [
+        "C",
+        "全角",
+        "中文标点",
+        "非法字符",
+        "输入法",
+        "书写错误"
+      ],
+      "note": "和 GCC 的 stray '\\357' 是同一类问题的不同编译器报错：那条是字节转义形态，本条收 MSVC/Keil 直接报字符名的形态。"
+    },
+    {
+      "id": "c-unterminated-comment",
+      "category": "c",
+      "title": "C：注释没闭合（unterminated comment）",
+      "patterns": [
+        "unterminated comment",
+        "unclosed comment",
+        "comment not terminated"
+      ],
+      "meaning": "/* 块注释只开了头，结尾的 */ 漏掉了，编译器一直读到文件末尾都没找到结束符。",
+      "causes": [
+        "写了 /* 后忘了补 */",
+        "注释掉一段代码时把结尾 */ 一起删掉了",
+        "多行注释中间少了结束符，导致后面代码被当成注释"
+      ],
+      "fixes": [
+        "从报错行往上找最近的 /*，补上对应的 */",
+        "检查嵌套注释：C 不支持注释嵌套，外层 */ 会提前结束内层",
+        "确认注释结束后代码恢复了正常编译"
+      ],
+      "tags": [
+        "C",
+        "注释",
+        "/* */",
+        "语法",
+        "书写错误"
+      ],
+      "note": "块注释没闭合时，后面大段代码会被吞进注释里，连带报一堆奇怪错误，先补 */ 再看其余报错。"
+    },
+    {
+      "id": "c-floating-point-exception",
+      "category": "c",
+      "title": "C：整数除零导致运行时崩溃（Floating point exception）",
+      "patterns": [
+        "Floating point exception",
+        "floating point exception (core dumped)",
+        "Division by zero"
+      ],
+      "meaning": "运行时做了除以零的整数运算，内核发 SIGFPE 信号直接终止程序并可能 core dump。",
+      "causes": [
+        "除数变量算出来是 0 没做判断",
+        "取模 % 时模数为 0",
+        "数组下标/分母来自用户输入，没校验合法性"
+      ],
+      "fixes": [
+        "除法/取模前判断除数是否为 0",
+        "检查输入或计算结果为 0 的分支",
+        "用调试器在崩溃处看除数实际取值"
+      ],
+      "tags": [
+        "C",
+        "除零",
+        "SIGFPE",
+        "运行时崩溃",
+        "core dumped",
+        "除零错误"
+      ],
+      "note": "这是 C 的运行时崩溃，和 Python 的 ZeroDivisionError 不同：C 不会抛语言级异常，直接被信号杀掉。"
+    },
+    {
+      "id": "c-struct-member-access",
+      "category": "c",
+      "title": "C：结构体成员访问用错 . / ->",
+      "patterns": [
+        "request for member",
+        "not a structure or union",
+        "member of pointer"
+      ],
+      "meaning": "用点号 . 访问了指针指向的结构体，或对非结构体用了成员运算符。",
+      "causes": [
+        "结构体指针却用 . 访问成员（应该用 ->）",
+        "普通结构体却用了 ->",
+        "指针变量本身没指向合法结构体"
+      ],
+      "fixes": [
+        "判断变量是结构体本身还是指针：本体内用 .，指针用 ->",
+        "结构体指针先确认已指向合法分配的内存",
+        "对照定义核对成员名拼写"
+      ],
+      "tags": [
+        "C",
+        "结构体",
+        "指针",
+        "成员访问",
+        ".",
+        "->"
+      ],
+      "note": "记住口诀：对象用点，指针用箭头；混用编译器会报 request for member ... not a structure。"
+    },
+    {
+      "id": "py-unterminated-string",
+      "category": "python",
+      "title": "Python：引号/括号没配对（unterminated string literal / never closed）",
+      "patterns": [
+        "unterminated string literal",
+        "EOL while scanning string literal",
+        "was never closed",
+        "unmatched"
+      ],
+      "meaning": "字符串的引号没成对，或左括号没闭合，解析器读到行尾/文件尾都没找到结束符。",
+      "causes": [
+        "字符串只写了开头引号，结尾引号漏了",
+        "单双引号混用，开头单引号结尾双引号",
+        "圆括号/方括号/花括号左括号多写或漏写",
+        "字符串里需要转义的引号没处理"
+      ],
+      "fixes": [
+        "检查报错行字符串两端引号是否成对、类型一致",
+        "数一下括号左右是否配对",
+        "字符串内部的引号用反斜杠转义或换另一种引号包裹",
+        "多行字符串用三引号 \"\"\" 包裹"
+      ],
+      "tags": [
+        "Python",
+        "引号",
+        "字符串",
+        "括号配对",
+        "SyntaxError",
+        "书写错误"
+      ],
+      "note": "括号没闭合的报错是 '(' was never closed，和字符串引号不配对常同时出现，先补最外层配对。"
+    },
+    {
+      "id": "java-missing-semicolon",
+      "category": "java",
+      "title": "Java：语句结尾缺分号（';' expected）",
+      "patterns": [
+        "';' expected",
+        "semicolon expected",
+        "missing semicolon"
+      ],
+      "meaning": "javac 在某个位置期待分号，但看到的是别的记号，通常是上一条语句结尾漏了 `;`。",
+      "causes": [
+        "上一条语句结尾没写分号",
+        "赋值/声明语句末尾漏了分号",
+        "字符串或括号没配对，连带导致分号位置错位"
+      ],
+      "fixes": [
+        "看报错行上一条语句结尾是否缺 `;`",
+        "检查报错行附近括号、引号是否先配对",
+        "补上分号后重编，连带的后续报错通常会消失"
+      ],
+      "tags": [
+        "Java",
+        "分号",
+        "语法",
+        "编译",
+        "书写错误"
+      ],
+      "note": "Java 每条语句必须以分号结尾，报错行不一定就是漏分号的那行，顺着上一句查。"
+    },
+    {
+      "id": "encoding-mojibake",
+      "category": "encoding",
+      "title": "编码错配导致乱码（锟斤拷 / 替换字符 / mojibake）",
+      "patterns": [
+        "锟斤拷锟",
+        "ï¿½ï¿½",
+        "mojibake",
+        "encoding mismatch",
+        "character encoding"
+      ],
+      "meaning": "文件或输出能打开，但文字全是乱码：字节被按错误的字符集解释，属于编码与读取方式不匹配，而不是文件损坏。",
+      "causes": [
+        "UTF-8 文件被按 GBK/GB2312 打开，或反过来",
+        "编辑器/终端默认编码和文件实际编码不一致",
+        "复制、传输、落库过程中编码被转换了两次",
+        "数据库连接字符集和表/列字符集不一致"
+      ],
+      "fixes": [
+        "先确认文件真实编码（编辑器状态栏，或用 file/chardet 检测）",
+        "用正确编码重新打开：UTF-8、GBK、GB18030 逐个试",
+        "终端/编辑器切到 UTF-8，保存统一为 UTF-8 无 BOM",
+        "数据库连接串显式指定字符集，与表结构保持一致",
+        "乱码已经写进文件时，尽量从原始未转码的备份恢复，二次转码通常救不回来"
+      ],
+      "tags": [
+        "编码",
+        "乱码",
+        "mojibake",
+        "锟斤拷",
+        "替换字符",
+        "字符集",
+        "GBK",
+        "UTF-8",
+        "错配"
+      ],
+      "note": "区分：带 UnicodeDecodeError/EncodeError 报错栈的归解码/编码失败条；本条针对没有报错、内容直接是乱码的情况。"
+    },
+    {
+      "id": "c-assertion-failed",
+      "category": "c",
+      "title": "C：运行时断言失败（Assertion failed）",
+      "patterns": [
+        "Assertion failed:",
+        "Assertion failed ("
+      ],
+      "meaning": "程序内部断言条件不成立，运行时被中断；通常是对函数返回值、指针或边界条件的检查没通过。",
+      "causes": [
+        "函数返回的指针/结果为 NULL 或不符合预期，却没先判断就使用",
+        "数组下标、缓冲区长度超出断言的边界",
+        "传入的参数与函数要求的取值范围不符"
+      ],
+      "fixes": [
+        "按报错位置找到断言所在行，先打印相关变量的值确认到底哪里不成立",
+        "对指针先判空、对长度先校验再使用",
+        "检查上游调用是否传了错误参数或重复释放了内存"
+      ],
+      "tags": [
+        "C",
+        "断言",
+        "assert",
+        "运行时",
+        "崩溃",
+        "边界"
+      ],
+      "note": "区分：C++ static_assert 静态断言归静态断言条；MSVC debug assertion 归运行时中止条。"
+    },
+    {
+      "id": "linux-no-such-file",
+      "category": "linux",
+      "title": "找不到文件或路径（No such file or directory）",
+      "patterns": [
+        "bash: .*: No such file or directory",
+        "zsh: .*: No such file or directory",
+        "cat: .*: No such file or directory",
+        "ls: .*: No such file or directory"
+      ],
+      "meaning": "命令要打开、执行或读取的文件/目录路径不存在，可能是路径写错、文件没生成或当前目录不对。",
+      "causes": [
+        "相对路径写错，或当前工作目录和预期不一致",
+        "文件还没生成、被删除，或在另一台机器/容器里",
+        "拼路径时目录名、文件名大小写或空格不一致"
+      ],
+      "fixes": [
+        "先用 ls/pwd 确认当前目录和文件是否真实存在",
+        "核对路径大小写、空格与拼写，必要时改成绝对路径",
+        "若是脚本/可执行文件，检查它是否已编译生成、有无执行权限"
+      ],
+      "tags": [
+        "linux",
+        "shell",
+        "file",
+        "path",
+        "文件",
+        "路径",
+        "不存在"
+      ],
+      "note": "Python FileNotFoundError、gcc 源文件找不到等带语言前缀的形态归对应专条，本条兜底 shell/通用形态。"
+    },
+    {
+      "id": "linux-is-a-directory",
+      "category": "linux",
+      "title": "把目录当成文件操作（Is a directory）",
+      "patterns": [
+        "Is a directory"
+      ],
+      "meaning": "程序或命令试图按文件方式打开一个目录，例如把目录路径传给了需要文件的命令。",
+      "causes": [
+        "路径指向的是文件夹而不是文件，却被当作普通文件读取/写入",
+        "变量里拼的路径少了文件名，落到了目录上一层"
+      ],
+      "fixes": [
+        "用 ls -l 确认路径到底是文件还是目录",
+        "检查拼路径的变量，补上正确的文件名",
+        "命令上区分对目录（ls/cd）和对文件（cat/打开）的用法"
+      ],
+      "tags": [
+        "linux",
+        "shell",
+        "file",
+        "directory",
+        "目录",
+        "路径"
+      ],
+      "note": "目录与文件用法混淆时常见；先核对路径指向的到底是哪一层。"
+    },
+    {
+      "id": "mysql-server-gone-away",
+      "category": "mysql",
+      "title": "MySQL：连接中途断开（server has gone away）",
+      "patterns": [
+        "MySQL server has gone away",
+        "Lost connection to MySQL server"
+      ],
+      "meaning": "已经建立的连接在使用过程中被断开，常见于查询超时、数据包过大或空闲连接被服务端回收。",
+      "causes": [
+        "查询或上传的数据包超过 max_allowed_packet 限制",
+        "空闲连接等待时间超过 wait_timeout，被服务端关闭",
+        "网络抖动、数据库重启或服务端主动 kill 了连接"
+      ],
+      "fixes": [
+        "调大 max_allowed_packet，并检查是否一次插入/传输了过大的数据",
+        "检查长空闲连接，使用连接池重连机制，断开后重试",
+        "排查数据库服务日志，确认是否有重启或网络中断"
+      ],
+      "tags": [
+        "mysql",
+        "connection",
+        "断开",
+        "超时",
+        "连接",
+        "gone away"
+      ],
+      "note": "与连接被拒绝不同：本条是连接已建立后中途断开；刚连不上归连接被拒绝条。"
+    },
+    {
+      "id": "py-import-name-not-found",
+      "category": "python",
+      "title": "Python：导入的名字不存在（cannot import name）",
+      "patterns": [
+        "cannot import name",
+        "ImportError: cannot import name"
+      ],
+      "meaning": "模块里没有要导入的这个名字：可能是名字拼错、类/函数没在模块里导出，或包结构写错。",
+      "causes": [
+        "导入的函数/类名拼写或大小写与定义处不一致",
+        "要导入的对象定义在另一层模块，路径层级写错",
+        "循环导入导致模块还没初始化完（另见循环导入条）"
+      ],
+      "fixes": [
+        "到被导入模块里核对对象名是否真实存在、是否被导出",
+        "检查 import 路径层级与实际包结构是否一致",
+        "若是 partially initialized module 形态，按循环导入处理"
+      ],
+      "tags": [
+        "python",
+        "import",
+        "module",
+        "导入",
+        "模块",
+        "名字"
+      ],
+      "note": "部分初始化模块（partially initialized module）形态归循环导入条。"
+    },
+    {
+      "id": "php-undefined-property",
+      "category": "php",
+      "title": "PHP：访问了对象上不存在的属性（Undefined property）",
+      "patterns": [
+        "Undefined property"
+      ],
+      "meaning": "代码读取或赋值了一个对象上不存在的属性，常见于属性名拼写错、对象类型变了，或数组被当成对象用。",
+      "causes": [
+        "属性名大小写或拼写与类里定义的不一致",
+        "拿到的对象实际是另一种类型，里面没有这个属性",
+        "把关联数组当对象用了 -> 取值"
+      ],
+      "fixes": [
+        "核对类里声明的属性名与当前取值写法是否一致",
+        "打印对象结构确认类型，再决定用 -> 还是数组下标",
+        "必要时先判空或用 isset/property_exists 兜底"
+      ],
+      "tags": [
+        "PHP",
+        "属性",
+        "undefined",
+        "对象",
+        "属性名"
+      ],
+      "note": "区分：TypeScript 属性不存在是编译期类型检查问题；本条是 PHP 运行时访问不存在的对象属性。"
+    },
+    {
+      "id": "go-sql-scan-error",
+      "category": "go",
+      "title": "Go：database/sql 扫描类型不匹配（Scan error）",
+      "patterns": [
+        "sql: Scan error on column index",
+        "converting NULL to"
+      ],
+      "meaning": "查询结果行扫描到 Go 变量时类型对不上，或数据库字段是 NULL 而目标变量不是可空类型。",
+      "causes": [
+        "列在库里是 NULL，目标变量却用了 string/int 等非可空类型",
+        "数据库列类型（如浮点/时间/大整数）和 Go 变量类型不对应",
+        "Scan 传进去的不是指针"
+      ],
+      "fixes": [
+        "可空列用 sql.NullString/sql.NullInt64 等类型接收",
+        "核对列类型与 Go 变量类型，必要时做类型转换",
+        "确认传给 Scan 的每个参数都是指针"
+      ],
+      "tags": [
+        "Go",
+        "database/sql",
+        "Scan",
+        "类型",
+        "NULL",
+        "数据库"
+      ],
+      "note": "扫描到 Go 变量的类型转换失败；优先检查可空列与目标变量类型。"
+    },
+    {
+      "id": "go-sql-no-rows",
+      "category": "go",
+      "title": "Go：查询结果为空（sql.ErrNoRows）",
+      "patterns": [
+        "sql: no rows in result set",
+        "sql.ErrNoRows"
+      ],
+      "meaning": "查询执行成功，但一行都没返回；这通常不是错误，需要在代码里单独处理「查不到」的情况。",
+      "causes": [
+        "查询条件过滤后没有匹配的数据",
+        "表是空的，或条件字段值写错"
+      ],
+      "fixes": [
+        "用 errors.Is(err, sql.ErrNoRows) 单独判断，不要直接当失败抛出去",
+        "核对查询条件与数据是否一致，必要时放宽条件"
+      ],
+      "tags": [
+        "Go",
+        "database/sql",
+        "ErrNoRows",
+        "查询",
+        "空结果"
+      ],
+      "note": "no rows 是正常业务分支，不是连接或驱动故障。"
+    },
+    {
+      "id": "sql-bad-connection",
+      "category": "sql",
+      "title": "SQL：连接已失效（bad connection / invalid connection）",
+      "patterns": [
+        "driver: bad connection",
+        "invalid connection",
+        "connection is bad"
+      ],
+      "meaning": "从连接池拿到的连接已经断开或失效，用它执行语句就报错；多见于空闲连接被服务端关闭后未探活。",
+      "causes": [
+        "连接长时间空闲，被数据库或网络中间件关闭",
+        "连接被服务端 kill，或数据库重启过",
+        "连接池未做有效性检查，复用了死连接"
+      ],
+      "fixes": [
+        "让连接池在取出连接前做有效性校验，失效连接自动丢弃重连",
+        "设置合理的空闲超时，不长期持有死连接",
+        "偶发时对查询做一次重试"
+      ],
+      "tags": [
+        "SQL",
+        "连接",
+        "连接池",
+        "bad connection",
+        "失效",
+        "重连"
+      ],
+      "note": "连接池复用了已断开的死连接；和连接数打满、查询无结果不是一类问题。"
+    },
+    {
+      "id": "sql-not-null-constraint",
+      "category": "sql",
+      "title": "SQL：非空约束违反（cannot be null）",
+      "patterns": [
+        "cannot be null",
+        "NOT NULL constraint"
+      ],
+      "meaning": "插入或更新时给一个声明了 NOT NULL 的列传了 NULL，数据库拒绝写入。",
+      "causes": [
+        "对应字段在代码里没赋值，默认落成 NULL",
+        "上游数据缺失，未做必填校验",
+        "INSERT 列清单与值没对齐，漏了某一列"
+      ],
+      "fixes": [
+        "核对报错列，补上非空取值或给该列设置默认值",
+        "在应用层先做必填校验，缺值不要落库",
+        "检查 INSERT 语句的列与值数量、顺序是否一致"
+      ],
+      "tags": [
+        "SQL",
+        "约束",
+        "NOT NULL",
+        "null",
+        "插入",
+        "非空"
+      ],
+      "note": "区分：唯一键/主键冲突归重复条目；本条是必填列给了空值。"
+    },
+    {
+      "id": "sql-connection-pool-exhausted",
+      "category": "sql",
+      "title": "SQL：连接池耗尽（pool exhausted）",
+      "patterns": [
+        "connection pool exhausted",
+        "timed out waiting for connection",
+        "pool exhausted"
+      ],
+      "meaning": "并发请求多于连接池容量，新请求等不到可用连接而超时；常见于连接没释放或池配置过小。",
+      "causes": [
+        "查询/事务执行完没关闭连接，连接被一直占用",
+        "并发量超过连接池最大容量",
+        "慢查询长时间占着连接不放"
+      ],
+      "fixes": [
+        "检查连接是否在 defer/finally 里正确释放",
+        "排查慢 SQL，缩短单次连接占用时间",
+        "按数据库最大连接数合理调大池容量，避免整体打满"
+      ],
+      "tags": [
+        "SQL",
+        "连接池",
+        "并发",
+        "耗尽",
+        "超时",
+        "慢查询"
+      ],
+      "note": "等不到连接，通常是连接没释放或池容量过小；先排查连接释放与慢查询。"
+    },
+    {
+      "id": "js-syntax-unexpected",
+      "category": "frontend",
+      "title": "JavaScript：语法意外标识符/标记（Unexpected identifier）",
+      "patterns": [
+        "SyntaxError: Unexpected identifier"
+      ],
+      "meaning": "解析 JS 代码时碰到了不该出现的标识符，通常是上一行少了括号/逗号/分号，或拼接、模板字符串写错。",
+      "causes": [
+        "前一行少写了逗号、括号或分号，导致解析错位",
+        "字符串里混入了未转义的引号或特殊字符",
+        "复制粘贴带入了全角字符或重复符号"
+      ],
+      "fixes": [
+        "按报错行列号往上一行核对收尾符号是否配对",
+        "检查字符串引号、模板反引号是否闭合",
+        "用编辑器格式化/语法检查定位具体位置"
+      ],
+      "tags": [
+        "JavaScript",
+        "语法",
+        "SyntaxError",
+        "标识符",
+        "前端"
+      ],
+      "note": "解析到 HTML（Unexpected token '<'）归另一条；本条是纯 JS 代码里的意外标识符。"
+    },
+    {
+      "id": "node-fs-not-a-file",
+      "category": "node",
+      "title": "Node：路径类型不对（EISDIR 目录当文件 / ENOTDIR）",
+      "patterns": [
+        "EISDIR",
+        "ENOTDIR"
+      ],
+      "meaning": "文件操作时路径指向的类型不对：把目录当成文件读写，或路径中某一段本应是目录却成了文件。",
+      "causes": [
+        "路径少拼了文件名，落到了目录上一层",
+        "变量里存的是目录路径，却被传给读文件的接口",
+        "路径段被误建成了文件"
+      ],
+      "fixes": [
+        "核对完整路径，区分哪一段是目录、哪一段是文件",
+        "拼接路径时补上正确文件名，必要时先 stat 判断类型",
+        "检查创建/写入逻辑有没有把目录建成同名文件"
+      ],
+      "tags": [
+        "Node",
+        "fs",
+        "EISDIR",
+        "ENOTDIR",
+        "目录",
+        "文件",
+        "路径"
+      ],
+      "note": "区分：ENOENT 是文件不存在；本条是路径存在但类型不对。"
+    },
+    {
+      "id": "maven-goal-failed",
+      "category": "maven",
+      "title": "Maven：插件目标执行失败（Failed to execute goal）",
+      "patterns": [
+        "Failed to execute goal"
+      ],
+      "meaning": "Maven 某个插件目标（compile/test/package 等）执行报错退出；具体原因要看 goal 后面跟着的插件和编译/测试错误。",
+      "causes": [
+        "编译错误、测试未通过或资源拷贝失败，导致对应插件目标中断",
+        "插件版本与 JDK 版本不兼容",
+        "依赖没解析下来，目标无法继续"
+      ],
+      "fixes": [
+        "看报错里是哪个插件 goal，再往下读具体的编译/测试/依赖错误",
+        "先解决最前面那条根因错误，后续 goal 失败往往是连锁反应",
+        "核对 JDK 版本与插件版本是否匹配"
+      ],
+      "tags": [
+        "Maven",
+        "goal",
+        "插件",
+        "构建",
+        "compile",
+        "package"
+      ],
+      "note": "本条是 Maven 目标失败的通用入口；依赖解析失败、JRE/JDK、class 版本等有各自专条。"
+    },
+    {
+      "id": "py-assertion-error",
+      "category": "python",
+      "title": "Python：断言不成立（AssertionError）",
+      "patterns": [
+        "AssertionError",
+        "E   assert"
+      ],
+      "meaning": "assert 条件判断为假，抛出 AssertionError；常见于测试里期望值与实际值不符，或代码里的前置条件校验没通过。",
+      "causes": [
+        "测试断言的期望值和实际运行结果不一致",
+        "上游返回数据不符合断言假设的前置条件",
+        "变量被改空或类型变了，导致断言条件不成立"
+      ],
+      "fixes": [
+        "按断言行号打印实际值和期望值，对齐两者差异",
+        "检查上游数据与前置条件，必要时先做判空/类型校验",
+        "测试失败先确认是代码缺陷还是断言本身写偏了"
+      ],
+      "tags": [
+        "Python",
+        "断言",
+        "AssertionError",
+        "assert",
+        "测试"
+      ],
+      "note": "区分：Java/JUnit 的 AssertionFailedError、expected:< 形态归测试框架条；本条是 Python 内置 AssertionError。"
+    },
+    {
+      "id": "go-test-failed",
+      "category": "go",
+      "title": "Go：测试用例失败（FAIL / --- FAIL:）",
+      "patterns": [
+        "--- FAIL:",
+        "FAIL    ",
+        "main_test.go"
+      ],
+      "meaning": "go test 跑完后有用例失败，输出里带 FAIL 标记和测试函数名；具体失败原因在后面的 t.Error/ t.Fatal 信息里。",
+      "causes": [
+        "断言的期望结果与实际返回不符",
+        "测试依赖的状态、mock 或数据没准备好",
+        "被测代码本身有缺陷"
+      ],
+      "fixes": [
+        "按失败的 Test 函数名定位测试文件，读取打印的期望值与实际值",
+        "核对测试前置数据与 mock，再判断是代码问题还是用例问题",
+        "用 go test -run 单独跑该用例复现"
+      ],
+      "tags": [
+        "Go",
+        "测试",
+        "test",
+        "FAIL",
+        "断言",
+        "go test"
+      ],
+      "note": "先按失败的 Test 函数名定位用例，再读 t.Error/t.Fatal 里的实际与期望。"
+    },
+    {
+      "id": "android-manifest-class-missing",
+      "category": "android",
+      "title": "Android：Manifest 引用的类不存在",
+      "patterns": [
+        "referenced in manifest",
+        "does not exist in the manifest"
+      ],
+      "meaning": "AndroidManifest.xml 里注册的 Activity/Service/Provider 类在代码里找不到，或包名/类名写错。",
+      "causes": [
+        "Manifest 里写的全类名与实际包路径、类名不一致",
+        "类被删除或重命名后 Manifest 没同步",
+        "模块/包没被正确包含进构建"
+      ],
+      "fixes": [
+        "核对 Manifest 里的类全限定名与源码包路径是否一致",
+        "检查类是否真的存在、是否漏了包前缀",
+        "清理重建，确认对应模块已纳入构建"
+      ],
+      "tags": [
+        "Android",
+        "Manifest",
+        "Activity",
+        "Service",
+        "类名",
+        "包名"
+      ],
+      "note": "核对全类名与源码包路径；类被重命名或删除后 Manifest 常忘记同步。"
+    },
+    {
+      "id": "ios-undefined-symbol",
+      "category": "ios",
+      "title": "iOS/macOS：链接时找不到符号（Undefined symbols）",
+      "patterns": [
+        "symbol(s) not found for architecture",
+        "Undefined symbols for architecture"
+      ],
+      "meaning": "链接阶段有函数/变量/类找不到实现，常见于漏链接库、头文件与实现不匹配、架构不包含某实现。",
+      "causes": [
+        "依赖的静态库/框架没加入链接，或架构（arm64/x86_64）不匹配",
+        "声明了方法却没实现，或实现文件没参与编译",
+        "Objective-C/Swift 混编时模块导出没配置好"
+      ],
+      "fixes": [
+        "按报错里的符号名找到对应实现，确认实现文件在编译目标里",
+        "检查相关库/框架是否链接、是否包含当前架构",
+        "核对头文件声明与实现签名是否一致"
+      ],
+      "tags": [
+        "iOS",
+        "macOS",
+        "链接",
+        "符号",
+        "Undefined symbols",
+        "arm64"
+      ],
+      "note": "区分：单片机/ARM 交叉编译的 undefined symbol 归对应嵌入式条；本条面向 iOS/macOS 链接器。"
+    },
+    {
+      "id": "linux-shebang-interpreter-not-found",
+      "category": "linux",
+      "title": "Shell 脚本：shebang 解释器找不到（env: No such file）",
+      "patterns": [
+        "/usr/bin/env:",
+        "env: '.*': No such file"
+      ],
+      "meaning": "脚本第一行 shebang 指定的解释器（如 python/node）在 PATH 里找不到，脚本无法启动。",
+      "causes": [
+        "解释器没安装，或安装了但不在 PATH",
+        "shebang 里写的命令名与实际可执行文件名不一致（如 python 应为 python3）",
+        "虚拟环境没激活，解释器路径没生效"
+      ],
+      "fixes": [
+        "确认解释器已安装且在 PATH，必要时用绝对路径",
+        "核对 shebang 命令名，python 与 python3 区分清楚",
+        "在对应虚拟环境或正确 PATH 下运行脚本"
+      ],
+      "tags": [
+        "Linux",
+        "shell",
+        "shebang",
+        "解释器",
+        "env",
+        "PATH"
+      ],
+      "note": "区分：bad interpreter 多为 Windows 换行符混入；本条是解释器命令本身找不到。"
+    },
+    {
+      "id": "csharp-invalid-cast",
+      "category": "csharp",
+      "title": "C#：强制类型转换失败（InvalidCastException）",
+      "patterns": [
+        "InvalidCastException",
+        "Unable to cast object of type"
+      ],
+      "meaning": "把一个对象强制转换成它实际并不是的类型，运行时抛出；常见于拆箱、接口转换或数据绑定拿到的类型与预期不符。",
+      "causes": [
+        "把 object/基类直接强转成不匹配的子类或值类型",
+        "数据源返回的类型与代码假设的不一致（如 string 当 int）",
+        "泛型/集合里混入了不同类型元素"
+      ],
+      "fixes": [
+        "先用 GetType() 或调试器确认运行时真实类型再转",
+        "用 as / is 做安全转换，转换失败时走兜底分支",
+        "数值字符串转数字用 TryParse，不要直接强转"
+      ],
+      "tags": [
+        "C#",
+        ".NET",
+        "InvalidCastException",
+        "类型转换",
+        "cast",
+        "运行时"
+      ],
+      "note": "区分：FormatException 是字符串格式不对；本条是类型本身不兼容。"
+    },
+    {
+      "id": "ruby-nomethod-error",
+      "category": "ruby",
+      "title": "Ruby：调用了不存在的方法（NoMethodError）",
+      "patterns": [
+        "NoMethodError",
+        "undefined method `"
+      ],
+      "meaning": "在某个对象上调用了一个它没有的方法；最常见的形态是 for nil:NilClass，即对 nil 调了方法。",
+      "causes": [
+        "变量实际是 nil，直接链式调用了方法",
+        "方法名拼错，或该对象类型上确实没这个方法",
+        "关联查询没查到记录，返回 nil 后继续取属性"
+      ],
+      "fixes": [
+        "按报错找到调用行，确认接收者到底是不是 nil",
+        "用 &. 安全导航或先判 nil 再调用",
+        "核对方法名拼写，必要时用 respond_to? 判断"
+      ],
+      "tags": [
+        "Ruby",
+        "NoMethodError",
+        "nil",
+        "方法",
+        "undefined method"
+      ],
+      "note": "区分：Julia 的 MethodError 是方法重载匹配不上；本条是 Ruby 对象上根本没有该方法。"
+    },
+    {
+      "id": "ruby-load-error",
+      "category": "ruby",
+      "title": "Ruby：加载不了文件或库（LoadError）",
+      "patterns": [
+        "LoadError: cannot load such file",
+        "cannot load such file --"
+      ],
+      "meaning": "require 或 require_relative 要加载的文件/gem 找不到，通常是依赖没装、加载路径不对或路径写错。",
+      "causes": [
+        "gem 没安装，或 bundle install 没跑过",
+        "require_relative 的相对路径写错",
+        "$LOAD_PATH 里没有该文件所在目录"
+      ],
+      "fixes": [
+        "先 bundle install，确认 gem 已在 Gemfile 中",
+        "核对 require_relative 的路径与文件实际位置",
+        "必要时用 -I 参数把目录加进加载路径"
+      ],
+      "tags": [
+        "Ruby",
+        "LoadError",
+        "require",
+        "gem",
+        "依赖",
+        "加载"
+      ],
+      "note": "先 bundle install；再看 require_relative 的相对路径是否指向真实文件。"
+    },
+    {
+      "id": "pg-hba-not-allowed",
+      "category": "postgresql",
+      "title": "PostgreSQL：客户端地址不被 pg_hba 允许",
+      "patterns": [
+        "no pg_hba.conf entry for host",
+        "pg_hba.conf rejects connection"
+      ],
+      "meaning": "PostgreSQL 的客户端认证配置里没有放行这个来源地址，连接在认证阶段就被拒绝。",
+      "causes": [
+        "远程连接来源 IP/网段没写进 pg_hba.conf",
+        "listen_addresses 放开了，但 pg_hba 没同步配置",
+        "连接方式（host/hostssl）与客户端实际用的不匹配"
+      ],
+      "fixes": [
+        "在 pg_hba.conf 增加对应 host/网段与认证方式的一行",
+        "改完执行 reload 让配置生效",
+        "确认连接串里用的是正确的主机地址与 ssl 模式"
+      ],
+      "tags": [
+        "PostgreSQL",
+        "pg_hba.conf",
+        "认证",
+        "连接",
+        "白名单"
+      ],
+      "note": "区分：密码错误归认证失败条；本条是来源地址根本没被放行。"
+    },
+    {
+      "id": "redis-loading-dataset",
+      "category": "redis",
+      "title": "Redis：数据还在加载中（LOADING）",
+      "patterns": [
+        "LOADING Redis is loading the dataset in memory",
+        "Redis is loading the dataset"
+      ],
+      "meaning": "Redis 启动后正在把持久化文件读回内存，加载完成前拒绝大部分命令；这不是配置错误，等加载完即可。",
+      "causes": [
+        "实例刚重启，正在加载 RDB/AOF",
+        "持久化文件很大，加载耗时较长",
+        "客户端在服务刚起来时就开始连"
+      ],
+      "fixes": [
+        "等加载完成，期间用 INFO 观察 loading 状态",
+        "客户端加启动重试与退避，避开启动窗口",
+        "数据量过大时评估持久化策略，减少重启加载时间"
+      ],
+      "tags": [
+        "Redis",
+        "LOADING",
+        "启动",
+        "持久化",
+        "RDB",
+        "AOF"
+      ],
+      "note": "启动加载期不是故障，等加载完即可；客户端应带重试。"
+    },
+    {
+      "id": "ide-cannot-resolve-symbol",
+      "category": "editor",
+      "title": "IDE：符号无法解析（Cannot resolve symbol）",
+      "patterns": [
+        "Cannot resolve symbol",
+        "Cannot resolve method"
+      ],
+      "meaning": "IDE 的索引里找不到这个符号，通常是索引没建好、依赖没同步，代码本身可能没有错。",
+      "causes": [
+        "IDE 缓存/索引损坏或还没建完",
+        "依赖没下载或 SDK 配置不对，源码不在索引范围内",
+        "文件不在源码根目录，被当成普通文件"
+      ],
+      "fixes": [
+        "先试编译：编译能过就是索引问题，重建/清除缓存即可",
+        "同步依赖、重新导入项目，确认 SDK 与源码根配置",
+        "个别文件报错时检查它是否被排除在源码目录外"
+      ],
+      "tags": [
+        "IDE",
+        "索引",
+        "符号",
+        "Cannot resolve symbol",
+        "缓存"
+      ],
+      "note": "本条针对编辑器提示；编译器报的 cannot find symbol 归各语言编译错误条。"
+    },
+    {
+      "id": "shell-broken-pipe",
+      "category": "linux",
+      "title": "Shell：管道下游已关闭（Broken pipe）",
+      "patterns": [
+        "Broken pipe",
+        "write EPIPE"
+      ],
+      "meaning": "往管道写数据时读端已经退出，写入方收到 SIGPIPE；常见于 head/less 提前结束，或服务端关闭了连接。",
+      "causes": [
+        "管道下游命令提前退出（如 | head -n 10）",
+        "网络连接被对端关闭后仍在写",
+        "输出量很大而消费端处理不过来"
+      ],
+      "fixes": [
+        "命令行场景通常无害，可忽略或加 2>/dev/null 屏蔽",
+        "程序里捕获 EPIPE/SIGPIPE，写失败时优雅退出",
+        "网络场景检查对端为何关闭，加心跳与重连"
+      ],
+      "tags": [
+        "Shell",
+        "管道",
+        "SIGPIPE",
+        "Broken pipe",
+        "EPIPE"
+      ],
+      "note": "区分：Python 的 BrokenPipeError 归 Python 专条；本条是 shell/通用进程级形态。"
+    },
+    {
+      "id": "win-path-too-long",
+      "category": "windows",
+      "title": "Windows：路径过长（path too long）",
+      "patterns": [
+        "The specified path, file name, or both are too long",
+        "path too long"
+      ],
+      "meaning": "路径总长度超过 Windows 传统 260 字符上限，创建或访问文件被拒绝。",
+      "causes": [
+        "深层目录嵌套 + 长文件名，累计超过 MAX_PATH",
+        "依赖包解压出很深的 node_modules 层级",
+        "长路径支持没开启"
+      ],
+      "fixes": [
+        "把项目移到更短的根路径下",
+        "开启系统长路径支持（注册表 LongPathsEnabled）",
+        "用 \\\\?\\ 前缀或缩短中间目录名"
+      ],
+      "tags": [
+        "Windows",
+        "路径",
+        "MAX_PATH",
+        "过长",
+        "文件名"
+      ],
+      "note": "缩短根路径最省事；其次开启系统长路径支持。"
     }
   ]
 }

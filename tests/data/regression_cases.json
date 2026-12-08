@@ -1300,6 +1300,223 @@
       "expect": [
         "rabbitmq-connection-refused"
       ]
+    },
+    {
+      "name": "git push 被拒（failed to push some refs）",
+      "error": "error: failed to push some refs to 'https://github.com/a/b.git'",
+      "expect": [
+        "git-push-non-fast-forward"
+      ]
+    },
+    {
+      "name": "make 目标构建失败",
+      "error": "make: *** [Makefile:12: all] Error 2",
+      "expect": [
+        "cpp-make-target-failed"
+      ]
+    },
+    {
+      "name": "make 子目录目标失败",
+      "error": "make[1]: *** [CMakeFiles/app.dir/main.c.o] Error 1",
+      "expect": [
+        "cpp-make-target-failed"
+      ]
+    },
+    {
+      "name": "make recipe for target failed",
+      "error": "make: *** [all] Error 2\nmake: recipe for target 'all' failed",
+      "expect": [
+        "cpp-make-target-failed"
+      ]
+    },
+    {
+      "name": "g++ 函数未声明 in this scope",
+      "error": "error: 'printf' was not declared in this scope",
+      "expect": [
+        "c-implicit-declaration"
+      ]
+    },
+    {
+      "name": "C 隐式函数声明",
+      "error": "warning: implicit declaration of function 'malloc'",
+      "expect": [
+        "c-implicit-declaration"
+      ]
+    },
+    {
+      "name": "MySQL ERROR 2003 连不上",
+      "error": "ERROR 2003 (HY000): Can't connect to MySQL server on '127.0.0.1:3306' (111)",
+      "expect": [
+        "mysql-connection-refused"
+      ]
+    },
+    {
+      "name": "MySQL 驱动报连接被拒",
+      "error": "Connection to 127.0.0.1:3306 refused (111)",
+      "expect": [
+        "mysql-connection-refused"
+      ]
+    },
+    {
+      "name": "MySQL 访问被拒不被连接词条抢走",
+      "error": "ERROR 1045 (28000): Access denied for user 'root'@'localhost'",
+      "expect": [
+        "mysql-access-denied"
+      ]
+    },
+    {
+      "name": "make 无规则不被构建失败词条抢走",
+      "error": "make: *** No rule to make target 'foo'.  Stop.",
+      "expect": [
+        "cpp-make-no-rule"
+      ]
+    },
+    {
+      "name": "git 无关历史不被 push 词条抢走",
+      "error": "fatal: refusing to merge unrelated histories",
+      "expect": [
+        "git-unrelated-histories"
+      ]
+    },
+    {
+      "name": "gcc 找不到源文件",
+      "error": "gcc: error: foo.c: No such file or directory",
+      "expect": [
+        "c-source-file-not-found"
+      ]
+    },
+    {
+      "name": "g++ 找不到源文件",
+      "error": "g++: error: main.cpp: No such file or directory",
+      "expect": [
+        "c-source-file-not-found"
+      ]
+    },
+    {
+      "name": "C++ 声明缺返回类型",
+      "error": "warning: ISO C++ forbids declaration of 'x' with no type [-Wreturn-type]",
+      "expect": [
+        "cpp-no-return-type"
+      ]
+    },
+    {
+      "name": "pip 装包缺 MSVC 工具链",
+      "error": "error: Microsoft Visual C++ 14.0 or greater is required. Get it with \"Microsoft C++ Build Tools\"",
+      "expect": [
+        "python-msvc-build-tools-required"
+      ]
+    },
+    {
+      "name": "pip 启动器损坏",
+      "error": "pip: fatal error in launcher: Unable to create process using 'D:\\Python\\python.exe'",
+      "expect": [
+        "pip-launcher-broken"
+      ]
+    },
+    {
+      "name": "git 本地修改会被合并覆盖",
+      "error": "error: Your local changes to the following files would be overwritten by merge:\n\tmain.c",
+      "expect": [
+        "git-local-changes-overwritten"
+      ]
+    },
+    {
+      "name": "git 本地修改会被 checkout 覆盖",
+      "error": "error: Your local changes to the following files would be overwritten by checkout:",
+      "expect": [
+        "git-local-changes-overwritten"
+      ]
+    },
+    {
+      "name": "docker 删除镜像被引用冲突",
+      "error": "Error response from daemon: conflict: unable to remove repository reference ubuntu:latest (must force)",
+      "expect": [
+        "docker-remove-conflict"
+      ]
+    },
+    {
+      "name": "docker 容器名已被占用",
+      "error": "The container name '/web' is already in use by container 3f2a1b. You have to remove (or rename) that container to be able to reuse that name.",
+      "expect": [
+        "docker-container-name-in-use"
+      ]
+    },
+    {
+      "name": "docker 构建步骤失败",
+      "error": "failed to solve: process \"/bin/sh -c npm ci\" did not complete successfully: exit code: 1",
+      "expect": [
+        "docker-build-step-failed"
+      ]
+    },
+    {
+      "name": "Apache 无法确定 FQDN",
+      "error": "AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 172.17.0.2. Set the 'ServerName' directive globally to suppress this message",
+      "expect": [
+        "apache-fqdn-warning"
+      ]
+    },
+    {
+      "name": "内核 panic 杀掉 init",
+      "error": "Kernel panic - not syncing: Attempted to kill init! Exit code=0x0000000b",
+      "expect": [
+        "linux-kernel-panic"
+      ]
+    },
+    {
+      "name": "内核 panic 根文件系统挂不上",
+      "error": "Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)",
+      "expect": [
+        "linux-kernel-panic"
+      ]
+    },
+    {
+      "name": "头文件找不到不被源文件词条抢走",
+      "error": "test.c:1:10: fatal error: stdio.h: No such file or directory",
+      "expect": [
+        "cpp-header-not-found"
+      ]
+    },
+    {
+      "name": "make 无规则不被源文件词条抢走",
+      "error": "make: *** No rule to make target 'foo'.  Stop.",
+      "expect": [
+        "cpp-make-no-rule"
+      ]
+    },
+    {
+      "name": "docker 端口占用不被容器名词条抢走",
+      "error": "Bind for 0.0.0.0:8080 failed: port is already allocated",
+      "expect": [
+        "docker-port-in-use"
+      ]
+    },
+    {
+      "name": "git 合并冲突不被覆盖词条抢走",
+      "error": "CONFLICT (content): Merge conflict in main.c",
+      "expect": [
+        "git-merge-conflict"
+      ]
+    },
+    {
+      "name": "Apache 端口占用不被 FQDN 词条抢走",
+      "error": "AH00072: make_sock: could not bind to address 0.0.0.0:80",
+      "expect": [
+        "apache-address-in-use"
+      ]
+    },
+    {
+      "name": "pip 找不到版本不被启动器词条抢走",
+      "error": "ERROR: No matching distribution found for foo",
+      "expect": [
+        "pip-no-matching-distribution"
+      ]
+    },
+    {
+      "name": "函数缺 return 不被缺返回类型词条抢走",
+      "error": "warning: control reaches end of non-void function [-Wreturn-type]",
+      "expect": [
+        "c-no-return"
+      ]
     }
   ]
 }
