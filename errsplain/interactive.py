@@ -562,8 +562,8 @@ class Keyboard:
             import tty
 
             self._fd = sys.stdin.fileno()
-            self._old_attrs = termios.tcgetattr(self._fd)
-            tty.setraw(self._fd)
+            self._old_attrs = termios.tcgetattr(self._fd)  # type: ignore[attr-defined]
+            tty.setraw(self._fd)  # type: ignore[attr-defined]
         return self
 
     def __exit__(self, exc_type, exc, traceback) -> None:

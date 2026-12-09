@@ -1517,6 +1517,476 @@
       "expect": [
         "c-no-return"
       ]
+    },
+    {
+      "name": "NameError 未定义变量",
+      "error": "Traceback (most recent call last):\n  File \"C:\\proj\\calc.py\", line 12, in <module>\n    print(result)\nNameError: name 'result' is not defined",
+      "expect": [
+        "py-nameerror-undefined"
+      ]
+    },
+    {
+      "name": "IndexError 列表越界",
+      "error": "  File \"main.py\", line 8\n    print(nums[5])\nIndexError: list index out of range",
+      "expect": [
+        "py-index-out-of-range"
+      ]
+    },
+    {
+      "name": "ZeroDivisionError 除以零",
+      "error": "Traceback (most recent call last):\n  File \"div.py\", line 4, in <module>\n    10 / 0\nZeroDivisionError: division by zero",
+      "expect": [
+        "py-zero-division"
+      ]
+    },
+    {
+      "name": "UnboundLocalError 局部变量未赋值",
+      "error": "UnboundLocalError: cannot access local variable 'x' where it has not been assigned",
+      "expect": [
+        "py-unboundlocal"
+      ]
+    },
+    {
+      "name": "int 字符串转数字失败",
+      "error": "ValueError: invalid literal for int() with base 10: 'abc'",
+      "expect": [
+        "py-invalid-literal-int"
+      ]
+    },
+    {
+      "name": "解包数量不匹配",
+      "error": "ValueError: too many values to unpack (expected 2)",
+      "expect": [
+        "py-unpack-mismatch"
+      ]
+    },
+    {
+      "name": "对已关闭文件操作",
+      "error": "ValueError: I/O operation on closed file",
+      "expect": [
+        "py-valueerror-closed-file"
+      ]
+    },
+    {
+      "name": "循环导入",
+      "error": "ImportError: cannot import name 'utils' from partially initialized module 'app' (most likely due to a circular import)",
+      "expect": [
+        "py-circular-import"
+      ]
+    },
+    {
+      "name": "类方法漏写 self",
+      "error": "TypeError: Student.__init__() takes 0 positional arguments but 1 was given",
+      "expect": [
+        "py-missing-self"
+      ]
+    },
+    {
+      "name": "导入名字不存在",
+      "error": "ImportError: cannot import name 'Foo' from 'models'",
+      "expect": [
+        "py-import-name-not-found"
+      ]
+    },
+    {
+      "name": "断言不成立",
+      "error": "AssertionError: 1 == 2",
+      "expect": [
+        "py-assertion-error"
+      ]
+    },
+    {
+      "name": "f-string 语法",
+      "error": "SyntaxError: f-string expression part cannot include a backslash",
+      "expect": [
+        "py-fstring-syntax"
+      ]
+    },
+    {
+      "name": "字符串未闭合",
+      "error": "SyntaxError: unterminated string literal",
+      "expect": [
+        "py-unterminated-string"
+      ]
+    },
+    {
+      "name": "相对导入无父包",
+      "error": "ImportError: attempted relative import with no known parent package",
+      "expect": [
+        "py-relative-import"
+      ]
+    },
+    {
+      "name": "return 在函数外",
+      "error": "SyntaxError: 'return' outside function",
+      "expect": [
+        "py-return-outside-function"
+      ]
+    },
+    {
+      "name": "EOF 读取输入",
+      "error": "EOFError: EOF when reading a line",
+      "expect": [
+        "py-eof-when-reading"
+      ]
+    },
+    {
+      "name": "JSON 解析失败",
+      "error": "json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "expect": [
+        "json-decode-error"
+      ]
+    },
+    {
+      "name": "文本解码 GBK 失败",
+      "error": "UnicodeDecodeError: 'gbk' codec can't decode byte 0x80 in position 12: illegal multibyte sequence",
+      "expect": [
+        "python-unicode-decode"
+      ]
+    },
+    {
+      "name": "文件权限拒绝",
+      "error": "PermissionError: [Errno 13] Permission denied: 'C:\\Windows\\system.ini'",
+      "expect": [
+        "py-permission-denied"
+      ]
+    },
+    {
+      "name": "遍历中改字典",
+      "error": "RuntimeError: dictionary changed size during iteration",
+      "expect": [
+        "py-dict-changed-size"
+      ]
+    },
+    {
+      "name": "numpy 数组真值歧义",
+      "error": "ValueError: The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()",
+      "expect": [
+        "py-numpy-truth-ambiguous"
+      ]
+    },
+    {
+      "name": "整数过大转浮点溢出",
+      "error": "OverflowError: int too large to convert to float",
+      "expect": [
+        "py-overflow-int-to-float"
+      ]
+    },
+    {
+      "name": "无效转义序列",
+      "error": "SyntaxWarning: invalid escape sequence '\\x'",
+      "expect": [
+        "py-invalid-escape"
+      ]
+    },
+    {
+      "name": "不支持的格式符",
+      "error": "ValueError: unsupported format character ';' (0x3b) at index 5",
+      "expect": [
+        "py-unsupported-format-char"
+      ]
+    },
+    {
+      "name": "C 标识符未定义",
+      "error": "main.c:8:5: error: 'x' undeclared (first use in this function)",
+      "expect": [
+        "c-undeclared-identifier"
+      ]
+    },
+    {
+      "name": "C 大括号未配对",
+      "error": "main.c:20:1: error: expected declaration or statement at end of input",
+      "expect": [
+        "c-brace-mismatch"
+      ]
+    },
+    {
+      "name": "C 整数当指针",
+      "error": "func.c:15:13: warning: makes pointer from integer without a cast",
+      "expect": [
+        "c-pointer-from-integer"
+      ]
+    },
+    {
+      "name": "C 类型前后冲突",
+      "error": "sum.c:6:5: error: conflicting types for 'add'",
+      "expect": [
+        "c-conflicting-types"
+      ]
+    },
+    {
+      "name": "C 不完整类型",
+      "error": "list.c:12:8: error: dereferencing pointer to incomplete type 'struct node'",
+      "expect": [
+        "c-incomplete-type"
+      ]
+    },
+    {
+      "name": "C 类型名不认识",
+      "error": "code.c:9:3: error: unknown type name 'boolean'",
+      "expect": [
+        "c-unknown-type-name"
+      ]
+    },
+    {
+      "name": "C 格式符与参数不匹配",
+      "error": "print.c:10:12: warning: format '%d' expects argument of type 'int', but argument 2 has type 'char *'",
+      "expect": [
+        "c-format-expects"
+      ]
+    },
+    {
+      "name": "C 混入非法字符",
+      "error": "main.c:5:1: error: stray '\\357' in program",
+      "expect": [
+        "c-stray-character"
+      ]
+    },
+    {
+      "name": "C 非数组取下标",
+      "error": "arr.c:14:9: error: subscripted value is neither array nor pointer nor vector",
+      "expect": [
+        "c-subscripted-not-array"
+      ]
+    },
+    {
+      "name": "C 运算符两边类型不对",
+      "error": "expr.c:11:12: error: invalid operands to binary + (have 'int' and 'char *')",
+      "expect": [
+        "c-invalid-operands"
+      ]
+    },
+    {
+      "name": "C 变量声明未用",
+      "error": "calc.c:7:9: warning: unused variable 'tmp'",
+      "expect": [
+        "c-unused-variable"
+      ]
+    },
+    {
+      "name": "C 空指针解引用",
+      "error": "==12== AddressSanitizer: SEGV on unknown address 0x000000000000",
+      "expect": [
+        "c-deref-null"
+      ]
+    },
+    {
+      "name": "C 注释未闭合",
+      "error": "lex.c:18:2: error: unterminated comment",
+      "expect": [
+        "c-unterminated-comment"
+      ]
+    },
+    {
+      "name": "C 结构体成员访问错误",
+      "error": "point.c:9:12: error: request for member 'x' in something not a structure or union",
+      "expect": [
+        "c-struct-member-access"
+      ]
+    },
+    {
+      "name": "C99 循环声明模式",
+      "error": "loop.c:10:16: error: 'for' loop initial declarations are only allowed in C99 or C11 mode",
+      "expect": [
+        "c-c99-for-loop"
+      ]
+    },
+    {
+      "name": "C 下标不是整数",
+      "error": "idx.c:13:10: error: array subscript is not an integer",
+      "expect": [
+        "c-subscript-not-integer"
+      ]
+    },
+    {
+      "name": "C 缺标识符或左括号",
+      "error": "decl.c:8:10: error: expected identifier or '(' before ')' token",
+      "expect": [
+        "c-expected-identifier-paren"
+      ]
+    },
+    {
+      "name": "C 隐式 int 返回",
+      "error": "legacy.c:5:5: warning: return type defaults to 'int'",
+      "expect": [
+        "c-implicit-int"
+      ]
+    },
+    {
+      "name": "C 缺右括号",
+      "error": "expr.c:12:14: error: expected ')' before ';' token",
+      "expect": [
+        "c-expected-paren"
+      ]
+    },
+    {
+      "name": "Java 空指针",
+      "error": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"s\" is null",
+      "expect": [
+        "java-null-pointer"
+      ]
+    },
+    {
+      "name": "Java 类型转换异常",
+      "error": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String",
+      "expect": [
+        "java-class-cast"
+      ]
+    },
+    {
+      "name": "Java 类型不兼容",
+      "error": "Test.java:8: error: incompatible types: possible lossy conversion from double to int",
+      "expect": [
+        "java-incompatible-types"
+      ]
+    },
+    {
+      "name": "Java 方法缺返回值",
+      "error": "Calc.java:10: error: missing return statement",
+      "expect": [
+        "java-missing-return"
+      ]
+    },
+    {
+      "name": "Java 文件提前结束",
+      "error": "Main.java:15: error: reached end of file while parsing",
+      "expect": [
+        "java-reached-eof"
+      ]
+    },
+    {
+      "name": "Java public 类名与文件不符",
+      "error": "Hello.java:1: error: class World is public, should be declared in a file named World.java",
+      "expect": [
+        "java-public-class-filename"
+      ]
+    },
+    {
+      "name": "Java 程序包不存在",
+      "error": "Use.java:3: error: package com.example.util does not exist",
+      "expect": [
+        "java-package-not-exist"
+      ]
+    },
+    {
+      "name": "Java 静态上下文引用实例成员",
+      "error": "Demo.java:9: error: non-static variable count cannot be referenced from a static context",
+      "expect": [
+        "java-static-context"
+      ]
+    },
+    {
+      "name": "Java 数组下标越界",
+      "error": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 3",
+      "expect": [
+        "java-array-index-oob",
+        "java-index-out-of-bounds"
+      ]
+    },
+    {
+      "name": "Java 字符串转数字失败",
+      "error": "Exception in thread \"main\" java.lang.NumberFormatException: For input string: \"abc\"",
+      "expect": [
+        "java-number-format"
+      ]
+    },
+    {
+      "name": "Java 栈溢出",
+      "error": "Exception in thread \"main\" java.lang.StackOverflowError",
+      "expect": [
+        "java-stack-overflow"
+      ]
+    },
+    {
+      "name": "Java 方法不存在",
+      "error": "Exception in thread \"main\" java.lang.NoSuchMethodError: com.app.Foo.bar()",
+      "expect": [
+        "java-nosuchmethod"
+      ]
+    },
+    {
+      "name": "Java 找不到主类",
+      "error": "Error: Could not find or load main class com.app.Main",
+      "expect": [
+        "java-main-class-not-found"
+      ]
+    },
+    {
+      "name": "Java 字符串下标越界",
+      "error": "Exception in thread \"main\" java.lang.StringIndexOutOfBoundsException: begin 0, end 8, length 5",
+      "expect": [
+        "java-string-index-oob"
+      ]
+    },
+    {
+      "name": "Java 缺分号",
+      "error": "Demo.java:7: error: ';' expected",
+      "expect": [
+        "java-missing-semicolon"
+      ]
+    },
+    {
+      "name": "Java 整数除以零",
+      "error": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero",
+      "expect": [
+        "java-arithmetic-div-zero"
+      ]
+    },
+    {
+      "name": "Java 没有下一个元素",
+      "error": "Exception in thread \"main\" java.util.NoSuchElementException: No line found",
+      "expect": [
+        "java-nosuch-element"
+      ]
+    },
+    {
+      "name": "Java 类或接口预期",
+      "error": "Snippet.java:12: error: class, interface, or enum expected",
+      "expect": [
+        "java-class-interface-expected"
+      ]
+    },
+    {
+      "name": "Java 表达式开头非法",
+      "error": "Expr.java:8: error: illegal start of expression",
+      "expect": [
+        "java-illegal-start-expression"
+      ]
+    },
+    {
+      "name": "Java 非数组当数组访问",
+      "error": "Demo.java:10: error: array required, but String found",
+      "expect": [
+        "java-array-required"
+      ]
+    },
+    {
+      "name": "Java 运算符类型不支持",
+      "error": "Calc.java:9: error: bad operand types for binary operator '+'",
+      "expect": [
+        "java-bad-operand-binary"
+      ]
+    },
+    {
+      "name": "Java 数组存储不兼容类型",
+      "error": "Exception in thread \"main\" java.lang.ArrayStoreException",
+      "expect": [
+        "java-array-store"
+      ]
+    },
+    {
+      "name": "Java 状态不允许操作",
+      "error": "Exception in thread \"main\" java.lang.IllegalStateException",
+      "expect": [
+        "java-illegal-state"
+      ]
+    },
+    {
+      "name": "Java 数组长度为负",
+      "error": "Exception in thread \"main\" java.lang.NegativeArraySizeException",
+      "expect": [
+        "java-negative-array-size"
+      ]
     }
   ]
 }

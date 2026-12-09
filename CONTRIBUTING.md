@@ -58,6 +58,8 @@
 ```bash
 python -m errsplain --validate          # 校验 JSON 和字段
 python -m ruff check errsplain desktop tests   # 静态检查
+python -m mypy errsplain               # 类型检查（桌面端暂不纳入）
+python -m coverage run -m unittest discover -s tests && python -m coverage report  # 覆盖率
 python -m unittest discover -s tests    # 跑测试
 python -m errsplain "你新加的报错原文"   # 确认能命中、结果合理
 python -m build                         # 构建源码包和 wheel（先安装 dev 依赖）

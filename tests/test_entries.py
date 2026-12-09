@@ -225,6 +225,26 @@ class TestDatasetLoading(unittest.TestCase):
                 with self.assertRaisesRegex(DatasetError, "读取失败"):
                     load_entries(builtin=path, include_user=False)
 
+    def test_missing_required_file_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "nope.json"
+            with self.assertRaisesRegex(DatasetError, "词库文件不存在"):
+                load_entries(builtin=path, include_user=False)
+
+    def test_broken_json_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "entries.json"
+            path.write_text("{ not valid json", encoding="utf-8")
+            with self.assertRaisesRegex(DatasetError, "JSON 解析失败"):
+                load_entries(builtin=path, include_user=False)
+
+    def test_wrong_shape_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "entries.json"
+            path.write_text('{"version": "1"}', encoding="utf-8")
+            with self.assertRaisesRegex(DatasetError, "格式错误"):
+                load_entries(builtin=path, include_user=False)
+
     def test_short_pattern_rejected(self):
         """归一化后短于 4 个字符的 pattern 会被加载器拒绝。"""
         with tempfile.TemporaryDirectory() as td:

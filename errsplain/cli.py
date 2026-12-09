@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 from . import __version__
@@ -117,7 +118,7 @@ def _text_block(
 
 
 def _item_list(
-    items: list[str], width: int, pre: str = "  ", color: str = "", p: Palette | None = None
+    items: Sequence[str], width: int, pre: str = "  ", color: str = "", p: Palette | None = None
 ) -> list[str]:
     """编号列表：续行与正文对齐。"""
     out: list[str] = []
@@ -610,7 +611,7 @@ def _safe_output() -> None:
     """
     for stream in (sys.stdout, sys.stderr):
         try:
-            stream.reconfigure(errors="replace")
+            stream.reconfigure(errors="replace")  # type: ignore[union-attr]
         except (AttributeError, OSError):
             pass
 
@@ -766,7 +767,7 @@ def main(argv: list[str] | None = None) -> int:
         results = results[:1]
 
     if args.json:
-        payload = [_to_dict(m) for m in results]
+        payload: list[dict[str, object]] | dict[str, object] = [_to_dict(m) for m in results]
         if args.diagnose:
             payload = {
                 "matches": payload,

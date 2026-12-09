@@ -536,7 +536,7 @@ python -m esd
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**825 条词库下单次匹配中位约 9ms，P90 约 19ms**。
+性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**971 条词库下单次匹配中位约 11ms，P90 约 26ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -547,9 +547,11 @@ python -m esd
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 293 项：默认 292 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 305 项：默认 304 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m ruff check errsplain desktop tests   # 静态检查（未用导入/变量等真错误）
+python -m mypy errsplain                        # 类型检查（桌面端暂不纳入）
+python -m coverage run -m unittest discover -s tests && python -m coverage report  # 覆盖率
 python -m build                            # 构建源码包和 wheel（开发依赖已包含 build）
 ```
 
@@ -557,7 +559,7 @@ python -m build                            # 构建源码包和 wheel（开发�
 
 词库质量有自动化测试守护：每条词条必须能命中自己、原始 JSON 的 id 不重复、字段类型正确、不含有害泛化 pattern、没有完全重复的 pattern 集，词条数只增不减。加词时如果引入了坏 pattern 或重复数据，测试会直接失败。
 
-另有一套 216 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
+另有一套 283 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
 CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，另有独立的静态检查 job 跑 ruff，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 

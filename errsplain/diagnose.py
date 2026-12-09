@@ -20,6 +20,7 @@ import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 
 IS_WINDOWS = os.name == "nt"
 _TIMEOUT = 2.0  # 单次探测超时上限（秒）
@@ -133,9 +134,9 @@ def extract_path(text: str) -> str | None:
         return cand
 
     # 再找「文件不存在」上下文里的相对路径
-    m = _REL_PATH_RE.search(text)
-    if m:
-        cand = m.group(1).strip()
+    m2 = _REL_PATH_RE.search(text)
+    if m2:
+        cand = m2.group(1).strip()
         # 排除明显不是路径的（含空格的长句子、URL、纯数字）
         if cand and " " not in cand and not cand.startswith(("http", "//")):
             if re.search(r"[A-Za-z]", cand) or "." in cand:
@@ -381,7 +382,7 @@ def check_dns(host: str) -> Finding:
     if error is not None:
         return Finding(f"域名 {host}", f"无法检测：{error}")
 
-    infos = result.get("infos") or []
+    infos = cast(list[tuple[object, object, object, object, tuple[str, ...]]], result.get("infos") or [])
     ips = sorted({i[4][0] for i in infos})[:3]
     if not ips:
         return Finding(f"域名 {host}", "❌ 未返回可用 IP 地址", ok=False)
@@ -399,7 +400,9 @@ def check_certificate(host: str, port: int = 443) -> Finding:
         with socket.create_connection((host, port), timeout=_TIMEOUT) as sock:
             with ctx.wrap_socket(sock, server_hostname=host) as ssock:
                 cert = ssock.getpeercert()
-        not_after = cert.get("notAfter", "")
+        if not cert:
+            return Finding(f"证书 {host}", "已连接，但拿不到证书信息")
+        not_after = str(cert.get("notAfter", ""))
         if not not_after:
             return Finding(f"证书 {host}", "已连接，但拿不到有效期信息")
         exp = datetime.strptime(not_after, "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
@@ -455,7 +458,7 @@ def check_fd_limit() -> Finding:
         if IS_WINDOWS:
             return Finding("文件句柄上限", "Windows 无 ulimit 概念，通常是句柄泄漏而非上限")
         import resource
-        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)  # type: ignore[attr-defined]
         ok = soft >= 4096
         return Finding(
             "文件句柄上限",
@@ -703,7 +706,7 @@ def check_inode(path: str | None = None) -> Finding:
         return Finding("inode 使用率", "Windows 无 inode 概念，可忽略此因素")
     try:
         target = Path(path or os.getcwd()).anchor or "/"
-        st = os.statvfs(target)
+        st = os.statvfs(target)  # type: ignore[attr-defined]
         total = st.f_files
         free = st.f_ffree
         if not total:

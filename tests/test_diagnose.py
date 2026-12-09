@@ -282,5 +282,46 @@ class TestDiagnoseCli(unittest.TestCase):
         )
 
 
+class TestPureHelpers(unittest.TestCase):
+    """不依赖本机环境的纯函数：脱敏、可检查对象判定、结果渲染。"""
+
+    def test_mask_empty(self):
+        self.assertEqual(dg._mask(""), "(空字符串)")
+        self.assertEqual(dg._mask("   "), "(空字符串)")
+
+    def test_mask_short(self):
+        self.assertEqual(dg._mask("ab"), "***（已设置，长度 2）")
+
+    def test_mask_long(self):
+        out = dg._mask("secret12345")
+        self.assertTrue(out.startswith("se***"))
+        self.assertIn("长度 11", out)
+        self.assertNotIn("secret12345", out)
+
+    def test_mask_url_creds(self):
+        url = "http://user:password@proxy.corp:8080/x"
+        self.assertEqual(dg._mask_url_creds(url), "http://***@proxy.corp:8080/x")
+        self.assertEqual(dg._mask_url_creds("https://example.com/a"), "https://example.com/a")
+
+    def test_has_checkable(self):
+        self.assertTrue(dg.has_checkable("No module named 'flask'"))
+        self.assertTrue(dg.has_checkable("listen EADDRINUSE :::3000"))
+        self.assertTrue(dg.has_checkable("Permission denied: /var/log/app.log"))
+        self.assertTrue(dg.has_checkable("bash: foo: command not found"))
+        self.assertTrue(dg.has_checkable("Could not resolve host: example.com"))
+        self.assertFalse(dg.has_checkable("hello world, have a nice day"))
+
+    def test_render_empty(self):
+        self.assertEqual(dg.render([]), "")
+
+    def test_render_finding(self):
+        f = dg.Finding("模块 flask", "✅ 已安装", "无需处理", ok=True)
+        out = dg.render([f])
+        self.assertIn("模块 flask", out)
+        self.assertIn("已安装", out)
+        self.assertIn("无需处理", out)
+        self.assertNotIn("\033[", out)
+
+
 if __name__ == "__main__":
     unittest.main()

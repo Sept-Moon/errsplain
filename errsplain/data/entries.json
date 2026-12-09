@@ -5152,7 +5152,6 @@
       "title": "系统：磁盘 inode 耗尽（No space left on device 但 df 显示有空间）",
       "patterns": [
         "No space left on device",
-        "inode",
         "cannot create",
         "No space left"
       ],
@@ -6743,8 +6742,7 @@
       "patterns": [
         "deadlock victim",
         "was chosen as the deadlock victim",
-        "Transaction (Process ID",
-        "deadlock"
+        "Transaction (Process ID"
       ],
       "meaning": "两个事务互相等待对方持有的锁，SQL Server 主动杀掉其中一个。",
       "causes": [
@@ -6776,7 +6774,6 @@
         "cluster health status",
         "unassigned_shards",
         "CLUSTER_COLOR",
-        "red status",
         "no shard available"
       ],
       "meaning": "索引的主分片没有全部分配，部分数据不可读写。集群健康是 red。",
@@ -7088,8 +7085,7 @@
       "patterns": [
         "high watermark",
         "memory resource limit",
-        "queue is full",
-        "blocked"
+        "queue is full"
       ],
       "meaning": "RabbitMQ 内存或磁盘超过告警水位，主动阻塞生产者防止崩溃。",
       "causes": [
@@ -8972,8 +8968,7 @@
         "E501 line too long",
         "F401",
         "imported but unused",
-        "undefined name",
-        "flake8"
+        "undefined name"
       ],
       "meaning": "Flake8 报出风格或潜在问题，格式是 文件:行:列: 规则码 说明。",
       "causes": [
@@ -9004,7 +8999,6 @@
       "patterns": [
         "Incompatible types in assignment",
         "has no attribute",
-        "mypy",
         "Missing return statement"
       ],
       "meaning": "mypy 静态类型检查发现类型不匹配或属性不存在。",
@@ -22945,8 +22939,7 @@
         "Checkpoint expired before completing",
         "Checkpoint .* FAILED",
         "Decline checkpoint",
-        "checkpoint cancelled",
-        "aligning"
+        "checkpoint cancelled"
       ],
       "meaning": "快照在规定时间内没对齐完成，或被某算子拒绝，Checkpoint 一直失败。",
       "causes": [
@@ -24375,7 +24368,6 @@
       "title": "Go：测试用例失败（FAIL / --- FAIL:）",
       "patterns": [
         "--- FAIL:",
-        "FAIL    ",
         "main_test.go"
       ],
       "meaning": "go test 跑完后有用例失败，输出里带 FAIL 标记和测试函数名；具体失败原因在后面的 t.Error/ t.Fatal 信息里。",

@@ -96,7 +96,7 @@ def _read_console_lines_windows() -> list[str]:
             )
             if not ok:
                 continue
-            lines.append(buffer[: read.value].rstrip())
+            lines.append(str(buffer[: read.value]).rstrip())
         return lines
     finally:
         kernel32.CloseHandle(handle)
