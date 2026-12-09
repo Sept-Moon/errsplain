@@ -78,6 +78,10 @@ target-version = "py39"
 select = ["F"]
 
 [tool.mypy]
+# 项目主目标是 Windows：剪贴板、控制台捕获、按键读取直接用 ctypes.windll / msvcrt。
+# 固定按 win32 目标检查，CI 在 Linux 上跑时才不会把 windll、WinDLL、getwch
+# 全报成「模块没有该属性」。真正跨平台的部分由运行时的 sys.platform 分支兜住。
+platform = "win32"
 # 桌面端依赖 PySide6/winrt 等外部 GUI 绑定，类型 stub 不全，暂不纳入静态类型检查
 exclude = ["desktop/"]
 # 已写的 type: ignore 若不再需要要直接报错，避免预留标注堆积
