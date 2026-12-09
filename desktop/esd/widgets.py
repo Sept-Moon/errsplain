@@ -230,9 +230,9 @@ class ClickableFrame(QFrame):
 
 
 class MetricCard(QFrame):
-    """指标小卡：灰标签 + 大数字 + 一句说明。"""
+    """指标小卡：灰标签 + 大数字。"""
 
-    def __init__(self, name: str, value: str, sub: str) -> None:
+    def __init__(self, name: str, value: str) -> None:
         super().__init__()
         self.setStyleSheet(
             f"background:{theme.PANEL}; border:1px solid {theme.BORDER}; "
@@ -243,13 +243,10 @@ class MetricCard(QFrame):
         布局.setSpacing(4)
         布局.addWidget(label(name, size=11, color="TEXT_DIM"))
         self._value = label(value, size=21, color="TEXT", bold=700)
-        self._sub = label(sub, size=11, color="TEXT_DIM")
         布局.addWidget(self._value)
-        布局.addWidget(self._sub)
 
-    def update_values(self, value: str, sub: str) -> None:
+    def update_values(self, value: str) -> None:
         self._value.setText(value)
-        self._sub.setText(sub)
 
 
 # ------------------------------------------------------------------ 结果卡
@@ -311,13 +308,13 @@ class ResultCard(QFrame):
         # ---- 标题
         outer.addWidget(label(entry.title, size=17, color="TEXT", bold=600, wrap=True))
 
-        # ---- 分段正文：每段一个灰标签 + 正文，段与段之间一条细线
+        # ---- 分段正文：含义 / 原因 / 修复，段与段之间一条细线
         # 默认只给「含义 + 2 条原因 + 2 条修复」，其余折叠在「展开全部」后面：
         # 词库里原因和修复中位各 4 条，一次全铺出来就是一大段字。
-        段落: list[tuple[str, str, str]] = []   # 名称, 精简, 完整
+        段落: list[tuple[str, str]] = []   # 精简, 完整
 
         含义文本 = inline_html(entry.meaning)
-        段落.append(("含义", 含义文本, 含义文本))
+        段落.append((含义文本, 含义文本))
 
         if entry.causes:
             def 原因文本(条数: int) -> str:
@@ -327,7 +324,7 @@ class ResultCard(QFrame):
                     for c in entry.causes[:条数]
                 )
 
-            段落.append(("原因", 原因文本(精简条数), 原因文本(len(entry.causes))))
+            段落.append((原因文本(精简条数), 原因文本(len(entry.causes))))
 
         if entry.fixes:
             def 修复文本(条数: int) -> str:
@@ -337,13 +334,12 @@ class ResultCard(QFrame):
                     for i, fix in enumerate(entry.fixes[:条数], start=1)
                 )
 
-            段落.append(("修复", 修复文本(精简条数), 修复文本(len(entry.fixes))))
+            段落.append((修复文本(精简条数), 修复文本(len(entry.fixes))))
 
         self._可折叠: list[tuple[QLabel, str, str]] = []
-        for 序, (名称, 精简, 完整) in enumerate(段落):
+        for 序, (精简, 完整) in enumerate(段落):
             块 = QVBoxLayout()
             块.setSpacing(6)
-            块.addWidget(label(名称, size=12, color="TEXT_DIM", bold=600))
             正文 = label(精简, wrap=True, rich=True)
             正文.setStyleSheet(
                 f"{透明} color:{theme.TEXT_SOFT}; font-size:13px; line-height:155%;"
@@ -369,13 +365,10 @@ class ResultCard(QFrame):
             注意布局.addWidget(注意文本)
             outer.addWidget(注意条)
 
-        # ---- 底部：命中理由 + 展开全部 + 复制
+        # ---- 底部：展开全部 + 复制
         foot = QHBoxLayout()
         foot.setSpacing(8)
-        foot.addWidget(
-            label("匹配依据：" + " · ".join(match.reasons), size=11, color="TEXT_DIM", wrap=True),
-            1,
-        )
+        foot.addStretch(1)
         if self._可折叠:
             self._expanded = False
             self._toggle_btn = ghost_button("展开全部", accent=True)

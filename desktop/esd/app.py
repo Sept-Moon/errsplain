@@ -18,7 +18,7 @@ from __future__ import annotations
 import ctypes
 import json
 import os
-from datetime import datetime, timedelta
+from datetime import datetime
 from html import escape as html_escape
 from pathlib import Path
 
@@ -85,6 +85,20 @@ def apply_title_bar(widget: QWidget, dark: bool) -> None:
         ctypes.WinDLL("dwmapi").DwmSetWindowAttribute(
             ctypes.c_void_p(hwnd), 20, ctypes.byref(value), ctypes.sizeof(value)
         )
+        # 运行中切换时，DWM 改了属性但不会立刻重画非客户区：
+        # 不强制刷新的话标题栏会停在上一套配色里（深色标题栏 + 浅色内容）。
+        刷新 = ctypes.WinDLL("user32").SetWindowPos
+        刷新.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_uint,
+        ]
+        刷新.restype = ctypes.c_bool
+        刷新(ctypes.c_void_p(hwnd), None, 0, 0, 0, 0, 0x0037)
     except Exception:
         pass
 
@@ -106,17 +120,9 @@ def app_icon() -> QIcon:
     return QIcon(pixmap)
 
 
-def page_header(layout: QVBoxLayout, title: str, desc: str, right: QWidget | None = None) -> None:
-    """页头：大标题 + 一行说明，右上角可以挂一个状态徽章。"""
-    行 = QHBoxLayout()
-    文字块 = QVBoxLayout()
-    文字块.setSpacing(4)
-    文字块.addWidget(label(title, size=22, color="TEXT", bold=700))
-    文字块.addWidget(label(desc, size=13, color="TEXT_DIM"))
-    行.addLayout(文字块, 1)
-    if right is not None:
-        行.addWidget(right, alignment=Qt.AlignTop)
-    layout.addLayout(行)
+def page_header(layout: QVBoxLayout, title: str) -> None:
+    """页头：只留大标题。说明小字和状态徽章都去掉了，界面越干净越好读。"""
+    layout.addWidget(label(title, size=22, color="TEXT", bold=700))
 
 
 def clear_layout(layout) -> None:
@@ -211,14 +217,10 @@ class FloatingCard(QWidget):
                 chip("未匹配", theme.LINE, theme.TEXT_DIM, mono=False, upper=False)
             )
         顶行.addStretch(1)
-        顶行.addWidget(label(analysis.source, size=10, color="TEXT_DIM"))
         布局.addLayout(顶行)
 
         if best is None:
             布局.addWidget(label("没有匹配到词条", size=14, color="TEXT", bold=600))
-            布局.addWidget(
-                label("换一两行完整的报错再试，或把报错贴进主窗口。", size=12, wrap=True)
-            )
         else:
             布局.addWidget(
                 label(best.entry.title, size=15, color="TEXT", bold=600, wrap=True)
@@ -239,10 +241,6 @@ class FloatingCard(QWidget):
                 修复布局 = QHBoxLayout(修复条)
                 修复布局.setContentsMargins(10, 8, 10, 8)
                 修复布局.setSpacing(8)
-                修复布局.addWidget(
-                    label("修复 01", size=11, color="ACCENT", bold=600),
-                    alignment=Qt.AlignTop,
-                )
                 修复文本 = label(
                     inline_html(_shorten(best.entry.fixes[0], 34)), wrap=True, rich=True
                 )
@@ -253,13 +251,6 @@ class FloatingCard(QWidget):
                 布局.addWidget(修复条)
 
         布局.addSpacing(2)
-        布局.addWidget(divider())
-
-        底栏 = QHBoxLayout()
-        底栏.addWidget(label("点击卡片复制全文", size=10, color="TEXT_DIM"))
-        底栏.addStretch(1)
-        底栏.addWidget(label("9 秒后自动消失", size=10, color="TEXT_FAINT"))
-        布局.addLayout(底栏)
 
         # 倒计时进度条：还剩多久一眼看得到
         进度槽 = QFrame()
@@ -368,20 +359,11 @@ class TranslatePage(QWidget):
         layout.setContentsMargins(28, 26, 28, 26)
         layout.setSpacing(16)
 
-        page_header(
-            layout,
-            "报错翻译",
-            "贴一段报错进来，多行堆栈会自动挑出最关键的那一行。",
-            status_badge("● 离线可用", "ok"),
-        )
+        page_header(layout, "报错翻译")
 
         # ---- 输入卡
         输入卡, 输入布局 = card()
-        输入布局.addWidget(label("报错原文 · 自动识别", size=11, color="TEXT_DIM"))
         self.input = QPlainTextEdit()
-        self.input.setPlaceholderText(
-            "粘贴报错…\n\n例：\nModuleNotFoundError: No module named 'requests'\n\nCtrl+Enter 分析"
-        )
         self.input.setFixedHeight(132)
         输入布局.addWidget(self.input)
 
@@ -397,8 +379,6 @@ class TranslatePage(QWidget):
         self.btn_clear.clicked.connect(self._clear)
         行.addWidget(self.btn_clear)
         行.addStretch(1)
-        self.status = label("", size=12, color="TEXT_DIM")
-        行.addWidget(self.status)
         输入布局.addLayout(行)
         layout.addWidget(输入卡)
 
@@ -407,9 +387,9 @@ class TranslatePage(QWidget):
         指标布局 = QHBoxLayout(self.metrics)
         指标布局.setContentsMargins(0, 0, 0, 0)
         指标布局.setSpacing(14)
-        self.metric_hits = MetricCard("命中词条", "0", "—")
-        self.metric_millis = MetricCard("匹配耗时", "0 ms", "本地离线计算")
-        self.metric_score = MetricCard("置信度", "—", "—")
+        self.metric_hits = MetricCard("命中词条", "0")
+        self.metric_millis = MetricCard("匹配耗时", "0 ms")
+        self.metric_score = MetricCard("置信度", "—")
         for 指标 in (self.metric_hits, self.metric_millis, self.metric_score):
             指标布局.addWidget(指标)
         self.metrics.hide()
@@ -427,21 +407,10 @@ class TranslatePage(QWidget):
         self.scroll.setWidget(self.results_host)
         layout.addWidget(self.scroll, 1)
 
-        self._show_empty()
-
         shortcut = QShortcut(QKeySequence("Ctrl+Return"), self.input)
         shortcut.activated.connect(self._submit)
 
     # ------------------------------------------------------------------
-    def _show_empty(self) -> None:
-        empty = label(
-            "还没有结果。贴一段报错，或者按 Ctrl+Alt+E 在任何程序里划词翻译。",
-            size=13,
-            color="TEXT_DIM",
-        )
-        empty.setAlignment(Qt.AlignCenter)
-        self.results.insertWidget(0, empty)
-
     def _clear_results(self) -> None:
         while self.results.count() > 1:
             item = self.results.takeAt(0)
@@ -452,15 +421,12 @@ class TranslatePage(QWidget):
     def _submit(self) -> None:
         text = self.input.toPlainText().strip()
         if not text:
-            self.status.setText("先贴一段报错")
             return
-        self.status.setText("分析中…")
         self.analyze_requested.emit(text, "输入")
 
     def _paste(self) -> None:
         text = QApplication.clipboard().text().strip()
         if not text:
-            self.status.setText("剪贴板是空的")
             return
         self.input.setPlainText(text)
         self._submit()
@@ -468,42 +434,19 @@ class TranslatePage(QWidget):
     def _clear(self) -> None:
         self.input.clear()
         self._clear_results()
-        self._show_empty()
-        self.status.clear()
         self.metrics.hide()
         self.last_analysis = None
 
     def show_analysis(self, analysis: engine.Analysis) -> None:
         self.last_analysis = analysis
         self._clear_results()
-        self.status.setText(
-            f"{analysis.source} · {analysis.millis} ms · 命中 {len(analysis.matches)} 条"
-        )
 
         best = analysis.best
-        self.metric_hits.update_values(
-            str(len(analysis.matches)),
-            f"输入 {analysis.raw_lines or 1} 行",
-        )
-        self.metric_millis.update_values(f"{analysis.millis} ms", "本地离线计算")
-        if best is not None:
-            self.metric_score.update_values(
-                f"{best.score:.2f}", f"{best.confidence} · 首选词条"
-            )
-        else:
-            self.metric_score.update_values("—", "没有命中词条")
+        self.metric_hits.update_values(str(len(analysis.matches)))
+        self.metric_millis.update_values(f"{analysis.millis} ms")
+        self.metric_score.update_values(f"{best.score:.2f}" if best is not None else "—")
         self.metrics.show()
 
-        if not analysis.matches:
-            empty = label(
-                "没有匹配到词条。换个更完整的一行试试（带错误类型名的那行最有用）。",
-                size=13,
-                color="TEXT_DIM",
-                wrap=True,
-            )
-            empty.setAlignment(Qt.AlignCenter)
-            self.results.insertWidget(0, empty)
-            return
         for i, match in enumerate(analysis.matches):
             self.results.insertWidget(i, ResultCard(match, rank=i))
         self.scroll.verticalScrollBar().setValue(0)
@@ -524,12 +467,7 @@ class CapturePage(QWidget):
         layout.setContentsMargins(28, 26, 28, 26)
         layout.setSpacing(16)
 
-        page_header(
-            layout,
-            "截图翻译",
-            "拖一个框圈住画面上的报错。文字在本机识别，图片不出这台电脑。",
-            status_badge("● 离线识别", "ok"),
-        )
+        page_header(layout, "截图翻译")
 
         # ---- 操作卡：主按钮 + 键帽 + 引擎状态条
         操作卡, 操作布局 = card()
@@ -539,14 +477,8 @@ class CapturePage(QWidget):
         self.btn.clicked.connect(self.capture_requested.emit)
         按钮行.addWidget(self.btn)
         按钮行.addSpacing(4)
-        for 序, 键 in enumerate(("Ctrl", "Alt", "S")):
-            if 序:
-                按钮行.addWidget(label("+", size=12, color="TEXT_DIM"))
+        for 键 in ("Ctrl", "Alt", "S"):
             按钮行.addWidget(keycap(键))
-        按钮行.addSpacing(6)
-        按钮行.addWidget(
-            label("不用打开本窗口 · Esc 取消", size=12, color="TEXT_DIM")
-        )
         按钮行.addStretch(1)
         操作布局.addLayout(按钮行)
 
@@ -568,12 +500,10 @@ class CapturePage(QWidget):
         识别卡, 识别布局 = card(margins=(20, 16, 20, 16), spacing=10)
         识别头 = QHBoxLayout()
         识别头.setSpacing(8)
-        识别头.addWidget(label("识别到的报错", size=12, color="TEXT_SOFT", bold=600))
         self.ocr_chips = QHBoxLayout()
         self.ocr_chips.setSpacing(6)
         识别头.addLayout(self.ocr_chips)
         识别头.addStretch(1)
-        识别头.addWidget(label("英文误认已自动纠正", size=11, color="TEXT_DIM"))
         识别布局.addLayout(识别头)
 
         代码框 = QFrame()
@@ -619,6 +549,8 @@ class CapturePage(QWidget):
             return "不可用"
 
     def set_ocr_state(self, ok: bool, name: str) -> None:
+        # 引擎正常时不显示这条状态条（少一行小字）；只有识别不可用才把原因摆出来。
+        self.engine_hint.setVisible(not ok)
         if ok:
             self.engine_hint.setStyleSheet(
                 f"background:{theme.OK_TINT}; border:none; border-radius:10px;"
@@ -675,13 +607,6 @@ class CapturePage(QWidget):
                 widget.deleteLater()
 
         if not analysis.matches:
-            empty = label(
-                "框里的文字没匹配到词条。试试只框住报错那一两行。",
-                size=13,
-                color="TEXT_DIM",
-            )
-            empty.setAlignment(Qt.AlignCenter)
-            self.results.insertWidget(0, empty)
             return
         for i, match in enumerate(analysis.matches):
             self.results.insertWidget(i, ResultCard(match, rank=i))
@@ -696,17 +621,7 @@ class HistoryPage(QWidget):
         layout.setContentsMargins(28, 26, 28, 26)
         layout.setSpacing(14)
 
-        页头行 = QHBoxLayout()
-        文字块 = QVBoxLayout()
-        文字块.setSpacing(4)
-        文字块.addWidget(label("历史", size=22, color="TEXT", bold=700))
-        文字块.addWidget(
-            label("最近分析过的 30 条，点一条重新打开。", size=13, color="TEXT_DIM")
-        )
-        页头行.addLayout(文字块, 1)
-        self.count_badge = status_badge("共 0 条 · 上限 30", "accent")
-        页头行.addWidget(self.count_badge, alignment=Qt.AlignTop)
-        layout.addLayout(页头行)
+        layout.addWidget(label("历史", size=22, color="TEXT", bold=700))
 
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
@@ -763,35 +678,11 @@ class HistoryPage(QWidget):
                 widget.setParent(None)
                 widget.deleteLater()
 
-        self.count_badge.setText(f"共 {len(items)} 条 · 上限 30")
-
         if not items:
-            empty = label("还没有记录。", size=13, color="TEXT_DIM")
-            empty.setAlignment(Qt.AlignCenter)
-            self.list_layout.insertWidget(0, empty)
             return
 
-        # 按天分组：今天 / 昨天 / 更早。旧记录没有日期字段，统一归到「更早」。
-        今天 = datetime.now().strftime("%Y-%m-%d")
-        昨天 = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
-        分组: dict[str, list[tuple[int, dict]]] = {}
         for index, item in enumerate(items):
-            日期 = str(item.get("date", ""))
-            组名 = "今天" if 日期 == 今天 else "昨天" if 日期 == 昨天 else "更早"
-            分组.setdefault(组名, []).append((index, item))
-
-        位置 = 0
-        for 组名 in ("今天", "昨天", "更早"):
-            条目 = 分组.get(组名)
-            if not 条目:
-                continue
-            self.list_layout.insertWidget(
-                位置, label(f"{组名} · {len(条目)} 条", size=11, color="TEXT_DIM", bold=600)
-            )
-            位置 += 1
-            for index, item in 条目:
-                self.list_layout.insertWidget(位置, self._row(item, index))
-                位置 += 1
+            self.list_layout.insertWidget(index, self._row(item, index))
 
 
 class SettingsPage(QWidget):
@@ -803,18 +694,10 @@ class SettingsPage(QWidget):
         layout.setContentsMargins(28, 26, 28, 26)
         layout.setSpacing(14)
 
-        page_header(
-            layout,
-            "设置",
-            "这个程序没有云服务，所有判断都在这台电脑上完成。",
-            status_badge("● 全部离线", "ok"),
-        )
+        page_header(layout, "设置")
 
         self._hotkey_dot: QLabel | None = None
         self._hotkey_badge: QLabel | None = None
-
-        def 小节(名称: str) -> None:
-            layout.addWidget(label(名称, size=11, color="TEXT_DIM", bold=600))
 
         def 行(名称: str, *, 值: str | None = None, 键帽组=None, 状态: str | None = None):
             行布局 = QHBoxLayout()
@@ -823,9 +706,7 @@ class SettingsPage(QWidget):
             名.setFixedWidth(72)
             行布局.addWidget(名)
             if 键帽组 is not None:
-                for 序, 键 in enumerate(键帽组):
-                    if 序:
-                        行布局.addWidget(label("+", size=12, color="TEXT_DIM"))
+                for 键 in 键帽组:
                     行布局.addWidget(keycap(键))
                 行布局.addSpacing(4)
             if 值 is not None:
@@ -834,6 +715,9 @@ class SettingsPage(QWidget):
                 值标签.setWordWrap(True)
                 值标签.setStyleSheet(f"{透明} color:{theme.TEXT_SOFT}; font-size:13px;")
                 行布局.addWidget(值标签, 1)
+            elif 状态 is None:
+                # 只有键帽的行：剩余空间给弹性，否则键帽会被拉成一条长框
+                行布局.addStretch(1)
             if 状态 is not None:
                 self._hotkey_dot = label("●", size=10, color="OK")
                 self._hotkey_badge = status_badge(状态, "ok")
@@ -843,7 +727,6 @@ class SettingsPage(QWidget):
             return 行布局
 
         # ---- 外观
-        小节("外观")
         外观卡, 外观布局 = card(margins=(20, 16, 20, 16), spacing=12)
         外观行 = QHBoxLayout()
         外观行.setSpacing(12)
@@ -876,56 +759,28 @@ class SettingsPage(QWidget):
             按钮.clicked.connect(lambda _=False, m=模式: self.theme_requested.emit(m))
             分段布局.addWidget(按钮)
         外观行.addWidget(分段)
-        外观行.addSpacing(4)
-        外观行.addWidget(
-            label("默认深色；浅色已压暗，长时间看不晃眼", size=12, color="TEXT_DIM"), 1
-        )
+        外观行.addStretch(1)
         外观布局.addLayout(外观行)
         layout.addWidget(外观卡)
 
         # ---- 词库与引擎
-        小节("词库与引擎")
         count, cats = engine.stats()
         卡一, 布局一 = card(margins=(20, 16, 20, 16), spacing=12)
         布局一.addLayout(行("词库", 值=f"{count} 条词条 · {cats} 个分类"))
         布局一.addWidget(divider())
         布局一.addLayout(行("识别引擎", 值=f"本机离线 · {self._ocr_name()}"))
         布局一.addWidget(divider())
-        布局一.addLayout(行("版本", 值=f"{APP_VERSION} · 与命令行版共用同一套词库"))
+        布局一.addLayout(行("版本", 值=APP_VERSION))
         layout.addWidget(卡一)
 
         # ---- 全局热键
-        小节("全局热键")
         卡二, 布局二 = card(margins=(20, 16, 20, 16), spacing=12)
-        布局二.addLayout(
-            行("划词热键", 键帽组=["Ctrl", "Alt", "E"], 值="选中一段文字后按下")
-        )
+        布局二.addLayout(行("划词热键", 键帽组=["Ctrl", "Alt", "E"]))
         布局二.addWidget(divider())
-        布局二.addLayout(
-            行("截图热键", 键帽组=["Ctrl", "Alt", "S"], 值="框选画面上的报错")
-        )
+        布局二.addLayout(行("截图热键", 键帽组=["Ctrl", "Alt", "S"]))
         布局二.addWidget(divider())
         布局二.addLayout(行("热键状态", 状态="已注册" if hotkey_ok else "不可用"))
         layout.addWidget(卡二)
-
-        # ---- 提示条
-        提示 = QFrame()
-        提示.setStyleSheet(
-            f"background:{theme.ACCENT_TINT}; border:none; border-radius:10px;"
-        )
-        提示布局 = QHBoxLayout(提示)
-        提示布局.setContentsMargins(14, 11, 14, 11)
-        提示文本 = QLabel(
-            f'<span style="color:{theme.ACCENT};">想加自己的词条：</span>'
-            f'<span style="color:{theme.TEXT_SOFT};">编辑 </span>'
-            f"{inline_html('`~/.errsplain/entries.json`', 底色=theme.PANEL)}"
-            f'<span style="color:{theme.TEXT_SOFT};">，重启本程序即可生效。</span>'
-        )
-        提示文本.setTextFormat(Qt.RichText)
-        提示文本.setWordWrap(True)
-        提示文本.setStyleSheet(f"{透明} font-size:13px;")
-        提示布局.addWidget(提示文本)
-        layout.addWidget(提示)
 
         layout.addStretch(1)
 
@@ -969,6 +824,10 @@ class MainWindow(QWidget):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME}  {APP_VERSION}")
         self.setWindowIcon(app_icon())
+        # 主窗口和四个页面都要自己画 BG（见 theme.py 的「页面底色」），
+        # 否则卡片之间会露出窗口底，浅色模式下看着有深有浅。
+        self.setObjectName("mainWindow")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         self.setStyleSheet(theme.STYLESHEET)
         self.resize(1080, 720)
         self.setMinimumSize(900, 620)
@@ -1010,6 +869,8 @@ class MainWindow(QWidget):
             self.history_page,
             self.settings_page,
         ):
+            page.setObjectName("page")
+            page.setAttribute(Qt.WA_StyledBackground, True)
             self.stack.addWidget(page)
         self._outer.addWidget(self.sidebar)
         self._outer.addWidget(self.stack, 1)
@@ -1040,6 +901,11 @@ class MainWindow(QWidget):
         theme.apply(mode)
         if persist:
             theme.save_mode(mode)
+        # 悬浮卡是按旧调色板画好的，不会跟着重建；先收掉，
+        # 免得深色卡片还挂在已经变浅的界面上。
+        if self._floating is not None:
+            self._floating.close()
+            self._floating = None
         应用 = QApplication.instance()
         if 应用 is not None:
             应用.setStyleSheet(theme.STYLESHEET)
@@ -1091,7 +957,6 @@ class MainWindow(QWidget):
             f"letter-spacing:1.2px;"
         )
         品牌文字.addWidget(品牌名)
-        品牌文字.addWidget(label(f"{APP_NAME} · 桌面版", size=11, color="TEXT_DIM"))
         品牌行.addWidget(标志)
         品牌行.addLayout(品牌文字)
         layout.addLayout(品牌行)
@@ -1127,13 +992,6 @@ class MainWindow(QWidget):
             self._nav_buttons.append(btn)
 
         layout.addStretch(1)
-        layout.addWidget(divider())
-        layout.addSpacing(12)
-        脚注 = QLabel("Ctrl+Alt+E  划词取词\nCtrl+Alt+S  框选截图")
-        脚注.setStyleSheet(
-            f"{透明} color:{theme.TEXT_DIM}; font-size:11px; line-height:160%;"
-        )
-        layout.addWidget(脚注)
         return 栏
 
     @staticmethod

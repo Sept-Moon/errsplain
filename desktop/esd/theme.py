@@ -166,6 +166,13 @@ QLabel {{
     background: transparent;
     border: none;
 }}
+
+/* ---------------- 页面底色 ---------------- */
+/* 全局 QWidget 是 transparent，所以页面根和主窗口必须自己把 BG 画出来。
+   不画的话卡片之间的空隙会直接露出窗口底（Windows 上是黑色），
+   深色模式下看不出来，浅色模式就成了「有深有浅」。 */
+QWidget#mainWindow {{ background: {BG}; }}
+QWidget#page {{ background: {BG}; }}
 QToolTip {{
     background: {PANEL};
     color: {TEXT};
