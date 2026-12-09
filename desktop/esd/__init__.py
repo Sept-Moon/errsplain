@@ -4,4 +4,4 @@
 词库与匹配引擎直接复用 errsplain（命令行版），两边判断完全一致。
 """
 
-__version__ = "0.1.0"
+from errsplain import __version__ as __version__

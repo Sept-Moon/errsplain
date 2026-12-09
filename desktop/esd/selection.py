@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import ctypes
 import time
-from ctypes import wintypes
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
@@ -43,7 +42,6 @@ def copy_selection(timeout: float = 0.45) -> str:
 
     clipboard = QGuiApplication.clipboard()
     backup_text = clipboard.text()
-    backup_html = clipboard.mimeData().html() if clipboard.mimeData().hasHtml() else None
 
     _release_modifiers()
     time.sleep(0.02)

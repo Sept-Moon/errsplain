@@ -45,7 +45,7 @@ Changelog = "https://github.com/Sept-Moon/errsplain/releases"
 # 本项目的测试全部基于标准库 unittest，无需额外依赖：
 #   python -m unittest discover -s tests
 # 这里保留 dev 组，包含 pytest 入口和打包验收工具。
-dev = ["pytest>=7", "build>=1.2"]
+dev = ["pytest>=7", "build>=1.2", "ruff>=0.6"]
 # 桌面端（desktop/）图形客户端依赖，仅 Windows；CLI 版不需要这些。
 desktop = [
     "PySide6>=6.12",
@@ -66,3 +66,13 @@ include = ["errsplain*"]
 
 [tool.setuptools.package-data]
 errsplain = ["data/*.json", "py.typed"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+# 只开零争议的真错误：未用导入/变量、未定义名、重复导入等；
+# 命名、风格与安全规则（N/BLE/S/SIM/UP/PL 等）暂不启用，文件内预留的
+# noqa 标注予以保留。
+select = ["F"]

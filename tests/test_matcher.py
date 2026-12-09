@@ -4,7 +4,7 @@ import unittest
 
 from errsplain.database import load_entries
 from errsplain.matcher import match
-from errsplain.models import Entry, normalize
+from errsplain.models import normalize
 
 
 class TestNormalize(unittest.TestCase):

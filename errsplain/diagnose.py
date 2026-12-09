@@ -665,7 +665,7 @@ def check_npm_package(name: str) -> Finding:
     if declared:
         return Finding(
             f"Node 包 {name}", f"❌ 未安装（package.json 要求 {declared}）",
-            f"安装：npm install", ok=False,
+            "安装：npm install", ok=False,
         )
     return Finding(
         f"Node 包 {name}", "❌ 未安装，且 package.json 里也没声明",

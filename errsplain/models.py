@@ -91,6 +91,8 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
             errors.append(f"{key} 的元素必须是字符串")
         elif key == "patterns" and not all(item.strip() for item in items):
             errors.append("patterns 中不能有空字符串")
+        elif key == "patterns" and any(len(normalize(p)) < 4 for p in items):
+            errors.append("patterns 归一化后长度不能短于 4 个字符")
     return errors
 
 

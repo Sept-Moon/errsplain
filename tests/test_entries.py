@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from errsplain.database import DatasetError, load_entries
+from errsplain.database import DatasetError, load_entries, load_entries_with_overrides
 from errsplain.matcher import match
 from errsplain.models import normalize
 
@@ -177,6 +177,36 @@ class TestDatasetLoading(unittest.TestCase):
             self.assertEqual(len(entries), 1)
             self.assertEqual(entries[0].title, "用户覆盖")
 
+    def test_override_ids_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            builtin = root / "builtin.json"
+            user = root / "user.json"
+            self._write(builtin, [self._entry("内置")])
+            self._write(user, [self._entry("用户覆盖")])
+            with patch("errsplain.database._USER_DATA", user):
+                entries, overrides = load_entries_with_overrides(
+                    builtin=builtin, include_user=True
+                )
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(overrides, ["same-id"])
+
+    def test_no_override_when_user_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            builtin = root / "builtin.json"
+            user = root / "user.json"
+            self._write(builtin, [self._entry("内置")])
+            other = self._entry("用户独有")
+            other["id"] = "user-only"
+            self._write(user, [other])
+            with patch("errsplain.database._USER_DATA", user):
+                entries, overrides = load_entries_with_overrides(
+                    builtin=builtin, include_user=True
+                )
+            self.assertEqual(len(entries), 2)
+            self.assertEqual(overrides, [])
+
     def test_bom_json_accepted(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "entries.json"
@@ -194,6 +224,14 @@ class TestDatasetLoading(unittest.TestCase):
             with patch("pathlib.Path.read_text", side_effect=OSError("模拟读取失败")):
                 with self.assertRaisesRegex(DatasetError, "读取失败"):
                     load_entries(builtin=path, include_user=False)
+
+    def test_short_pattern_rejected(self):
+        """归一化后短于 4 个字符的 pattern 会被加载器拒绝。"""
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "entries.json"
+            self._write(path, [self._entry(pattern="err")])
+            with self.assertRaisesRegex(DatasetError, "短于 4 个字符"):
+                load_entries(builtin=path, include_user=False)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,6 @@ from typing import Callable, Protocol, Sequence
 from .diagnose import Finding
 from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
 from .matcher import Match
-from .models import Entry
 
 LIST, DETAIL, DIAGNOSIS, HELP = "list", "detail", "diagnosis", "help"
 PAGES = (LIST, DETAIL, DIAGNOSIS, HELP)

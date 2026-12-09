@@ -14,10 +14,9 @@ from pathlib import Path
 
 from . import __version__
 from .clipboard import ClipboardError, get_text
-from .database import DatasetError, categories, load_entries
+from .database import DatasetError, categories, load_entries_with_overrides
 from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
 from .matcher import Match, match, pick_best_line
-from .models import Entry
 
 
 class Palette:
@@ -122,7 +121,6 @@ def _item_list(
 ) -> list[str]:
     """编号列表：续行与正文对齐。"""
     out: list[str] = []
-    num_w = len(str(len(items)))
     for i, item in enumerate(items, 1):
         prefix = f"{i}. "
         wrapped = wrap(protect_code(item), max(12, width - len(pre) - len(prefix)))
@@ -665,10 +663,19 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        entries = load_entries()
+        entries, overrides = load_entries_with_overrides()
     except DatasetError as exc:
         print(p.paint(f"词库错误: {exc}", p.red), file=sys.stderr)
         return 2
+
+    # 用户词库同 id 顶替内置词条属于有意覆盖；静默发生时用户可能误以为
+    # 内置词条失效。这里在 stderr 列出来，不污染 stdout 的查询/JSON 输出。
+    if overrides and not args.json:
+        shown = "、".join(overrides)
+        print(
+            p.paint(f"提示：用户词库覆盖了内置词条 {shown}", p.muted),
+            file=sys.stderr,
+        )
 
     if args.validate:
         print(f"OK: {len(entries)} 条词条校验通过")

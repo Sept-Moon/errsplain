@@ -35,10 +35,13 @@ def _load_file(path: Path, *, required: bool) -> list[dict]:
     return raw["entries"]
 
 
-def load_entries(
+def load_entries_with_overrides(
     *, builtin: Path | None = None, include_user: bool = True
-) -> list[Entry]:
-    """加载内置词条 + 用户词条；用户词条可覆盖同 id 的内置词条。
+) -> tuple[list[Entry], list[str]]:
+    """加载内置词条 + 用户词条。
+
+    返回 `(词条列表, 被用户词条覆盖的内置词条 id 列表)`；后者非空时说明
+    用户词库里有同 id 的条目顶替了内置条目，调用方可据此提示用户。
 
     同一个文件内部的重复 id 是数据错误，必须在合并前报告；否则先去重再
     校验会让重复 id 静默覆盖，CLI 与测试都看不到问题。
@@ -49,6 +52,7 @@ def load_entries(
 
     problems: list[str] = []
     by_id: dict[str, Entry] = {}
+    overrides: list[str] = []
     for source, raw_entries in sources:
         source_ids: set[str] = set()
         for i, raw in enumerate(raw_entries):
@@ -67,12 +71,24 @@ def load_entries(
                 problems.append(f"{source}第 {i + 1} 条 ({entry.id}): id 重复")
                 continue
             source_ids.add(entry.id)
+            if entry.id in by_id:
+                overrides.append(entry.id)
             by_id[entry.id] = entry
 
     if problems:
         raise DatasetError("词库校验失败:\n  " + "\n  ".join(problems))
 
-    return list(by_id.values())
+    return list(by_id.values()), overrides
+
+
+def load_entries(
+    *, builtin: Path | None = None, include_user: bool = True
+) -> list[Entry]:
+    """加载内置词条 + 用户词条；用户词条可覆盖同 id 的内置词条。"""
+    entries, _ = load_entries_with_overrides(
+        builtin=builtin, include_user=include_user
+    )
+    return entries
 
 
 def categories(entries: list[Entry]) -> dict[str, int]:

@@ -50,6 +50,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import capture, engine, hotkey, ocr, selection, theme
+from errsplain import __version__ as errsplain_version
 from .widgets import (
     ClickableFrame,
     MetricCard,
@@ -67,7 +68,7 @@ from .widgets import (
 )
 
 APP_NAME = "报错翻译"
-APP_VERSION = "0.1.0"
+APP_VERSION = errsplain_version
 HISTORY_FILE = Path.home() / ".errsplain" / "desktop_history.json"
 
 透明 = "background:transparent; border:none;"

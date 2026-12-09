@@ -6,6 +6,7 @@ import pathlib
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 _desk = pathlib.Path(__file__).resolve().parents[1] / "desktop"
@@ -130,6 +131,43 @@ class TestConfidenceKind(unittest.TestCase):
 
     def test_unknown_falls_back(self):
         self.assertEqual(widgets._confidence_kind("未知"), "accent")
+
+
+@unittest.skipUnless(widgets is not None, "缺少部件模块（PySide6）")
+class TestPlainText(unittest.TestCase):
+    def _entry(self, **kw):
+        默认 = {
+            "title": "找不到模块",
+            "meaning": "模块没装上",
+            "causes": [],
+            "fixes": [],
+            "note": "",
+        }
+        默认.update(kw)
+        return SimpleNamespace(**默认)
+
+    def test_full_sections(self):
+        e = self._entry(
+            causes=["缺依赖", "环境没激活"],
+            fixes=["装依赖", "激活环境"],
+            note="别用 sudo",
+        )
+        out = widgets._plain_text(e)
+        self.assertIn("找不到模块", out)
+        self.assertIn("含义：模块没装上", out)
+        self.assertIn("原因：", out)
+        self.assertIn("· 缺依赖", out)
+        self.assertIn("修复：", out)
+        self.assertIn("1. 装依赖", out)
+        self.assertIn("2. 激活环境", out)
+        self.assertIn("注意：别用 sudo", out)
+
+    def test_minimal_no_optional_sections(self):
+        out = widgets._plain_text(self._entry())
+        self.assertNotIn("原因：", out)
+        self.assertNotIn("修复：", out)
+        self.assertNotIn("注意：", out)
+        self.assertIn("含义：模块没装上", out)
 
 
 if __name__ == "__main__":

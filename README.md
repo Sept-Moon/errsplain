@@ -547,8 +547,9 @@ python -m esd
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 232 项：默认 231 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 293 项：默认 292 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
+python -m ruff check errsplain desktop tests   # 静态检查（未用导入/变量等真错误）
 python -m build                            # 构建源码包和 wheel（开发依赖已包含 build）
 ```
 
@@ -558,7 +559,7 @@ python -m build                            # 构建源码包和 wheel（开发�
 
 另有一套 216 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
-CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
+CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，另有独立的静态检查 job 跑 ruff，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 
 ## 路线图
 

@@ -255,6 +255,20 @@ class MetricCard(QFrame):
 # ------------------------------------------------------------------ 结果卡
 
 
+def _plain_text(entry) -> str:
+    """一条结果的纯文本版本，供复制 / 写回剪贴板。纯拼装，不碰 Qt 控件。"""
+    lines = [entry.title, "", f"含义：{entry.meaning}"]
+    if entry.causes:
+        lines += ["", "原因："] + [f"· {c}" for c in entry.causes]
+    if entry.fixes:
+        lines += ["", "修复："] + [
+            f"{i}. {f}" for i, f in enumerate(entry.fixes, start=1)
+        ]
+    if entry.note:
+        lines += ["", f"注意：{entry.note}"]
+    return "\n".join(lines)
+
+
 def _confidence_kind(confidence: str) -> str:
     return {"高": "ok", "中": "warn", "低": "danger"}.get(confidence, "accent")
 
@@ -399,17 +413,7 @@ class ResultCard(QFrame):
 
     def plain_text(self) -> str:
         """纯文本版本，供复制 / 写回剪贴板。"""
-        e = self._match.entry
-        lines = [e.title, "", f"含义：{e.meaning}"]
-        if e.causes:
-            lines += ["", "原因："] + [f"· {c}" for c in e.causes]
-        if e.fixes:
-            lines += ["", "修复："] + [
-                f"{i}. {f}" for i, f in enumerate(e.fixes, start=1)
-            ]
-        if e.note:
-            lines += ["", f"注意：{e.note}"]
-        return "\n".join(lines)
+        return _plain_text(self._match.entry)
 
     def _copy(self) -> None:
         QGuiApplication.clipboard().setText(self.plain_text())

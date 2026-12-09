@@ -197,7 +197,7 @@ class TestDiagnosisMultilineValue(unittest.TestCase):
         state.findings = [
             Finding(
                 title="当前 Python",
-                value="D:\\Python314\\python.exe\n版本 3.14.7（可能是系统/全局 Python）",
+                value="/usr/bin/python3.14\n版本 3.14.7（可能是系统/全局 Python）",
                 hint="",
                 ok=True,
             )
@@ -206,14 +206,14 @@ class TestDiagnosisMultilineValue(unittest.TestCase):
 
     def test_newlines_are_collapsed(self):
         frame = render_frame(self._state(), Palette(False), width=80, height=20)
-        self.assertNotIn("python.exe\n", frame)
+        self.assertNotIn("python3.14\n", frame)
         self.assertIn("版本 3.14.7", frame)
 
     def test_no_value_creates_an_embedded_line_break(self):
         frame = render_frame(self._state(), Palette(False), width=80, height=20)
         for line in frame.splitlines():
             self.assertLessEqual(disp_width(line), 80, msg=repr(line))
-            self.assertNotIn("python.exe\n", line)
+            self.assertNotIn("python3.14\n", line)
 
 
 class TestInteractiveCli(unittest.TestCase):

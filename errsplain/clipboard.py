@@ -17,7 +17,6 @@ import re
 import sys
 import threading
 import time
-from pathlib import Path
 
 from .database import DatasetError, load_entries
 from .matcher import match
@@ -180,7 +179,6 @@ if IS_WINDOWS:
 
     def notify(title: str, body: str, seconds: float = 6.0) -> None:
         """弹一个置顶通知，seconds 秒后自动关闭，不阻塞主线程。"""
-        window_title = "errsplain · 报错翻译"
         shown = "errsplain · " + title
 
         def _popup() -> None:

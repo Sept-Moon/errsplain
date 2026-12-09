@@ -10,7 +10,6 @@ from __future__ import annotations
 from PySide6.QtCore import QPoint, QRect, Qt, Signal
 from PySide6.QtGui import (
     QColor,
-    QCursor,
     QGuiApplication,
     QPainter,
     QPen,
