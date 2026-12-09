@@ -252,6 +252,23 @@ class MetricCard(QFrame):
 # ------------------------------------------------------------------ 结果卡
 
 
+def _commands_of(entry) -> list[str]:
+    """词条里可以直接执行的命令；旧版 errsplain 没有这个方法时返回空。"""
+    取 = getattr(entry, "runnable_commands", None)
+    return list(取()) if callable(取) else []
+
+
+def _小按钮样式() -> str:
+    """复制类小按钮的统一样式（用到时再读 theme，深浅模式都不用重建）。"""
+    return (
+        f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
+        f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
+        f"padding:0 12px; font-size:12px; }}"
+        f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
+        f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
+    )
+
+
 def _plain_text(entry) -> str:
     """一条结果的纯文本版本，供复制 / 写回剪贴板。纯拼装，不碰 Qt 控件。"""
     lines = [entry.title, "", f"含义：{entry.meaning}"]
@@ -261,6 +278,10 @@ def _plain_text(entry) -> str:
         lines += ["", "修复："] + [
             f"{i}. {f}" for i, f in enumerate(entry.fixes, start=1)
         ]
+    # 只补词条里显式写的命令：从「修法」抽出来的命令正文里已经有了，重复一遍没意义
+    显式命令 = list(getattr(entry, "commands", ()) or ())
+    if 显式命令:
+        lines += ["", "命令："] + 显式命令
     if entry.note:
         lines += ["", f"注意：{entry.note}"]
     return "\n".join(lines)
@@ -337,6 +358,7 @@ class ResultCard(QFrame):
             段落.append((修复文本(精简条数), 修复文本(len(entry.fixes))))
 
         self._可折叠: list[tuple[QLabel, str, str]] = []
+        命令列表 = _commands_of(entry)
         for 序, (精简, 完整) in enumerate(段落):
             块 = QVBoxLayout()
             块.setSpacing(6)
@@ -348,8 +370,25 @@ class ResultCard(QFrame):
             outer.addLayout(块)
             if 精简 != 完整:
                 self._可折叠.append((正文, 精简, 完整))
-            if 序 < len(段落) - 1 or entry.note:
+            if 序 < len(段落) - 1 or entry.note or 命令列表:
                 outer.addWidget(divider())
+
+        # ---- 命令：一条一行 + 复制按钮，复制出去就是命令本身
+        for 命令 in 命令列表:
+            行 = QHBoxLayout()
+            行.setSpacing(8)
+            行.addWidget(label(命令, size=12, color="TEXT_SOFT", mono=True, wrap=True), 1)
+            按钮 = QPushButton("复制")
+            按钮.setFixedHeight(26)
+            按钮.setCursor(Qt.PointingHandCursor)
+            按钮.setStyleSheet(_小按钮样式())
+            按钮.clicked.connect(
+                lambda _=False, c=命令, b=按钮: self._copy_command(c, b)
+            )
+            行.addWidget(按钮)
+            outer.addLayout(行)
+        if 命令列表 and entry.note:
+            outer.addWidget(divider())
 
         if entry.note:
             注意条 = QFrame()
@@ -407,6 +446,13 @@ class ResultCard(QFrame):
     def plain_text(self) -> str:
         """纯文本版本，供复制 / 写回剪贴板。"""
         return _plain_text(self._match.entry)
+
+    def _copy_command(self, 命令: str, 按钮: QPushButton) -> None:
+        """复制单条命令：复制出去就是命令本身，不带反引号和多余空格。"""
+        QGuiApplication.clipboard().setText(命令)
+        按钮.setText("✓")
+        按钮.setEnabled(False)
+        QTimer.singleShot(1200, lambda: (按钮.setText("复制"), 按钮.setEnabled(True)))
 
     def _copy(self) -> None:
         QGuiApplication.clipboard().setText(self.plain_text())

@@ -306,6 +306,13 @@ def _detail_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
         if hidden > 0:
             lines.append(" " * (gutter + 4) + p.paint(f"+{hidden} 条 · E 展开", p.muted))
 
+    cmds = entry.runnable_commands()
+    if cmds:
+        lines.append("")
+        for index, cmd in enumerate(cmds):
+            标签 = _badge("命令", p.info, p.panel) if index == 0 else "    "
+            lines.append("  " + 标签 + "  " + cmd)
+
     if entry.note:
         lines.append("")
         lines += _code_lines(

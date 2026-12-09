@@ -133,6 +133,14 @@ def _item_list(
     return out
 
 
+def _command_lines(cmds: Sequence[str], pre: str = "  ") -> list[str]:
+    """命令正文：一条一行，不折行、不加反引号——复制出去就是命令本身。
+
+    折行会把一条命令切成两段，复制出去就跑不通了；宁可让终端自己软折行。
+    """
+    return [pre + cmd for cmd in cmds]
+
+
 def _rule(p: Palette, width: int, pre: str = "  ") -> str | None:
     """横向分隔条。
 
@@ -209,6 +217,11 @@ def _render_a(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
         extra = _extra_hint(len(e.fixes), len(shown), full)
         if extra:
             lines.append(p.paint("  " + extra, p.dim))
+    cmds = e.runnable_commands()
+    if cmds:
+        lines.append("")
+        lines.append(p.paint("命令", p.bold + p.cyan))
+        lines += _command_lines(cmds, pre="  ")
     if e.note:
         lines.append("")
         lines += _text_block("提示", _note_text(e.note), p, p.bold + p.yellow, W)
@@ -302,6 +315,13 @@ def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
         if hidden > 0:
             lines.append(" " * (_GUTTER + 4) + p.paint(f"+{hidden} 条 · --full 展开", p.muted))
 
+    cmds = e.runnable_commands()
+    if cmds:
+        lines.append("")
+        for i, cmd in enumerate(cmds):
+            标签 = _chip("命令", p, p.info) if i == 0 else " " * _CHIP_COLS
+            lines.append(pad + 标签 + "  " + cmd)
+
     if e.note:
         lines.append("")
         lines += block("注意", p.warn, _note_text(e.note))
@@ -333,6 +353,11 @@ def _render_c(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
         extra = _extra_hint(len(e.fixes), len(shown), full)
         if extra:
             lines.append(p.paint("   " + extra, p.dim))
+    cmds = e.runnable_commands()
+    if cmds:
+        lines.append("")
+        lines.append(p.paint("▸ 命令", p.bold + p.cyan))
+        lines += _command_lines(cmds, pre="   ")
     if e.note:
         lines.append("")
         lines += _text_block("▸ 提示", _note_text(e.note), p, p.bold + p.yellow, W)
@@ -371,6 +396,11 @@ def _render_d(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
         extra = _extra_hint(len(e.fixes), len(shown), full)
         if extra:
             lines.append(p.paint("    " + extra, p.dim))
+    cmds = e.runnable_commands()
+    if cmds:
+        lines.append("")
+        lines.append(p.paint("  命令", p.bold + p.accent_fg))
+        lines += _command_lines(cmds, pre="    ")
     if e.note:
         lines.append("")
         lines += _text_block("提示", _note_text(e.note), p, p.bold + p.accent_fg, inner, pre="  ")

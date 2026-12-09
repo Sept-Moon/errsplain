@@ -1,0 +1,217 @@
+"""命令抽取与 commands 字段的护栏。
+
+「一键复制」给出去的命令必须能原样跑，所以这里既防漏抽（该给命令的没给），
+也防误抽（把代码片段、SQL 语句当成命令给出去）。
+"""
+
+import unittest
+
+from errsplain import cli
+from errsplain.database import load_entries
+from errsplain.matcher import Match
+from errsplain.models import Entry, extract_commands, validate_entry
+
+
+def 造词条(**kw) -> Entry:
+    默认 = {
+        "id": "test-cmd",
+        "category": "linux",
+        "title": "标题",
+        "patterns": ("some unique error text",),
+        "meaning": "解释",
+        "causes": (),
+        "fixes": (),
+        "tags": (),
+        "note": "",
+    }
+    默认.update(kw)
+    return Entry(**默认)
+
+
+def 原始(**kw) -> dict:
+    默认 = {
+        "id": "test-cmd",
+        "category": "linux",
+        "title": "标题",
+        "patterns": ["some unique error text"],
+        "meaning": "解释",
+    }
+    默认.update(kw)
+    return 默认
+
+
+class TestExtractCommands(unittest.TestCase):
+    def test_抽到真命令(self):
+        self.assertEqual(
+            extract_commands(["先看盘：`df -h`，再看 inode：`df -i`"]),
+            ("df -h", "df -i"),
+        )
+
+    def test_代码与SQL不算命令(self):
+        self.assertEqual(
+            extract_commands(
+                [
+                    "判空：`if (x != null)`",
+                    "查表：`SHOW TABLES`",
+                    "更新：`UPDATE t SET a = 1`",
+                    "声明：`let mut x = 1`",
+                    "循环：`for 元素 in 列表`",
+                ]
+            ),
+            (),
+        )
+
+    def test_光有命令名没有参数不算(self):
+        self.assertEqual(extract_commands(["用 `git` 看看"]), ())
+
+    def test_保序去重(self):
+        self.assertEqual(
+            extract_commands(["`mvn -v`", "再 `mvn -v`", "`mvn clean`"]),
+            ("mvn -v", "mvn clean"),
+        )
+
+    def test_相对路径命令也认(self):
+        self.assertEqual(
+            extract_commands(["跑 `./gradlew --stop`"]), ("./gradlew --stop",)
+        )
+
+    def test_超长片段不抽(self):
+        self.assertEqual(extract_commands(["`pip install " + "x" * 300 + "`"]), ())
+
+
+class TestProseCommands(unittest.TestCase):
+    """正文里没加反引号的裸命令：能抽的要抽到，被占位符截断的一律不给。"""
+
+    def test_正文里的裸命令也抽(self):
+        self.assertEqual(extract_commands(["查看占用：df -h 看磁盘"]), ("df -h",))
+
+    def test_句读粘在词尾会剥掉(self):
+        self.assertEqual(extract_commands(["先看盘：df -h, 再看 inode"]), ("df -h",))
+
+    def test_点号是参数不是句号(self):
+        self.assertEqual(extract_commands(["直接格式化：black ."]), ("black .",))
+
+    def test_被中文占位符截断的一律拒收(self):
+        for 文本 in (
+            "看端口：netstat -ano | findstr 端口号",
+            "装包：pip install 包名",
+            "加权限：chmod +x 文件",
+            "改属主：chown www-data 目录",
+            "跑测试：go test -run 用例名",
+            "查网页：curl -v 网址",
+            '看配置：git config --global user.name "名字"',
+            "带路径：java -cp ...",
+        ):
+            with self.subTest(文本=文本):
+                self.assertEqual(extract_commands([文本]), ())
+
+    def test_赋值语句不是命令(self):
+        self.assertEqual(extract_commands(["用 df = df.reset_index(drop=True) 去重"]), ())
+
+    def test_占位符词拒收(self):
+        self.assertEqual(extract_commands(["curl -i URL 看响应"]), ())
+
+    def test_h开关按命令区分(self):
+        # df 的 -h 是「人类可读」，不吃参数；psql 的 -h 是主机名，后面被吃掉就是残缺命令
+        self.assertEqual(extract_commands(["看盘：df -h 看磁盘"]), ("df -h",))
+        self.assertEqual(extract_commands(["连库：psql -h 主机名"]), ())
+
+
+class TestEntryCommands(unittest.TestCase):
+    def test_显式_commands_优先(self):
+        e = 造词条(fixes=("用 `df -h` 看盘",), commands=("pip install -e .",))
+        self.assertEqual(e.runnable_commands(), ("pip install -e .",))
+
+    def test_没写_commands_就抽(self):
+        self.assertEqual(造词条(fixes=("用 `df -h` 看盘",)).runnable_commands(), ("df -h",))
+
+    def test_抽不到就空(self):
+        self.assertEqual(造词条(fixes=("改配置文件",)).runnable_commands(), ())
+
+    def test_from_dict_读_commands(self):
+        e = Entry.from_dict(原始(commands=["pip install -e ."]))
+        self.assertEqual(e.commands, ("pip install -e .",))
+
+    def test_from_dict_缺_commands_也合法(self):
+        self.assertEqual(Entry.from_dict(原始()).commands, ())
+
+
+class TestValidateCommands(unittest.TestCase):
+    def test_合法(self):
+        self.assertEqual(validate_entry(原始(commands=["df -h"])), [])
+
+    def test_非数组(self):
+        self.assertIn("commands 必须是数组", validate_entry(原始(commands="df -h")))
+
+    def test_空字符串(self):
+        self.assertIn(
+            "commands 的元素必须是非空字符串", validate_entry(原始(commands=["  "]))
+        )
+
+    def test_非字符串(self):
+        self.assertIn(
+            "commands 的元素必须是非空字符串", validate_entry(原始(commands=[1]))
+        )
+
+
+class TestBuiltinDataset(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.by_id = {e.id: e for e in load_entries(include_user=False)}
+
+    def test_已知词条能抽到命令(self):
+        self.assertIn("df -h", self.by_id["linux-no-space-left"].runnable_commands())
+
+    def test_不该给命令的词条保持为空(self):
+        self.assertEqual(self.by_id["sql-update-same-table"].runnable_commands(), ())
+
+    def test_抽出来的命令不带中文标点(self):
+        坏 = [
+            (e.id, c)
+            for e in self.by_id.values()
+            for c in e.runnable_commands()
+            if any(ch in c for ch in "，。；：、")
+        ]
+        self.assertEqual(坏, [], f"命令里混进了中文标点，复制出去跑不通: {坏}")
+
+    def test_每条命令至少两个词(self):
+        坏 = [
+            (e.id, c)
+            for e in self.by_id.values()
+            for c in e.runnable_commands()
+            if len(c.split()) < 2
+        ]
+        self.assertEqual(坏, [], f"这些不是完整命令: {坏}")
+
+    def test_抽出来的命令没有残缺尾巴(self):
+        允许 = {"su -"}  # 切到 root 的登录 shell，结尾那个横杠是命令的一部分
+        坏 = [
+            (e.id, c)
+            for e in self.by_id.values()
+            for c in e.runnable_commands()
+            if c not in 允许
+            and (
+                c.endswith(("...", "…", ",", ";", ":", "=", "-", "|", "&", "(", "[", "{"))
+                or c.count('"') % 2
+                or c.count("'") % 2
+            )
+        ]
+        self.assertEqual(坏, [], f"这些命令的尾巴是残缺的，复制出去跑不通: {坏}")
+
+
+class TestCliRender(unittest.TestCase):
+    def test_四种版式都带命令(self):
+        m = Match(entry=造词条(fixes=("看盘：`df -h`",)), score=0.9, reasons=())
+        for style in cli.STYLES:
+            out = cli._render_match(m, cli.Palette(False), style=style)
+            self.assertIn("df -h", out, f"版式 {style} 没渲染命令")
+            self.assertIn("命令", out, f"版式 {style} 没有命令标签")
+
+    def test_没命令就不渲染命令块(self):
+        m = Match(entry=造词条(fixes=("改配置文件",)), score=0.9, reasons=())
+        for style in cli.STYLES:
+            self.assertNotIn("命令", cli._render_match(m, cli.Palette(False), style=style))
+
+
+if __name__ == "__main__":
+    unittest.main()

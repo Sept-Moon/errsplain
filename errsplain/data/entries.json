@@ -2231,6 +2231,9 @@
         "授权远程：GRANT ALL ON *.* TO 'user'@'%' IDENTIFIED BY 'pwd'; FLUSH PRIVILEGES;",
         "确认端口（默认 3306）和实例"
       ],
+      "commands": [
+        "mysql -u root -p -e \"SELECT user, host FROM mysql.user;\""
+      ],
       "tags": [
         "mysql",
         "access",
@@ -4195,6 +4198,10 @@
         "检查代理设置",
         "重试几次，排除临时抖动"
       ],
+      "commands": [
+        "pip config set global.index-url https://pypi.tuna.tsinghua.edu.cn/simple",
+        "python -m pip install --upgrade pip"
+      ],
       "tags": [
         "Python",
         "pip",
@@ -4255,6 +4262,10 @@
         "CMD 用 .venv\\Scripts\\activate.bat；PowerShell 用 .venv\\Scripts\\Activate.ps1",
         "Git Bash/Linux/macOS 用 source .venv/bin/activate",
         "PowerShell 报策略错误先 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned"
+      ],
+      "commands": [
+        "python -m venv .venv",
+        "call .venv\\Scripts\\activate.bat"
       ],
       "tags": [
         "Python",
@@ -9454,6 +9465,9 @@
         "看是否有 C 扩展崩溃（dmesg 找 segfault）",
         "重启内核或换 kernel 版本"
       ],
+      "commands": [
+        "python -m pip install --upgrade ipykernel"
+      ],
       "tags": [
         "Python",
         "Jupyter",
@@ -12983,6 +12997,10 @@
         "在 IDE 里把解释器切到同一个",
         "虚拟环境里重新装一遍"
       ],
+      "commands": [
+        "python -c \"import sys; print(sys.executable)\"",
+        "python -m pip -V"
+      ],
       "tags": [
         "Python",
         "ModuleNotFoundError",
@@ -13554,6 +13572,10 @@
         "确认当前目录下有编译好的 .class",
         "用 `-cp` 指定 class 文件目录",
         "打 jar 时在清单里写明 Main-Class"
+      ],
+      "commands": [
+        "javac Main.java",
+        "java Main"
       ],
       "tags": [
         "Java",
@@ -30635,6 +30657,455 @@
         "oom"
       ],
       "note": "这条是编译器进程自己 OOM，和程序运行时的内存错误不是一回事；先降 -j 和优化等级排除。"
+    },
+    {
+      "id": "py-float-as-int",
+      "category": "python",
+      "title": "Python：range 要整数，你给了个小数（float object cannot be interpreted as an integer）",
+      "patterns": [
+        "'float' object cannot be interpreted as an integer",
+        "float object cannot be interpreted as an integer"
+      ],
+      "meaning": "range()、下标、切片这些位置只收整数，可你算出来的是小数。C 里 n/2 是整除，Python 3 的 / 永远返回小数，照抄 C 的写法就会撞上这条。",
+      "causes": [
+        "照 C 的习惯写了 range(n / 2)",
+        "算长度或个数时用了 numpy 的 mean、除法，结果带了 .0",
+        "从文件里读来的数字被转成了 float"
+      ],
+      "fixes": [
+        "只要整除就用 //：range(n // 2)",
+        "先确认这个值真是整数：print(type(x), x)",
+        "numpy 的浮点结果用 int(x) 或 x.astype(int) 转成整数",
+        "确实要小数步长就用 while 或 numpy.arange，别用 range"
+      ],
+      "tags": [
+        "python",
+        "float",
+        "range",
+        "整数",
+        "整除",
+        "TypeError",
+        "除号"
+      ],
+      "note": "Python 3 的 / 是真正的除法，C 的整除在 Python 里要写 //。这是从 C 转 Python 最容易踩的一脚。"
+    },
+    {
+      "id": "py-list-assign-index",
+      "category": "python",
+      "title": "Python：往空列表里按下标赋值（list assignment index out of range）",
+      "patterns": [
+        "list assignment index out of range",
+        "IndexError: list assignment index out of range"
+      ],
+      "meaning": "列表只有那个位置已经有元素时才能改。往空列表写 lst[0] = x，等于给一个还不存在的格子赋值。",
+      "causes": [
+        "先 lst = []，然后直接 lst[0] = 1",
+        "循环下标从 1 开始写，而列表是从 0 开始",
+        "以为列表会自动扩容（能自动扩容的是 append）"
+      ],
+      "fixes": [
+        "追加用 append：lst.append(1)",
+        "要按下标放就先占位：lst = [None] * n，再 lst[i] = 值",
+        "循环下标从 0 开始；需要第 i 个元素就写 lst[i - 1]",
+        "确实是定长需求，用列表推导式一次生成"
+      ],
+      "tags": [
+        "python",
+        "list",
+        "列表",
+        "IndexError",
+        "赋值",
+        "append",
+        "下标"
+      ],
+      "note": "append 加到末尾，insert(i, x) 插到中间，两个都不会触发这个错。"
+    },
+    {
+      "id": "pandas-xlsx-xlrd",
+      "category": "ml",
+      "title": "pandas：读不了 .xlsx，xlrd 只认老式 .xls（Excel xlsx file; not supported）",
+      "patterns": [
+        "xlrd.biffh.XLRDError: Excel xlsx file; not supported",
+        "Excel xlsx file; not supported",
+        "xlrd.biffh.XLRDError"
+      ],
+      "meaning": "pandas 从 1.2 起读 .xlsx 走的是 openpyxl，xlrd 2.x 只认 2003 那种老 .xls。老教程让你装 xlrd，装完照样报这条。",
+      "causes": [
+        "只装了 xlrd，没装 openpyxl",
+        "照几年前的老教程装了 xlrd 2.x",
+        "文件其实是 .xls 换了 .xlsx 的壳，或者反过来"
+      ],
+      "fixes": [
+        "装上新引擎：pip install openpyxl",
+        "然后直接 pd.read_excel('文件.xlsx')，pandas 会自己选 openpyxl",
+        "如果文件真是老 .xls，才需要 pip install \"xlrd<2\"",
+        "分不清格式就看文件头：xlsx 是 zip，xls 是老二进制格式"
+      ],
+      "commands": [
+        "pip install openpyxl",
+        "pip install \"xlrd<2\""
+      ],
+      "tags": [
+        "pandas",
+        "excel",
+        "xlsx",
+        "xls",
+        "xlrd",
+        "openpyxl",
+        "读取",
+        "报错"
+      ],
+      "note": "xlrd 2.x 明确不支持 .xlsx，别硬装它来读新表。"
+    },
+    {
+      "id": "pandas-excel-engine-missing",
+      "category": "ml",
+      "title": "pandas：缺 Excel 读写引擎（Missing optional dependency）",
+      "patterns": [
+        "Missing optional dependency 'openpyxl'",
+        "Missing optional dependency 'xlrd'"
+      ],
+      "meaning": "pandas 自己不解析 Excel：读 .xlsx 要 openpyxl，写 .xlsx 也要 openpyxl，读老 .xls 才要 xlrd。环境里一个都没有，它就把这条丢给你。",
+      "causes": [
+        "新环境只装了 pandas，没装 openpyxl",
+        "在另一个虚拟环境里装了，当前解释器不是那一个",
+        "离线环境装了一半就断了"
+      ],
+      "fixes": [
+        "读写 .xlsx：pip install openpyxl",
+        "读老 .xls：pip install \"xlrd<2\"",
+        "用 python -m pip install openpyxl，确保装进当前解释器",
+        "Jupyter 里装的要重启内核才生效"
+      ],
+      "commands": [
+        "python -m pip install openpyxl",
+        "python -m pip install \"xlrd<2\""
+      ],
+      "tags": [
+        "pandas",
+        "excel",
+        "openpyxl",
+        "xlrd",
+        "依赖",
+        "引擎",
+        "ImportError"
+      ],
+      "note": "同一句报错在 to_excel 里出现时，缺的也是 openpyxl。"
+    },
+    {
+      "id": "pandas-iloc-oob",
+      "category": "ml",
+      "title": "pandas：iloc 行号超出范围（single positional indexer is out-of-bounds）",
+      "patterns": [
+        "single positional indexer is out-of-bounds",
+        "IndexError: single positional indexer"
+      ],
+      "meaning": "iloc 是按第几行取数，从 0 开始数。表里没有那么多行，或者你 dropna 之后行号变了，就会越界。按索引标签取要用 loc。",
+      "causes": [
+        "df.iloc[5] 但表里只有 5 行（最大行号是 4）",
+        "前面 dropna() 或过滤之后行数变少了",
+        "想按索引标签取，却用了 iloc",
+        "读文件时跳过了表头，实际数据比你以为的少一行"
+      ],
+      "fixes": [
+        "先看形状：print(df.shape)",
+        "取前几行用 df.head(1) 或 df.iloc[:1]，空表也不会炸",
+        "按标签取改用 df.loc[标签]",
+        "一定要第 n 行就先判断：if len(df) > n: ..."
+      ],
+      "tags": [
+        "pandas",
+        "iloc",
+        "loc",
+        "IndexError",
+        "行号",
+        "越界",
+        "取行"
+      ],
+      "note": "iloc 只认 0 起的整数位置，loc 认索引标签；混用是这条报错最常见的来源。"
+    },
+    {
+      "id": "pip-requirements-missing",
+      "category": "python",
+      "title": "pip：找不到 requirements.txt（Could not open requirements file）",
+      "patterns": [
+        "Could not open requirements file",
+        "ERROR: Could not open requirements file"
+      ],
+      "meaning": "pip 是按你敲命令时所在的目录找文件的，不是你项目所在的位置。文件在，但你在别的目录运行，它就报找不到。",
+      "causes": [
+        "终端当前目录不是项目根目录",
+        "文件名或路径打错（requirements.txt 和 requirement.txt）",
+        "文件还没下载下来，或者被解压到了上一层文件夹"
+      ],
+      "fixes": [
+        "先看当前目录有什么：dir（Windows）或 ls",
+        "切到项目根目录再装：cd 项目路径",
+        "也可以直接写全路径：pip install -r D:\\项目\\requirements.txt",
+        "想固定当前环境：pip freeze > requirements.txt"
+      ],
+      "commands": [
+        "pip install -r requirements.txt",
+        "pip freeze > requirements.txt"
+      ],
+      "tags": [
+        "pip",
+        "requirements",
+        "依赖",
+        "路径",
+        "目录",
+        "安装"
+      ],
+      "note": "requirements.txt 里的相对路径也是按它自己的位置算，最好始终在项目根目录执行。"
+    },
+    {
+      "id": "win-python-store-shim",
+      "category": "windows",
+      "title": "Windows：敲 python 弹出应用商店（Python was not found）",
+      "patterns": [
+        "Python was not found; run without arguments to install from the Microsoft Store",
+        "Python was not found",
+        "python3 was not found; run without arguments"
+      ],
+      "meaning": "Windows 自带一个名为 python 的“应用执行别名”占位符，会把你导向商店。出现它就说明真正的 Python 没进 PATH。",
+      "causes": [
+        "装 Python 时没勾 Add Python to PATH",
+        "装的是商店版但没装成功",
+        "PATH 被别的软件改写，顺序乱了"
+      ],
+      "fixes": [
+        "打开“设置 → 应用 → 高级应用设置 → 应用执行别名”，把 python.exe 和 python3.exe 两个开关关掉",
+        "重装 Python 时勾上 Add python.exe to PATH",
+        "装完重开一个终端再敲 python --version",
+        "临时验证也可以写全路径：D:\\Python314\\python.exe --version"
+      ],
+      "commands": [
+        "py --version",
+        "where python"
+      ],
+      "tags": [
+        "windows",
+        "python",
+        "PATH",
+        "应用商店",
+        "别名",
+        "环境变量",
+        "命令找不到"
+      ],
+      "note": "关掉别名后还是找不到，就是 PATH 的问题，不是别名的问题。"
+    },
+    {
+      "id": "java-jarfile-bad",
+      "category": "java",
+      "title": "java -jar：打不开 jar（Unable to access jarfile / Invalid or corrupt jarfile）",
+      "patterns": [
+        "Unable to access jarfile",
+        "Invalid or corrupt jarfile"
+      ],
+      "meaning": "java 打不开你给的那个 jar：要么路径不对（相对路径按当前目录算），要么文件没生成完整，要么拷贝过程中坏了。",
+      "causes": [
+        "在错误的目录执行，jar 不在当前目录",
+        "路径里有空格却没加引号",
+        "Maven / Gradle 打包失败，jar 是 0 字节或半截",
+        "从网盘或聊天软件传过来时被截断"
+      ],
+      "fixes": [
+        "先确认真有这个文件、大小正常：dir *.jar",
+        "路径带空格就用引号包起来：java -jar \"my app.jar\"",
+        "改用绝对路径试一次，排除当前目录问题",
+        "重新打包一次，回头看构建日志里有没有失败"
+      ],
+      "commands": [
+        "java -jar app.jar",
+        "dir *.jar"
+      ],
+      "tags": [
+        "java",
+        "jar",
+        "jarfile",
+        "打包",
+        "路径",
+        "损坏"
+      ],
+      "note": "jar 本质是 zip，可以拿解压软件打开看看里面到底有没有东西。"
+    },
+    {
+      "id": "java-no-main-manifest",
+      "category": "java",
+      "title": "java -jar：jar 里没写主类（no main manifest attribute）",
+      "patterns": [
+        "no main manifest attribute",
+        "Failed to load Main-Class manifest attribute",
+        "no main manifest attribute, in"
+      ],
+      "meaning": "jar 的清单文件里没有 Main-Class，java 不知道该从哪个类开始跑。用 jar 命令打包时没加 e 参数就会这样。",
+      "causes": [
+        "jar cf 打包，没指定入口类",
+        "Maven 没配 maven-jar-plugin 的 mainClass",
+        "把普通工具 jar 当成可执行 jar 运行"
+      ],
+      "fixes": [
+        "重新打包并指定入口类：jar cfe app.jar Main Main.class",
+        "主类放在包里就写全名：jar cfe app.jar com.example.Main com/example/Main.class",
+        "用 Maven 就在 pom 里配 mainClass，再 mvn package",
+        "确认主类里有 public static void main(String[] args)"
+      ],
+      "commands": [
+        "jar cfe app.jar Main Main.class",
+        "java -jar app.jar"
+      ],
+      "tags": [
+        "java",
+        "jar",
+        "manifest",
+        "Main-Class",
+        "主类",
+        "打包",
+        "入口"
+      ],
+      "note": "主类名要带包名，比如 com.example.Main，不能只写 Main。"
+    },
+    {
+      "id": "c-access-violation-windows",
+      "category": "c",
+      "title": "C：程序一跑就崩，退出码 -1073741819（0xC0000005 访问冲突）",
+      "patterns": [
+        "exit code -1073741819",
+        "-1073741819",
+        "0xC0000005"
+      ],
+      "meaning": "这是 Windows 版的“段错误”：程序去读写了一块不该碰的内存。初学阶段最常见的是 scanf 忘了写 &、指针没初始化、数组下标越界。",
+      "causes": [
+        "scanf(\"%d\", n) 少写了 &，把输入值当地址写了进去",
+        "指针定义后没赋初值就解引用",
+        "数组下标超了，比如 int a[5] 却写了 a[5]",
+        "字符串没给 '\\0' 留位置，或用了已经 free 的指针"
+      ],
+      "fixes": [
+        "把所有 scanf 的参数过一遍：普通变量前面必须有 &",
+        "编译时打开警告，能提前抓出大半：gcc -Wall -Wextra -g main.c -o main",
+        "用调试器跑，崩的那一行会停住：gdb ./main，再输入 run",
+        "数组边界逐个核对：下标只能是 0 到 长度-1"
+      ],
+      "commands": [
+        "gcc -Wall -Wextra -g main.c -o main"
+      ],
+      "tags": [
+        "c",
+        "段错误",
+        "访问冲突",
+        "崩溃",
+        "scanf",
+        "指针",
+        "数组越界"
+      ],
+      "note": "-1073741819 就是 0xC0000005；Linux 上同一个错误显示为 Segmentation fault (core dumped)。"
+    },
+    {
+      "id": "c-math-link",
+      "category": "c",
+      "title": "C：用了 sqrt/pow 却链接失败（undefined reference to `sqrt'）",
+      "patterns": [
+        "undefined reference to `sqrt'",
+        "undefined reference to 'sqrt'",
+        "undefined reference to `pow'",
+        "undefined reference to `sin'"
+      ],
+      "meaning": "数学函数在单独的库里，编译时要在命令最后加 -lm 把它链进来。少了这一步，编译器认识 sqrt 的声明，链接器却找不到它的实现。",
+      "causes": [
+        "gcc main.c -o main 少了 -lm",
+        "把 -lm 写在了源文件前面（链接顺序有讲究）",
+        "在 C++ 里混用了 C 的 math.h"
+      ],
+      "fixes": [
+        "把 -lm 加在命令最后：gcc main.c -o main -lm",
+        "顺手开警告，先排除隐式声明：gcc -Wall main.c -o main -lm",
+        "C++ 用 g++ 一般不需要 -lm，报错就先看是不是漏了 #include <cmath>"
+      ],
+      "commands": [
+        "gcc main.c -o main -lm"
+      ],
+      "tags": [
+        "c",
+        "gcc",
+        "sqrt",
+        "pow",
+        "数学库",
+        "链接",
+        "undefined reference"
+      ],
+      "note": "-lm 必须放在 .c 文件后面，链接器是从左往右找符号的。"
+    },
+    {
+      "id": "mysql-unknown-database",
+      "category": "mysql",
+      "title": "MySQL：库不存在（Unknown database / ERROR 1049）",
+      "patterns": [
+        "Unknown database '",
+        "ERROR 1049",
+        "Unknown database"
+      ],
+      "meaning": "连接时指定了一个不存在的库名。可能是拼错、多打了空格，或者库压根还没建。",
+      "causes": [
+        "命令行 -D 或连接串里的库名写错",
+        "建库语句没执行成功（比如忘了分号）",
+        "连的是另一个实例或端口，那边确实没有这个库"
+      ],
+      "fixes": [
+        "先看有哪些库：SHOW DATABASES;",
+        "没有就建：CREATE DATABASE 库名 DEFAULT CHARSET utf8mb4;",
+        "建完 USE 库名; 确认能进去",
+        "连接参数里核对库名拼写和端口"
+      ],
+      "commands": [
+        "mysql -u root -p -e \"SHOW DATABASES;\"",
+        "mysql -u root -p -e \"CREATE DATABASE demo DEFAULT CHARSET utf8mb4;\""
+      ],
+      "tags": [
+        "mysql",
+        "database",
+        "1049",
+        "库",
+        "建库",
+        "连接"
+      ],
+      "note": "utf8mb4 才能存 emoji 和完整中文，别再用老 utf8。"
+    },
+    {
+      "id": "jupyter-ipykernel-launcher",
+      "category": "ml",
+      "title": "Jupyter：内核起不来，找不到 ipykernel_launcher",
+      "patterns": [
+        "No module named 'ipykernel_launcher'",
+        "No module named ipykernel_launcher",
+        "ipykernel_launcher.py"
+      ],
+      "meaning": "Notebook 启动内核时，用的那个 Python 里没装 ipykernel。常见于换了虚拟环境，或者拿系统 Python 打开了给别的环境建的 notebook。",
+      "causes": [
+        "当前内核的解释器没装 ipykernel",
+        "虚拟环境删了或重建了，老的内核配置还指着它",
+        "conda 环境里只装了 jupyter，没装 ipykernel"
+      ],
+      "fixes": [
+        "给当前解释器补上：pip install ipykernel",
+        "注册成一个内核：python -m ipykernel install --user --name py3 --display-name \"Python 3\"",
+        "看现有内核都指向哪：jupyter kernelspec list",
+        "对不上的旧内核删掉：jupyter kernelspec remove 旧名字"
+      ],
+      "commands": [
+        "python -m pip install ipykernel",
+        "python -m ipykernel install --user --name py3 --display-name \"Python 3\"",
+        "jupyter kernelspec list"
+      ],
+      "tags": [
+        "jupyter",
+        "ipykernel",
+        "内核",
+        "kernel",
+        "虚拟环境",
+        "模块"
+      ],
+      "note": "notebook 右上角切换内核，比重新装一遍 jupyter 有用得多。"
     }
   ]
 }

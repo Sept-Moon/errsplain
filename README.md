@@ -198,6 +198,10 @@ errsplain --validate              # 校验词库
 普通 `--json` 返回匹配结果数组；与 `--diagnose` 同用时返回
 `{"matches": [...], "diagnosis": [...]}`，诊断字段为 `title / value / hint / ok`。
 
+**修复命令单独成块**：能直接敲的命令会在卡片里另起一块「命令」，一条一行、不折行，复制出去就是命令本身；
+桌面版每条命令右边带一个复制按钮。来源有两个：词条里显式写的 `commands` 字段，以及从「修法」里自动抽出来的
+——只认首词是常见命令、至少带一个参数、且没被中文占位符截断的片段，宁可少给也不给一条跑不通的。
+
 ### 退出码
 
 - `0`：找到匹配
@@ -400,16 +404,18 @@ python -m esd
 
 ## 收录的报错
 
-目前 **993 条**，覆盖 **151 个分类**，仍在持续增加：
+目前 **1006 条**，覆盖 **151 个分类**，仍在持续增加。
+
+其中有一批是按大学课程、实验和作业场景补的：pip 换源与虚拟环境、Jupyter 内核起不来、pandas 读 Excel 与取行越界、C 语言 OJ 的越界与 `-lm` 链接、`javac`/`jar` 打包、MySQL 建库与授权、Windows 上 `python` 跳到应用商店。
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **go** | 21 | 未使用变量、类型不匹配、import cycle、死锁、nil 指针、并发写 map、模块代理 |
-| **python** | 73 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在、引号括号未配对、Tab 与空格混用、不可哈希类型、JSON 不可序列化 |
-| **java** | 61 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突、缺分号、初始化块抛异常、缺 JavaFX 模块、本地线程栈溢出、比较器违约 |
+| **python** | 76 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在、引号括号未配对、Tab 与空格混用、不可哈希类型、JSON 不可序列化 |
+| **java** | 63 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突、缺分号、初始化块抛异常、缺 JavaFX 模块、本地线程栈溢出、比较器违约 |
 | **cpp** | 34 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库、重载歧义、模板推导、vtable、STL 运行时、LNK2019 |
-| **c** | 52 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界、全角标点、注释未闭合、除零崩溃、结构体成员访问、缺 pthread 链接、有符号无符号比较 |
+| **c** | 54 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界、全角标点、注释未闭合、除零崩溃、结构体成员访问、缺 pthread 链接、有符号无符号比较 |
 | **csharp** | 18 | CS0103/CS1061/CS0029/CS0161/CS0120/CS1503/CS7036、空引用、索引越界、集合修改、程序集加载、SDK 缺失 |
 | **typescript** | 13 | TS2304/2322/2339/2531/7006、找不到模块、属性无初始化 |
 | **spring** | 10 | Bean 创建失败、数据源配置、端口占用 |
@@ -474,7 +480,7 @@ python -m esd
 |------|------|----------|
 | **oracle** | 5 | ORA-12541、ORA-12514、ORA-00942、ORA-01017、ORA-28000 |
 | **sql** | 22 | 语法错误、表/列不存在、列数不匹配、主键冲突、外键约束、GROUP BY 校验、子查询多行、锁等待与死锁、字段超长、字符集、导入导出限制 |
-| **postgresql / mysql / sqlite** | 5/6/8 | 表不存在、唯一键冲突、认证失败、连接拒绝、数据库被锁、打不开文件、列不存在、只读、文件损坏、表重名、镜像损坏 |
+| **postgresql / mysql / sqlite** | 5/7/8 | 表不存在、唯一键冲突、认证失败、连接拒绝、数据库被锁、打不开文件、列不存在、只读、文件损坏、表重名、镜像损坏、库不存在 |
 | **sqlserver** | 3 | 登录失败(18456)、连接超时、死锁 |
 | **elasticsearch** | 3 | 集群 RED、磁盘水位只读、mapping 冲突 |
 | **clickhouse** | 2 | 内存超限(Code 241)、分区片段过多(Code 252) |
@@ -514,7 +520,7 @@ python -m esd
 ### 系统、工具与运维
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **windows** | 18 | 命令找不到、执行策略禁止脚本、拒绝访问、端口占用、文件被占用、DLL 缺失、蓝屏崩溃、驱动缺失(Code 28/43)、注册表导入被拒 |
+| **windows** | 19 | 命令找不到、执行策略禁止脚本、拒绝访问、端口占用、文件被占用、DLL 缺失、蓝屏崩溃、驱动缺失(Code 28/43)、注册表导入被拒 |
 | **wsl** | 2 | 分发版未安装/注册失败、网络不通或 DNS 解析不了 |
 | **macos** | 4 | xcrun 路径不对、dyld 找不到库、bad CPU type、Gatekeeper 拦截 |
 | **linux** | 30 | Permission denied、command not found、shell 语法、SELinux、iptables、NFS、bad interpreter、CRLF、段错误、OOM、磁盘/inode 满、动态库缺失、glibc 版本、只读文件系统、sudo、make、SSH、串口没权限 |
@@ -524,7 +530,7 @@ python -m esd
 | **security** | 12 | 证书过期、certbot 续期失败、SSH 私钥权限过松、证书域名不匹配、TLS 版本谈不拢、GPG 缺公钥、DH 密钥过短、混合内容、JWT 失效、密钥泄露被拦、OAuth 回调不匹配、CSP 拦截 |
 | **test** | 6 | JUnit、PHPUnit、RSpec、Cypress、Playwright、Selenium |
 | **lint** | 5 | Prettier、Black、Ruff、Flake8、mypy |
-| **ml** | 45 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致、TF 用了 CPU 版、Keras 输入形状、HuggingFace tokenizer、大模型 API 限流与超长上下文、FAISS/Chroma 检索、OpenCV 无显示、sklearn 未 fit |
+| **ml** | 49 | CUDA 显存不足、设备不一致、矩阵维度、反向传播两次、DataLoader 进程被杀、dtype 不匹配、WinError 126、NumPy 形状、pandas 列名、特征与标签样本数不一致、TF 用了 CPU 版、Keras 输入形状、HuggingFace tokenizer、大模型 API 限流与超长上下文、FAISS/Chroma 检索、OpenCV 无显示、sklearn 未 fit |
 | **version / package** | 3/2 | nvm、pyenv、rbenv、apt/dpkg、Homebrew |
 | **editor / email / encoding** | 4/2/2 | Vim swap、tmux 会话、SMTP 认证、BOM 编码 |
 | **archive** | 2 | 压缩包损坏（不可预料的压缩文件末端、CRC 校验失败）、加密压缩包要密码 |
@@ -542,7 +548,7 @@ python -m esd
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**993 条词库下单次匹配中位约 16ms，P90 约 40ms**。
+性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**1006 条词库下单次匹配中位约 10ms，P90 约 30ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -552,10 +558,12 @@ python -m esd
 
 不想给项目提 PR、只想记公司内部系统的私有报错？在 `~/.errsplain/entries.json` 放一份同格式文件即可，启动时自动加载，同 id 覆盖内置词条。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+词条里可以选写 `commands` 数组，直接给出可执行的命令（会单独成块、桌面版带复制按钮）；不写就自动从 `fixes` 里抽。
+
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 315 项：默认 314 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 380 项：默认 379 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m ruff check errsplain desktop tests   # 静态检查（未用导入/变量等真错误）
 python -m mypy errsplain                        # 类型检查（桌面端暂不纳入）
@@ -577,6 +585,7 @@ CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词
 - [x] 上下文感知：结合当前目录的技术栈调整结果排序
 - [ ] `--explain`：展开讲讲这个错误背后的原理
 - [x] 交互式模式：一条没命中时，引导用户选择最接近的报错
+- [x] 修复命令一键复制：命令行单独成块，桌面版每条命令一个复制按钮
 - [ ] 本地向量检索（仍然离线），提升模糊匹配能力
 
 ## 许可

@@ -4,7 +4,188 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Sequence
+
+# 反引号里的片段：`pip install xxx`
+_CODE_SPAN = re.compile(r"`([^`\n]+)`")
+
+# 首词在这张表里、且后面还带参数，才算一条能直接敲的命令。
+# 只收「真的是可执行程序」的名字：if / for / let / SHOW / INSERT 这类代码与
+# SQL 关键字一律不收，否则会把代码片段当命令给出去，复制出去跑不通。
+_COMMAND_HEADS = frozenset(
+    """
+    python python3 py pip pip3 pipx npm npx node yarn pnpm bun deno git docker
+    docker-compose kubectl helm mvn mvnw gradle gradlew go cargo rustup javac java
+    gcc g++ cc clang clang++ cmake make ninja meson dotnet nuget composer bundle gem
+    brew apt apt-get yum dnf pacman sudo chmod chown chgrp ls cd cp mv rm mkdir cat
+    echo export set setx unset source which curl wget ssh scp systemctl journalctl ps
+    kill netstat ss taskkill ipconfig netsh ping psql mysql mysqladmin sqlite3
+    redis-cli mongo mongosh cypher-shell hive spark-submit terraform ansible conda
+    mamba poetry uv pipenv virtualenv jupyter pytest tox black ruff mypy eslint
+    prettier tsc vite next nuxt webpack jest vitest php ruby perl lua swift xcodebuild
+    xcode-select pod sbt mix iex stack cabal ghc ghc-pkg ocaml opam dune zig crystal
+    shards racket erl groovy aws gcloud az vercel netlify wrangler firebase pm2 nginx
+    apachectl certbot openssl keytool adb fastboot pio platformio arduino-cli openocd
+    esptool pyinstaller nuitka choco scoop winget wsl powershell pwsh cmd reg sc
+    msiexec df du lsof telnet dmesg find mount umount flutter dart grep sed awk
+    dos2unix bash sh fuser file ldd su lsattr chattr chcon tar unzip zip head tail
+    sort uniq wc diff env whoami hostname date nohup tmux screen ssh-keygen gpg
+    """.split()
+)
+
+_CJK_RANGE = "\u4e00-\u9fff"
+# 命令后面紧跟着中文、占位符或句读，说明这句话还没说完——命令多半被截断了
+_SENTENCE_AHEAD = re.compile(f"[{_CJK_RANGE}<（）、，。；：！？,.;:!?]")
+
+# 正文里的裸命令：首词在白名单，后面跟 1~8 个不含中文与中文标点的参数。
+# 前面紧挨着字母/数字/路径分隔符的不算（`my-python`、`/usr/bin/python` 里的那个）。
+_PROSE_COMMAND = re.compile(
+    r"(?<![\w./\\-])("
+    + "|".join(sorted(_COMMAND_HEADS, key=len, reverse=True))
+    + r")((?:[ \t]+[^\s"
+    + _CJK_RANGE
+    + r"，。；：、（）【】“”‘’]+){1,8})"
+)
+
+# 这些词后面必须跟参数：命令被中文占位符截断时，末词落在表里就说明缺了一半
+_NEEDS_ARG = frozenset(
+    """
+    install add pull rm remove delete start stop restart run exec logs log check ls
+    list update upgrade import export restore checkout clone commit create set get
+    search uninstall history rollback force-unlock why-not package findstr localhost
+    traceroute source
+    """.split()
+)
+# 这些开关后面必须跟值
+_NEEDS_VALUE = frozenset(
+    """
+    -a -p -u -w -o -f -n -m -e -i -t -c -b -g -r -s -d -k -l -x -y -z -j -q
+    -cp -classpath -C -R -M -File -U -P -G -S -T -run --run --name --user --password
+    --email --host --port --file --path --dir --tag --message --title --version --as
+    --tenant --profile --output --config --set --env
+    """.split()
+)
+# `-h` 在 df / du / ls 里是「人类可读」，不吃参数；只有这些命令的 -h 是主机名
+_HOST_FLAG_HEADS = frozenset(
+    """
+    psql mysql mysqldump mongo mongosh redis-cli ssh scp curl telnet ftp smbclient
+    """.split()
+)
+# 这些命令至少要两个操作数（用户/权限 + 路径），被截断时只剩一个就说明缺了一半
+_NEEDS_TWO_OPERANDS = frozenset({"chown", "chgrp", "chmod"})
+# 这些命令必须带网址，被截断后没有 :// 就说明网址被吃掉了
+_NEEDS_URL = frozenset({"curl", "wget"})
+# 这些词本身就是占位符，原样复制出去没用
+_PLACEHOLDER_WORDS = frozenset({"URL", "url", "XXX", "xxx", "..."})
+# 命令以这些字符结尾，说明还没写完
+_TRAILING_JUNK = frozenset("<>=|-&:,;([{/")
+# 正文里混进来的箭头、书名号，以及「A / B」这种并列写法
+_JUNK_CHARS = frozenset("→』「」【】")
+# 末词带点时，只有这些扩展名才像「一个完整的文件名」，否则多半是被截断的配置键
+_FILE_EXT = frozenset(
+    """
+    sh py js json txt pem log csv md yml yaml toml ini cfg exe bat ps1 jar class c cpp
+    h java go rs ts tsx jsx vue html css xml sql db sqlite lock mod sum env
+    """.split()
+)
+
+
+def extract_commands(fixes: Sequence[str]) -> tuple[str, ...]:
+    """从「修法」句子里抽出可以直接执行的命令（保序、去重）。
+
+    两条来源：
+    1. 反引号里的片段——作者已经标好了，原样收（允许带 `<包名>` 这类占位符）。
+    2. 正文里的裸命令——「查看占用：df -h 看磁盘」这种没加反引号的。
+
+    宁可少给也不给一条跑不通的：正文里的命令如果被中文占位符顶掉了尾巴
+    （`netstat -ano | findstr 端口号` 只抽到 `findstr`），一律拒收。
+    """
+    out: list[str] = []
+    for line in fixes:
+        for match in _CODE_SPAN.finditer(line):
+            cmd = match.group(1).strip()
+            if not cmd or len(cmd) > 200:
+                continue
+            parts = cmd.split()
+            if len(parts) < 2:
+                continue
+            if parts[0].lower().lstrip("./\\") not in _COMMAND_HEADS:
+                continue
+            if cmd not in out:
+                out.append(cmd)
+
+        plain = _CODE_SPAN.sub(" ", line.replace("\u00a0", " "))
+        for match in _PROSE_COMMAND.finditer(plain):
+            cmd = (match.group(1) + match.group(2)).strip()
+            # 省略号是「这里还有东西」的占位符，不是命令的一部分
+            if cmd.endswith(("...", "…")) or "..." in cmd.split():
+                continue
+            # 句读粘在最后一个词上（`df -h.`）就剥掉；`black .` 的那个点是参数，别动
+            if cmd.split()[-1] != ".":
+                cmd = cmd.rstrip(".,;:").strip()
+            if len(cmd.split()) < 2 or len(cmd) > 200:
+                continue
+            if not _looks_runnable(cmd):
+                continue
+            tail = plain[match.end() :].lstrip()
+            if tail and _SENTENCE_AHEAD.match(tail[0]) and not _tail_is_enough(cmd):
+                continue
+            if cmd not in out:
+                out.append(cmd)
+    return tuple(out)
+
+
+def _looks_runnable(cmd: str) -> bool:
+    """命令本身是否完整：全是可见 ASCII、引号括号配平、结尾没被截断。"""
+    if not all(" " <= ch <= "~" for ch in cmd):
+        return False
+    tokens = cmd.split()
+    if "=" in tokens or any(t in _PLACEHOLDER_WORDS for t in tokens):
+        return False
+    head = tokens[0].lower().lstrip("./\\")
+    # chown / chmod 这类命令天生要两个操作数，curl / wget 天生要网址——
+    # 这两条跟有没有被截断无关，缺了就是一条跑不通的命令
+    if head in _NEEDS_TWO_OPERANDS and sum(1 for t in tokens if not t.startswith("-")) < 3:
+        return False
+    if head in _NEEDS_URL and "://" not in cmd:
+        return False
+    if any(ch in _JUNK_CHARS for ch in cmd) or " / " in cmd:
+        return False
+    if cmd.count('"') % 2 or cmd.count("'") % 2:
+        return False
+    if cmd.count("(") != cmd.count(")") or cmd.count("[") != cmd.count("]"):
+        return False
+    if cmd[-1] in _TRAILING_JUNK:
+        return False
+    return not any(token.startswith("<") or token in {"<", ">"} for token in cmd.split())
+
+
+def _tail_is_enough(cmd: str) -> bool:
+    """被中文占位符截断时，剩下的尾巴自己够不够成一条完整命令。
+
+    `df -h` 够（`-h` 不吃参数），`pip install` 不够（包名被吃掉了）。
+    """
+    parts = cmd.split()
+    last = parts[-1]
+    head = parts[0].lower().lstrip("./\\")
+    if last in _NEEDS_ARG or last in _NEEDS_VALUE:
+        return False
+    if last.lower() in _COMMAND_HEADS:
+        # 末词又是个命令名，说明它的子命令被占位符吃掉了（`sudo pip`、`go test -run`）
+        return False
+    if last == "-h" and head in _HOST_FLAG_HEADS:
+        return False
+    if last.startswith(("$", "+")) or last.isdigit():
+        return False
+    if last.startswith("/"):
+        # Windows 开关（/PID、/F）后面要跟值；路径和通配符（/*、/var/log/x）不算
+        if "*" not in last and "/" not in last[1:] and len(last) <= 6:
+            return False
+    if last[0] in "'\"" or "://" in last:
+        return False
+    if "." in last and "/" not in last:
+        return last.rsplit(".", 1)[-1].lower() in _FILE_EXT
+    return True
 
 
 @dataclass(frozen=True)
@@ -20,6 +201,7 @@ class Entry:
     fixes:    「怎么修」步骤列表（可含命令行）
     tags:     搜索关键词，提高命中率
     note:     可选的补充说明 / 注意事项
+    commands: 可选，直接可执行的命令；不写就从 fixes 里保守地抽
     """
 
     id: str
@@ -31,6 +213,7 @@ class Entry:
     fixes: tuple[str, ...] = field(default_factory=tuple)
     tags: tuple[str, ...] = field(default_factory=tuple)
     note: str = ""
+    commands: tuple[str, ...] = field(default_factory=tuple)
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Entry":
@@ -44,7 +227,19 @@ class Entry:
             fixes=tuple(str(f) for f in raw.get("fixes", [])),
             tags=tuple(str(t) for t in raw.get("tags", [])),
             note=str(raw.get("note", "")),
+            commands=tuple(str(c) for c in raw.get("commands", [])),
         )
+
+    def runnable_commands(self) -> tuple[str, ...]:
+        """可以直接复制去执行的命令。
+
+        词条里显式写了 `commands` 就用它（可以是 fixes 里没有的命令）；没写
+        就从「修法」句子的反引号里保守地抽，抽不到就返回空——宁可不给，
+        也不给一条跑不通的假命令。
+        """
+        if self.commands:
+            return self.commands
+        return extract_commands(self.fixes)
 
     def searchable_text(self) -> str:
         """把所有可匹配文本拼成一个归一化字符串。"""
@@ -77,6 +272,12 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
         errors.append("category 必须是非空字符串")
     if "note" in raw and not isinstance(raw["note"], str):
         errors.append("note 必须是字符串")
+    if "commands" in raw:
+        items = raw["commands"]
+        if not isinstance(items, list):
+            errors.append("commands 必须是数组")
+        elif not all(isinstance(item, str) and item.strip() for item in items):
+            errors.append("commands 的元素必须是非空字符串")
 
     for key in ("patterns", "causes", "fixes", "tags"):
         if key not in raw:
