@@ -9,6 +9,7 @@ import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from errsplain import diagnose as dg
@@ -35,6 +36,10 @@ class TestExtraction(unittest.TestCase):
             ("127.0.0.1:5432 refused", 5432),
             ("时间是 12:30 开会", None),  # 不能把时间当端口
             ("10:00-11:00", None),
+            ("2026-12-09 12:30:45", None),  # 时间戳秒数不能当端口
+            ("2026-12-09T12:30:45Z", None),
+            ("[2026-12-09 08:15:30] 启动服务", None),
+            ("错误: 端口 8080 被占用", 8080),
         ]
         for text, expect in cases:
             with self.subTest(text=text[:34]):
@@ -123,6 +128,22 @@ class TestChecksDoNotCrash(unittest.TestCase):
         f2 = dg.check_module("definitely_not_a_real_module_xyz")
         self.assertFalse(f2.ok)
 
+    def test_node_module_skips_python_check(self):
+        """Node 包不能开 pip 药方，也不该跑 Python import 探测。"""
+        findings = dg.diagnose("Error: Cannot find module 'lodash'")
+        titles = [f.title for f in findings]
+        self.assertTrue(any(t.startswith("node_modules/lodash") for t in titles))
+        self.assertFalse(any(t.startswith("模块 lodash") for t in titles))
+        self.assertFalse(any(t == "Python 包 lodash" for t in titles))
+        for f in findings:
+            self.assertNotIn("pip install", f.hint)
+
+    def test_python_module_skips_node_check(self):
+        findings = dg.diagnose("ModuleNotFoundError: No module named 'definitely_not_real_xyz'")
+        titles = [f.title for f in findings]
+        self.assertTrue(any(t.startswith("模块 definitely_not_real_xyz") for t in titles))
+        self.assertFalse(any("node_modules" in t for t in titles))
+
     def test_command_check(self):
         f = dg.check_command("definitely_not_a_real_command_xyz")
         self.assertFalse(f.ok)
@@ -135,6 +156,38 @@ class TestChecksDoNotCrash(unittest.TestCase):
     def test_disk_and_memory(self):
         self.assertTrue(dg.check_disk().value)
         self.assertTrue(dg.check_memory().value)
+
+    def test_darwin_memory_parses_vm_stat(self):
+        """macOS 没有 /proc/meminfo，要走 sysctl + vm_stat 这条分支。"""
+        vm_stat = (
+            "Mach Virtual Memory Statistics: (page size of 4096 bytes)\n"
+            "Pages free:                              100000.\n"
+            "Pages active:                            200000.\n"
+            "Pages inactive:                          150000.\n"
+            "Pages speculative:                        10000.\n"
+        )
+
+        def fake_run(cmd, **kwargs):
+            if cmd[0] == "sysctl" and cmd[-1] == "hw.pagesize":
+                return SimpleNamespace(stdout="4096\n")
+            if cmd[0] == "sysctl":
+                return SimpleNamespace(stdout=str(16 * 1024 ** 3) + "\n")
+            return SimpleNamespace(stdout=vm_stat)
+
+        with patch.object(dg, "IS_WINDOWS", False), patch.object(
+            dg.sys, "platform", "darwin"
+        ), patch.object(dg.subprocess, "run", side_effect=fake_run):
+            finding = dg.check_memory()
+        self.assertIn("共 16.0 GB", finding.value)
+        self.assertNotIn("无法检测", finding.value)
+
+    def test_darwin_memory_degrades_when_tools_missing(self):
+        """没有 sysctl / vm_stat 时只标「无法检测」，绝不抛异常。"""
+        with patch.object(dg, "IS_WINDOWS", False), patch.object(
+            dg.sys, "platform", "darwin"
+        ), patch.object(dg.subprocess, "run", side_effect=OSError("没有 sysctl")):
+            finding = dg.check_memory()
+        self.assertIn("无法检测", finding.value)
 
     def test_port_free(self):
         # 找一个确定空闲的端口

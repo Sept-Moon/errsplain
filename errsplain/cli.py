@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import io
 import json
 import math
 import os
@@ -11,13 +12,14 @@ import re
 import shutil
 import sys
 from collections.abc import Sequence
-from pathlib import Path
+from typing import cast
 
 from . import __version__
 from .clipboard import ClipboardError, get_text
 from .database import DatasetError, categories, load_entries_with_overrides
 from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
 from .matcher import Match, match, pick_best_line, suggest
+from .textio import read_report_file
 
 
 class Palette:
@@ -494,21 +496,20 @@ def _read_query(args: argparse.Namespace) -> str:
     if args.clip:
         parts.append(get_text())
     if args.file:
-        parts.append(Path(args.file).read_text(encoding="utf-8-sig", errors="replace"))
+        parts.append(read_report_file(args.file))
     if args.stdin:
         parts.append(sys.stdin.read())
     text = "\n".join(parts).strip()
     if text:
         return text
-    # 裸跑（一个输入都没给）时，把剪贴板里现成的内容当报错——刚复制完报错
-    # 就敲命令，这才是最短路径。同时这也避免了 `errsplain` 停在 stdin 上
-    # 等粘贴、看起来像卡死。
-    if not (args.error or args.file or args.stdin) and sys.stdin.isatty():
-        try:
-            return get_text().strip()
-        except ClipboardError:
-            return ""
-    return text
+    # 管道 / 重定向 / hook：没给显式输入时回退读 stdin，而不是直接报用法。
+    # 只有真实终端裸跑才去读剪贴板，避免在终端里停在 stdin 上等粘贴、看起来像卡死。
+    if not sys.stdin.isatty():
+        return sys.stdin.read().strip()
+    try:
+        return get_text().strip()
+    except ClipboardError:
+        return ""
 
 
 def _positive_int(value: str) -> int:
@@ -638,6 +639,16 @@ def _safe_output() -> None:
             pass
 
 
+def _force_json_utf8() -> None:
+    """JSON 面向脚本消费，输出一律走 UTF-8，避免重定向到 GBK 代码页时吐乱码。"""
+    try:
+        cast(io.TextIOWrapper, sys.stdout).reconfigure(
+            encoding="utf-8", errors="replace"
+        )
+    except (AttributeError, OSError):
+        pass
+
+
 def main(argv: list[str] | None = None) -> int:
     _safe_output()
     # `errsplain hook ...` 子命令：安装/卸载/查看自动翻译 hook
@@ -727,6 +738,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.list:
         列出的 = [e for e in entries if not category or e.category == category]
         if args.json:
+            _force_json_utf8()
             print(json.dumps([_to_dict(Match(e, 1.0, ())) for e in 列出的], ensure_ascii=False, indent=2))
             return 0
         if category:
@@ -789,6 +801,7 @@ def main(argv: list[str] | None = None) -> int:
         results = results[:1]
 
     if args.json:
+        _force_json_utf8()
         payload: list[dict[str, object]] | dict[str, object] = [_to_dict(m) for m in results]
         if args.diagnose:
             payload = {

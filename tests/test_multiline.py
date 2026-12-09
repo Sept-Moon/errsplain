@@ -58,12 +58,20 @@ class TestPickBestLine(unittest.TestCase):
         text = "今天天气不错\n这是个完全无关的句子\n"
         self.assertIsNone(pick_best_line(text, self.entries))
 
-    def test_falls_back_when_no_keyword_line(self):
-        """报错行不含任何关键字时，粗筛会空掉，必须退回全量而不是放弃。"""
+    def test_no_marker_line_returns_none(self):
+        """没有任何报错标记行时返回 None，不拿普通进度行顶替报错行。"""
         text = "第一行普通文字，什么都没有\n端口 8080 已被霸占\n"
+        self.assertIsNone(pick_best_line(text, self.entries))
+
+    def test_long_log_picks_tail_error_line(self):
+        """几百行 INFO 在前、报错在末尾时，要从尾部窗口挑到报错行。"""
+        noise = [f"2026-12-06 10:12:{i:02d} INFO  步骤 {i} 正常" for i in range(300)]
+        tail = "错误: 端口 8080 被占用，无法启动服务"
+        text = "\n".join(noise + [tail])
         line = pick_best_line(text, self.entries)
         self.assertIsNotNone(line)
-        self.assertIn("端口", line)
+        self.assertIn("8080", line)
+        self.assertNotIn("INFO", line)
 
 
 class TestHookModeSilence(unittest.TestCase):

@@ -15,7 +15,9 @@ PowerShell：不改 ``prompt``、不预先保存；用户报错后输入 ``cuowu
 from __future__ import annotations
 
 import os
+import subprocess
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 BEGIN = "# >>> errsplain hook (managed) >>>"
@@ -151,6 +153,45 @@ def detect_shell() -> str:
     return "bash"
 
 
+def _ask_powershell_profile(exe: str) -> Path | None:
+    """问 PowerShell 自己要 ``$PROFILE``。
+
+    Documents 被 OneDrive / 域策略重定向时，只有 PowerShell 知道真实路径，
+    靠 ``~/Documents`` 猜会写到一个永远不会被加载的文件里。
+    """
+    try:
+        r = subprocess.run(
+            [exe, "-NoProfile", "-NonInteractive", "-Command", "$PROFILE"],
+            capture_output=True, text=True, timeout=5,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    out = (r.stdout or "").strip()
+    if r.returncode != 0 or not out:
+        return None
+    path = Path(out)
+    return path if path.suffix.lower() == ".ps1" else None
+
+
+@lru_cache(maxsize=None)
+def _powershell_profile_candidates() -> tuple[Path, ...]:
+    """PowerShell profile 候选路径：先问 shell，再退回 Documents 启发式。"""
+    exes = ["pwsh"]
+    if os.name == "nt":
+        exes.append("powershell")
+    asked = [p for p in (_ask_powershell_profile(e) for e in exes) if p is not None]
+    home = Path.home()
+    guessed = [
+        home / "Documents" / name / "Microsoft.PowerShell_profile.ps1"
+        for name in ("PowerShell", "WindowsPowerShell")
+    ]
+    seen: list[Path] = []
+    for p in [*asked, *guessed]:
+        if p not in seen:
+            seen.append(p)
+    return tuple(seen)
+
+
 def profile_path(shell: str) -> Path:
     """返回该 shell 的启动文件路径。"""
     home = Path.home()
@@ -159,28 +200,136 @@ def profile_path(shell: str) -> Path:
     if shell == "zsh":
         return home / ".zshrc"
     if shell == "powershell":
-        for name in ("PowerShell", "WindowsPowerShell"):
-            p = home / "Documents" / name / "Microsoft.PowerShell_profile.ps1"
+        candidates = _powershell_profile_candidates()
+        for p in candidates:
             if p.exists():
                 return p
-        return home / "Documents" / "PowerShell" / "Microsoft.PowerShell_profile.ps1"
+        return candidates[0] if candidates else (
+            home / "Documents" / "PowerShell" / "Microsoft.PowerShell_profile.ps1"
+        )
     raise ValueError(f"不支持的 shell: {shell}")
 
 
-def _replace_block(existing: str, script: str) -> str:
-    """若已有托管块则替换，否则追加到末尾。"""
-    if BEGIN in existing and END in existing:
-        head = existing[: existing.index(BEGIN)].rstrip()
-        tail = existing[existing.index(END) + len(END) :].lstrip("\r\n")
-        parts = [p for p in (head, script, tail) if p.strip()]
-        return "\n\n".join(parts) + "\n"
-    if not existing.strip():
-        return script + "\n"
-    return existing.rstrip() + "\n\n" + script + "\n"
+# BOM 识别：按原文件编码写回，绝不在字节层把 UTF-16 / GBK 配置改坏。
+_BOM_SIGNATURES = (
+    (b"\xff\xfe\x00\x00", "utf-32-le", 4),
+    (b"\x00\x00\xfe\xff", "utf-32-be", 4),
+    (b"\xff\xfe", "utf-16-le", 2),
+    (b"\xfe\xff", "utf-16-be", 2),
+    (b"\xef\xbb\xbf", "utf-8-sig", 3),
+)
+
+_CODEC = {
+    "utf-8": "utf-8",
+    "utf-8-sig": "utf-8",
+    "utf-16-le": "utf-16-le",
+    "utf-16-be": "utf-16-be",
+    "utf-32-le": "utf-32-le",
+    "utf-32-be": "utf-32-be",
+}
+
+
+def _bom(raw: bytes) -> tuple[str, int]:
+    for sig, enc, skip in _BOM_SIGNATURES:
+        if raw.startswith(sig):
+            return enc, skip
+    return "utf-8", 0
+
+
+def _decode(raw: bytes) -> str:
+    enc, skip = _bom(raw)
+    return raw[skip:].decode(_CODEC[enc], errors="replace")
+
+
+def _line_ending(raw: bytes) -> bytes:
+    return b"\r\n" if b"\r\n" in raw else b"\n"
+
+
+def _replace_block_bytes(raw: bytes, script: str) -> bytes:
+    """无 BOM 的 ANSI 文件：块外原文逐字节保留。"""
+    if not raw.strip():
+        return script.encode("utf-8", errors="replace") + b"\n"
+    begin = BEGIN.encode("ascii")
+    end = END.encode("ascii")
+    bi = raw.find(begin)
+    ei = raw.find(end)
+    nl: bytes = _line_ending(raw)
+    block: bytes = script.encode("utf-8", errors="replace")
+    if bi != -1 and ei > bi:
+        head: bytes = raw[:bi].rstrip()
+        tail: bytes = raw[ei + len(end):].lstrip(b"\r\n")
+        parts: list[bytes] = [p for p in (head, block, tail) if p.strip()]
+        return nl.join(parts) + nl
+    body: bytes = raw.rstrip()
+    return body + nl + block + nl
+
+
+def _replace_block(raw: bytes, script: str) -> bytes:
+    """字节级替换 / 追加托管块；块外原文逐字节保留。
+
+    带 BOM 的文件（UTF-16/UTF-32/UTF-8-Sig）在字符串层处理，避免把
+    ``\\r\\n`` 拆成半个编码字符；无 BOM 的 ANSI 文件直接在字节层保留原文。
+    """
+    enc, skip = _bom(raw)
+    codec = _CODEC[enc]
+    if skip:
+        decoded = raw[skip:].decode(codec, errors="replace")
+        if not decoded.strip():
+            body = script + "\n"
+        elif BEGIN in decoded and END in decoded:
+            bi = decoded.index(BEGIN)
+            ei = decoded.index(END) + len(END)
+            head = decoded[:bi].rstrip()
+            tail = decoded[ei:].lstrip("\r\n")
+            nl = "\r\n" if "\r\n" in decoded else "\n"
+            parts = [p for p in (head, script, tail) if p.strip()]
+            body = nl.join(parts) + nl
+        else:
+            body = decoded.rstrip() + "\n\n" + script + "\n"
+        return raw[:skip] + body.encode(codec, errors="replace")
+    return _replace_block_bytes(raw, script)
+
+
+def _remove_block_bytes(raw: bytes) -> bytes:
+    """无 BOM 的 ANSI 文件：块外原文逐字节保留。"""
+    begin = BEGIN.encode("ascii")
+    end = END.encode("ascii")
+    bi = raw.find(begin)
+    ei = raw.find(end)
+    if bi == -1 or ei <= bi:
+        return raw
+    head: bytes = raw[:bi].rstrip()
+    tail: bytes = raw[ei + len(end):].lstrip(b"\r\n")
+    parts: list[bytes] = [p for p in (head, tail) if p.strip()]
+    if not parts:
+        return b""
+    nl: bytes = _line_ending(raw)
+    return nl.join(parts) + nl
+
+
+def _remove_block(raw: bytes) -> bytes:
+    """字节级移除托管块；块外原文逐字节保留。"""
+    enc, skip = _bom(raw)
+    codec = _CODEC[enc]
+    if skip:
+        decoded = raw[skip:].decode(codec, errors="replace")
+        if BEGIN not in decoded or END not in decoded:
+            return raw
+        bi = decoded.index(BEGIN)
+        ei = decoded.index(END) + len(END)
+        head = decoded[:bi].rstrip()
+        tail = decoded[ei:].lstrip("\r\n")
+        parts = [p for p in (head, tail) if p.strip()]
+        if not parts:
+            return raw[:skip]
+        nl = "\r\n" if "\r\n" in decoded else "\n"
+        body = nl.join(parts) + nl
+        return raw[:skip] + body.encode(codec, errors="replace")
+    return _remove_block_bytes(raw)
 
 
 def _backup(path: Path) -> Path | None:
-    """首次安装时备份原文件；返回备份路径（若生成）。"""
+    """首次安装 / 卸载前备份原文件；返回备份路径（若生成）。"""
     if not path.exists():
         return None
     backup = path.with_name(
@@ -190,16 +339,26 @@ def _backup(path: Path) -> Path | None:
     return backup
 
 
+def _write_bytes(path: Path, raw: bytes, backup: Path | None) -> None:
+    """写回配置；失败时用备份还原，不留半损坏的文件。"""
+    try:
+        path.write_bytes(raw)
+    except OSError:
+        if backup is not None and backup.exists():
+            path.write_bytes(backup.read_bytes())
+        raise
+
+
 def install(shell: str, *, target: Path | None = None) -> str:
     shell = shell.lower()
     if shell not in SCRIPTS:
         raise ValueError(f"不支持的 shell: {shell}（可选: {', '.join(SCRIPTS)}）")
     path = Path(target) if target else profile_path(shell)
     path.parent.mkdir(parents=True, exist_ok=True)
-    existing = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
-    first_time = BEGIN not in existing
+    raw = path.read_bytes() if path.exists() else b""
+    first_time = BEGIN not in _decode(raw)
     backup = _backup(path) if first_time else None
-    path.write_text(_replace_block(existing, SCRIPTS[shell]), encoding="utf-8")
+    _write_bytes(path, _replace_block(raw, SCRIPTS[shell]), backup)
 
     lines = [f"已安装自动翻译 hook → {path}"]
     if backup:
@@ -215,13 +374,12 @@ def uninstall(shell: str, *, target: Path | None = None) -> str:
     path = Path(target) if target else profile_path(shell)
     if not path.exists():
         return f"未找到配置文件：{path}，无需卸载。"
-    existing = path.read_text(encoding="utf-8", errors="replace")
-    if BEGIN not in existing or END not in existing:
+    raw = path.read_bytes()
+    decoded = _decode(raw)
+    if BEGIN not in decoded or END not in decoded:
         return f"{path} 中没有找到 errsplain hook 块。"
-    head = existing[: existing.index(BEGIN)].rstrip()
-    tail = existing[existing.index(END) + len(END) :].lstrip("\r\n")
-    parts = [p for p in (head, tail) if p.strip()]
-    path.write_text(("\n\n".join(parts) + "\n") if parts else "", encoding="utf-8")
+    backup = _backup(path)
+    _write_bytes(path, _remove_block(raw), backup)
     return f"已从 {path} 移除 errsplain hook。"
 
 
@@ -230,7 +388,7 @@ def status(shell: str, *, target: Path | None = None) -> str:
     path = Path(target) if target else profile_path(shell)
     if not path.exists():
         return f"[{shell}] 配置文件不存在：{path}"
-    if BEGIN in path.read_text(encoding="utf-8", errors="replace"):
+    if BEGIN in _decode(path.read_bytes()):
         return f"[{shell}] 已安装：{path}"
     return f"[{shell}] 未安装：{path}"
 

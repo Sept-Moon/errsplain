@@ -45,6 +45,9 @@ def copy_selection(timeout: float = 0.45) -> str:
 
     _release_modifiers()
     time.sleep(0.02)
+    # 先清空剪贴板：选中内容和原文相同时，文本比对识别不出新复制，
+    # 清空后只要取到非空就说明是这次选中的内容。
+    clipboard.clear()
     _key(VK_CONTROL, up=False)
     _key(VK_C, up=False)
     time.sleep(0.01)
@@ -56,17 +59,11 @@ def copy_selection(timeout: float = 0.45) -> str:
     while time.time() < deadline:
         time.sleep(0.03)
         text = clipboard.text()
-        if text and text != backup_text:
+        if text:
             got = text
             break
 
-    if not got:
-        # 没选中文字：把剪贴板还原，避免用户以为复制成功了
-        if backup_text:
-            clipboard.setText(backup_text)
-        return ""
-
-    # 取到了：还原用户原来的内容，只把结果返回给调用方
+    # 没选中文字：把剪贴板还原，避免用户以为复制成功了
     if backup_text:
         clipboard.setText(backup_text)
     return got

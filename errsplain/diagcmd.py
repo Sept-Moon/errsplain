@@ -37,10 +37,10 @@ def handle_diagnose_command(args: list[str]) -> int:
     if opts.error:
         parts.append(" ".join(opts.error))
     if opts.file:
-        from pathlib import Path
+        from .textio import read_report_file
 
         try:
-            parts.append(Path(opts.file).read_text(encoding="utf-8-sig", errors="replace"))
+            parts.append(read_report_file(opts.file))
         except OSError as exc:
             print(f"读取文件失败：{exc}", file=sys.stderr)
             return 2

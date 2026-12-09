@@ -69,11 +69,20 @@ class TestBareRunReadsClipboard(unittest.TestCase):
         ):
             self.assertEqual(_read_query(args), "")
 
-    def test_piped_stdin_does_not_touch_clipboard(self):
+    def test_piped_stdin_read_without_clipboard(self):
+        """非终端（管道/重定向）裸跑时回退读 stdin，不碰剪贴板。"""
         args = build_parser().parse_args([])
         with patch("errsplain.cli.get_text", side_effect=AssertionError("不该读剪贴板")), patch(
             "sys.stdin.isatty", return_value=False
-        ):
+        ), patch("sys.stdin.read", return_value="piped boom"):
+            self.assertEqual(_read_query(args), "piped boom")
+
+    def test_piped_empty_stdin_returns_empty(self):
+        """stdin 读到 EOF 且为空时返回空串，由 main 打印用法。"""
+        args = build_parser().parse_args([])
+        with patch("errsplain.cli.get_text", side_effect=AssertionError("不该读剪贴板")), patch(
+            "sys.stdin.isatty", return_value=False
+        ), patch("sys.stdin.read", return_value=""):
             self.assertEqual(_read_query(args), "")
 
     def test_explicit_argument_still_wins(self):

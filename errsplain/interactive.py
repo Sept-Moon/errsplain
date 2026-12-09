@@ -417,7 +417,7 @@ def _diagnosis_body(state: BrowserState, p: PaletteLike, width: int) -> list[str
             icon, color = "×", p.danger
         else:
             icon, color = "•", p.warn
-        if lines:
+        if len(lines) > 1:
             lines.append("")
         # 一条检查压成两行：标题一行、结论一行，长值截断——诊断页是速览，不是日志
         lines.append(

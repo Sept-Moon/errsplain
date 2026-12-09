@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import importlib.util
+import locale
 import os
 import platform
 import re
@@ -25,6 +26,11 @@ from typing import cast
 IS_WINDOWS = os.name == "nt"
 _TIMEOUT = 2.0  # 单次探测超时上限（秒）
 _TOOL_TIMEOUT = 6.0  # 调外部工具取版本较慢（如 pip），单独放宽
+
+
+def _console_encoding() -> str:
+    """系统区域编码：netstat / tasklist 这类系统命令在中文 Windows 上是 GBK。"""
+    return locale.getpreferredencoding(False) or "gb18030"
 
 
 @dataclass
@@ -52,6 +58,7 @@ _PORT_RE = re.compile(
     r"|:\s*(\d{2,5})\b"                 # ":3000" / ":::3000"
     r"|localhost[:：](\d{2,5})"          # localhost:5432
     r"|127\.0\.0\.1[:：](\d{2,5})"       # 127.0.0.1:5432
+    r"|端口\s*(\d{2,5})"                 # 中文 "端口 8080"
     r")",
     re.IGNORECASE,
 )
@@ -109,8 +116,15 @@ def extract_module(text: str) -> str | None:
 
 
 def extract_port(text: str) -> int | None:
-    # 排除 "12:30" "10:00" 这类时间写法
-    cleaned = re.sub(r"\b([01]?\d|2[0-3]):[0-5]\d\b", " ", text)
+    # 先剥完整日期时间戳，避免秒数（45 / 30）被当成端口
+    cleaned = re.sub(
+        r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?\b",
+        " ",
+        text,
+    )
+    cleaned = re.sub(r"\b\d{1,2}:\d{2}:\d{2}(?:\.\d+)?\b", " ", cleaned)
+    # 再排除 "12:30" "10:00" 这类裸时间写法
+    cleaned = re.sub(r"\b([01]?\d|2[0-3]):[0-5]\d\b", " ", cleaned)
     for m in _PORT_RE.finditer(cleaned):
         for g in m.groups():
             if g and g.isdigit():
@@ -177,6 +191,29 @@ def extract_tool(text: str) -> str | None:
         if re.search(rf"\b{re.escape(tool)}\b", low):
             return tool
     return None
+
+
+# 生态信号：Node 语境不再跑 Python import 检查，反之亦然，避免给 npm 包开 pip 药方。
+_NODE_SIGNALS = (
+    "cannot find module", "cannot find package", "require(",
+    "node_modules", "package.json", "npm", "node ",
+)
+_PY_SIGNALS = (
+    "no module named", "modulenotfounderror", "pip install",
+    "import ", "python",
+)
+
+
+def _ecosystem(text: str) -> str:
+    """判断报错来自 Node 还是 Python；两边都不明确时返回 both。"""
+    low = text.lower()
+    is_node = any(k in low for k in _NODE_SIGNALS)
+    is_py = any(k in low for k in _PY_SIGNALS)
+    if is_node and not is_py:
+        return "node"
+    if is_py and not is_node:
+        return "python"
+    return "both"
 
 
 # ---------------------------------------------------------------- 具体检查
@@ -295,7 +332,7 @@ def check_port_owner(port: int) -> Finding:
         if IS_WINDOWS:
             r = subprocess.run(
                 ["netstat", "-ano"], capture_output=True, text=True,
-                timeout=_TIMEOUT, encoding="utf-8", errors="replace",
+                timeout=_TIMEOUT, encoding=_console_encoding(), errors="replace",
             )
             for line in r.stdout.splitlines():
                 parts = line.split()
@@ -328,7 +365,7 @@ def _win_proc_name(pid: str) -> str:
         r = subprocess.run(
             ["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"],
             capture_output=True, text=True, timeout=_TIMEOUT,
-            encoding="utf-8", errors="replace",
+            encoding=_console_encoding(), errors="replace",
         )
         first = r.stdout.strip().splitlines()[0] if r.stdout.strip() else ""
         return first.split(",")[0].strip('"') if first else ""
@@ -419,6 +456,43 @@ def check_certificate(host: str, port: int = 443) -> Finding:
         return Finding(f"证书 {host}", f"无法检测：{exc}")
 
 
+def _darwin_memory() -> Finding:
+    """macOS 没有 /proc/meminfo，用 sysctl + vm_stat 取总量与可用量。"""
+    page = int(
+        subprocess.run(
+            ["sysctl", "-n", "hw.pagesize"], capture_output=True, text=True,
+            timeout=_TIMEOUT,
+        ).stdout.strip() or 4096
+    )
+    total = int(
+        subprocess.run(
+            ["sysctl", "-n", "hw.memsize"], capture_output=True, text=True,
+            timeout=_TIMEOUT,
+        ).stdout.strip()
+    ) / (1024 ** 3)
+    vm = subprocess.run(
+        ["vm_stat"], capture_output=True, text=True, timeout=_TIMEOUT
+    ).stdout
+    pages: dict[str, int] = {}
+    for line in vm.splitlines():
+        if ":" not in line:
+            continue
+        key, _, val = line.partition(":")
+        digits = val.strip().rstrip(".")
+        if digits.isdigit():
+            pages[key.strip().lower()] = int(digits)
+    # 可用 ≈ 空闲 + 非活跃页（macOS 会把缓存算进 inactive）
+    avail = (pages.get("pages free", 0) + pages.get("pages inactive", 0)) * page
+    avail_gb = avail / (1024 ** 3)
+    ok = avail_gb / total > 0.1 if total else True
+    return Finding(
+        "内存",
+        f"可用 {avail_gb:.1f} GB / 共 {total:.1f} GB",
+        "" if ok else "内存吃紧，可能触发 OOM",
+        ok=ok,
+    )
+
+
 def check_memory() -> Finding:
     """内存状况——OOM/Killed 的根因。"""
     try:
@@ -440,6 +514,8 @@ def check_memory() -> Finding:
             ok = st.dwMemoryLoad < 90
             return Finding("内存", f"可用 {avail:.1f} GB / 共 {total:.1f} GB（已用 {st.dwMemoryLoad}%）",
                            "" if ok else "内存吃紧，可能触发 OOM", ok=ok)
+        if sys.platform == "darwin":
+            return _darwin_memory()
         meminfo = Path("/proc/meminfo").read_text()
         vals = {k: int(v.split()[0]) for k, v in
                 (line.split(":", 1) for line in meminfo.splitlines() if ":" in line)}
@@ -448,7 +524,7 @@ def check_memory() -> Finding:
         ok = avail / total > 0.1 if total else True
         return Finding("内存", f"可用 {avail:.1f} GB / 共 {total:.1f} GB",
                        "" if ok else "内存吃紧，可能触发 OOM", ok=ok)
-    except (OSError, KeyError, ValueError, AttributeError) as exc:
+    except (OSError, KeyError, ValueError, AttributeError, subprocess.SubprocessError) as exc:
         return Finding("内存", f"无法检测：{exc}")
 
 
@@ -738,17 +814,18 @@ def diagnose(text: str) -> list[Finding]:
     env_names = extract_env_vars(text)
     tool = extract_tool(text)
 
-    # 模块相关
+    # 模块相关：按生态分流，Node 语境不跑 Python import 检查，反之亦然
     if module:
-        findings.append(check_module(module))
-        findings.append(check_python_env())
-        if "cannot find module" in low or "cannot find package" in low:
+        ecosystem = _ecosystem(text)
+        if ecosystem != "node":
+            findings.append(check_module(module))
+            findings.append(check_python_env())
+        if ecosystem != "python":
             findings.append(check_node_modules(module))
-        # pip / npm 依赖版本
-        if "pip" in low or "install" in low:
-            findings.append(check_pip_package(module))
-        if "npm" in low or "node" in low or "cannot find module" in low:
             findings.append(check_npm_package(module))
+        # pip 依赖版本只在 Python 语境查，避免给 npm 包开 pip 药方
+        if ecosystem != "node" and ("pip" in low or "install" in low):
+            findings.append(check_pip_package(module))
 
     # 环境变量
     for name in env_names:

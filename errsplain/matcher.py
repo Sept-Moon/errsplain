@@ -350,6 +350,10 @@ def match(
         fuzzy_matcher.set_seq2(query_clean)
 
     matches: list[Match] = []
+    has_error_signal = bool(_ERROR_LINE_RE.search(query))
+    # 查询本身不带错误信号时，弱相关命中（一两个重合词）不算数：
+    # 实测成功 / 进度短句最高 0.33，而真·中文短语最低 0.367，取 0.35 当分界。
+    nosignal_floor = max(threshold, _NOSIGNAL_FLOOR)
     for entry in entries:
         m = _score_entry(
             query_norm,
@@ -362,7 +366,13 @@ def match(
         )
         if m is None:
             continue
-        if m.exact or m.score >= threshold:
+        if m.exact:
+            # 原文精确命中是硬证据，直接保留，不受门槛影响。
+            matches.append(m)
+        elif has_error_signal:
+            if m.score >= threshold:
+                matches.append(m)
+        elif m.score >= nosignal_floor:
             matches.append(m)
 
     # 同分时的次序：先把得分按 0.01 分桶，桶内先看命中的 pattern 有多长
@@ -376,12 +386,13 @@ def match(
 
 
 # 多行输入的逐行打分上限：几百行的构建日志没必要全算，报错通常在末尾附近，
-# 但这里不假设位置，只按行序截断，避免极端输入把启动时间拖长。
+# 所以只取尾部 limit 行——头部往往是 INFO/DEBUG 进度行，把误差带进挑行。
 _MAX_CANDIDATE_LINES = 200
 
 # 先按"这行像不像报错"粗筛，把 INFO/DEBUG 之类的进度行挡在打分之外。
 # 不筛的话 200 行日志要 198 ms，而 hook 是在每次命令失败后跑的，这个延迟很明显；
-# 筛完通常只剩个位数行，耗时降到几毫秒。筛不到任何候选时退回全量，避免漏判。
+# 筛完通常只剩个位数行，耗时降到几毫秒。一条报错标记行都没有时返回 None，
+# 由调用方按整段原样处理，不拿噪声行顶替报错行。
 _ERROR_LINE_RE = re.compile(
     r"error|fail|fatal|exception|traceback|panic|warn|"
     r"cannot|can't|can’t|unable|invalid|denied|refused|forbidden|"
@@ -407,15 +418,17 @@ def pick_best_line(
     逐行打分取最高，分数回到单行水平；单行输入保持原样，行为不变。
 
     `min_score` 是"值得挑出来"的下限（沿用常规查询的默认阈值）：
-    全是 `INFO 服务启动` 这类进度行时，弱命中会低于它，此时返回 None，
-    调用方按整段原样处理，不要凭空挑一行出来。
+    全是 `INFO 服务启动` 这类进度行、或没有任何报错标记行时，返回 None，
+    调用方按整段原样处理，不要凭空挑一行出来。候选行只取尾部 `limit` 行。
     """
     lines = [ln.strip() for ln in text.splitlines()]
-    lines = [ln for ln in lines if len(ln) >= 4][:limit]
+    lines = [ln for ln in lines if len(ln) >= 4][-limit:]
     if len(lines) < 2:
         return None
 
-    candidates = [ln for ln in lines if _ERROR_LINE_RE.search(ln)] or lines
+    candidates = [ln for ln in lines if _ERROR_LINE_RE.search(ln)]
+    if not candidates:
+        return None
 
     best_line = None
     best_score = 0.0
@@ -430,6 +443,10 @@ def pick_best_line(
 # 一条都没认出来时的兜底下限：比默认阈值低一档，只用来列「最接近的几条」，
 # 不参与正常命中判定，避免把弱相关的东西伪装成答案。
 _SUGGEST_FLOOR = 0.12
+
+# 查询本身不带错误信号时，非精确命中必须达到的分数（弱相关短句最高 0.33，
+# 真·中文短语最低 0.367，0.35 落在两者之间）。
+_NOSIGNAL_FLOOR = 0.35
 
 
 def suggest(

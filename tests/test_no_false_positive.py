@@ -95,6 +95,11 @@ UNRELATED: tuple[str, ...] = (
     "[mpm_event:notice] AH00489: Apache/2.4.57 configured -- resuming normal operations",
     "[    0.000000] Linux version 6.1.0-18-amd64 (gcc 12.2.0) #1 SMP",
     "CONTAINER ID   IMAGE     STATUS         PORTS     NAMES\nabc123         nginx     Up 2 hours     80/tcp    web",
+    # 成功 / 进度短句：不能被失败类词条接管
+    "编译完成",
+    "安装步骤 1/3",
+    "服务已启动，端口 8080 监听中",
+    "INFO 步骤 1 正常",
 )
 
 

@@ -19,7 +19,7 @@ import threading
 import time
 
 from .database import DatasetError, load_entries
-from .matcher import match
+from .matcher import match, pick_best_line
 
 IS_WINDOWS = sys.platform == "win32"
 
@@ -135,7 +135,7 @@ else:  # 非 Windows：给出清晰的降级，不假装能用
 def looks_like_error(text: str) -> bool:
     """这段文本值不值得翻译？避免复制普通代码/文字也弹窗打扰。"""
     s = text.strip()
-    if not s or len(s) > 4000:
+    if not s or len(s) > 20_000:
         return False
     if not _ERROR_MARKERS.search(s):
         return False
@@ -150,7 +150,9 @@ def translate(text: str) -> str | None:
         entries = load_entries()
     except DatasetError:
         return None
-    results = match(text, entries, top_k=1, threshold=0.45)
+    # 多行日志先挑出最像报错的那一行，和 CLI / 桌面端走同一套口径
+    narrowed = pick_best_line(text, entries) or text
+    results = match(narrowed, entries, top_k=1, threshold=0.45)
     if not results:
         return None
     m = results[0]

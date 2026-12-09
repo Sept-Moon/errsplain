@@ -32,7 +32,7 @@ class TestLooksLikeError(unittest.TestCase):
         self.assertFalse(looks_like_error(code))
 
     def test_too_long_rejected(self):
-        self.assertFalse(looks_like_error("error " + "x" * 5000))
+        self.assertFalse(looks_like_error("error " + "x" * 25_000))
 
 
 class TestTranslate(unittest.TestCase):
@@ -44,6 +44,17 @@ class TestTranslate(unittest.TestCase):
 
     def test_unknown_returns_none(self):
         self.assertIsNone(translate("asdfqwer random nonsense xyz xyz"))
+
+    def test_translates_multiline_log_with_noise(self):
+        """带 INFO 噪声的多行日志，先挑报错行再匹配，不能漏翻。"""
+        text = (
+            "2026-12-06 10:12:03 INFO  启动服务\n"
+            "错误: 端口 8080 被占用，无法启动服务\n"
+            "2026-12-06 10:12:05 INFO  正在重试\n"
+        )
+        result = translate(text)
+        self.assertIsNotNone(result)
+        self.assertIn("8080", result)
 
 
 class TestClipCommands(unittest.TestCase):

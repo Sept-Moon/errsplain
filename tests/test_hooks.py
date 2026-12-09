@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from errsplain import hooks
 from errsplain.cli import main
@@ -33,6 +35,41 @@ class TestHookInstall(unittest.TestCase):
             hooks.uninstall("bash", target=target)
             after = target.read_text(encoding="utf-8")
             self.assertNotIn(hooks.BEGIN, after)
+            self.assertIn("export FOO=1", after)
+
+    def test_install_preserves_utf16le_profile(self):
+        """UTF-16LE 的 PowerShell profile 装 hook 不能丢 BOM、不能吃中文。"""
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "Microsoft.PowerShell_profile.ps1"
+            raw = b"\xff\xfe" + "我的 PowerShell 配置\nexport FOO=1\n".encode("utf-16-le")
+            target.write_bytes(raw)
+            hooks.install("powershell", target=target)
+            after = target.read_bytes()
+            self.assertTrue(after.startswith(b"\xff\xfe"))
+            text = after.decode("utf-16-le", errors="replace")
+            self.assertIn("我的 PowerShell 配置", text)
+            self.assertIn("export FOO=1", text)
+            self.assertIn(hooks.BEGIN, text)
+
+    def test_install_preserves_gbk_bashrc(self):
+        """GBK 配置里的中文不能被替换成乱码。"""
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / ".bashrc"
+            target.write_bytes("我的 bash 配置\nexport FOO=1\n".encode("gb18030"))
+            hooks.install("bash", target=target)
+            after = target.read_bytes().decode("gb18030", errors="replace")
+            self.assertIn("我的 bash 配置", after)
+            self.assertIn("export FOO=1", after)
+
+    def test_uninstall_restores_original_text(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / ".bashrc"
+            target.write_bytes("我的配置\nexport FOO=1\n".encode("gb18030"))
+            hooks.install("bash", target=target)
+            hooks.uninstall("bash", target=target)
+            after = target.read_bytes().decode("gb18030", errors="replace")
+            self.assertNotIn(hooks.BEGIN, after)
+            self.assertIn("我的配置", after)
             self.assertIn("export FOO=1", after)
 
     def test_script_has_interactive_guard(self):
@@ -69,6 +106,42 @@ class TestHookInstall(unittest.TestCase):
         self.assertIn("command -v cuowu", hooks.SCRIPTS["bash"])
         self.assertIn("command -v cuowu", hooks.SCRIPTS["zsh"])
         self.assertIn("Get-Command cuowu", hooks.SCRIPTS["powershell"])
+
+
+class TestPowerShellProfilePath(unittest.TestCase):
+    """Documents 被 OneDrive 重定向时，必须问 PowerShell 要 $PROFILE。"""
+
+    def setUp(self):
+        hooks._powershell_profile_candidates.cache_clear()
+        self.addCleanup(hooks._powershell_profile_candidates.cache_clear)
+
+    def test_uses_profile_reported_by_shell(self):
+        redirected = r"C:\Users\me\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"
+        with patch.object(hooks.subprocess, "run") as run:
+            run.return_value = SimpleNamespace(returncode=0, stdout=redirected + "\n")
+            self.assertEqual(hooks.profile_path("powershell"), Path(redirected))
+
+    def test_falls_back_to_documents_when_shell_missing(self):
+        with patch.object(hooks.subprocess, "run", side_effect=OSError("没有 pwsh")):
+            path = hooks.profile_path("powershell")
+        self.assertEqual(path.name, "Microsoft.PowerShell_profile.ps1")
+        self.assertIn("Documents", str(path))
+
+    def test_ignores_garbage_output(self):
+        with patch.object(hooks.subprocess, "run") as run:
+            run.return_value = SimpleNamespace(returncode=0, stdout="不是路径\n")
+            path = hooks.profile_path("powershell")
+        self.assertEqual(path.name, "Microsoft.PowerShell_profile.ps1")
+
+    def test_prefers_existing_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            existing = Path(td) / "Microsoft.PowerShell_profile.ps1"
+            existing.write_text("# 配置\n", encoding="utf-8")
+            with patch.object(hooks.subprocess, "run") as run:
+                run.return_value = SimpleNamespace(returncode=0, stdout=str(existing))
+                hooks._powershell_profile_candidates.cache_clear()
+                self.assertEqual(hooks.profile_path("powershell"), existing)
+
 
 class TestHookCli(unittest.TestCase):
     def test_hook_subcommand_status(self):

@@ -167,6 +167,10 @@ _ALIVE: list[CaptureOverlay] = []
 
 def grab_region(callback) -> None:
     """启动一次框选；callback(QPixmap) 在选中后回调，取消则回调 None。"""
+    if _ALIVE:
+        # 已有遮罩在框选：连按两次会叠第二层，第二张截图会把遮罩截进去，
+        # 直接忽略这次重复触发。
+        return
     overlay = CaptureOverlay()
     _ALIVE.append(overlay)
     overlay.show()
