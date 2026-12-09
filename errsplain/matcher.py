@@ -53,6 +53,15 @@ _CJK_STOPWORDS = frozenset(
     }
 )
 
+# 原文命中的长度加权：同一行报错里，专用长 pattern 应当压过通用短 pattern。
+# 典型场景：`OutOfMemoryError` 是 `java.lang.OutOfMemoryError: Java heap space`
+# 的前缀，短 pattern 对每种变体都命中，只有带上冒号后缀的长 pattern 才说明
+# 它真的认出了这一种。12 字以内视为通用前缀不给分，40 字封顶。
+# 只作用于原文精确/紧凑命中，模糊相似度不参与，避免抬高召回造成误命中。
+_SPEC_MIN_LEN = 12
+_SPEC_FULL_LEN = 40
+_SPEC_MAX_BONUS = 0.10
+
 
 @dataclass
 class Match:
@@ -206,6 +215,10 @@ def _score_entry(
     if best_pattern:
         score += 0.62 * best_pattern
         reasons.append("报错原文命中")
+        # 命中的 pattern 越长，说明它描述的越不是一个大类，而是这一种具体报错。
+        if best_pattern == 1.0 and best_len > _SPEC_MIN_LEN:
+            span = min(best_len, _SPEC_FULL_LEN) - _SPEC_MIN_LEN
+            score += _SPEC_MAX_BONUS * span / (_SPEC_FULL_LEN - _SPEC_MIN_LEN)
 
     # 2) 关键词重叠（Jaccard），带停用词过滤
     entry_tokens = _entry_tokens(entry)
@@ -412,6 +425,30 @@ def pick_best_line(
             best_line = line
             best_score = hits[0].score
     return best_line
+
+
+# 一条都没认出来时的兜底下限：比默认阈值低一档，只用来列「最接近的几条」，
+# 不参与正常命中判定，避免把弱相关的东西伪装成答案。
+_SUGGEST_FLOOR = 0.12
+
+
+def suggest(
+    query: str,
+    entries: list[Entry],
+    *,
+    category: str | None = None,
+    top_k: int = 3,
+    floor: float = _SUGGEST_FLOOR,
+) -> list[Match]:
+    """没认出任何词条时，列出最接近的几条弱候选，交给用户自己判断。
+
+    和 `match` 只差在门槛：这里用更低的 `floor`，把「差一点」和「完全没
+    收录」两种情况分开。弱候选不保证正确，调用方必须标明这是参考，不能
+    当成结论展示；也不要把它们写进 JSON 的 matches，那里只放真命中。
+    """
+    if not query or not query.strip():
+        return []
+    return match(query, entries, category=category, top_k=top_k, threshold=floor)
 
 
 def clear_cache() -> None:

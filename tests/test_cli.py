@@ -230,5 +230,40 @@ class TestCategoryNameValidation(unittest.TestCase):
         self.assertIn("这个分类", err)
 
 
+class TestNoMatchFallback(unittest.TestCase):
+    """一条都没认出来时，要先给最接近的参考，再给改法建议。"""
+
+    def _run(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_no_match_lists_weak_candidates(self):
+        code, out, _ = self._run(["构建脚本报了个奇怪的错误"])
+        self.assertEqual(code, 1)
+        self.assertIn("没找到匹配的词条", out)
+        self.assertIn("仅供参考", out)
+        self.assertIn("jenkins-build-failed", out)
+
+    def test_no_match_keeps_actionable_tips(self):
+        _, out, _ = self._run(["构建脚本报了个奇怪的错误"])
+        self.assertIn("--list", out)
+        self.assertIn("CONTRIBUTING.md", out)
+
+    def test_pure_noise_query_still_only_tips(self):
+        # 完全无关的输入不该硬凑候选，只留提示。
+        _, out, _ = self._run(["zzzqqq nothinghere"])
+        self.assertIn("没找到匹配的词条", out)
+        self.assertNotIn("仅供参考", out)
+
+    def test_render_without_suggestions_has_no_hint_block(self):
+        from errsplain.cli import _render_no_match
+
+        text = _render_no_match(Palette(enabled=False))
+        self.assertIn("没找到匹配的词条", text)
+        self.assertNotIn("仅供参考", text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -394,16 +394,16 @@ python -m esd
 
 ## 收录的报错
 
-目前 **971 条**，覆盖 **151 个分类**，仍在持续增加：
+目前 **993 条**，覆盖 **151 个分类**，仍在持续增加：
 
 ### 编程语言与框架
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
 | **go** | 21 | 未使用变量、类型不匹配、import cycle、死锁、nil 指针、并发写 map、模块代理 |
-| **python** | 62 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在、引号括号未配对 |
-| **java** | 54 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突、缺分号 |
+| **python** | 73 | ModuleNotFoundError、SyntaxError、NameError/UnboundLocal、IndexError、循环导入、文件重名、编码、端口占用、sqlite 表不存在、引号括号未配对、Tab 与空格混用、不可哈希类型、JSON 不可序列化 |
+| **java** | 61 | cannot find symbol、类型不兼容、缺 return、public 类与文件名不符、包不存在、静态上下文、数组越界、并发修改、依赖版本冲突、缺分号、初始化块抛异常、缺 JavaFX 模块、本地线程栈溢出、比较器违约 |
 | **cpp** | 34 | undefined reference、段错误、头文件缺失、CMake、make、链接器找不到库、重载歧义、模板推导、vtable、STL 运行时、LNK2019 |
-| **c** | 48 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界、全角标点、注释未闭合、除零崩溃、结构体成员访问 |
+| **c** | 52 | 隐式声明、少分号、大括号不配对、类型不兼容、格式符不匹配、找不到 main、stray 字符、double free、ASan 越界、全角标点、注释未闭合、除零崩溃、结构体成员访问、缺 pthread 链接、有符号无符号比较 |
 | **csharp** | 18 | CS0103/CS1061/CS0029/CS0161/CS0120/CS1503/CS7036、空引用、索引越界、集合修改、程序集加载、SDK 缺失 |
 | **typescript** | 13 | TS2304/2322/2339/2531/7006、找不到模块、属性无初始化 |
 | **spring** | 10 | Bean 创建失败、数据源配置、端口占用 |
@@ -532,13 +532,15 @@ python -m esd
 
 三层打分，纯标准库实现（`errsplain/matcher.py`）：
 
-1. **原文命中**（权重最高）— 词条里存的 `patterns` 是否出现在报错里。所以词库存原文片段，命中率最高。支持 `.*` 通配（如 `Swap file .* already exists`），通配段限长 80 字符以防性能问题。
+1. **原文命中**（权重最高）— 词条里存的 `patterns` 是否出现在报错里。所以词库存原文片段，命中率最高。支持 `.*` 通配（如 `Swap file .* already exists`），通配段限长 80 字符以防性能问题。命中越长越可信：`OutOfMemoryError` 这类前缀对每种变体都成立，`OutOfMemoryError: Java heap space` 才说明认出了具体这一种，所以长 pattern 会额外拿到一点长度加成（上限 0.10 分）。
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**971 条词库下单次匹配中位约 11ms，P90 约 26ms**。
+性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**993 条词库下单次匹配中位约 16ms，P90 约 40ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
+
+一条都没认出来时，不会只丢一句「没找到」：工具会把门槛降一档，列出最接近的 2～3 条并明确标注「仅供参考，不保证正确」。这样你能立刻分辨是「报错贴得太碎、差一点」还是「词库确实没收录」，前者补上完整原文再试，后者按提示提词条。
 
 ## 加自己的词条
 
@@ -547,7 +549,7 @@ python -m esd
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 305 项：默认 304 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 315 项：默认 314 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m ruff check errsplain desktop tests   # 静态检查（未用导入/变量等真错误）
 python -m mypy errsplain                        # 类型检查（桌面端暂不纳入）
@@ -559,7 +561,7 @@ python -m build                            # 构建源码包和 wheel（开发�
 
 词库质量有自动化测试守护：每条词条必须能命中自己、原始 JSON 的 id 不重复、字段类型正确、不含有害泛化 pattern、没有完全重复的 pattern 集，词条数只增不减。加词时如果引入了坏 pattern 或重复数据，测试会直接失败。
 
-另有一套 283 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
+另有一套 312 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
 CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，另有独立的静态检查 job 跑 ruff，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 

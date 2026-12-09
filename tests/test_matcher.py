@@ -3,7 +3,7 @@
 import unittest
 
 from errsplain.database import load_entries
-from errsplain.matcher import match
+from errsplain.matcher import match, suggest
 from errsplain.models import normalize
 
 
@@ -61,6 +61,60 @@ class TestMatch(unittest.TestCase):
     def test_top_k(self):
         results = match("Permission denied", self.entries, top_k=1)
         self.assertLessEqual(len(results), 1)
+
+
+class TestPatternSpecificity(unittest.TestCase):
+    """长 pattern 应当压过同类短 pattern：短的是大类前缀，长的才认得出具体变体。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def test_heap_variant_beats_generic(self):
+        results = match(
+            'Exception in thread "main" java.lang.OutOfMemoryError: Java heap space\n'
+            "\tat java.base/java.util.Arrays.copyOf(Arrays.java:3512)",
+            self.entries,
+        )
+        self.assertTrue(results)
+        self.assertEqual(results[0].entry.id, "java-out-of-memory-heap")
+
+    def test_generic_still_catches_bare_oom(self):
+        results = match("java.lang.OutOfMemoryError", self.entries)
+        self.assertTrue(results)
+        self.assertEqual(results[0].entry.id, "java-oom-generic")
+
+
+
+class TestSuggest(unittest.TestCase):
+    """未命中兜底：正常门槛下为空的输入，低门槛能给出一条参考。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def test_empty_query_gives_nothing(self):
+        self.assertEqual(suggest("", self.entries), [])
+        self.assertEqual(suggest("   \n", self.entries), [])
+
+    def test_weak_candidate_below_normal_threshold(self):
+        # 只描述了场景、没贴原文的句子：常规门槛认不出来，兜底门槛能给出候选。
+        query = "构建脚本报了个奇怪的错误"
+        strict = match(query, self.entries, top_k=3, threshold=0.22)
+        loose = suggest(query, self.entries, top_k=3, floor=0.10)
+        self.assertEqual(strict, [], "这条用例的前提是常规门槛不命中")
+        self.assertTrue(loose, "低门槛下应当给出至少一条参考候选")
+        self.assertLessEqual(len(loose), 3)
+
+    def test_floor_is_respected(self):
+        # 门槛高到 1.01 时不该再有任何参考候选（用无原文命中形态的乱码，
+        # 否则「一字不差命中原文」会按设计绕过门槛）。
+        self.assertEqual(suggest("zzzqqq nothinghere", self.entries, floor=1.01), [])
+
+    def test_category_filter_applies(self):
+        loose = suggest("git 相关的问题", self.entries, category="git", top_k=3, floor=0.05)
+        for m in loose:
+            self.assertEqual(m.entry.category, "git")
 
 
 class TestEntryValidation(unittest.TestCase):

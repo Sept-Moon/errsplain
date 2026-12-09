@@ -17,7 +17,7 @@ from . import __version__
 from .clipboard import ClipboardError, get_text
 from .database import DatasetError, categories, load_entries_with_overrides
 from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
-from .matcher import Match, match, pick_best_line
+from .matcher import Match, match, pick_best_line, suggest
 
 
 class Palette:
@@ -434,10 +434,31 @@ def _render_collapsed(rest: list[Match], p: Palette, start: int = 2, style: str 
     return "\n".join(([sep] if sep else []) + [head] + rows)
 
 
-def _render_no_match(p: Palette) -> str:
-    return "\n".join(
+def _render_no_match(p: Palette, suggestions: Sequence[Match] = ()) -> str:
+    """一条都没认出来时的兜底文案。
+
+    先给「最接近的几条」弱候选，再给改法建议：用户常常只是报错贴得太碎，
+    看到弱候选就能自己判断是差一点还是真没收录，比直接一句「没找到」有用。
+    弱候选必须标明仅供参考，免得被当成结论。
+    """
+    lines = [p.paint("  没找到匹配的词条。", p.bold + p.red)]
+    if suggestions:
+        width = min(_term_width(), 76)
+        lines.append("")
+        lines.append(p.paint("  最接近的几条（仅供参考，不保证正确）：", p.muted))
+        for m in suggestions:
+            dots = _meta_dots(m)
+            head = f"{m.score:.2f}  {m.entry.id}  {m.entry.category}  "
+            room = max(12, width - 4 - disp_width(head) - disp_width(dots) - 2)
+            title = truncate(m.entry.title, room)
+            lines.append(
+                "    " + p.paint(f"{m.score:.2f}", p.dim) + "  "
+                + p.paint(m.entry.id, p.cyan) + "  "
+                + title + "  " + p.paint(m.entry.category + " " + dots, p.dim)
+            )
+        lines.append(p.paint("  若某条看着像，把它对应的完整报错原文贴进来再试。", p.dim))
+    lines.extend(
         [
-            p.paint("  没找到匹配的词条。", p.bold + p.red),
             "",
             "  可以试试：",
             "    · 只贴报错的关键那一行（去掉路径、时间戳等噪声）",
@@ -446,6 +467,7 @@ def _render_no_match(p: Palette) -> str:
             "      https://github.com/Sept-Moon/errsplain",
         ]
     )
+    return "\n".join(lines)
 
 
 def _to_dict(m: Match) -> dict:
@@ -785,7 +807,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if results else 1
 
     if not results:
-        print(_render_no_match(p))
+        # 门槛按用户设定等比放低：--threshold 调高时不至于把弱候选也拉得很宽。
+        弱候选 = suggest(
+            query,
+            entries,
+            category=category,
+            top_k=3,
+            floor=max(0.10, args.threshold * 0.6),
+        )
+        print(_render_no_match(p, 弱候选))
         if args.diagnose:
             _print_diagnosis(query, p)
         return 1

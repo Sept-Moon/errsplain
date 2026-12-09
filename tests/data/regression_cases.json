@@ -1987,6 +1987,209 @@
       "expect": [
         "java-negative-array-size"
       ]
+    },
+    {
+      "name": "Python 对象不能转 JSON",
+      "error": "Traceback (most recent call last):\n  File \"api.py\", line 42, in <module>\n    print(json.dumps(payload))\nTypeError: Object of type datetime is not JSON serializable",
+      "expect": [
+        "py-json-not-serializable"
+      ]
+    },
+    {
+      "name": "Python 遍历单个数字",
+      "error": "Traceback (most recent call last):\n  File \"sum.py\", line 6, in <module>\n    for x in total:\nTypeError: 'int' object is not iterable",
+      "expect": [
+        "py-not-iterable"
+      ]
+    },
+    {
+      "name": "Python 遍历 None",
+      "error": "TypeError: 'NoneType' object is not iterable",
+      "expect": [
+        "py-not-iterable"
+      ]
+    },
+    {
+      "name": "Python 字符串当字典下标",
+      "error": "Traceback (most recent call last):\n  File \"main.py\", line 15, in <module>\n    print(data['name'])\nTypeError: string indices must be integers",
+      "expect": [
+        "py-string-indices"
+      ]
+    },
+    {
+      "name": "Jupyter 里重复开事件循环",
+      "error": "RuntimeError: asyncio.run() cannot be called from a running event loop",
+      "expect": [
+        "py-asyncio-running-loop"
+      ]
+    },
+    {
+      "name": "Jupyter 事件循环已在运行",
+      "error": "RuntimeError: This event loop is already running",
+      "expect": [
+        "py-asyncio-running-loop"
+      ]
+    },
+    {
+      "name": "Python 制表符空格混用",
+      "error": "  File \"app.py\", line 23\n    print(name)\n           ^\nTabError: inconsistent use of tabs and spaces in indentation",
+      "expect": [
+        "py-tab-error"
+      ]
+    },
+    {
+      "name": "Python 源码不是 UTF-8",
+      "error": "SyntaxError: Non-UTF-8 code starting with '\\xd6' in file main.py on line 3, but no encoding declared; see https://peps.python.org/pep-0263/ for details",
+      "expect": [
+        "py-non-utf8-source"
+      ]
+    },
+    {
+      "name": "tkinter 子线程改界面",
+      "error": "RuntimeError: main thread is not in main loop",
+      "expect": [
+        "py-tkinter-thread"
+      ]
+    },
+    {
+      "name": "Python 数字前导零",
+      "error": "  File \"demo.py\", line 1\n    id = 0123\n         ^\nSyntaxError: leading zeros in decimal integer literals are not permitted; use an 0o prefix for octal integers",
+      "expect": [
+        "py-leading-zeros"
+      ]
+    },
+    {
+      "name": "Python 把模块当函数调",
+      "error": "Traceback (most recent call last):\n  File \"t.py\", line 3, in <module>\n    now = datetime()\nTypeError: 'module' object is not callable",
+      "expect": [
+        "py-module-not-callable"
+      ]
+    },
+    {
+      "name": "Python 列表当字典键",
+      "error": "Traceback (most recent call last):\n  File \"cache.py\", line 7, in <module>\n    seen[item] = True\nTypeError: unhashable type: 'list'",
+      "expect": [
+        "py-unhashable-type"
+      ]
+    },
+    {
+      "name": "Java 静态初始化失败",
+      "error": "Exception in thread \"main\" java.lang.ExceptionInInitializerError\n\tat com.app.Config.<clinit>(Config.java:14)\nCaused by: java.lang.NullPointerException",
+      "expect": [
+        "java-exception-in-initializer"
+      ]
+    },
+    {
+      "name": "JavaFX 运行时缺失",
+      "error": "Error: JavaFX runtime components are missing, and are required to run this application",
+      "expect": [
+        "java-javafx-missing"
+      ]
+    },
+    {
+      "name": "Java 线程开不出来",
+      "error": "Exception in thread \"pool-1-thread-3\" java.lang.OutOfMemoryError: unable to create new native thread",
+      "expect": [
+        "java-native-thread-oom"
+      ]
+    },
+    {
+      "name": "Java 反射被模块拦住",
+      "error": "java.lang.reflect.InaccessibleObjectException: Unable to make field private final java.lang.String java.lang.String.value accessible: module java.base does not \"opens java.lang\" to unnamed module @1b6d3586",
+      "expect": [
+        "java-inaccessible-object"
+      ]
+    },
+    {
+      "name": "Java 日期解析失败",
+      "error": "Exception in thread \"main\" java.time.format.DateTimeParseException: Text '2026/12/09' could not be parsed at index 4",
+      "expect": [
+        "java-datetime-parse"
+      ]
+    },
+    {
+      "name": "Java 比较器违反契约",
+      "error": "Exception in thread \"main\" java.lang.IllegalArgumentException: Comparison method violates its general contract!",
+      "expect": [
+        "java-comparison-contract"
+      ]
+    },
+    {
+      "name": "C 有符号无符号比较告警",
+      "error": "demo.c:12:14: warning: comparison of integer expressions of different signedness: 'int' and 'size_t' {aka 'long unsigned int'} [-Wsign-compare]",
+      "expect": [
+        "c-signed-unsigned-compare"
+      ]
+    },
+    {
+      "name": "C 把 void 函数当值用",
+      "error": "main.c:18:9: error: invalid use of void expression",
+      "expect": [
+        "c-void-value"
+      ]
+    },
+    {
+      "name": "C 缺 pthread 链接",
+      "error": "/usr/bin/ld: /tmp/ccA1b2C3.o: in function `main':\nmain.c:(.text+0x2a): undefined reference to `pthread_create'",
+      "expect": [
+        "c-pthread-link"
+      ]
+    },
+    {
+      "name": "Java 裸 OutOfMemoryError",
+      "error": "java.lang.OutOfMemoryError",
+      "expect": [
+        "java-oom-generic"
+      ]
+    },
+    {
+      "name": "Java OOM 新措辞",
+      "error": "java.lang.OutOfMemoryError: unable to create native thread: possibly out of memory or process/resource limits reached",
+      "expect": [
+        "java-native-thread-oom"
+      ]
+    },
+    {
+      "name": "Java GC 开销超限",
+      "error": "java.lang.OutOfMemoryError: GC overhead limit exceeded",
+      "expect": [
+        "java-out-of-memory-heap"
+      ]
+    },
+    {
+      "name": "Java Metaspace 溢出",
+      "error": "java.lang.OutOfMemoryError: Metaspace",
+      "expect": [
+        "java-oom-generic"
+      ]
+    },
+    {
+      "name": "Gradle 构建 OOM",
+      "error": "FAILURE: Build failed with an exception.\njava.lang.OutOfMemoryError: Java heap space\n> Task :app:compileDebugJavaWithJavac\nExpiring Daemon because JVM heap space is exhausted",
+      "expect": [
+        "android-oom-gradle"
+      ]
+    },
+    {
+      "name": "Python 数组分配失败",
+      "error": "MemoryError: Unable to allocate 2.00 GiB for an array with shape (268435456,) and data type float64",
+      "expect": [
+        "py-memory-error"
+      ]
+    },
+    {
+      "name": "C++ 编译器 OOM",
+      "error": "cc1plus: out of memory allocating 65536 bytes after a total of 13631488 bytes",
+      "expect": [
+        "gcc-compiler-oom"
+      ]
+    },
+    {
+      "name": "Java 堆溢出带堆栈",
+      "error": "Exception in thread \"main\" java.lang.OutOfMemoryError: Java heap space\n\tat java.base/java.util.Arrays.copyOf(Arrays.java:3512)",
+      "expect": [
+        "java-out-of-memory-heap"
+      ]
     }
   ]
 }

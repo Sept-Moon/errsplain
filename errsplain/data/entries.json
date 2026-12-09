@@ -1607,7 +1607,7 @@
       "category": "java",
       "title": "Java：堆内存溢出（OutOfMemoryError: Java heap space）",
       "patterns": [
-        "OutOfMemoryError",
+        "OutOfMemoryError: Java heap space",
         "Java heap space",
         "GC overhead limit exceeded"
       ],
@@ -2607,7 +2607,7 @@
       "patterns": [
         "OOMKilled",
         "container exited with code 137",
-        "out of memory"
+        "System OOM encountered"
       ],
       "meaning": "容器用的内存超过了 limits 里设的上限，被内核杀掉（退出码 137）。不是应用自己崩的，是系统把它干掉了。",
       "causes": [
@@ -5121,8 +5121,7 @@
       "patterns": [
         "Out of memory: Killed process",
         "Killed",
-        "oom-kill",
-        "MemoryError"
+        "oom-kill"
       ],
       "meaning": "系统内存耗尽，内核的 OOM killer 主动杀掉了占内存最多的进程。程序往往没有报错就直接消失。",
       "causes": [
@@ -5892,10 +5891,9 @@
       "category": "android",
       "title": "Android：构建内存不足（OutOfMemoryError: Java heap space / GC overhead）",
       "patterns": [
-        "OutOfMemoryError: Java heap space",
-        "GC overhead limit exceeded",
-        "Java heap space",
-        "Metaspace"
+        "OutOfMemoryError: Java heap space.*gradle",
+        "gradle.*OutOfMemoryError",
+        "Expiring Daemon because JVM heap space is exhausted"
       ],
       "meaning": "Gradle 构建时 JVM 堆内存不够，编译大项目或多模块时很常见。",
       "causes": [
@@ -8291,7 +8289,7 @@
       "patterns": [
         "Allowed memory size",
         "memory_limit",
-        "Out of memory"
+        "Out of memory (allocated"
       ],
       "meaning": "超过 `memory_limit` 设置，PHP 主动终止脚本。",
       "causes": [
@@ -20118,9 +20116,9 @@
       "title": "Spark：执行器内存溢出（Container killed by YARN / OutOfMemoryError）",
       "patterns": [
         "Container killed by YARN for exceeding memory limits",
-        "java.lang.OutOfMemoryError: Java heap space",
         "org.apache.spark.SparkException: Job aborted",
-        "Container exited with a non-zero exit code 143"
+        "Container exited with a non-zero exit code 143",
+        "SparkOutOfMemoryError"
       ],
       "meaning": "Spark 任务的内存不够。要区分是 JVM 堆内存溢出，还是堆外/容器总内存超限——两者的调参方向完全不同。",
       "causes": [
@@ -29978,6 +29976,665 @@
         "Vue"
       ],
       "note": "报错正文会点名解析失败的模块，从那个模块往前查。"
+    },
+    {
+      "id": "py-json-not-serializable",
+      "category": "python",
+      "title": "Python：对象不能直接转 JSON（is not JSON serializable）",
+      "patterns": [
+        "is not JSON serializable",
+        "Object of type .* is not JSON serializable"
+      ],
+      "meaning": "json.dumps 只认识 dict/list/str/int/float/bool/None 这些内置类型。你塞了 datetime、Decimal、set、numpy 类型或自定义对象，序列化器不知道该怎么把它写成 JSON 文本。",
+      "causes": [
+        "字典里有 datetime / date / time 对象",
+        "用了 Decimal、set、bytes、numpy.int64 等非内置 JSON 类型",
+        "自定义类的实例直接丢进 json.dumps",
+        "从数据库取出的字段是 decimal 或时间类型，没转换就返回"
+      ],
+      "fixes": [
+        "datetime 先转字符串：dt.isoformat()",
+        "Decimal 转 float 或 str，set 先转 list",
+        "自定义对象写 default 函数，或给类加 to_dict()",
+        "Web 框架用自带序列化器（如 FastAPI 的 jsonable_encoder）",
+        "救急可以 json.dumps(obj, default=str)，但要清楚数字会变成字符串"
+      ],
+      "tags": [
+        "python",
+        "json",
+        "序列化",
+        "datetime",
+        "dumps",
+        "TypeError"
+      ],
+      "note": "default=str 会把所有不认识的对象都变成字符串，接口消费方可能对不上类型，长期还是显式转换更稳。"
+    },
+    {
+      "id": "py-not-iterable",
+      "category": "python",
+      "title": "Python：把不能遍历的对象拿去遍历（object is not iterable）",
+      "patterns": [
+        "'int' object is not iterable",
+        "'NoneType' object is not iterable",
+        "object is not iterable"
+      ],
+      "meaning": "for 循环、解包、list()、sum() 这类操作要求对象可迭代，而你给的是 int、float 或 None 这种单个值。",
+      "causes": [
+        "函数本该返回列表，实际返回了单个数字或 None",
+        "遍历前忘了把标量包成列表",
+        "变量被同名覆盖（前一处是列表，后一处成了数字）",
+        "把 range 的返回值又当成数字用了"
+      ],
+      "fixes": [
+        "先确认类型：print(type(x))",
+        "单个值要遍历就包成 [x]",
+        "检查函数每条 return 分支的类型是否一致",
+        "数字循环用 for i in range(n)，不要 for i in n"
+      ],
+      "tags": [
+        "python",
+        "TypeError",
+        "iterable",
+        "遍历",
+        "for"
+      ],
+      "note": "is not iterable 和 is not subscriptable 容易混：前者是拿去遍历，后者是拿去下标。"
+    },
+    {
+      "id": "py-string-indices",
+      "category": "python",
+      "title": "Python：把字符串当成字典下标（string indices must be integers）",
+      "patterns": [
+        "string indices must be integers"
+      ],
+      "meaning": "你对一个字符串用了 obj[\"key\"]。这几乎总是因为本该是 dict 的变量实际是 JSON 字符串，还没 json.loads。",
+      "causes": [
+        "接口返回的是字符串，忘了 json.loads 或 .json()",
+        "变量名撞车，拿到的其实是文件内容或文本",
+        "遍历 dict 拿到键，又对键取了下标",
+        "多层结构里 data[\"a\"] 本身就是字符串，却继续按字典取"
+      ],
+      "fixes": [
+        "先确认类型：print(type(data))",
+        "requests 用 resp.json()，或 json.loads(text)",
+        "检查是不是多套了一层",
+        "dict 遍历要 for k, v in d.items()"
+      ],
+      "tags": [
+        "python",
+        "TypeError",
+        "json",
+        "字符串",
+        "下标"
+      ],
+      "note": "同样的报错也可能来自多层结构取错层，先 print(type(data)) 再改。"
+    },
+    {
+      "id": "py-asyncio-running-loop",
+      "category": "python",
+      "title": "Python：事件循环里又开事件循环（cannot be called from a running event loop）",
+      "patterns": [
+        "cannot be called from a running event loop",
+        "This event loop is already running",
+        "asyncio.run() cannot be called"
+      ],
+      "meaning": "当前线程已经有一个 asyncio 事件循环在跑（Jupyter、FastAPI、async 函数内部都算），你又调了 asyncio.run()，而它要求自己创建并独占一个循环。",
+      "causes": [
+        "在 Jupyter/Colab 里直接调用 asyncio.run()",
+        "在 async def 里又调 asyncio.run()",
+        "在异步 Web 路由里跑同步脚本逻辑",
+        "循环没关闭又重复 run"
+      ],
+      "fixes": [
+        "async 函数里改用 await 调协程，不要 asyncio.run",
+        "Jupyter 里直接 await，或先 nest_asyncio.apply()",
+        "确实要在线程里跑：threading.Thread(target=asyncio.run, args=(main(),)).start()",
+        "跨线程等待结果用 asyncio.run_coroutine_threadsafe"
+      ],
+      "tags": [
+        "python",
+        "asyncio",
+        "事件循环",
+        "RuntimeError",
+        "jupyter"
+      ],
+      "note": "nest_asyncio 只是打补丁，能改成 await 就改成 await。"
+    },
+    {
+      "id": "py-tab-error",
+      "category": "python",
+      "title": "Python：制表符和空格混用（TabError）",
+      "patterns": [
+        "inconsistent use of tabs and spaces"
+      ],
+      "meaning": "同一个代码块里既有 Tab 又有空格缩进，Python 3 直接拒绝编译。肉眼看上去常常是对齐的，因为编辑器把 Tab 显示成了 4 个空格。",
+      "causes": [
+        "从网页/聊天工具复制代码，混进了 Tab",
+        "不同编辑器缩进设置不同（有的 Tab=4，有的自动转空格）",
+        "手工补缩进时按了 Tab",
+        "改了缩进宽度设置但没重排全文"
+      ],
+      "fixes": [
+        "编辑器开启「显示空白字符」，一眼看出 Tab 和空格",
+        "统一改成 4 个空格或全用 Tab，别混",
+        "VS Code：命令面板 → Convert Indentation to Spaces",
+        "定位具体文件：python -m tabnanny your_file.py"
+      ],
+      "tags": [
+        "python",
+        "TabError",
+        "缩进",
+        "tab",
+        "空格"
+      ],
+      "note": "和 IndentationError 的区别：TabError 是 Tab 与空格混用，后者是层级本身不对。"
+    },
+    {
+      "id": "py-non-utf8-source",
+      "category": "python",
+      "title": "Python：源码不是 UTF-8 又没声明编码（Non-UTF-8 code starting with）",
+      "patterns": [
+        "Non-UTF-8 code starting with",
+        "but no encoding declared"
+      ],
+      "meaning": "源文件里存了 GBK 编码的中文，Python 3 默认按 UTF-8 读源码，读到非法字节就报这个。文件头没有编码声明，解释器不会自动换编码。",
+      "causes": [
+        "Windows 记事本或老编辑器默认 GBK 保存",
+        "从 Word、聊天工具复制中文注释后保存成 ANSI",
+        "文件被其它工具转码过",
+        "新建文件时编码选错"
+      ],
+      "fixes": [
+        "用编辑器另存为 UTF-8（无 BOM）",
+        "临时救急：文件头加 # -*- coding: gbk -*-，但长期建议统一 UTF-8",
+        "VS Code 右下角编码 → Save with Encoding → UTF-8",
+        "命令行批量转换：iconv -f gbk -t utf-8 源文件 > 新文件"
+      ],
+      "tags": [
+        "python",
+        "编码",
+        "gbk",
+        "utf-8",
+        "SyntaxError",
+        "中文"
+      ],
+      "note": "别用 gbk 声明硬撑，新项目统一 UTF-8 才不会换台机器又炸。"
+    },
+    {
+      "id": "py-tkinter-thread",
+      "category": "python",
+      "title": "Python：子线程里操作 tkinter 界面（main thread is not in main loop）",
+      "patterns": [
+        "main thread is not in main loop"
+      ],
+      "meaning": "tkinter 的控件只能在主线程操作。你在子线程里调了控件方法或弹窗，Tk 检测到调用线程不对就抛这个。",
+      "causes": [
+        "后台线程直接改 Label/Text 内容",
+        "线程里调用 messagebox",
+        "用 threading 跑耗时任务，完成后直接更新界面",
+        "回调里又开了线程去改控件"
+      ],
+      "fixes": [
+        "子线程只负责算，结果放 queue.Queue",
+        "主线程用 root.after(100, 轮询队列) 更新界面",
+        "或用 root.after(0, lambda: 更新()) 把更新排进主线程",
+        "耗时任务用 after 分片执行，避免开线程"
+      ],
+      "tags": [
+        "python",
+        "tkinter",
+        "线程",
+        "GUI",
+        "RuntimeError"
+      ],
+      "note": "所有控件操作都要回主线程，包括 StringVar.set 和 Text.insert。"
+    },
+    {
+      "id": "py-leading-zeros",
+      "category": "python",
+      "title": "Python：数字前面带 0（leading zeros in decimal integer literals）",
+      "patterns": [
+        "leading zeros in decimal integer literals"
+      ],
+      "meaning": "你写了 0123 这种字面量。Python 3 里十进制整数不允许前导零（怕和八进制混淆），0123 直接是语法错误，八进制要写 0o123。",
+      "causes": [
+        "学 C/Java 的习惯带过来（C 里 0123 是八进制）",
+        "编号、电话、日期从表格粘成数字",
+        "想表示补零的字符串，写成了数字",
+        "手写日期常量 2026-012-09"
+      ],
+      "fixes": [
+        "去掉前导零：123",
+        "真要八进制写 0o123",
+        "编号类数据用字符串：\"0123\"",
+        "格式化补零用 f\"{n:04d}\""
+      ],
+      "tags": [
+        "python",
+        "SyntaxError",
+        "八进制",
+        "前导零",
+        "字面量"
+      ],
+      "note": "报错行号有时指向下一行，真正的问题常在上一行以 0 开头的数字。"
+    },
+    {
+      "id": "py-module-not-callable",
+      "category": "python",
+      "title": "Python：把模块当函数调了（'module' object is not callable）",
+      "patterns": [
+        "'module' object is not callable",
+        "module object is not callable"
+      ],
+      "meaning": "你写了 xxx()，但 xxx 是一个模块，不是函数。典型是 import datetime 之后调 datetime()，而 datetime 是模块，真正的类在 datetime.datetime。",
+      "causes": [
+        "import datetime 后直接用 datetime(...)",
+        "自己建了同名 .py 文件（如 json.py），import 到的是自己的文件",
+        "from 包里导出的名字是模块而不是函数",
+        "变量名和模块名撞车后被覆盖"
+      ],
+      "fixes": [
+        "用 from datetime import datetime，再 datetime(...)",
+        "或 import datetime 后写 datetime.datetime(...)",
+        "检查是否被同名文件遮蔽：print(json.__file__)",
+        "确认导入对象类型：print(type(obj))"
+      ],
+      "tags": [
+        "python",
+        "TypeError",
+        "模块",
+        "callable",
+        "datetime"
+      ],
+      "note": "和 NoneType object is not callable 是两回事：前者多为导入层级错，后者是变量是 None。"
+    },
+    {
+      "id": "py-unhashable-type",
+      "category": "python",
+      "title": "Python：拿不可哈希的对象当字典键（unhashable type）",
+      "patterns": [
+        "unhashable type: 'list'",
+        "unhashable type: 'dict'",
+        "unhashable type:"
+      ],
+      "meaning": "dict 的键和 set 的元素必须是可哈希的不可变对象。你放了 list、dict 或 set 进去。",
+      "causes": [
+        "用列表当字典键，如 d[[1, 2]] = 3",
+        "set 里塞了列表",
+        "把 dict 放进 set 去重",
+        "函数 lru_cache 的参数传了列表"
+      ],
+      "fixes": [
+        "列表转元组：d[tuple(lst)] = 3",
+        "按内容当键就转成字符串：json.dumps(obj, sort_keys=True)",
+        "去重用 frozenset 或元组",
+        "自定义类要当键，实现 __hash__ 和 __eq__"
+      ],
+      "tags": [
+        "python",
+        "TypeError",
+        "dict",
+        "set",
+        "哈希"
+      ],
+      "note": "元组里含列表仍然不可哈希，嵌套结构要递归转成元组。"
+    },
+    {
+      "id": "java-exception-in-initializer",
+      "category": "java",
+      "title": "Java：静态初始化块抛异常（ExceptionInInitializerError）",
+      "patterns": [
+        "ExceptionInInitializerError"
+      ],
+      "meaning": "类加载时执行 static 初始化块或静态字段赋值，里面抛了异常，JVM 把它包成 ExceptionInInitializerError。第一次用到这个类就炸，之后再用往往会变成 NoClassDefFoundError。",
+      "causes": [
+        "static 块里读配置文件或连数据库失败",
+        "静态字段初始化时数组越界、空指针",
+        "静态代码依赖了还没初始化好的其它类",
+        "静态常量解析了不存在的环境变量"
+      ],
+      "fixes": [
+        "看堆栈里的 Caused by，真正的异常在那里",
+        "static 块里加 try-catch 并打日志，别让类加载整体失败",
+        "重初始化逻辑改成懒加载（首次使用时初始化）",
+        "确认配置文件在运行时 classpath 里"
+      ],
+      "tags": [
+        "java",
+        "static",
+        "类加载",
+        "初始化",
+        "异常"
+      ],
+      "note": "第二次访问同一个类往往变成 NoClassDefFoundError，别被表象骗，找 Caused by。"
+    },
+    {
+      "id": "java-javafx-missing",
+      "category": "java",
+      "title": "Java：JavaFX 运行时缺失（JavaFX runtime components are missing）",
+      "patterns": [
+        "JavaFX runtime components are missing"
+      ],
+      "meaning": "JDK 11 之后 JavaFX 从 JDK 里拆出去了。直接 java Main 启动带界面的程序，找不到 JavaFX 运行时就会报这个。",
+      "causes": [
+        "用的 JDK 11+，但项目没加 JavaFX 依赖",
+        "加了依赖但没配模块路径",
+        "IDE 里直接 Run，没走模块化配置",
+        "打包成 jar 后依赖没带全"
+      ],
+      "fixes": [
+        "Maven 加 org.openjfx:javafx-controls 依赖",
+        "用 javafx-maven-plugin 启动：mvn javafx:run",
+        "或加 VM 参数 --module-path <javafx/lib> --add-modules javafx.controls,javafx.fxml",
+        "临时办法是换 JDK 8（自带 JavaFX），但不建议长期用"
+      ],
+      "tags": [
+        "java",
+        "javafx",
+        "gui",
+        "jdk11",
+        "模块"
+      ],
+      "note": "模块化和非模块化项目的启动参数不同，先确认有没有 module-info.java。"
+    },
+    {
+      "id": "java-native-thread-oom",
+      "category": "java",
+      "title": "Java：线程开太多，系统开不出新线程（unable to create native thread）",
+      "patterns": [
+        "unable to create native thread",
+        "unable to create new native thread"
+      ],
+      "meaning": "不是堆内存不够，而是操作系统层面的线程数到上限了。JVM 每开一个线程都要向系统申请栈空间和线程句柄。",
+      "causes": [
+        "线程池没复用，循环里 new Thread",
+        "线程池核心数配置过大",
+        "Linux 的 ulimit -u 或容器 pid 限制到了",
+        "线程泄漏：任务结束线程没退出"
+      ],
+      "fixes": [
+        "用固定大小线程池，别每次 new Thread",
+        "看线程数：jcmd <pid> Thread.print",
+        "调系统限制：ulimit -u、/etc/security/limits.conf",
+        "容器里注意 pids-limit，K8s 看 pod 的 pid 限制"
+      ],
+      "tags": [
+        "java",
+        "OutOfMemoryError",
+        "线程",
+        "线程池",
+        "linux"
+      ],
+      "note": "JDK 11 起报错文案是 unable to create native thread，老版本是 unable to create new native thread，两条都要认。"
+    },
+    {
+      "id": "java-inaccessible-object",
+      "category": "java",
+      "title": "Java：模块系统不让反射访问（InaccessibleObjectException）",
+      "patterns": [
+        "InaccessibleObjectException",
+        "Unable to make .* accessible"
+      ],
+      "meaning": "Java 9+ 的模块系统默认封装了 JDK 内部包。反射（Jackson、Hibernate、老框架）想访问 java.base 里的私有成员，被模块边界拦住。",
+      "causes": [
+        "老框架用反射改 JDK 内部字段（如 java.lang、java.util）",
+        "升级到 JDK 17/21 后模块封装更严",
+        "序列化库反射访问内部类成员",
+        "依赖库版本太老，还没适配新 JDK"
+      ],
+      "fixes": [
+        "启动加 --add-opens java.base/java.lang=ALL-UNNAMED",
+        "按报错里的模块名逐个补 --add-opens",
+        "升级框架到支持新 JDK 的版本",
+        "长期方案是避免依赖 JDK 内部实现"
+      ],
+      "tags": [
+        "java",
+        "反射",
+        "模块",
+        "jdk17",
+        "add-opens"
+      ],
+      "note": "--add-opens 只在启动参数里生效，写在代码里没用。"
+    },
+    {
+      "id": "java-datetime-parse",
+      "category": "java",
+      "title": "Java：日期字符串解析失败（DateTimeParseException）",
+      "patterns": [
+        "DateTimeParseException"
+      ],
+      "meaning": "传入的日期文本和格式化模板对不上。常见是模板符号用错（mm 是分钟不是月份），或数据里带多余空格、时区。",
+      "causes": [
+        "模板符号用错：MM 是月，mm 是分",
+        "字符串带多余空格或引号",
+        "输入是 2026/12/09，模板却是 yyyy-MM-dd",
+        "时区或毫秒位数和模板不一致"
+      ],
+      "fixes": [
+        "核对模板：yyyy-MM-dd HH:mm:ss",
+        "解析前先 trim()",
+        "多格式兼容用 DateTimeFormatterBuilder 追加多个 pattern",
+        "调试时打印原始字符串和长度，找隐藏字符"
+      ],
+      "tags": [
+        "java",
+        "日期",
+        "DateTimeFormatter",
+        "解析",
+        "异常"
+      ],
+      "note": "报错里的 index 就是卡住的字符位置，从那里前后看格式。"
+    },
+    {
+      "id": "java-comparison-contract",
+      "category": "java",
+      "title": "Java：比较器违反契约（Comparison method violates its general contract）",
+      "patterns": [
+        "Comparison method violates its general contract"
+      ],
+      "meaning": "Comparator 不满足传递性或对称性，TimSort 在归并时检测到矛盾就抛这个。典型是减法写法溢出，或相等时返回了不一致的值。",
+      "causes": [
+        "用 (a - b) 当比较结果，数值大时整型溢出",
+        "比较逻辑漏了相等情况",
+        "多字段比较时顺序不一致",
+        "比较器里用了会变化的外部状态"
+      ],
+      "fixes": [
+        "用 Integer.compare(a, b) 而不是 a - b",
+        "多字段用 Comparator.comparing(...).thenComparing(...)",
+        "保证相等时返回 0",
+        "检查比较器是否依赖了并发修改的集合"
+      ],
+      "tags": [
+        "java",
+        "排序",
+        "Comparator",
+        "IllegalArgumentException",
+        "契约"
+      ],
+      "note": "JDK 7 起 TimSort 才做这个检查，老代码升级后才会暴露。"
+    },
+    {
+      "id": "c-signed-unsigned-compare",
+      "category": "c",
+      "title": "C：有符号和无符号比较（comparison of integer expressions of different signedness）",
+      "patterns": [
+        "comparison of integer expressions of different signedness",
+        "comparison between signed and unsigned"
+      ],
+      "meaning": "你把 int 和 size_t/unsigned 比较。C 会把 int 隐式转成 unsigned，负数就变成巨大正数，判断结果可能整个反过来。",
+      "causes": [
+        "循环变量 int i 和 strlen() 返回值比较",
+        "和 sizeof 的结果比较",
+        "函数参数是 unsigned，传了 int",
+        "数组下标用 int，长度用 size_t"
+      ],
+      "fixes": [
+        "循环变量改用 size_t",
+        "强制转换 (size_t)i，但先确认 i 不会是负数",
+        "打开 -Wall -Wextra 让这类问题暴露",
+        "比较前打印两边实际值确认"
+      ],
+      "tags": [
+        "c",
+        "warning",
+        "signed",
+        "unsigned",
+        "比较"
+      ],
+      "note": "只是 warning，但循环少跑一次、死循环大多由它引起，别忽略。"
+    },
+    {
+      "id": "c-pthread-link",
+      "category": "c",
+      "title": "C：用了 pthread 但链接找不到（undefined reference to pthread_create）",
+      "patterns": [
+        "undefined reference to `pthread_create'",
+        "undefined reference to 'pthread_create'",
+        "undefined reference to pthread_create"
+      ],
+      "meaning": "代码包含了 pthread.h，编译能过，链接时找不到 pthread 的实现。Linux 上 pthread 在单独的库里，必须显式链接。",
+      "causes": [
+        "编译命令没加 -pthread 或 -lpthread",
+        "CMake 里没链接 Threads::Threads",
+        "链接顺序把 -lpthread 放到了目标文件前面",
+        "交叉编译时工具链没带 pthread 库"
+      ],
+      "fixes": [
+        "gcc main.c -pthread（推荐，宏定义一起给）",
+        "或 gcc main.c -lpthread，放在命令最后",
+        "CMake：find_package(Threads REQUIRED) + target_link_libraries(app Threads::Threads)",
+        "Makefile：LDLIBS += -pthread"
+      ],
+      "tags": [
+        "c",
+        "pthread",
+        "链接",
+        "undefined reference",
+        "多线程"
+      ],
+      "note": "用 -pthread 而不是只加 -lpthread：前者还会定义 _REENTRANT，影响头文件展开。"
+    },
+    {
+      "id": "c-void-value",
+      "category": "c",
+      "title": "C：把 void 函数当有返回值的用（invalid use of void expression）",
+      "patterns": [
+        "invalid use of void expression"
+      ],
+      "meaning": "你对一个返回 void 的函数取了值，比如 int x = f(); 或 printf(\"%d\", f());，而 f 声明为 void。",
+      "causes": [
+        "函数改了返回类型，调用处没跟着改",
+        "宏展开后成了 void 表达式",
+        "把 void 函数写进了赋值或运算",
+        "头文件声明和实现不一致"
+      ],
+      "fixes": [
+        "先调用再处理副作用：f(); 需要结果就把返回类型改对",
+        "核对头文件声明与定义是否一致",
+        "printf 里别直接塞 void 函数调用",
+        "看报错行号定位具体调用"
+      ],
+      "tags": [
+        "c",
+        "void",
+        "编译错误",
+        "返回值"
+      ],
+      "note": "如果函数本该有返回值，改声明比在调用处硬转更对。"
+    },
+    {
+      "id": "java-oom-generic",
+      "category": "java",
+      "title": "Java：内存溢出（OutOfMemoryError）",
+      "patterns": [
+        "OutOfMemoryError"
+      ],
+      "meaning": "JVM 报告内存不够了。具体往哪调要先看冒号后面写的是哪一种：Java heap space 是堆，Metaspace 是元空间，unable to create native thread 是线程栈，Direct buffer memory 是堆外内存。只看到一行 OutOfMemoryError 时，先翻日志里第一次出现的位置，那里通常带着完整后缀和当时的堆栈。",
+      "causes": [
+        "堆不够用：一次读入大文件、缓存没有上限、集合只增不减",
+        "内存泄漏：静态集合、监听器、ThreadLocal、没关闭的连接把对象一直拴着",
+        "启动参数给得太小，或容器 limit 小于 -Xmx 导致进程被系统直接杀掉"
+      ],
+      "fixes": [
+        "按后缀分流：堆调 -Xmx 并查泄漏，元空间调 -XX:MaxMetaspaceSize 并查动态类生成，线程则降线程数或调栈大小",
+        "复现时加上 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp，事后用工具分析 dump",
+        "用 jcmd <pid> GC.heap_info 或 jstat -gc 看实际占用和回收情况，别只看报错"
+      ],
+      "tags": [
+        "java",
+        "jvm",
+        "oom",
+        "内存",
+        "堆",
+        "metaspace"
+      ],
+      "note": "裸 OutOfMemoryError 别急着调大 -Xmx，先确认是堆、元空间还是线程。"
+    },
+    {
+      "id": "py-memory-error",
+      "category": "python",
+      "title": "Python：内存不足（MemoryError）",
+      "patterns": [
+        "Unable to allocate",
+        "_ArrayMemoryError"
+      ],
+      "meaning": "进程向系统要内存失败了。Python 层面看到的多半是 numpy/pandas 在申请大数组，或者列表、字典已经涨到机器扛不住。",
+      "causes": [
+        "一次读入超大文件，或 groupby、merge、reshape 产生了几份中间副本",
+        "缓存、列表、字典只增不减，长期跑的服务慢慢吃满内存",
+        "申请的形状算错，比如 reshape 出天文数字的元素个数",
+        "32 位解释器或容器 memory limit 把可用内存卡得很低"
+      ],
+      "fixes": [
+        "分块处理：pandas 用 chunksize 读，或改成逐行/流式处理",
+        "减少副本：指定 dtype（float32、category）、及时 del 大对象并 gc.collect()，少用链式赋值",
+        "申请前先打印 shape 和 dtype 估算大小（元素数 × 每元素字节），确认不是形状算错",
+        "真需要大内存就换 64 位解释器、加内存，或把中间结果落盘"
+      ],
+      "tags": [
+        "python",
+        "memoryerror",
+        "内存",
+        "numpy",
+        "pandas",
+        "oom"
+      ],
+      "note": "MemoryError 经常是形状算错申请了天文数字的内存，先打印 shape 和 dtype 再谈加内存。"
+    },
+    {
+      "id": "gcc-compiler-oom",
+      "category": "c",
+      "title": "C/C++：编译器自己内存不足（cc1plus: out of memory）",
+      "patterns": [
+        "cc1plus: out of memory",
+        "cc1: out of memory",
+        "internal compiler error: Killed"
+      ],
+      "meaning": "不是你的程序运行崩了，是 gcc/g++ 在编译这一步把内存吃光了。常见于超大源文件、重度模板展开、开高优化等级，或者容器内存限制太小。",
+      "causes": [
+        "单个文件过大：一次性 include 了海量头文件，或模板递归展开层数极深",
+        "开了 -O3 或 LTO，优化阶段内存占用成倍上涨",
+        "并行编译 -j 开太大，多个 cc1plus 同时抢内存",
+        "容器或 CI 的内存 limit 小于编译实际需要，被内核杀掉"
+      ],
+      "fixes": [
+        "降低并行度：make -j2 或 -j1 先确认是不是并发把内存挤爆",
+        "降优化等级试一次（-O2 换 -O1），或关掉 LTO，确认是优化阶段的问题",
+        "拆分超大源文件、减少头文件包含、把模板实例化收敛到少数编译单元",
+        "CI 里给编译步骤更高内存，或换内存更大的机器；必要时加 swap 兜底"
+      ],
+      "tags": [
+        "c",
+        "c++",
+        "gcc",
+        "g++",
+        "编译",
+        "内存",
+        "oom"
+      ],
+      "note": "这条是编译器进程自己 OOM，和程序运行时的内存错误不是一回事；先降 -j 和优化等级排除。"
     }
   ]
 }
