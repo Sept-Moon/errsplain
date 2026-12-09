@@ -16,6 +16,7 @@ from typing import cast
 
 from . import __version__
 from .clipboard import ClipboardError, get_text
+from .context import detect_stack
 from .database import DatasetError, categories, load_entries_with_overrides
 from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
 from .matcher import Match, match, pick_best_line, suggest
@@ -553,6 +554,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--threshold", type=_ratio, default=0.22, help="相关度阈值 0～1 (默认 0.22)")
     parser.add_argument("--no-color", action="store_true", help="禁用颜色输出")
     parser.add_argument(
+        "--no-context",
+        action="store_true",
+        help="不看当前目录的项目类型，纯按报错文本匹配（默认会按项目类型微调排序）",
+    )
+    parser.add_argument(
         "--full",
         action="store_true",
         help="显示完整内容（含全部原因与全部修法），默认精简",
@@ -772,16 +778,29 @@ def main(argv: list[str] | None = None) -> int:
     if bare_run and not args.json and sys.stdin.isatty():
         args.interactive = True
 
+    # 上下文感知：看当前目录像什么项目，命中词条的分类对得上就加一点分。
+    # 只调序、不改门槛；--no-context 或环境变量 ERRSPLAIN_NO_CONTEXT=1 可关掉。
+    boost: frozenset[str] = frozenset() if args.no_context else detect_stack()
+
     # 整段日志/堆栈贴进来时，先挑出最像报错的那一行再匹配：时间戳和 INFO 行
     # 会把重合度稀释到门槛之下（hook 模式于是完全静默）。单行输入不走这一步。
     if "\n" in query:
-        narrowed = pick_best_line(query, entries, category=category)
+        narrowed = pick_best_line(
+            query, entries, category=category, boost_categories=boost
+        )
         if narrowed:
             query = narrowed
 
     # 自动模式：只用最相关的一条，静默处理未命中（命令失败时不想被"没找到"刷屏）
     if args.hook:
-        auto = match(query, entries, category=category, top_k=1, threshold=0.45)
+        auto = match(
+            query,
+            entries,
+            category=category,
+            top_k=1,
+            threshold=0.45,
+            boost_categories=boost,
+        )
         if auto:
             print(_render_hook(auto[0], p))
             return 0
@@ -793,6 +812,7 @@ def main(argv: list[str] | None = None) -> int:
         category=category,
         top_k=max(1, args.top),
         threshold=args.threshold,
+        boost_categories=boost,
     )
 
     # 若第一名明显领先（≥1.4 倍分差），后面那些只是同名错误的其它语言版本，
@@ -827,7 +847,22 @@ def main(argv: list[str] | None = None) -> int:
             category=category,
             top_k=3,
             floor=max(0.10, args.threshold * 0.6),
+            boost_categories=boost,
         )
+        if args.interactive and 弱候选:
+            # 交互模式下没命中也别直接退出：把「最接近的几条」摆出来让用户自己挑，
+            # 界面里标明仅供参考，免得被当成结论。
+            from .interactive import run_interactive
+
+            run_interactive(
+                query,
+                弱候选,
+                p,
+                diagnosis_loader=_run_diagnosis,
+                show_diagnosis=args.diagnose,
+                weak=True,
+            )
+            return 1
         print(_render_no_match(p, 弱候选))
         if args.diagnose:
             _print_diagnosis(query, p)

@@ -447,7 +447,7 @@ class TranslatePage(QWidget):
         self.metric_score.update_values(f"{best.score:.2f}" if best is not None else "—")
         self.metrics.show()
 
-        for i, match in enumerate(analysis.matches):
+        for i, match in enumerate(analysis.matches or analysis.weak):
             self.results.insertWidget(i, ResultCard(match, rank=i))
         self.scroll.verticalScrollBar().setValue(0)
 
@@ -606,9 +606,7 @@ class CapturePage(QWidget):
             if widget is not None:
                 widget.deleteLater()
 
-        if not analysis.matches:
-            return
-        for i, match in enumerate(analysis.matches):
+        for i, match in enumerate(analysis.matches or analysis.weak):
             self.results.insertWidget(i, ResultCard(match, rank=i))
 
 

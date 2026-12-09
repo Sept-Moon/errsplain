@@ -65,6 +65,8 @@ class BrowserState:
     findings: list[Finding] = field(default_factory=list)
     diagnosis_loaded: bool = False
     diagnosis_loading: bool = False
+    # 这些结果是不是「一条都没认出来」时的弱候选：界面上要标明仅供参考。
+    weak: bool = False
 
     @property
     def current(self) -> Match:
@@ -512,7 +514,11 @@ def render_frame(
             p.bold + p.bright,
         )
     elif state.page == LIST:
-        left = p.paint("候选列表", p.bold + p.info)
+        if state.weak:
+            # 没命中时进来的是「最接近的几条」，标题必须说清这不是结论。
+            left = p.paint("没认出这条 · 最接近的几条（仅供参考）", p.bold + p.warn)
+        else:
+            left = p.paint("候选列表", p.bold + p.info)
         right = p.paint(f"{len(state.results)} 条", p.muted)
     elif state.page == DIAGNOSIS:
         left = p.paint("现场诊断", p.bold + p.accent_fg)
@@ -637,10 +643,12 @@ def run_interactive(
     diagnosis_loader: Callable[[str], list[Finding]],
     show_diagnosis: bool = False,
     expanded: bool = False,
+    weak: bool = False,
 ) -> int:
     """运行交互界面；非真实终端明确拒绝，避免污染管道输出。
 
     ``expanded`` 现在只影响进入时停在列表页还是详情页——详情页本身就是完整卡片。
+    ``weak`` 标记这些结果是没命中时的弱候选，列表页标题会写明仅供参考。
     """
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         print(
@@ -649,7 +657,11 @@ def run_interactive(
         )
         return 2
 
-    state = BrowserState(results=results, page=DIAGNOSIS if show_diagnosis else LIST)
+    state = BrowserState(
+        results=results,
+        page=DIAGNOSIS if show_diagnosis else LIST,
+        weak=weak,
+    )
     if show_diagnosis:
         state.diagnosis_loading = True
     elif expanded:

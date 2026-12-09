@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from functools import lru_cache
 
@@ -62,6 +62,12 @@ _SPEC_MIN_LEN = 12
 _SPEC_FULL_LEN = 40
 _SPEC_MAX_BONUS = 0.10
 
+# 上下文加成分：当前目录的技术栈和词条分类对得上时给的额外分数。
+# 只在「已经通过门槛」的候选之间调序用，所以故意给得很小——它压不过一次原文
+# 命中（0.62），只在两条本来就差不多的时候把更贴合项目的那条推上去。
+_CONTEXT_BONUS = 0.06
+_CONTEXT_REASON = "贴合当前目录的技术栈"
+
 
 @dataclass
 class Match:
@@ -81,6 +87,9 @@ class Match:
     # `undefined reference to` 与 `undefined reference to `_sbrk'` 都会被判成
     # 完整命中而拿到同一个原文分，但后者把整行都解释干净了，更该排在前面。
     pattern_len: int = 0
+    # 这条是不是靠「当前目录的技术栈」加过分。同分桶时它优先，
+    # 否则 0.06 的加分偶尔会落进和对手同一个 0.01 分桶里被吞掉。
+    context: bool = False
 
     @property
     def confidence(self) -> str:
@@ -324,10 +333,15 @@ def match(
     category: str | None = None,
     top_k: int = 3,
     threshold: float = 0.22,
+    boost_categories: frozenset[str] | set[str] | None = None,
 ) -> list[Match]:
     """返回按相关度排序的匹配结果。
 
     threshold 过滤掉弱相关；若一字不差命中原文，则强制保留。
+
+    ``boost_categories`` 是上下文感知（见 ``context.detect_stack``）：命中词条的
+    分类在这个集合里就加 ``_CONTEXT_BONUS``。它只影响已经过门槛的候选之间的
+    先后，不参与门槛判定，所以既不会凭空造出答案，也不会把弱相关抬成命中。
     """
     if not query or not query.strip():
         return []
@@ -368,19 +382,34 @@ def match(
             continue
         if m.exact:
             # 原文精确命中是硬证据，直接保留，不受门槛影响。
-            matches.append(m)
+            pass
         elif has_error_signal:
-            if m.score >= threshold:
-                matches.append(m)
-        elif m.score >= nosignal_floor:
-            matches.append(m)
+            if m.score < threshold:
+                continue
+        elif m.score < nosignal_floor:
+            continue
+        if boost_categories and entry.category in boost_categories:
+            # 上下文加分只在这里加：门槛判定已经过了，不会改变「算不算命中」。
+            m = replace(
+                m,
+                score=min(1.0, m.score + _CONTEXT_BONUS),
+                reasons=m.reasons + (_CONTEXT_REASON,),
+                context=True,
+            )
+        matches.append(m)
 
-    # 同分时的次序：先把得分按 0.01 分桶，桶内先看命中的 pattern 有多长
-    # （更长的 pattern 意味着它把这行解释得更具体），再看有多少个中文词命中的
-    # 是 tags（人工维护）而不是标题（叙述句，容易偶然撞词），最后按 id 兜底，
-    # 保证结果稳定可复现。
+    # 同分时的次序：先把得分按 0.01 分桶，桶内先看有没有上下文加分（更贴合
+    # 当前项目），再看命中的 pattern 有多长（更长的 pattern 意味着它把这行解释得
+    # 更具体），再看有多少个中文词命中的是 tags（人工维护）而不是标题（叙述句，
+    # 容易偶然撞词），最后按 id 兜底，保证结果稳定可复现。
     matches.sort(
-        key=lambda m: (-round(m.score, 2), -m.pattern_len, -m.tag_hits, m.entry.id)
+        key=lambda m: (
+            -round(m.score, 2),
+            -int(m.context),
+            -m.pattern_len,
+            -m.tag_hits,
+            m.entry.id,
+        )
     )
     return matches[:top_k]
 
@@ -409,6 +438,7 @@ def pick_best_line(
     category: str | None = None,
     limit: int = _MAX_CANDIDATE_LINES,
     min_score: float = 0.22,
+    boost_categories: frozenset[str] | set[str] | None = None,
 ) -> str | None:
     """从整段日志里挑出最像报错的那一行；单行输入返回 None（不介入）。
 
@@ -433,7 +463,14 @@ def pick_best_line(
     best_line = None
     best_score = 0.0
     for line in candidates:
-        hits = match(line, entries, category=category, top_k=1, threshold=min_score)
+        hits = match(
+            line,
+            entries,
+            category=category,
+            top_k=1,
+            threshold=min_score,
+            boost_categories=boost_categories,
+        )
         if hits and hits[0].score > best_score:
             best_line = line
             best_score = hits[0].score
@@ -456,6 +493,7 @@ def suggest(
     category: str | None = None,
     top_k: int = 3,
     floor: float = _SUGGEST_FLOOR,
+    boost_categories: frozenset[str] | set[str] | None = None,
 ) -> list[Match]:
     """没认出任何词条时，列出最接近的几条弱候选，交给用户自己判断。
 
@@ -465,7 +503,14 @@ def suggest(
     """
     if not query or not query.strip():
         return []
-    return match(query, entries, category=category, top_k=top_k, threshold=floor)
+    return match(
+        query,
+        entries,
+        category=category,
+        top_k=top_k,
+        threshold=floor,
+        boost_categories=boost_categories,
+    )
 
 
 def clear_cache() -> None:

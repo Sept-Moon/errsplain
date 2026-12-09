@@ -18,6 +18,7 @@ import sys
 import threading
 import time
 
+from .context import detect_stack
 from .database import DatasetError, load_entries
 from .matcher import match, pick_best_line
 
@@ -150,9 +151,13 @@ def translate(text: str) -> str | None:
         entries = load_entries()
     except DatasetError:
         return None
+    # 剪贴板这条路是在用户的项目目录里跑的，上下文（当前目录像什么项目）能帮上忙
+    boost = detect_stack()
     # 多行日志先挑出最像报错的那一行，和 CLI / 桌面端走同一套口径
-    narrowed = pick_best_line(text, entries) or text
-    results = match(narrowed, entries, top_k=1, threshold=0.45)
+    narrowed = pick_best_line(text, entries, boost_categories=boost) or text
+    results = match(
+        narrowed, entries, top_k=1, threshold=0.45, boost_categories=boost
+    )
     if not results:
         return None
     m = results[0]

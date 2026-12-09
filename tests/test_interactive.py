@@ -2,7 +2,7 @@
 
 import io
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from unittest.mock import patch
 
 from errsplain.cli import Palette, build_parser, main
@@ -239,6 +239,38 @@ class TestInteractiveCli(unittest.TestCase):
             rc = main(["--interactive", "--json", "ModuleNotFoundError"])
         self.assertEqual(rc, 2)
         self.assertIn("不能", stderr.getvalue())
+
+
+class TestWeakCandidates(unittest.TestCase):
+    """没命中时进来的是弱候选：列表页必须写明仅供参考，不能装成结论。"""
+
+    def _results(self):
+        return [Match(_entry("python-demo-one", "第一个错误解释"), 0.18, ())]
+
+    def test_list_header_marks_weak(self):
+        frame = render_frame(
+            BrowserState(self._results(), weak=True), Palette(False), width=90, height=30
+        )
+        self.assertIn("仅供参考", frame)
+        self.assertNotIn("候选列表", frame)
+
+    def test_normal_list_header_unchanged(self):
+        frame = render_frame(BrowserState(self._results()), Palette(False), width=90, height=30)
+        self.assertIn("候选列表", frame)
+        self.assertNotIn("仅供参考", frame)
+
+    def test_cli_browses_weak_candidates_on_miss(self):
+        """交互模式下没命中：有弱候选就进浏览器，而不是直接打印「没找到」退出。"""
+        弱候选 = [Match(_entry("python-demo-one", "第一个错误解释"), 0.15, ())]
+        with patch("errsplain.cli.detect_stack", return_value=frozenset()), patch(
+            "errsplain.cli.suggest", return_value=弱候选
+        ), patch("errsplain.interactive.run_interactive", return_value=0) as 假交互, redirect_stdout(
+            io.StringIO()
+        ):
+            rc = main(["--interactive", "zzzz qqqq xxxx"])
+        self.assertEqual(rc, 1)
+        假交互.assert_called_once()
+        self.assertTrue(假交互.call_args.kwargs.get("weak"))
 
 
 if __name__ == "__main__":

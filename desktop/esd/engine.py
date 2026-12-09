@@ -14,6 +14,11 @@ from pathlib import Path
 from errsplain.database import categories, load_entries
 from errsplain.matcher import Match, match, pick_best_line
 
+try:  # 弱候选是后加的能力：机器上装的是旧版 errsplain 时没有 suggest
+    from errsplain.matcher import suggest
+except ImportError:  # 旧版共存时只是没有弱候选，不能让整个界面起不来
+    suggest = None
+
 from . import ocrfix
 
 
@@ -32,6 +37,9 @@ class Analysis:
     source: str = "输入"           # 输入 / 剪贴板 / 截图
     raw_lines: int = 0
     notes: list[str] = field(default_factory=list)
+    # 一条都没认出来时带回来的「最接近的几条」。只在界面上供参考，
+    # 不算命中：命中数、置信度、悬浮卡都只看 matches。
+    weak: list[Match] = field(default_factory=list)
 
     @property
     def best(self) -> Match | None:
@@ -103,6 +111,10 @@ def analyze(
             used_line = cleaned
             hits = match(cleaned, pool, top_k=top_k)
 
+    # 没命中时把「最接近的几条」带回来：界面摆出来比一片空白有用，
+    # 用户能自己判断是差一点还是真没收录。
+    weak = suggest(used_line, pool, top_k=top_k) if (not hits and suggest) else []
+
     return Analysis(
         query=text,
         used_line=used_line.strip(),
@@ -110,6 +122,7 @@ def analyze(
         millis=int((time.time() - started) * 1000),
         source=source,
         raw_lines=len([ln for ln in text.splitlines() if ln.strip()]),
+        weak=weak,
     )
 
 
