@@ -27,6 +27,12 @@ class TestDiagnoseText(unittest.TestCase):
         with patch("errsplain.diagnose.diagnose", side_effect=RuntimeError("boom")):
             self.assertEqual(clipcmd._diagnose_text("anything"), "")
 
+    def test_returns_rendered_text_when_ok(self):
+        with patch("errsplain.diagnose.diagnose", return_value=[]), patch(
+            "errsplain.diagnose.render", return_value="诊断结果"
+        ):
+            self.assertEqual(clipcmd._diagnose_text("x"), "诊断结果")
+
 
 class TestTranslateClipboard(unittest.TestCase):
     def test_empty_clipboard_returns_one(self):
@@ -83,6 +89,18 @@ class TestTranslateClipboard(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(out.getvalue(), "")
 
+    def test_with_diagnose_appended(self):
+        out = io.StringIO()
+        with patch("errsplain.clipcmd.clipboard.get_text", return_value="SyntaxError: boom"), patch(
+            "errsplain.clipcmd.clipboard.looks_like_error", return_value=True
+        ), patch("errsplain.clipcmd.clipboard.translate", return_value="翻译结果"), patch(
+            "errsplain.clipcmd._diagnose_text", return_value="诊断补充"
+        ), patch("errsplain.clipcmd.clipboard.set_text"), redirect_stdout(out):
+            code = clipcmd._translate_clipboard(with_diagnose=True)
+        self.assertEqual(code, 0)
+        self.assertIn("翻译结果", out.getvalue())
+        self.assertIn("诊断补充", out.getvalue())
+
     def test_clipboard_error_returns_two(self):
         with patch("errsplain.clipcmd.clipboard.get_text", side_effect=ClipboardError("x")), redirect_stderr(
             io.StringIO()
@@ -122,6 +140,22 @@ class TestForceMode(unittest.TestCase):
             code = clipcmd.handle_clip_command(["--force"])
         self.assertEqual(code, 1)
         self.assertIn("没有匹配", out.getvalue())
+
+    def test_force_no_write_leaves_clipboard(self):
+        with patch("errsplain.clipcmd.clipboard.get_text", return_value="随便"), patch(
+            "errsplain.clipcmd.clipboard.translate", return_value="结果"
+        ), patch("errsplain.clipcmd.clipboard.set_text") as set_text, redirect_stdout(io.StringIO()):
+            code = clipcmd.handle_clip_command(["--force", "--no-write"])
+        self.assertEqual(code, 0)
+        set_text.assert_not_called()
+
+    def test_force_write_back_error_returns_two(self):
+        with patch("errsplain.clipcmd.clipboard.get_text", return_value="随便"), patch(
+            "errsplain.clipcmd.clipboard.translate", return_value="结果"
+        ), patch(
+            "errsplain.clipcmd.clipboard.set_text", side_effect=ClipboardError("只读")
+        ), redirect_stderr(io.StringIO()):
+            self.assertEqual(clipcmd.handle_clip_command(["--force"]), 2)
 
 
 class TestWatchArguments(unittest.TestCase):

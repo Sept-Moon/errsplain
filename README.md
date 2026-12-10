@@ -72,7 +72,7 @@ python -m errsplain "你的报错"
 > ```bash
 > python -m pip install build
 > python -m build
-> python -m pip install dist/errsplain-0.1.0-py3-none-any.whl
+> python -m pip install dist/errsplain-*-py3-none-any.whl
 > ```
 
 ## 用法
@@ -564,7 +564,7 @@ python -m esd
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 420 项：默认 419 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 450 项：默认 449 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m ruff check errsplain desktop tests   # 静态检查（未用导入/变量等真错误）
 python -m mypy errsplain                        # 类型检查（桌面端暂不纳入）

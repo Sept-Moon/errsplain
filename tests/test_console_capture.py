@@ -35,6 +35,27 @@ class TestExtractRecentText(unittest.TestCase):
         text = cc.extract_recent_text(lines, max_lines=5)
         self.assertEqual(text.splitlines(), [f"line-{i}" for i in range(95, 100)])
 
+    def test_empty_input(self):
+        self.assertEqual(cc.extract_recent_text([]), "")
+
+    def test_trailing_blanks_dropped_kept_inline(self):
+        text = cc.extract_recent_text(["error line", "", "   "])
+        self.assertEqual(text, "error line")
+
+    def test_truncation_keeps_tail(self):
+        text = cc.extract_recent_text(["a" * 100, "b" * 100], max_chars=10)
+        self.assertEqual(text, "b" * 10)
+
+
+class TestCaptureScreen(unittest.TestCase):
+    def test_non_windows_returns_empty(self):
+        with patch("os.name", "posix"):
+            self.assertEqual(cc.capture_screen_text(), "")
+
+    def test_read_exception_returns_empty(self):
+        with patch.object(cc, "_read_console_lines_windows", side_effect=RuntimeError("boom")):
+            self.assertEqual(cc.capture_screen_text(), "")
+
 
 class TestCuowuCommand(unittest.TestCase):
     def test_empty_screen_returns_one(self):

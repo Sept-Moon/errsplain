@@ -1,15 +1,67 @@
 """自动翻译 hook 的测试：安装幂等、卸载干净、CLI 分派、静默模式。"""
 
 import io
+import os
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from errsplain import hooks
 from errsplain.cli import main
+
+
+class TestHookHelpers(unittest.TestCase):
+    def test_bom_detection(self):
+        self.assertEqual(hooks._bom(b"\xef\xbb\xbfabc")[0], "utf-8-sig")
+        self.assertEqual(hooks._bom(b"\xff\xfeabc")[0], "utf-16-le")
+        self.assertEqual(hooks._bom(b"plain")[0], "utf-8")
+
+    def test_line_ending(self):
+        self.assertEqual(hooks._line_ending(b"a\r\nb"), b"\r\n")
+        self.assertEqual(hooks._line_ending(b"a\nb"), b"\n")
+
+    def test_decode_utf16le(self):
+        raw = b"\xff\xfe" + "配置".encode("utf-16-le")
+        self.assertIn("配置", hooks._decode(raw))
+
+    def test_remove_block_without_block_returns_raw(self):
+        raw = "# 原配置\nexport FOO=1\n".encode("utf-8")
+        self.assertEqual(hooks._remove_block(raw), raw)
+
+    def test_replace_empty_raw(self):
+        out = hooks._replace_block(b"", hooks.SCRIPTS["bash"])
+        self.assertIn(hooks.BEGIN, out.decode("utf-8"))
+
+    def test_detect_shell(self):
+        with patch.dict(os.environ, {"ZSH_VERSION": "5.9"}):
+            self.assertEqual(hooks.detect_shell(), "zsh")
+        with patch.dict(os.environ, {"SHELL": "/bin/bash", "ZSH_VERSION": ""}):
+            self.assertEqual(hooks.detect_shell(), "bash")
+
+    def test_status_missing_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "nope.bashrc"
+            self.assertIn("不存在", hooks.status("bash", target=target))
+
+    def test_status_not_installed(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / ".bashrc"
+            target.write_text("# 原配置\n", encoding="utf-8")
+            self.assertIn("未安装", hooks.status("bash", target=target))
+
+    def test_uninstall_missing_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "nope.bashrc"
+            self.assertIn("无需卸载", hooks.uninstall("bash", target=target))
+
+    def test_uninstall_without_block(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / ".bashrc"
+            target.write_text("# 原配置\n", encoding="utf-8")
+            self.assertIn("没有找到", hooks.uninstall("bash", target=target))
 
 
 class TestHookInstall(unittest.TestCase):
@@ -172,6 +224,25 @@ class TestHookCli(unittest.TestCase):
             rc2 = main(["--hook", "asdfqwer random nonsense xyz xyz"])
         self.assertEqual(rc2, 0)
         self.assertEqual(buf2.getvalue(), "", "未命中时不应有任何输出")
+
+    def test_unknown_hook_command(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main(["hook", "bogus"])
+        self.assertEqual(rc, 2)
+        self.assertIn("未知 hook 命令", buf.getvalue())
+
+    def test_show_unsupported_shell(self):
+        err = io.StringIO()
+        with redirect_stderr(err):
+            rc = main(["hook", "show", "fish"])
+        self.assertEqual(rc, 2)
+
+    def test_install_unsupported_shell(self):
+        err = io.StringIO()
+        with redirect_stderr(err):
+            rc = main(["hook", "install", "fish"])
+        self.assertEqual(rc, 2)
 
 
 if __name__ == "__main__":
