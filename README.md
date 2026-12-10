@@ -7,6 +7,10 @@
 
 终端里用管道直读；在 VS Code、Visual Studio、PyCharm、IDEA、Rider 等 IDE 里复制报错，也能用 `errsplain watch` / `errsplain clip` 翻译（Windows）。
 
+![报错翻译主界面（深色）](docs/screenshot-translate.png)
+
+![报错翻译主界面（浅色）](docs/screenshot-translate-light.png)
+
 犯错不可怕，看不懂报错才可怕。`errsplain` 让一段 `fatal: refusing to merge unrelated histories` 变成：
 
 > Git 发现你要合并的两个分支从没有任何一次共同的提交，出于安全考虑拒绝合并。

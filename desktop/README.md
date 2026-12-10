@@ -7,6 +7,22 @@
 
 开发状态（仓库内直接跑 `desktop/esd`）会优先读取仓库里的词库，改完词条立刻生效，不用重新安装。
 
+## 界面一览
+
+报错翻译主界面：贴入或粘贴报错，给出中文解释、原因和可复制的修复命令（深色 / 浅色两套主题）。
+
+![报错翻译主界面（深色）](../docs/screenshot-translate.png)
+
+![报错翻译主界面（浅色）](../docs/screenshot-translate-light.png)
+
+截图翻译：框选屏幕上的报错，OCR 识别纠错后直接给出结论。
+
+![截图翻译页面](../docs/screenshot-capture.png)
+
+历史：最近翻译过的记录可按关键词搜索，点一条重新打开。
+
+![历史记录页面](../docs/screenshot-history.png)
+
 ## 安装依赖
 
 桌面端只在 Windows 跑，依赖 PySide6、Pillow 和 Windows 自带 OCR 的 winrt 绑定。在仓库根目录安装：

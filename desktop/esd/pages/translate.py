@@ -123,8 +123,12 @@ class TranslatePage(QWidget):
         best = analysis.best
         self.metric_hits.update_values(str(len(analysis.matches)))
         self.metric_millis.update_values(f"{analysis.millis} ms")
-        # 置信度只在指标卡给档位（高/中/低），具体分数在各结果卡顶部，不重复展示
-        self.metric_score.update_values(best.confidence if best is not None else "—")
+        # 指标卡给档位（高/中/低）并附对应百分比；分数明细在各结果卡顶部
+        if best is not None:
+            百分比 = round(best.score * 100)
+            self.metric_score.update_values(f"{best.confidence}（{百分比}%）")
+        else:
+            self.metric_score.update_values("—")
         self.metrics.show()
 
         for i, match in enumerate(analysis.matches or analysis.weak):
