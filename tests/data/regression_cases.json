@@ -6193,6 +6193,3058 @@
       "expect": [
         "torch-cuda-driver-old"
       ]
+    },
+    {
+      "name": "口语：curl 域名解析失败",
+      "error": "curl 域名解析失败",
+      "expect": [
+        "net-curl-6-could-not-resolve-host"
+      ]
+    },
+    {
+      "name": "口语：curl 连接被拒绝",
+      "error": "curl 连接被拒绝",
+      "expect": [
+        "net-curl-7-failed-connect"
+      ]
+    },
+    {
+      "name": "口语：curl 操作超时",
+      "error": "curl 操作超时",
+      "expect": [
+        "net-curl-28-timeout"
+      ]
+    },
+    {
+      "name": "口语：curl SSL 握手失败",
+      "error": "curl SSL 握手失败",
+      "expect": [
+        "net-curl-35-ssl-connect-error"
+      ]
+    },
+    {
+      "name": "口语：curl 证书验证失败",
+      "error": "curl 证书验证失败",
+      "expect": [
+        "net-curl-60-ssl-certificate"
+      ]
+    },
+    {
+      "name": "口语：curl 证书域名不匹配",
+      "error": "curl 证书域名不匹配",
+      "expect": [
+        "net-curl-51-cert-hostname-mismatch"
+      ]
+    },
+    {
+      "name": "口语：curl HTTP 状态码错误",
+      "error": "curl HTTP 状态码错误",
+      "expect": [
+        "net-curl-22-http-error"
+      ]
+    },
+    {
+      "name": "口语：curl 连接被重置",
+      "error": "curl 连接被重置",
+      "expect": [
+        "net-curl-56-connection-reset"
+      ]
+    },
+    {
+      "name": "口语：wget 无法解析主机",
+      "error": "wget 无法解析主机",
+      "expect": [
+        "net-wget-unable-to-resolve"
+      ]
+    },
+    {
+      "name": "口语：wget 连接超时",
+      "error": "wget 连接超时",
+      "expect": [
+        "net-wget-connection-timed-out"
+      ]
+    },
+    {
+      "name": "口语：wget 被 403 拒绝",
+      "error": "wget 被 403 拒绝",
+      "expect": [
+        "net-wget-403-forbidden"
+      ]
+    },
+    {
+      "name": "口语：ssh 连接被拒绝",
+      "error": "ssh 连接被拒绝",
+      "expect": [
+        "net-ssh-connection-refused"
+      ]
+    },
+    {
+      "name": "口语：ssh 公钥认证失败",
+      "error": "ssh 公钥认证失败",
+      "expect": [
+        "net-ssh-permission-denied-publickey"
+      ]
+    },
+    {
+      "name": "口语：ssh 主机密钥变更",
+      "error": "ssh 主机密钥变更",
+      "expect": [
+        "net-ssh-host-key-verification-failed"
+      ]
+    },
+    {
+      "name": "口语：ssh 连接超时",
+      "error": "ssh 连接超时",
+      "expect": [
+        "net-ssh-timeout"
+      ]
+    },
+    {
+      "name": "口语：ssh 认证次数过多",
+      "error": "ssh 认证次数过多",
+      "expect": [
+        "net-ssh-too-many-auth"
+      ]
+    },
+    {
+      "name": "口语：DNS 名称解析失败",
+      "error": "DNS 名称解析失败",
+      "expect": [
+        "net-dns-name-resolution"
+      ]
+    },
+    {
+      "name": "口语：ping 无法识别主机",
+      "error": "ping 无法识别主机",
+      "expect": [
+        "net-ping-unknown-host"
+      ]
+    },
+    {
+      "name": "口语：网络不可达无路由",
+      "error": "网络不可达无路由",
+      "expect": [
+        "net-no-route-to-host"
+      ]
+    },
+    {
+      "name": "口语：HTTP 401 未授权",
+      "error": "HTTP 401 未授权",
+      "expect": [
+        "net-http-401-unauthorized"
+      ]
+    },
+    {
+      "name": "口语：HTTP 403 禁止访问",
+      "error": "HTTP 403 禁止访问",
+      "expect": [
+        "net-http-403-forbidden"
+      ]
+    },
+    {
+      "name": "口语：HTTP 404 找不到",
+      "error": "HTTP 404 找不到",
+      "expect": [
+        "net-http-404-not-found"
+      ]
+    },
+    {
+      "name": "口语：HTTP 5xx 服务端错误",
+      "error": "HTTP 5xx 服务端错误",
+      "expect": [
+        "net-http-500-503-server-error"
+      ]
+    },
+    {
+      "name": "口语：代理认证失败 407",
+      "error": "代理认证失败 407",
+      "expect": [
+        "net-proxy-407-auth-required"
+      ]
+    },
+    {
+      "name": "口语：代理连接失败",
+      "error": "代理连接失败",
+      "expect": [
+        "net-proxy-connect-failed"
+      ]
+    },
+    {
+      "name": "口语：git 克隆网络失败",
+      "error": "git 克隆网络失败",
+      "expect": [
+        "net-git-clone-ssl"
+      ]
+    },
+    {
+      "name": "口语：连接被对端重置",
+      "error": "连接被对端重置",
+      "expect": [
+        "net-connection-reset-by-peer"
+      ]
+    },
+    {
+      "name": "口语：DNS 服务器无响应",
+      "error": "DNS 服务器无响应",
+      "expect": [
+        "net-dns-server-misconfigured"
+      ]
+    },
+    {
+      "name": "口语：WebSocket 握手失败",
+      "error": "WebSocket 握手失败",
+      "expect": [
+        "net-websocket-handshake"
+      ]
+    },
+    {
+      "name": "口语：HTTP/2 协议错误",
+      "error": "HTTP/2 协议错误",
+      "expect": [
+        "net-http2-protocol-error"
+      ]
+    },
+    {
+      "name": "口语：链接不到 Winsock",
+      "error": "链接不到 Winsock",
+      "expect": [
+        "win-winsock-link"
+      ]
+    },
+    {
+      "name": "口语：TS 找不到名称",
+      "error": "TS 找不到名称",
+      "expect": [
+        "ts-cannot-find-name"
+      ]
+    },
+    {
+      "name": "口语：TS 类型不可赋值",
+      "error": "TS 类型不可赋值",
+      "expect": [
+        "ts-not-assignable"
+      ]
+    },
+    {
+      "name": "口语：TS 类型上不存在该属性",
+      "error": "TS 类型上不存在该属性",
+      "expect": [
+        "ts-property-not-exist"
+      ]
+    },
+    {
+      "name": "口语：TS 对象可能为空",
+      "error": "TS 对象可能为空",
+      "expect": [
+        "ts-possibly-null"
+      ]
+    },
+    {
+      "name": "口语：TS 参数隐式 any",
+      "error": "TS 参数隐式 any",
+      "expect": [
+        "ts-implicit-any"
+      ]
+    },
+    {
+      "name": "口语：TS 属性没有初始化器",
+      "error": "TS 属性没有初始化器",
+      "expect": [
+        "ts-no-initializer"
+      ]
+    },
+    {
+      "name": "口语：TS 找不到模块",
+      "error": "TS 找不到模块",
+      "expect": [
+        "ts-cannot-find-module"
+      ]
+    },
+    {
+      "name": "口语：对象字面量多了多余属性",
+      "error": "对象字面量多了多余属性",
+      "expect": [
+        "ts-unknown-property"
+      ]
+    },
+    {
+      "name": "口语：对象缺少必填属性",
+      "error": "对象缺少必填属性",
+      "expect": [
+        "ts-missing-property"
+      ]
+    },
+    {
+      "name": "口语：第三方包缺类型声明",
+      "error": "第三方包缺类型声明",
+      "expect": [
+        "ts-no-declaration-file"
+      ]
+    },
+    {
+      "name": "口语：TS 类型名称找不到",
+      "error": "TS 类型名称找不到",
+      "expect": [
+        "ts-type-not-defined"
+      ]
+    },
+    {
+      "name": "口语：模块没有导出该成员",
+      "error": "模块没有导出该成员",
+      "expect": [
+        "ts-no-exported-member"
+      ]
+    },
+    {
+      "name": "口语：TS 缺少分号",
+      "error": "TS 缺少分号",
+      "expect": [
+        "ts-expected-semicolon"
+      ]
+    },
+    {
+      "name": "口语：Spring Bean 创建失败",
+      "error": "Spring Bean 创建失败",
+      "expect": [
+        "spring-bean-creation"
+      ]
+    },
+    {
+      "name": "口语：Spring 数据源配置失败",
+      "error": "Spring 数据源配置失败",
+      "expect": [
+        "spring-datasource-config"
+      ]
+    },
+    {
+      "name": "口语：Spring 端口被占用",
+      "error": "Spring 端口被占用",
+      "expect": [
+        "spring-port-in-use"
+      ]
+    },
+    {
+      "name": "口语：同类型 Bean 多候选",
+      "error": "同类型 Bean 多候选",
+      "expect": [
+        "spring-no-unique-bean"
+      ]
+    },
+    {
+      "name": "口语：请求方法不支持 405",
+      "error": "请求方法不支持 405",
+      "expect": [
+        "spring-method-not-supported"
+      ]
+    },
+    {
+      "name": "口语：Spring 请求体 JSON 解析失败",
+      "error": "Spring 请求体 JSON 解析失败",
+      "expect": [
+        "spring-message-not-readable"
+      ]
+    },
+    {
+      "name": "口语：缺少必填请求参数",
+      "error": "缺少必填请求参数",
+      "expect": [
+        "spring-missing-request-param"
+      ]
+    },
+    {
+      "name": "口语：Spring 查询结果为空",
+      "error": "Spring 查询结果为空",
+      "expect": [
+        "spring-empty-result"
+      ]
+    },
+    {
+      "name": "口语：请求参数类型转换失败",
+      "error": "请求参数类型转换失败",
+      "expect": [
+        "spring-argument-mismatch"
+      ]
+    },
+    {
+      "name": "口语：Spring 权限不足拒绝访问",
+      "error": "Spring 权限不足拒绝访问",
+      "expect": [
+        "spring-access-denied"
+      ]
+    },
+    {
+      "name": "口语：容器里找不到这个 Bean",
+      "error": "容器里找不到这个 Bean",
+      "expect": [
+        "spring-bean-not-found"
+      ]
+    },
+    {
+      "name": "口语：Spring 上下文加载失败",
+      "error": "Spring 上下文加载失败",
+      "expect": [
+        "spring-context-load-failed"
+      ]
+    },
+    {
+      "name": "口语：Whitelabel 错误页 404",
+      "error": "Whitelabel 错误页 404",
+      "expect": [
+        "spring-whitelabel-404"
+      ]
+    },
+    {
+      "name": "口语：SSL 证书已过期",
+      "error": "SSL 证书已过期",
+      "expect": [
+        "openssl-cert-expired"
+      ]
+    },
+    {
+      "name": "口语：certbot 续期失败",
+      "error": "certbot 续期失败",
+      "expect": [
+        "certbot-renew-failed"
+      ]
+    },
+    {
+      "name": "口语：SSH 私钥权限过松",
+      "error": "SSH 私钥权限过松",
+      "expect": [
+        "ssh-permission-too-open"
+      ]
+    },
+    {
+      "name": "口语：TLS 证书域名对不上",
+      "error": "TLS 证书域名对不上",
+      "expect": [
+        "security-tls-hostname-mismatch"
+      ]
+    },
+    {
+      "name": "口语：TLS 协议版本不支持",
+      "error": "TLS 协议版本不支持",
+      "expect": [
+        "security-tls-version-unsupported"
+      ]
+    },
+    {
+      "name": "口语：GPG 签名校验缺公钥",
+      "error": "GPG 签名校验缺公钥",
+      "expect": [
+        "security-gpg-nopubkey"
+      ]
+    },
+    {
+      "name": "口语：TLS 密钥长度太短",
+      "error": "TLS 密钥长度太短",
+      "expect": [
+        "security-dh-key-too-small"
+      ]
+    },
+    {
+      "name": "口语：HTTPS 页面加载 HTTP 资源",
+      "error": "HTTPS 页面加载 HTTP 资源",
+      "expect": [
+        "security-mixed-content"
+      ]
+    },
+    {
+      "name": "口语：JWT 令牌校验失败",
+      "error": "JWT 令牌校验失败",
+      "expect": [
+        "security-jwt-invalid"
+      ]
+    },
+    {
+      "name": "口语：推送被拦检测到密钥泄露",
+      "error": "推送被拦检测到密钥泄露",
+      "expect": [
+        "security-secret-leaked"
+      ]
+    },
+    {
+      "name": "口语：OAuth 回调地址不匹配",
+      "error": "OAuth 回调地址不匹配",
+      "expect": [
+        "security-oauth-redirect-uri"
+      ]
+    },
+    {
+      "name": "口语：CSP 内容策略拦截",
+      "error": "CSP 内容策略拦截",
+      "expect": [
+        "security-csp-blocked"
+      ]
+    },
+    {
+      "name": "口语：Redis 值类型不匹配",
+      "error": "Redis 值类型不匹配",
+      "expect": [
+        "redis-wrongtype"
+      ]
+    },
+    {
+      "name": "口语：Redis 需要认证",
+      "error": "Redis 需要认证",
+      "expect": [
+        "redis-noauth"
+      ]
+    },
+    {
+      "name": "口语：Redis 内存到上限写入被拒",
+      "error": "Redis 内存到上限写入被拒",
+      "expect": [
+        "redis-oom-maxmemory"
+      ]
+    },
+    {
+      "name": "口语：Redis 集群槽位不全",
+      "error": "Redis 集群槽位不全",
+      "expect": [
+        "redis-cluster-down"
+      ]
+    },
+    {
+      "name": "口语：Redis 持久化写盘失败",
+      "error": "Redis 持久化写盘失败",
+      "expect": [
+        "redis-rdb-persist-failed"
+      ]
+    },
+    {
+      "name": "口语：Redis 数据还在加载中",
+      "error": "Redis 数据还在加载中",
+      "expect": [
+        "redis-loading-dataset"
+      ]
+    },
+    {
+      "name": "口语：Redis 命令参数个数不对",
+      "error": "Redis 命令参数个数不对",
+      "expect": [
+        "redis-wrong-arguments"
+      ]
+    },
+    {
+      "name": "口语：Redis 不认识的命令",
+      "error": "Redis 不认识的命令",
+      "expect": [
+        "redis-unknown-command"
+      ]
+    },
+    {
+      "name": "口语：Redis 事务队列被中止",
+      "error": "Redis 事务队列被中止",
+      "expect": [
+        "redis-exec-abort"
+      ]
+    },
+    {
+      "name": "口语：Redis Lua 脚本卡住",
+      "error": "Redis Lua 脚本卡住",
+      "expect": [
+        "redis-busy-script"
+      ]
+    },
+    {
+      "name": "口语：Redis 账号无权限执行",
+      "error": "Redis 账号无权限执行",
+      "expect": [
+        "redis-noperm"
+      ]
+    },
+    {
+      "name": "口语：Flutter 找不到命令或 SDK",
+      "error": "Flutter 找不到命令或 SDK",
+      "expect": [
+        "dart-flutter-not-found"
+      ]
+    },
+    {
+      "name": "口语：对 null 用了感叹号",
+      "error": "对 null 用了感叹号",
+      "expect": [
+        "dart-null-check-operator"
+      ]
+    },
+    {
+      "name": "口语：Flutter 布局溢出",
+      "error": "Flutter 布局溢出",
+      "expect": [
+        "dart-renderflex-overflow"
+      ]
+    },
+    {
+      "name": "口语：找不到 Provider",
+      "error": "找不到 Provider",
+      "expect": [
+        "dart-provider-not-found"
+      ]
+    },
+    {
+      "name": "口语：类型上没有这个方法",
+      "error": "类型上没有这个方法",
+      "expect": [
+        "dart-undefined-method"
+      ]
+    },
+    {
+      "name": "口语：Flutter 依赖版本冲突",
+      "error": "Flutter 依赖版本冲突",
+      "expect": [
+        "dart-pub-version-solving"
+      ]
+    },
+    {
+      "name": "口语：Flutter 资源加载失败",
+      "error": "Flutter 资源加载失败",
+      "expect": [
+        "dart-asset-not-found"
+      ]
+    },
+    {
+      "name": "口语：页面销毁后还在 setState",
+      "error": "页面销毁后还在 setState",
+      "expect": [
+        "dart-setstate-after-dispose"
+      ]
+    },
+    {
+      "name": "口语：缺少 Material 上下文",
+      "error": "缺少 Material 上下文",
+      "expect": [
+        "dart-no-material-widget"
+      ]
+    },
+    {
+      "name": "口语：null 不是期望类型",
+      "error": "null 不是期望类型",
+      "expect": [
+        "dart-null-subtype"
+      ]
+    },
+    {
+      "name": "口语：Django 域名未放行",
+      "error": "Django 域名未放行",
+      "expect": [
+        "django-disallowed-host"
+      ]
+    },
+    {
+      "name": "口语：Django CSRF 校验失败",
+      "error": "Django CSRF 校验失败",
+      "expect": [
+        "django-csrf-403"
+      ]
+    },
+    {
+      "name": "口语：Django 模板不存在",
+      "error": "Django 模板不存在",
+      "expect": [
+        "django-template-does-not-exist"
+      ]
+    },
+    {
+      "name": "口语：URL 反向解析找不到名字",
+      "error": "URL 反向解析找不到名字",
+      "expect": [
+        "django-no-reverse-match"
+      ]
+    },
+    {
+      "name": "口语：Django 模板标签语法错误",
+      "error": "Django 模板标签语法错误",
+      "expect": [
+        "django-template-syntax"
+      ]
+    },
+    {
+      "name": "口语：查询关键字和字段对不上",
+      "error": "查询关键字和字段对不上",
+      "expect": [
+        "django-field-error"
+      ]
+    },
+    {
+      "name": "口语：关联对象不存在",
+      "error": "关联对象不存在",
+      "expect": [
+        "django-related-does-not-exist"
+      ]
+    },
+    {
+      "name": "口语：传入不带时区的时间",
+      "error": "传入不带时区的时间",
+      "expect": [
+        "django-naive-datetime"
+      ]
+    },
+    {
+      "name": "口语：表单字段校验不通过",
+      "error": "表单字段校验不通过",
+      "expect": [
+        "django-validation-error"
+      ]
+    },
+    {
+      "name": "口语：视图没返回 HttpResponse",
+      "error": "视图没返回 HttpResponse",
+      "expect": [
+        "django-no-http-response"
+      ]
+    },
+    {
+      "name": "口语：npm 找不到模块",
+      "error": "npm 找不到模块",
+      "expect": [
+        "npm-module-not-found"
+      ]
+    },
+    {
+      "name": "口语：npm 权限不足无法写入",
+      "error": "npm 权限不足无法写入",
+      "expect": [
+        "npm-eacces"
+      ]
+    },
+    {
+      "name": "口语：npm 依赖版本冲突",
+      "error": "npm 依赖版本冲突",
+      "expect": [
+        "npm-eresolve"
+      ]
+    },
+    {
+      "name": "口语：npm 端口被占用",
+      "error": "npm 端口被占用",
+      "expect": [
+        "npm-eaddrinuse"
+      ]
+    },
+    {
+      "name": "口语：npm 找不到文件目录",
+      "error": "npm 找不到文件目录",
+      "expect": [
+        "npm-enoent"
+      ]
+    },
+    {
+      "name": "口语：npm 脚本不存在",
+      "error": "npm 脚本不存在",
+      "expect": [
+        "npm-missing-script"
+      ]
+    },
+    {
+      "name": "口语：npm 生命周期脚本失败",
+      "error": "npm 生命周期脚本失败",
+      "expect": [
+        "npm-lifecycle-failed"
+      ]
+    },
+    {
+      "name": "口语：依赖版本号写法非法",
+      "error": "依赖版本号写法非法",
+      "expect": [
+        "npm-invalid-version"
+      ]
+    },
+    {
+      "name": "口语：跑 npm ci 缺锁文件",
+      "error": "跑 npm ci 缺锁文件",
+      "expect": [
+        "npm-ci-lock-missing"
+      ]
+    },
+    {
+      "name": "口语：K8s 镜像拉取失败",
+      "error": "K8s 镜像拉取失败",
+      "expect": [
+        "k8s-imagepullbackoff"
+      ]
+    },
+    {
+      "name": "口语：容器反复崩溃",
+      "error": "容器反复崩溃",
+      "expect": [
+        "k8s-crashloopbackoff"
+      ]
+    },
+    {
+      "name": "口语：Pod 一直 Pending 无法调度",
+      "error": "Pod 一直 Pending 无法调度",
+      "expect": [
+        "k8s-pending-unschedulable"
+      ]
+    },
+    {
+      "name": "口语：PVC 未绑定",
+      "error": "PVC 未绑定",
+      "expect": [
+        "k8s-pvc-unbound"
+      ]
+    },
+    {
+      "name": "口语：容器被 OOMKilled",
+      "error": "容器被 OOMKilled",
+      "expect": [
+        "k8s-oomkilled"
+      ]
+    },
+    {
+      "name": "口语：x509 证书错误认证失败",
+      "error": "x509 证书错误认证失败",
+      "expect": [
+        "k8s-x509-cert"
+      ]
+    },
+    {
+      "name": "口语：Helm 发布失败",
+      "error": "Helm 发布失败",
+      "expect": [
+        "helm-release-failed"
+      ]
+    },
+    {
+      "name": "口语：健康检查一直失败",
+      "error": "健康检查一直失败",
+      "expect": [
+        "k8s-probe-failed"
+      ]
+    },
+    {
+      "name": "口语：RBAC 权限不足",
+      "error": "RBAC 权限不足",
+      "expect": [
+        "k8s-forbidden-rbac"
+      ]
+    },
+    {
+      "name": "口语：Bundler 找不到 gem",
+      "error": "Bundler 找不到 gem",
+      "expect": [
+        "ruby-bundler-gem-not-found"
+      ]
+    },
+    {
+      "name": "口语：Rails 有未执行迁移",
+      "error": "Rails 有未执行迁移",
+      "expect": [
+        "rails-pending-migration"
+      ]
+    },
+    {
+      "name": "口语：Rails 缺少 gem",
+      "error": "Rails 缺少 gem",
+      "expect": [
+        "rails-gem-not-installed"
+      ]
+    },
+    {
+      "name": "口语：Ruby 调用不存在的方法",
+      "error": "Ruby 调用不存在的方法",
+      "expect": [
+        "ruby-nomethod-error"
+      ]
+    },
+    {
+      "name": "口语：Ruby 加载不了文件库",
+      "error": "Ruby 加载不了文件库",
+      "expect": [
+        "ruby-load-error"
+      ]
+    },
+    {
+      "name": "口语：Rails 常量类未定义",
+      "error": "Rails 常量类未定义",
+      "expect": [
+        "rails-nameerror-uninitialized"
+      ]
+    },
+    {
+      "name": "口语：Rails 找不到记录",
+      "error": "Rails 找不到记录",
+      "expect": [
+        "rails-record-not-found"
+      ]
+    },
+    {
+      "name": "口语：Rails 缺少必填参数",
+      "error": "Rails 缺少必填参数",
+      "expect": [
+        "rails-missing-argument"
+      ]
+    },
+    {
+      "name": "口语：Rails 翻译缺失",
+      "error": "Rails 翻译缺失",
+      "expect": [
+        "rails-missing-translation"
+      ]
+    },
+    {
+      "name": "口语：Kafka 请求超时",
+      "error": "Kafka 请求超时",
+      "expect": [
+        "kafka-timeout"
+      ]
+    },
+    {
+      "name": "口语：Kafka 连不上 broker",
+      "error": "Kafka 连不上 broker",
+      "expect": [
+        "kafka-no-brokers"
+      ]
+    },
+    {
+      "name": "口语：Kafka 消息序列化失败",
+      "error": "Kafka 消息序列化失败",
+      "expect": [
+        "kafka-serialization"
+      ]
+    },
+    {
+      "name": "口语：Kafka 消息反序列化失败",
+      "error": "Kafka 消息反序列化失败",
+      "expect": [
+        "kafka-deserialization"
+      ]
+    },
+    {
+      "name": "口语：Kafka 单条消息过大",
+      "error": "Kafka 单条消息过大",
+      "expect": [
+        "kafka-record-too-large"
+      ]
+    },
+    {
+      "name": "口语：Kafka 位移提交失败",
+      "error": "Kafka 位移提交失败",
+      "expect": [
+        "kafka-commit-failed"
+      ]
+    },
+    {
+      "name": "口语：Kafka 主题名非法",
+      "error": "Kafka 主题名非法",
+      "expect": [
+        "kafka-invalid-topic"
+      ]
+    },
+    {
+      "name": "口语：Kafka 分区无可用 leader",
+      "error": "Kafka 分区无可用 leader",
+      "expect": [
+        "kafka-no-leader"
+      ]
+    },
+    {
+      "name": "口语：Kafka 主题已存在",
+      "error": "Kafka 主题已存在",
+      "expect": [
+        "kafka-topic-exists"
+      ]
+    },
+    {
+      "name": "口语：Maven 依赖解析失败",
+      "error": "Maven 依赖解析失败",
+      "expect": [
+        "maven-dependency-not-found"
+      ]
+    },
+    {
+      "name": "口语：环境只有 JRE 没有 JDK",
+      "error": "环境只有 JRE 没有 JDK",
+      "expect": [
+        "maven-jre-not-jdk"
+      ]
+    },
+    {
+      "name": "口语：插件没绑定生命周期",
+      "error": "插件没绑定生命周期",
+      "expect": [
+        "maven-plugin-lifecycle"
+      ]
+    },
+    {
+      "name": "口语：class 文件版本过高",
+      "error": "class 文件版本过高",
+      "expect": [
+        "maven-class-version"
+      ]
+    },
+    {
+      "name": "口语：source target 版本不支持",
+      "error": "source target 版本不支持",
+      "expect": [
+        "maven-source-target"
+      ]
+    },
+    {
+      "name": "口语：Maven 插件目标执行失败",
+      "error": "Maven 插件目标执行失败",
+      "expect": [
+        "maven-goal-failed"
+      ]
+    },
+    {
+      "name": "口语：构件从远程仓库传输失败",
+      "error": "构件从远程仓库传输失败",
+      "expect": [
+        "maven-transfer-failed"
+      ]
+    },
+    {
+      "name": "口语：同一依赖出现多个版本",
+      "error": "同一依赖出现多个版本",
+      "expect": [
+        "maven-convergence-error"
+      ]
+    },
+    {
+      "name": "口语：Gradle 构建失败",
+      "error": "Gradle 构建失败",
+      "expect": [
+        "gradle-build-failed"
+      ]
+    },
+    {
+      "name": "口语：Gradle 不支持当前 JDK",
+      "error": "Gradle 不支持当前 JDK",
+      "expect": [
+        "gradle-jdk-incompatible"
+      ]
+    },
+    {
+      "name": "口语：Gradle 任务执行失败",
+      "error": "Gradle 任务执行失败",
+      "expect": [
+        "gradle-task-failed"
+      ]
+    },
+    {
+      "name": "口语：Gradle 依赖下载不下来",
+      "error": "Gradle 依赖下载不下来",
+      "expect": [
+        "gradle-resolve-configuration"
+      ]
+    },
+    {
+      "name": "口语：Gradle 守护进程挂了",
+      "error": "Gradle 守护进程挂了",
+      "expect": [
+        "gradle-daemon-crash"
+      ]
+    },
+    {
+      "name": "口语：Gradle 版本低于最低要求",
+      "error": "Gradle 版本低于最低要求",
+      "expect": [
+        "gradle-version-too-low"
+      ]
+    },
+    {
+      "name": "口语：Gradle 守护进程起不来",
+      "error": "Gradle 守护进程起不来",
+      "expect": [
+        "gradle-daemon-create-failed"
+      ]
+    },
+    {
+      "name": "口语：指定的 JVM 无效",
+      "error": "指定的 JVM 无效",
+      "expect": [
+        "gradle-jvm-invalid"
+      ]
+    },
+    {
+      "name": "口语：SQLite 表不存在",
+      "error": "SQLite 表不存在",
+      "expect": [
+        "sqlite-no-such-table"
+      ]
+    },
+    {
+      "name": "口语：SQLite 数据库被锁",
+      "error": "SQLite 数据库被锁",
+      "expect": [
+        "sqlite-database-locked"
+      ]
+    },
+    {
+      "name": "口语：SQLite 打不开数据库文件",
+      "error": "SQLite 打不开数据库文件",
+      "expect": [
+        "sqlite-unable-to-open"
+      ]
+    },
+    {
+      "name": "口语：SQLite 列不存在",
+      "error": "SQLite 列不存在",
+      "expect": [
+        "sqlite-no-such-column"
+      ]
+    },
+    {
+      "name": "口语：SQLite 数据库只读无法写入",
+      "error": "SQLite 数据库只读无法写入",
+      "expect": [
+        "sqlite-readonly"
+      ]
+    },
+    {
+      "name": "口语：文件不是数据库",
+      "error": "文件不是数据库",
+      "expect": [
+        "sqlite-not-a-database"
+      ]
+    },
+    {
+      "name": "口语：SQLite 表已存在",
+      "error": "SQLite 表已存在",
+      "expect": [
+        "sqlite-table-already-exists"
+      ]
+    },
+    {
+      "name": "口语：SQLite 数据库镜像损坏",
+      "error": "SQLite 数据库镜像损坏",
+      "expect": [
+        "sqlite-malformed"
+      ]
+    },
+    {
+      "name": "口语：工作流失败退出码",
+      "error": "工作流失败退出码",
+      "expect": [
+        "gha-workflow-failed"
+      ]
+    },
+    {
+      "name": "口语：CI 密钥上下文缺失",
+      "error": "CI 密钥上下文缺失",
+      "expect": [
+        "gha-secrets-missing"
+      ]
+    },
+    {
+      "name": "口语：Jenkins 构建失败",
+      "error": "Jenkins 构建失败",
+      "expect": [
+        "jenkins-build-failed"
+      ]
+    },
+    {
+      "name": "口语：GitLab CI 配置错误",
+      "error": "GitLab CI 配置错误",
+      "expect": [
+        "gitlab-ci-yaml-error"
+      ]
+    },
+    {
+      "name": "口语：工作流文件语法错",
+      "error": "工作流文件语法错",
+      "expect": [
+        "gha-workflow-syntax-error"
+      ]
+    },
+    {
+      "name": "口语：CI 任务超时被取消",
+      "error": "CI 任务超时被取消",
+      "expect": [
+        "gha-job-timeout"
+      ]
+    },
+    {
+      "name": "口语：CI 权限不足",
+      "error": "CI 权限不足",
+      "expect": [
+        "gha-permissions-denied"
+      ]
+    },
+    {
+      "name": "口语：脚本被沙箱拦下",
+      "error": "脚本被沙箱拦下",
+      "expect": [
+        "jenkins-script-not-permitted"
+      ]
+    },
+    {
+      "name": "口语：MySQL 访问被拒绝",
+      "error": "MySQL 访问被拒绝",
+      "expect": [
+        "mysql-access-denied"
+      ]
+    },
+    {
+      "name": "口语：MySQL 未知列",
+      "error": "MySQL 未知列",
+      "expect": [
+        "mysql-unknown-column"
+      ]
+    },
+    {
+      "name": "口语：MySQL SQL 语法错误",
+      "error": "MySQL SQL 语法错误",
+      "expect": [
+        "mysql-syntax-error"
+      ]
+    },
+    {
+      "name": "口语：MySQL 连接中途断开",
+      "error": "MySQL 连接中途断开",
+      "expect": [
+        "mysql-server-gone-away"
+      ]
+    },
+    {
+      "name": "口语：caching_sha2 认证不认",
+      "error": "caching_sha2 认证不认",
+      "expect": [
+        "mysql-caching-sha2"
+      ]
+    },
+    {
+      "name": "口语：MySQL 库不存在",
+      "error": "MySQL 库不存在",
+      "expect": [
+        "mysql-unknown-database"
+      ]
+    },
+    {
+      "name": "口语：MySQL 服务器时区不识别",
+      "error": "MySQL 服务器时区不识别",
+      "expect": [
+        "mysql-server-timezone"
+      ]
+    },
+    {
+      "name": "口语：PG 表或关系不存在",
+      "error": "PG 表或关系不存在",
+      "expect": [
+        "pg-relation-not-exist"
+      ]
+    },
+    {
+      "name": "口语：PG 唯一约束冲突",
+      "error": "PG 唯一约束冲突",
+      "expect": [
+        "pg-duplicate-key"
+      ]
+    },
+    {
+      "name": "口语：PG 连不上数据库服务器",
+      "error": "PG 连不上数据库服务器",
+      "expect": [
+        "pg-connection-refused"
+      ]
+    },
+    {
+      "name": "口语：PG 密码认证失败",
+      "error": "PG 密码认证失败",
+      "expect": [
+        "pg-password-auth"
+      ]
+    },
+    {
+      "name": "口语：客户端地址不被 pg_hba 允许",
+      "error": "客户端地址不被 pg_hba 允许",
+      "expect": [
+        "pg-hba-not-allowed"
+      ]
+    },
+    {
+      "name": "口语：Oracle 监听器未启动",
+      "error": "Oracle 监听器未启动",
+      "expect": [
+        "oracle-ora-12541"
+      ]
+    },
+    {
+      "name": "口语：Oracle 服务名不存在",
+      "error": "Oracle 服务名不存在",
+      "expect": [
+        "oracle-ora-12514"
+      ]
+    },
+    {
+      "name": "口语：Oracle 表或视图不存在",
+      "error": "Oracle 表或视图不存在",
+      "expect": [
+        "oracle-ora-00942"
+      ]
+    },
+    {
+      "name": "口语：Oracle 用户名密码无效",
+      "error": "Oracle 用户名密码无效",
+      "expect": [
+        "oracle-ora-01017"
+      ]
+    },
+    {
+      "name": "口语：Oracle 账户被锁定",
+      "error": "Oracle 账户被锁定",
+      "expect": [
+        "oracle-ora-28000"
+      ]
+    },
+    {
+      "name": "口语：Neo4j 认证失败",
+      "error": "Neo4j 认证失败",
+      "expect": [
+        "neo4j-auth-failed"
+      ]
+    },
+    {
+      "name": "口语：Neo4j 连不上数据库",
+      "error": "Neo4j 连不上数据库",
+      "expect": [
+        "neo4j-connection-refused"
+      ]
+    },
+    {
+      "name": "口语：Neo4j Cypher 语法错误",
+      "error": "Neo4j Cypher 语法错误",
+      "expect": [
+        "neo4j-cypher-syntax"
+      ]
+    },
+    {
+      "name": "口语：Neo4j 违反唯一性约束",
+      "error": "Neo4j 违反唯一性约束",
+      "expect": [
+        "neo4j-constraint-violation"
+      ]
+    },
+    {
+      "name": "口语：Neo4j 约束索引已存在",
+      "error": "Neo4j 约束索引已存在",
+      "expect": [
+        "neo4j-constraint-exists"
+      ]
+    },
+    {
+      "name": "口语：RabbitMQ 连接被拒绝",
+      "error": "RabbitMQ 连接被拒绝",
+      "expect": [
+        "rabbitmq-connection-refused"
+      ]
+    },
+    {
+      "name": "口语：RabbitMQ 队列积压内存告警",
+      "error": "RabbitMQ 队列积压内存告警",
+      "expect": [
+        "rabbitmq-queue-full"
+      ]
+    },
+    {
+      "name": "口语：RabbitMQ 队列不存在",
+      "error": "RabbitMQ 队列不存在",
+      "expect": [
+        "rabbitmq-queue-not-found"
+      ]
+    },
+    {
+      "name": "口语：RabbitMQ 重声明参数不一致",
+      "error": "RabbitMQ 重声明参数不一致",
+      "expect": [
+        "rabbitmq-precondition-failed"
+      ]
+    },
+    {
+      "name": "口语：RabbitMQ 交换器不存在",
+      "error": "RabbitMQ 交换器不存在",
+      "expect": [
+        "rabbitmq-exchange-not-found"
+      ]
+    },
+    {
+      "name": "口语：SQL Server 连接超时",
+      "error": "SQL Server 连接超时",
+      "expect": [
+        "mssql-connection-timeout"
+      ]
+    },
+    {
+      "name": "口语：SQL Server 死锁",
+      "error": "SQL Server 死锁",
+      "expect": [
+        "mssql-deadlock"
+      ]
+    },
+    {
+      "name": "口语：Tomcat 端口占用",
+      "error": "Tomcat 端口占用",
+      "expect": [
+        "tomcat-port-conflict"
+      ]
+    },
+    {
+      "name": "口语：Tomcat 组件启动失败",
+      "error": "Tomcat 组件启动失败",
+      "expect": [
+        "tomcat-startup-failed"
+      ]
+    },
+    {
+      "name": "口语：Tomcat JSP 编译失败",
+      "error": "Tomcat JSP 编译失败",
+      "expect": [
+        "tomcat-jsp-compile"
+      ]
+    },
+    {
+      "name": "口语：FastAPI 422 参数校验失败",
+      "error": "FastAPI 422 参数校验失败",
+      "expect": [
+        "fastapi-422-validation"
+      ]
+    },
+    {
+      "name": "口语：Pydantic v1 v2 写法不兼容",
+      "error": "Pydantic v1 v2 写法不兼容",
+      "expect": [
+        "fastapi-pydantic-v2"
+      ]
+    },
+    {
+      "name": "口语：Uvicorn 加载不了 ASGI 应用",
+      "error": "Uvicorn 加载不了 ASGI 应用",
+      "expect": [
+        "uvicorn-asgi-import-error"
+      ]
+    },
+    {
+      "name": "口语：返回值不符合 response_model",
+      "error": "返回值不符合 response_model",
+      "expect": [
+        "fastapi-response-validation"
+      ]
+    },
+    {
+      "name": "口语：Pydantic 模型数据校验失败",
+      "error": "Pydantic 模型数据校验失败",
+      "expect": [
+        "pydantic-validation-error"
+      ]
+    },
+    {
+      "name": "口语：NestJS 依赖注入解析不了",
+      "error": "NestJS 依赖注入解析不了",
+      "expect": [
+        "nestjs-dependency-resolution"
+      ]
+    },
+    {
+      "name": "口语：NestJS 找不到平台适配器",
+      "error": "NestJS 找不到平台适配器",
+      "expect": [
+        "nestjs-adapter-missing"
+      ]
+    },
+    {
+      "name": "口语：NestJS 所需模块未导入",
+      "error": "NestJS 所需模块未导入",
+      "expect": [
+        "nestjs-module-not-found"
+      ]
+    },
+    {
+      "name": "口语：NestJS 提供器未注册",
+      "error": "NestJS 提供器未注册",
+      "expect": [
+        "nestjs-provider-not-registered"
+      ]
+    },
+    {
+      "name": "口语：NestJS 依赖项无法识别",
+      "error": "NestJS 依赖项无法识别",
+      "expect": [
+        "nestjs-unknown-dependency"
+      ]
+    },
+    {
+      "name": "口语：Flask 模板找不到",
+      "error": "Flask 模板找不到",
+      "expect": [
+        "flask-template-not-found"
+      ]
+    },
+    {
+      "name": "口语：没设置 secret_key",
+      "error": "没设置 secret_key",
+      "expect": [
+        "flask-secret-key-missing"
+      ]
+    },
+    {
+      "name": "口语：不在请求上下文用了 request",
+      "error": "不在请求上下文用了 request",
+      "expect": [
+        "flask-request-context"
+      ]
+    },
+    {
+      "name": "口语：Jinja2 模板变量未定义",
+      "error": "Jinja2 模板变量未定义",
+      "expect": [
+        "jinja-undefined-error"
+      ]
+    },
+    {
+      "name": "口语：Nginx 端口被占用",
+      "error": "Nginx 端口被占用",
+      "expect": [
+        "nginx-address-in-use"
+      ]
+    },
+    {
+      "name": "口语：Nginx 配置语法错误",
+      "error": "Nginx 配置语法错误",
+      "expect": [
+        "nginx-config-test"
+      ]
+    },
+    {
+      "name": "口语：Nginx 502 网关错误",
+      "error": "Nginx 502 网关错误",
+      "expect": [
+        "nginx-502-bad-gateway"
+      ]
+    },
+    {
+      "name": "口语：Prettier 配置冲突",
+      "error": "Prettier 配置冲突",
+      "expect": [
+        "prettier-config-error"
+      ]
+    },
+    {
+      "name": "口语：Black 格式不符合",
+      "error": "Black 格式不符合",
+      "expect": [
+        "black-would-reformat"
+      ]
+    },
+    {
+      "name": "口语：Ruff 检查到问题",
+      "error": "Ruff 检查到问题",
+      "expect": [
+        "ruff-lint-error"
+      ]
+    },
+    {
+      "name": "口语：Flake8 检查报错",
+      "error": "Flake8 检查报错",
+      "expect": [
+        "flake8-error"
+      ]
+    },
+    {
+      "name": "口语：mypy 类型检查报错",
+      "error": "mypy 类型检查报错",
+      "expect": [
+        "mypy-type-error"
+      ]
+    },
+    {
+      "name": "口语：Vim 交换文件已存在",
+      "error": "Vim 交换文件已存在",
+      "expect": [
+        "vim-swap-exists"
+      ]
+    },
+    {
+      "name": "口语：tmux 会话丢失",
+      "error": "tmux 会话丢失",
+      "expect": [
+        "tmux-session-lost"
+      ]
+    },
+    {
+      "name": "口语：IDE 符号无法解析",
+      "error": "IDE 符号无法解析",
+      "expect": [
+        "ide-cannot-resolve-symbol"
+      ]
+    },
+    {
+      "name": "口语：Unity 对象已被销毁还在用",
+      "error": "Unity 对象已被销毁还在用",
+      "expect": [
+        "unity-missing-reference"
+      ]
+    },
+    {
+      "name": "口语：Unity Inspector 没挂引用",
+      "error": "Unity Inspector 没挂引用",
+      "expect": [
+        "unity-unassigned-reference"
+      ]
+    },
+    {
+      "name": "口语：Unity 脚本有编译错误",
+      "error": "Unity 脚本有编译错误",
+      "expect": [
+        "unity-scripts-have-errors"
+      ]
+    },
+    {
+      "name": "口语：Unity 场景加载失败",
+      "error": "Unity 场景加载失败",
+      "expect": [
+        "unity-scene-load-failed"
+      ]
+    },
+    {
+      "name": "口语：Unity 物体上没有这个组件",
+      "error": "Unity 物体上没有这个组件",
+      "expect": [
+        "unity-missing-component"
+      ]
+    },
+    {
+      "name": "口语：Unity 输入轴没定义",
+      "error": "Unity 输入轴没定义",
+      "expect": [
+        "unity-input-axis"
+      ]
+    },
+    {
+      "name": "口语：Unity Android 打包失败",
+      "error": "Unity Android 打包失败",
+      "expect": [
+        "unity-android-gradle-failed"
+      ]
+    },
+    {
+      "name": "口语：LaTeX 命令没定义",
+      "error": "LaTeX 命令没定义",
+      "expect": [
+        "latex-undefined-control-sequence"
+      ]
+    },
+    {
+      "name": "口语：LaTeX 数学模式没切换",
+      "error": "LaTeX 数学模式没切换",
+      "expect": [
+        "latex-missing-dollar"
+      ]
+    },
+    {
+      "name": "口语：LaTeX 宏包文件找不到",
+      "error": "LaTeX 宏包文件找不到",
+      "expect": [
+        "latex-file-not-found"
+      ]
+    },
+    {
+      "name": "口语：LaTeX 表格列数对不上",
+      "error": "LaTeX 表格列数对不上",
+      "expect": [
+        "latex-table-column-mismatch"
+      ]
+    },
+    {
+      "name": "口语：LaTeX 编码不认识字符",
+      "error": "LaTeX 编码不认识字符",
+      "expect": [
+        "latex-unicode-error"
+      ]
+    },
+    {
+      "name": "口语：LaTeX 交叉引用没解析",
+      "error": "LaTeX 交叉引用没解析",
+      "expect": [
+        "latex-undefined-reference"
+      ]
+    },
+    {
+      "name": "口语：LaTeX 内容超出页面宽度",
+      "error": "LaTeX 内容超出页面宽度",
+      "expect": [
+        "latex-overfull-hbox"
+      ]
+    },
+    {
+      "name": "口语：MATLAB 下标越界",
+      "error": "MATLAB 下标越界",
+      "expect": [
+        "matlab-index-exceeds"
+      ]
+    },
+    {
+      "name": "口语：MATLAB 函数或变量未定义",
+      "error": "MATLAB 函数或变量未定义",
+      "expect": [
+        "matlab-undefined-function"
+      ]
+    },
+    {
+      "name": "口语：MATLAB 矩阵维度不匹配",
+      "error": "MATLAB 矩阵维度不匹配",
+      "expect": [
+        "matlab-dimension-mismatch"
+      ]
+    },
+    {
+      "name": "口语：MATLAB 输入参数不足",
+      "error": "MATLAB 输入参数不足",
+      "expect": [
+        "matlab-not-enough-input"
+      ]
+    },
+    {
+      "name": "口语：MATLAB 下标类型不合法",
+      "error": "MATLAB 下标类型不合法",
+      "expect": [
+        "matlab-subscript-indices"
+      ]
+    },
+    {
+      "name": "口语：MATLAB 许可证检出不通过",
+      "error": "MATLAB 许可证检出不通过",
+      "expect": [
+        "matlab-license-error"
+      ]
+    },
+    {
+      "name": "口语：VBA 下标越界",
+      "error": "VBA 下标越界",
+      "expect": [
+        "vba-subscript-out-of-range"
+      ]
+    },
+    {
+      "name": "口语：VBA 类型不匹配",
+      "error": "VBA 类型不匹配",
+      "expect": [
+        "vba-type-mismatch"
+      ]
+    },
+    {
+      "name": "口语：VBA 对象变量没赋值",
+      "error": "VBA 对象变量没赋值",
+      "expect": [
+        "vba-object-not-set"
+      ]
+    },
+    {
+      "name": "口语：VBA 应用程序或对象定义错误",
+      "error": "VBA 应用程序或对象定义错误",
+      "expect": [
+        "vba-error-1004"
+      ]
+    },
+    {
+      "name": "口语：VBA 对象不支持该属性方法",
+      "error": "VBA 对象不支持该属性方法",
+      "expect": [
+        "vba-error-438"
+      ]
+    },
+    {
+      "name": "口语：VBA 编译错误",
+      "error": "VBA 编译错误",
+      "expect": [
+        "vba-compile-error"
+      ]
+    },
+    {
+      "name": "口语：Verilog 语法错误",
+      "error": "Verilog 语法错误",
+      "expect": [
+        "verilog-syntax-error"
+      ]
+    },
+    {
+      "name": "口语：Verilog 隐式声明线网",
+      "error": "Verilog 隐式声明线网",
+      "expect": [
+        "verilog-implicit-wire"
+      ]
+    },
+    {
+      "name": "口语：Verilog 信号被多处驱动",
+      "error": "Verilog 信号被多处驱动",
+      "expect": [
+        "verilog-multiple-drivers"
+      ]
+    },
+    {
+      "name": "口语：Verilog 标识符未声明",
+      "error": "Verilog 标识符未声明",
+      "expect": [
+        "verilog-undeclared"
+      ]
+    },
+    {
+      "name": "口语：Verilog 位宽不匹配",
+      "error": "Verilog 位宽不匹配",
+      "expect": [
+        "verilog-width-mismatch"
+      ]
+    },
+    {
+      "name": "口语：VHDL 语法错误",
+      "error": "VHDL 语法错误",
+      "expect": [
+        "vhdl-syntax-error"
+      ]
+    },
+    {
+      "name": "口语：VHDL 标识符没声明",
+      "error": "VHDL 标识符没声明",
+      "expect": [
+        "vhdl-undeclared"
+      ]
+    },
+    {
+      "name": "口语：VHDL 类型不匹配",
+      "error": "VHDL 类型不匹配",
+      "expect": [
+        "vhdl-type-mismatch"
+      ]
+    },
+    {
+      "name": "口语：VHDL 信号被多处驱动",
+      "error": "VHDL 信号被多处驱动",
+      "expect": [
+        "vhdl-multiple-drivers"
+      ]
+    },
+    {
+      "name": "口语：VHDL 设计单元找不到",
+      "error": "VHDL 设计单元找不到",
+      "expect": [
+        "vhdl-entity-not-found"
+      ]
+    },
+    {
+      "name": "口语：FPGA 时序不满足",
+      "error": "FPGA 时序不满足",
+      "expect": [
+        "fpga-timing-violation"
+      ]
+    },
+    {
+      "name": "口语：FPGA 引脚没约束",
+      "error": "FPGA 引脚没约束",
+      "expect": [
+        "fpga-unconstrained-io"
+      ]
+    },
+    {
+      "name": "口语：FPGA 组合逻辑成环",
+      "error": "FPGA 组合逻辑成环",
+      "expect": [
+        "fpga-combinational-loop"
+      ]
+    },
+    {
+      "name": "口语：FPGA 比特流生成失败",
+      "error": "FPGA 比特流生成失败",
+      "expect": [
+        "fpga-bitstream-failed"
+      ]
+    },
+    {
+      "name": "口语：FPGA 资源不够用",
+      "error": "FPGA 资源不够用",
+      "expect": [
+        "fpga-resource-overflow"
+      ]
+    },
+    {
+      "name": "口语：Godot 空实例上取属性",
+      "error": "Godot 空实例上取属性",
+      "expect": [
+        "godot-null-instance"
+      ]
+    },
+    {
+      "name": "口语：Godot 调用不存在的方法",
+      "error": "Godot 调用不存在的方法",
+      "expect": [
+        "godot-nonexistent-function"
+      ]
+    },
+    {
+      "name": "口语：Godot 找不到节点",
+      "error": "Godot 找不到节点",
+      "expect": [
+        "godot-node-not-found"
+      ]
+    },
+    {
+      "name": "口语：Godot 资源加载失败",
+      "error": "Godot 资源加载失败",
+      "expect": [
+        "godot-resource-load-failed"
+      ]
+    },
+    {
+      "name": "口语：Godot GDScript 语法错误",
+      "error": "Godot GDScript 语法错误",
+      "expect": [
+        "godot-parser-error"
+      ]
+    },
+    {
+      "name": "口语：Kotlin 未解析的引用",
+      "error": "Kotlin 未解析的引用",
+      "expect": [
+        "kotlin-unresolved-reference"
+      ]
+    },
+    {
+      "name": "口语：Kotlin 空安全报错",
+      "error": "Kotlin 空安全报错",
+      "expect": [
+        "kotlin-null-safety"
+      ]
+    },
+    {
+      "name": "口语：Kotlin 插件版本不兼容",
+      "error": "Kotlin 插件版本不兼容",
+      "expect": [
+        "kotlin-gradle-plugin"
+      ]
+    },
+    {
+      "name": "口语：Haskell 依赖求解失败",
+      "error": "Haskell 依赖求解失败",
+      "expect": [
+        "haskell-cabal-resolve"
+      ]
+    },
+    {
+      "name": "口语：Haskell 类型不匹配",
+      "error": "Haskell 类型不匹配",
+      "expect": [
+        "haskell-type-mismatch"
+      ]
+    },
+    {
+      "name": "口语：Haskell 找不到模块",
+      "error": "Haskell 找不到模块",
+      "expect": [
+        "haskell-module-not-found"
+      ]
+    },
+    {
+      "name": "口语：Julia 变量没定义",
+      "error": "Julia 变量没定义",
+      "expect": [
+        "julia-undefined-variable"
+      ]
+    },
+    {
+      "name": "口语：Julia 没有匹配的方法",
+      "error": "Julia 没有匹配的方法",
+      "expect": [
+        "julia-method-error"
+      ]
+    },
+    {
+      "name": "口语：Julia 下标越界",
+      "error": "Julia 下标越界",
+      "expect": [
+        "julia-bounds-error"
+      ]
+    },
+    {
+      "name": "口语：Julia 包没装",
+      "error": "Julia 包没装",
+      "expect": [
+        "julia-package-not-found"
+      ]
+    },
+    {
+      "name": "口语：Julia 维度不匹配",
+      "error": "Julia 维度不匹配",
+      "expect": [
+        "julia-dimension-mismatch"
+      ]
+    },
+    {
+      "name": "口语：Windows 设置默认打印机报错",
+      "error": "Windows 设置默认打印机报错",
+      "expect": [
+        "win-printer-0x709"
+      ]
+    },
+    {
+      "name": "口语：ARM 链接执行区放不下",
+      "error": "ARM 链接执行区放不下",
+      "expect": [
+        "arm-l6406e-no-space"
+      ]
+    },
+    {
+      "name": "口语：ARM 链接字节放不进执行区",
+      "error": "ARM 链接字节放不进执行区",
+      "expect": [
+        "arm-l6407e-aggregate"
+      ]
+    },
+    {
+      "name": "口语：ARM 关半主机但库还引用函数",
+      "error": "ARM 关半主机但库还引用函数",
+      "expect": [
+        "arm-l6915e-semihosting"
+      ]
+    },
+    {
+      "name": "口语：Cortex-M 程序进 HardFault",
+      "error": "Cortex-M 程序进 HardFault",
+      "expect": [
+        "arm-hardfault"
+      ]
+    },
+    {
+      "name": "口语：阿里云 OSS AccessKey 无效",
+      "error": "阿里云 OSS AccessKey 无效",
+      "expect": [
+        "aliyun-oss-denied"
+      ]
+    },
+    {
+      "name": "口语：Ansible 主机不可达",
+      "error": "Ansible 主机不可达",
+      "expect": [
+        "ansible-unreachable"
+      ]
+    },
+    {
+      "name": "口语：Ansible 提权缺密码",
+      "error": "Ansible 提权缺密码",
+      "expect": [
+        "ansible-sudo-password"
+      ]
+    },
+    {
+      "name": "口语：Apache 端口被占用",
+      "error": "Apache 端口被占用",
+      "expect": [
+        "apache-address-in-use"
+      ]
+    },
+    {
+      "name": "口语：Apache 403 禁止访问",
+      "error": "Apache 403 禁止访问",
+      "expect": [
+        "apache-403-forbidden"
+      ]
+    },
+    {
+      "name": "口语：Apache 无法确定服务器域名",
+      "error": "Apache 无法确定服务器域名",
+      "expect": [
+        "apache-fqdn-warning"
+      ]
+    },
+    {
+      "name": "口语：Arduino 没选开发板或端口",
+      "error": "Arduino 没选开发板或端口",
+      "expect": [
+        "arduino-board-not-selected"
+      ]
+    },
+    {
+      "name": "口语：Arduino 串口被占用",
+      "error": "Arduino 串口被占用",
+      "expect": [
+        "arduino-serial-port-busy"
+      ]
+    },
+    {
+      "name": "口语：汇编操作数不合法",
+      "error": "汇编操作数不合法",
+      "expect": [
+        "asm-invalid-operand"
+      ]
+    },
+    {
+      "name": "口语：Astro 组件找不到或渲染报错",
+      "error": "Astro 组件找不到或渲染报错",
+      "expect": [
+        "astro-component-error"
+      ]
+    },
+    {
+      "name": "口语：autotools configure 跑不起来",
+      "error": "autotools configure 跑不起来",
+      "expect": [
+        "autotools-configure-failed"
+      ]
+    },
+    {
+      "name": "口语：awk 脚本语法错误",
+      "error": "awk 脚本语法错误",
+      "expect": [
+        "awk-syntax-error"
+      ]
+    },
+    {
+      "name": "口语：AWS 凭证缺失或无效",
+      "error": "AWS 凭证缺失或无效",
+      "expect": [
+        "aws-credentials-missing"
+      ]
+    },
+    {
+      "name": "口语：AWS 权限不足",
+      "error": "AWS 权限不足",
+      "expect": [
+        "aws-access-denied"
+      ]
+    },
+    {
+      "name": "口语：AWS 区域未配置",
+      "error": "AWS 区域未配置",
+      "expect": [
+        "aws-region-missing"
+      ]
+    },
+    {
+      "name": "口语：Azure 登录授权失败",
+      "error": "Azure 登录授权失败",
+      "expect": [
+        "azure-aadsts-error"
+      ]
+    },
+    {
+      "name": "口语：Bazel 目标或包不存在",
+      "error": "Bazel 目标或包不存在",
+      "expect": [
+        "bazel-target-not-found"
+      ]
+    },
+    {
+      "name": "口语：BigQuery 配额超限",
+      "error": "BigQuery 配额超限",
+      "expect": [
+        "bigquery-quota-exceeded"
+      ]
+    },
+    {
+      "name": "口语：Cassandra 副本不足",
+      "error": "Cassandra 副本不足",
+      "expect": [
+        "cassandra-unavailable"
+      ]
+    },
+    {
+      "name": "口语：ClickHouse 查询超内存限制",
+      "error": "ClickHouse 查询超内存限制",
+      "expect": [
+        "clickhouse-memory-limit"
+      ]
+    },
+    {
+      "name": "口语：ClickHouse 分区片段过多",
+      "error": "ClickHouse 分区片段过多",
+      "expect": [
+        "clickhouse-too-many-parts"
+      ]
+    },
+    {
+      "name": "口语：Clojure 依赖不在 classpath",
+      "error": "Clojure 依赖不在 classpath",
+      "expect": [
+        "clojure-classpath-missing"
+      ]
+    },
+    {
+      "name": "口语：Cloudflare 回源失败",
+      "error": "Cloudflare 回源失败",
+      "expect": [
+        "cloudflare-52x-origin"
+      ]
+    },
+    {
+      "name": "口语：Conan profile 不存在",
+      "error": "Conan profile 不存在",
+      "expect": [
+        "conan-profile-missing"
+      ]
+    },
+    {
+      "name": "口语：Conda 解不出依赖组合",
+      "error": "Conda 解不出依赖组合",
+      "expect": [
+        "conda-solve-failed"
+      ]
+    },
+    {
+      "name": "口语：Conda 渠道下载连不上",
+      "error": "Conda 渠道下载连不上",
+      "expect": [
+        "conda-channel-ssl"
+      ]
+    },
+    {
+      "name": "口语：Crystal 类型约束匹配不上",
+      "error": "Crystal 类型约束匹配不上",
+      "expect": [
+        "crystal-type-error"
+      ]
+    },
+    {
+      "name": "口语：DynamoDB 预置吞吐量被超",
+      "error": "DynamoDB 预置吞吐量被超",
+      "expect": [
+        "dynamodb-provisioned-exceeded"
+      ]
+    },
+    {
+      "name": "口语：Elasticsearch 集群红色分片未分配",
+      "error": "Elasticsearch 集群红色分片未分配",
+      "expect": [
+        "es-cluster-red"
+      ]
+    },
+    {
+      "name": "口语：Elasticsearch 磁盘水位触发只读",
+      "error": "Elasticsearch 磁盘水位触发只读",
+      "expect": [
+        "es-disk-watermark"
+      ]
+    },
+    {
+      "name": "口语：Elasticsearch 字段类型冲突",
+      "error": "Elasticsearch 字段类型冲突",
+      "expect": [
+        "es-mapping-conflict"
+      ]
+    },
+    {
+      "name": "口语：Elixir 函数未定义",
+      "error": "Elixir 函数未定义",
+      "expect": [
+        "elixir-undefined-function"
+      ]
+    },
+    {
+      "name": "口语：Elixir 依赖获取失败",
+      "error": "Elixir 依赖获取失败",
+      "expect": [
+        "elixir-mix-deps"
+      ]
+    },
+    {
+      "name": "口语：SMTP 认证失败",
+      "error": "SMTP 认证失败",
+      "expect": [
+        "smtp-auth-failed"
+      ]
+    },
+    {
+      "name": "口语：SMTP 中继被拒",
+      "error": "SMTP 中继被拒",
+      "expect": [
+        "smtp-relay-denied"
+      ]
+    },
+    {
+      "name": "口语：编码 BOM 导致解析失败",
+      "error": "编码 BOM 导致解析失败",
+      "expect": [
+        "bom-encoding-error"
+      ]
+    },
+    {
+      "name": "口语：Erlang 调用未定义函数",
+      "error": "Erlang 调用未定义函数",
+      "expect": [
+        "erlang-undefined-function"
+      ]
+    },
+    {
+      "name": "口语：ESP32 烧录连不上芯片",
+      "error": "ESP32 烧录连不上芯片",
+      "expect": [
+        "esp32-flash-connect-failed"
+      ]
+    },
+    {
+      "name": "口语：ESP32 供电不足反复重启",
+      "error": "ESP32 供电不足反复重启",
+      "expect": [
+        "esp32-brownout"
+      ]
+    },
+    {
+      "name": "口语：ESP32 程序崩溃",
+      "error": "ESP32 程序崩溃",
+      "expect": [
+        "esp32-guru-meditation"
+      ]
+    },
+    {
+      "name": "口语：Excel REF 引用单元格无效",
+      "error": "Excel REF 引用单元格无效",
+      "expect": [
+        "excel-ref-error"
+      ]
+    },
+    {
+      "name": "口语：Excel VALUE 参数类型不对",
+      "error": "Excel VALUE 参数类型不对",
+      "expect": [
+        "excel-value-error"
+      ]
+    },
+    {
+      "name": "口语：Excel DIV 0 除数为零",
+      "error": "Excel DIV 0 除数为零",
+      "expect": [
+        "excel-div-zero"
+      ]
+    },
+    {
+      "name": "口语：Excel 循环引用",
+      "error": "Excel 循环引用",
+      "expect": [
+        "excel-circular-reference"
+      ]
+    },
+    {
+      "name": "口语：openpyxl 读不了 Excel 文件",
+      "error": "openpyxl 读不了 Excel 文件",
+      "expect": [
+        "openpyxl-invalid-file"
+      ]
+    },
+    {
+      "name": "口语：Excel NAME 公式名字不认识",
+      "error": "Excel NAME 公式名字不认识",
+      "expect": [
+        "excel-name-error"
+      ]
+    },
+    {
+      "name": "口语：Flink 作业提交不到 JobManager",
+      "error": "Flink 作业提交不到 JobManager",
+      "expect": [
+        "flink-job-submit-failed"
+      ]
+    },
+    {
+      "name": "口语：Flink Checkpoint 做不出来",
+      "error": "Flink Checkpoint 做不出来",
+      "expect": [
+        "flink-checkpoint-failed"
+      ]
+    },
+    {
+      "name": "口语：Fortran 运行时错误",
+      "error": "Fortran 运行时错误",
+      "expect": [
+        "fortran-runtime-error"
+      ]
+    },
+    {
+      "name": "口语：FreeRTOS 任务栈溢出",
+      "error": "FreeRTOS 任务栈溢出",
+      "expect": [
+        "freertos-stack-overflow"
+      ]
+    },
+    {
+      "name": "口语：FreeRTOS 堆内存分配失败",
+      "error": "FreeRTOS 堆内存分配失败",
+      "expect": [
+        "freertos-malloc-failed"
+      ]
+    },
+    {
+      "name": "口语：GaussDB 连接失败认证被拒",
+      "error": "GaussDB 连接失败认证被拒",
+      "expect": [
+        "gaussdb-connection-failed"
+      ]
+    },
+    {
+      "name": "口语：GCP 找不到凭证或权限不足",
+      "error": "GCP 找不到凭证或权限不足",
+      "expect": [
+        "gcp-credentials-missing"
+      ]
+    },
+    {
+      "name": "口语：OpenGL 显卡驱动不支持",
+      "error": "OpenGL 显卡驱动不支持",
+      "expect": [
+        "glfw-driver-opengl"
+      ]
+    },
+    {
+      "name": "口语：OpenGL 头文件库没配好",
+      "error": "OpenGL 头文件库没配好",
+      "expect": [
+        "opengl-env"
+      ]
+    },
+    {
+      "name": "口语：Groovy 编译不过动态方法找不到",
+      "error": "Groovy 编译不过动态方法找不到",
+      "expect": [
+        "groovy-compile-error"
+      ]
+    },
+    {
+      "name": "口语：gRPC 服务找不到或描述符不对",
+      "error": "gRPC 服务找不到或描述符不对",
+      "expect": [
+        "grpc-rpc-error"
+      ]
+    },
+    {
+      "name": "口语：YARN 容器内存超限被驱逐",
+      "error": "YARN 容器内存超限被驱逐",
+      "expect": [
+        "hadoop-yarn-container-evicted"
+      ]
+    },
+    {
+      "name": "口语：HBase 连不上 Master",
+      "error": "HBase 连不上 Master",
+      "expect": [
+        "hbase-connection-refused"
+      ]
+    },
+    {
+      "name": "口语：Hive 元数据库连不上",
+      "error": "Hive 元数据库连不上",
+      "expect": [
+        "hive-metastore-connection"
+      ]
+    },
+    {
+      "name": "口语：IIS HTTP 错误 500.19",
+      "error": "IIS HTTP 错误 500.19",
+      "expect": [
+        "iis-500-19"
+      ]
+    },
+    {
+      "name": "口语：IIS 应用程序池频繁崩溃",
+      "error": "IIS 应用程序池频繁崩溃",
+      "expect": [
+        "iis-app-pool-crash"
+      ]
+    },
+    {
+      "name": "口语：InfluxDB 字段类型冲突",
+      "error": "InfluxDB 字段类型冲突",
+      "expect": [
+        "influxdb-field-type-conflict"
+      ]
+    },
+    {
+      "name": "口语：Koa next 被调用多次",
+      "error": "Koa next 被调用多次",
+      "expect": [
+        "koa-next-called-twice"
+      ]
+    },
+    {
+      "name": "口语：Koa 中间件上下文未就绪",
+      "error": "Koa 中间件上下文未就绪",
+      "expect": [
+        "koa-ctx-not-ready"
+      ]
+    },
+    {
+      "name": "口语：Lua 索引空值",
+      "error": "Lua 索引空值",
+      "expect": [
+        "lua-attempt-index-nil"
+      ]
+    },
+    {
+      "name": "口语：Lua 模块找不到",
+      "error": "Lua 模块找不到",
+      "expect": [
+        "lua-module-not-found"
+      ]
+    },
+    {
+      "name": "口语：macOS Xcode 命令行工具失效",
+      "error": "macOS Xcode 命令行工具失效",
+      "expect": [
+        "macos-xcrun-invalid-path"
+      ]
+    },
+    {
+      "name": "口语：macOS 动态库加载失败",
+      "error": "macOS 动态库加载失败",
+      "expect": [
+        "macos-dyld-library-not-loaded"
+      ]
+    },
+    {
+      "name": "口语：macOS CPU 架构不匹配",
+      "error": "macOS CPU 架构不匹配",
+      "expect": [
+        "macos-bad-cpu-type"
+      ]
+    },
+    {
+      "name": "口语：macOS 应用被安全机制拦截",
+      "error": "macOS 应用被安全机制拦截",
+      "expect": [
+        "macos-gatekeeper-blocked"
+      ]
+    },
+    {
+      "name": "口语：MariaDB 访问被拒绝",
+      "error": "MariaDB 访问被拒绝",
+      "expect": [
+        "mariadb-access-denied"
+      ]
+    },
+    {
+      "name": "口语：matplotlib 中文显示成方块",
+      "error": "matplotlib 中文显示成方块",
+      "expect": [
+        "matplotlib-cjk-font-missing"
+      ]
+    },
+    {
+      "name": "口语：MCP 服务端启动失败",
+      "error": "MCP 服务端启动失败",
+      "expect": [
+        "mcp-server-start-failed"
+      ]
+    },
+    {
+      "name": "口语：Meson 依赖找不到",
+      "error": "Meson 依赖找不到",
+      "expect": [
+        "meson-dep-not-found"
+      ]
+    },
+    {
+      "name": "口语：Ninja 构建中断",
+      "error": "Ninja 构建中断",
+      "expect": [
+        "ninja-build-failed"
+      ]
+    },
+    {
+      "name": "口语：Nuxt 服务端渲染报错",
+      "error": "Nuxt 服务端渲染报错",
+      "expect": [
+        "nuxt-server-error"
+      ]
+    },
+    {
+      "name": "口语：Nuxt 仅客户端模块在服务端使用",
+      "error": "Nuxt 仅客户端模块在服务端使用",
+      "expect": [
+        "nuxt-server-side-module"
+      ]
+    },
+    {
+      "name": "口语：Nuxt 构建期模块解析失败",
+      "error": "Nuxt 构建期模块解析失败",
+      "expect": [
+        "nuxt-build-cannot-resolve"
+      ]
+    },
+    {
+      "name": "口语：Objective-C ARC 手动管理内存",
+      "error": "Objective-C ARC 手动管理内存",
+      "expect": [
+        "objc-arc-error"
+      ]
+    },
+    {
+      "name": "口语：OCaml 类型不匹配名字未绑定",
+      "error": "OCaml 类型不匹配名字未绑定",
+      "expect": [
+        "ocaml-type-error"
+      ]
+    },
+    {
+      "name": "口语：OceanBase 租户资源不足连接失败",
+      "error": "OceanBase 租户资源不足连接失败",
+      "expect": [
+        "oceanbase-ob-error"
+      ]
+    },
+    {
+      "name": "口语：OpenAPI 规范校验不通过",
+      "error": "OpenAPI 规范校验不通过",
+      "expect": [
+        "openapi-validation-error"
+      ]
+    },
+    {
+      "name": "口语：apt dpkg 包处理出错",
+      "error": "apt dpkg 包处理出错",
+      "expect": [
+        "pkg-apt-dpkg-error"
+      ]
+    },
+    {
+      "name": "口语：Homebrew 安装链接失败",
+      "error": "Homebrew 安装链接失败",
+      "expect": [
+        "pkg-homebrew-error"
+      ]
+    },
+    {
+      "name": "口语：Pascal 找不到单元",
+      "error": "Pascal 找不到单元",
+      "expect": [
+        "pascal-unit-not-found"
+      ]
+    },
+    {
+      "name": "口语：Perl 找不到模块",
+      "error": "Perl 找不到模块",
+      "expect": [
+        "perl-can-locate"
+      ]
+    },
+    {
+      "name": "口语：Perl 裸字报错",
+      "error": "Perl 裸字报错",
+      "expect": [
+        "perl-bareword"
+      ]
+    },
+    {
+      "name": "口语：PlatformIO 开发板 ID 不认识",
+      "error": "PlatformIO 开发板 ID 不认识",
+      "expect": [
+        "platformio-board-not-found"
+      ]
+    },
+    {
+      "name": "口语：pnpm 内容寻址仓库损坏",
+      "error": "pnpm 内容寻址仓库损坏",
+      "expect": [
+        "pnpm-store-broken"
+      ]
+    },
+    {
+      "name": "口语：pnpm peer 依赖缺失或冲突",
+      "error": "pnpm peer 依赖缺失或冲突",
+      "expect": [
+        "pnpm-peer-deps"
+      ]
+    },
+    {
+      "name": "口语：pnpm 锁文件与 package.json 不一致",
+      "error": "pnpm 锁文件与 package.json 不一致",
+      "expect": [
+        "pnpm-outdated-lockfile"
+      ]
+    },
+    {
+      "name": "口语：Poetry lock 与 pyproject 对不上",
+      "error": "Poetry lock 与 pyproject 对不上",
+      "expect": [
+        "poetry-lock-outdated"
+      ]
+    },
+    {
+      "name": "口语：Poetry 当前 Python 版本不允许",
+      "error": "Poetry 当前 Python 版本不允许",
+      "expect": [
+        "poetry-python-version"
+      ]
+    },
+    {
+      "name": "口语：Poetry 约束下解不出依赖版本",
+      "error": "Poetry 约束下解不出依赖版本",
+      "expect": [
+        "poetry-no-solution"
+      ]
+    },
+    {
+      "name": "口语：Postman 请求发不出去",
+      "error": "Postman 请求发不出去",
+      "expect": [
+        "postman-request-failed"
+      ]
+    },
+    {
+      "name": "口语：R 包未安装",
+      "error": "R 包未安装",
+      "expect": [
+        "r-package-not-found"
+      ]
+    },
+    {
+      "name": "口语：R 下标越界",
+      "error": "R 下标越界",
+      "expect": [
+        "r-vector-subscript"
+      ]
+    },
+    {
+      "name": "口语：Racket 绑定未定义合约违例",
+      "error": "Racket 绑定未定义合约违例",
+      "expect": [
+        "racket-contract-error"
+      ]
+    },
+    {
+      "name": "口语：RocketMQ NameServer 连接失败",
+      "error": "RocketMQ NameServer 连接失败",
+      "expect": [
+        "rocketmq-nameserver"
+      ]
+    },
+    {
+      "name": "口语：Sass 变量未定义",
+      "error": "Sass 变量未定义",
+      "expect": [
+        "sass-undefined-variable"
+      ]
+    },
+    {
+      "name": "口语：Sass 导入文件找不到",
+      "error": "Sass 导入文件找不到",
+      "expect": [
+        "sass-import-not-found"
+      ]
+    },
+    {
+      "name": "口语：sbt 依赖解析失败",
+      "error": "sbt 依赖解析失败",
+      "expect": [
+        "scala-sbt-resolve"
+      ]
+    },
+    {
+      "name": "口语：Scala 类型不匹配",
+      "error": "Scala 类型不匹配",
+      "expect": [
+        "scala-type-mismatch"
+      ]
+    },
+    {
+      "name": "口语：sed 表达式或命令写错",
+      "error": "sed 表达式或命令写错",
+      "expect": [
+        "sed-expression-error"
+      ]
+    },
+    {
+      "name": "口语：Spark 执行器内存溢出",
+      "error": "Spark 执行器内存溢出",
+      "expect": [
+        "spark-out-of-memory"
+      ]
+    },
+    {
+      "name": "口语：Svelte 组件导入解析不到",
+      "error": "Svelte 组件导入解析不到",
+      "expect": [
+        "svelte-component-not-found"
+      ]
+    },
+    {
+      "name": "口语：Swift 找不到类型成员",
+      "error": "Swift 找不到类型成员",
+      "expect": [
+        "swift-cannot-find-type"
+      ]
+    },
+    {
+      "name": "口语：SwiftPM 依赖解析失败",
+      "error": "SwiftPM 依赖解析失败",
+      "expect": [
+        "swift-package-resolve"
+      ]
+    },
+    {
+      "name": "口语：Symfony 缓存目录不可写",
+      "error": "Symfony 缓存目录不可写",
+      "expect": [
+        "symfony-cache-not-writable"
+      ]
+    },
+    {
+      "name": "口语：Symfony 服务不存在",
+      "error": "Symfony 服务不存在",
+      "expect": [
+        "symfony-service-not-found"
+      ]
+    },
+    {
+      "name": "口语：Symfony 路由不存在",
+      "error": "Symfony 路由不存在",
+      "expect": [
+        "symfony-route-not-found"
+      ]
+    },
+    {
+      "name": "口语：Symfony Doctrine 映射错",
+      "error": "Symfony Doctrine 映射错",
+      "expect": [
+        "symfony-doctrine-mapping"
+      ]
+    },
+    {
+      "name": "口语：系统打开的文件过多",
+      "error": "系统打开的文件过多",
+      "expect": [
+        "sys-too-many-open-files"
+      ]
+    },
+    {
+      "name": "口语：系统资源暂时不可用",
+      "error": "系统资源暂时不可用",
+      "expect": [
+        "sys-resource-temporarily-unavailable"
+      ]
+    },
+    {
+      "name": "口语：系统进程被 OOM 杀死",
+      "error": "系统进程被 OOM 杀死",
+      "expect": [
+        "sys-oom-killed"
+      ]
+    },
+    {
+      "name": "口语：系统磁盘 inode 耗尽",
+      "error": "系统磁盘 inode 耗尽",
+      "expect": [
+        "sys-disk-inode-full"
+      ]
+    },
+    {
+      "name": "口语：systemd 服务启动失败",
+      "error": "systemd 服务启动失败",
+      "expect": [
+        "systemd-service-failed"
+      ]
+    },
+    {
+      "name": "口语：系统级拦截 Operation not permitted",
+      "error": "系统级拦截 Operation not permitted",
+      "expect": [
+        "sys-operation-not-permitted"
+      ]
+    },
+    {
+      "name": "口语：Terraform 状态锁被占用",
+      "error": "Terraform 状态锁被占用",
+      "expect": [
+        "tf-state-lock"
+      ]
+    },
+    {
+      "name": "口语：Terraform Provider 下载失败",
+      "error": "Terraform Provider 下载失败",
+      "expect": [
+        "tf-provider-download"
+      ]
+    },
+    {
+      "name": "口语：Terraform 状态与资源不一致",
+      "error": "Terraform 状态与资源不一致",
+      "expect": [
+        "tf-state-diverged"
+      ]
+    },
+    {
+      "name": "口语：TiDB Region 不可用",
+      "error": "TiDB Region 不可用",
+      "expect": [
+        "tidb-region-unavailable"
+      ]
+    },
+    {
+      "name": "口语：vcpkg 编译依赖失败",
+      "error": "vcpkg 编译依赖失败",
+      "expect": [
+        "vcpkg-build-failed"
+      ]
+    },
+    {
+      "name": "口语：Vercel 构建失败",
+      "error": "Vercel 构建失败",
+      "expect": [
+        "vercel-build-failed"
+      ]
+    },
+    {
+      "name": "口语：nvm 命令找不到版本未切换",
+      "error": "nvm 命令找不到版本未切换",
+      "expect": [
+        "nvm-command-not-found"
+      ]
+    },
+    {
+      "name": "口语：pyenv 版本未安装",
+      "error": "pyenv 版本未安装",
+      "expect": [
+        "pyenv-version-not-installed"
+      ]
+    },
+    {
+      "name": "口语：rbenv Ruby 版本未安装",
+      "error": "rbenv Ruby 版本未安装",
+      "expect": [
+        "rbenv-version-missing"
+      ]
+    },
+    {
+      "name": "口语：Yarn 依赖解析失败锁文件不一致",
+      "error": "Yarn 依赖解析失败锁文件不一致",
+      "expect": [
+        "yarn-package-error"
+      ]
+    },
+    {
+      "name": "口语：Zig 编译错误",
+      "error": "Zig 编译错误",
+      "expect": [
+        "zig-compile-error"
+      ]
+    },
+    {
+      "name": "口语：Unreal 模块与引擎版本对不上",
+      "error": "Unreal 模块与引擎版本对不上",
+      "expect": [
+        "unreal-module-version-mismatch"
+      ]
+    },
+    {
+      "name": "口语：Unreal 模块加载失败",
+      "error": "Unreal 模块加载失败",
+      "expect": [
+        "unreal-missing-module"
+      ]
+    },
+    {
+      "name": "口语：Unreal 找不到 generated.h",
+      "error": "Unreal 找不到 generated.h",
+      "expect": [
+        "unreal-generated-header"
+      ]
+    },
+    {
+      "name": "口语：Unreal 资源加载失败",
+      "error": "Unreal 资源加载失败",
+      "expect": [
+        "unreal-asset-load-failed"
+      ]
+    },
+    {
+      "name": "口语：Unreal 材质着色器编译失败",
+      "error": "Unreal 材质着色器编译失败",
+      "expect": [
+        "unreal-shader-compile"
+      ]
+    },
+    {
+      "name": "口语：Unreal 打包失败",
+      "error": "Unreal 打包失败",
+      "expect": [
+        "unreal-package-failed"
+      ]
+    },
+    {
+      "name": "口语：WordPress 连不上数据库",
+      "error": "WordPress 连不上数据库",
+      "expect": [
+        "wordpress-db-connection"
+      ]
+    },
+    {
+      "name": "口语：WordPress 卡在维护模式",
+      "error": "WordPress 卡在维护模式",
+      "expect": [
+        "wordpress-maintenance"
+      ]
+    },
+    {
+      "name": "口语：WordPress 站点严重错误",
+      "error": "WordPress 站点严重错误",
+      "expect": [
+        "wordpress-critical-error"
+      ]
+    },
+    {
+      "name": "口语：WordPress 上传目录建不了",
+      "error": "WordPress 上传目录建不了",
+      "expect": [
+        "wordpress-upload-dir"
+      ]
+    },
+    {
+      "name": "口语：WordPress 响应不是合法 JSON",
+      "error": "WordPress 响应不是合法 JSON",
+      "expect": [
+        "wordpress-json-error"
+      ]
+    },
+    {
+      "name": "口语：WSL 分发版没装上",
+      "error": "WSL 分发版没装上",
+      "expect": [
+        "wsl-distro-not-installed"
+      ]
+    },
+    {
+      "name": "口语：WSL 网络不通 DNS 解析不了",
+      "error": "WSL 网络不通 DNS 解析不了",
+      "expect": [
+        "wsl-network-resolve"
+      ]
+    },
+    {
+      "name": "口语：JUnit 测试失败",
+      "error": "JUnit 测试失败",
+      "expect": [
+        "junit-test-failed"
+      ]
+    },
+    {
+      "name": "口语：PHPUnit 测试失败",
+      "error": "PHPUnit 测试失败",
+      "expect": [
+        "phpunit-failure"
+      ]
+    },
+    {
+      "name": "口语：RSpec 测试失败",
+      "error": "RSpec 测试失败",
+      "expect": [
+        "rspec-failure"
+      ]
+    },
+    {
+      "name": "口语：Cypress 元素超时",
+      "error": "Cypress 元素超时",
+      "expect": [
+        "cypress-timeout"
+      ]
+    },
+    {
+      "name": "口语：Playwright 等待超时",
+      "error": "Playwright 等待超时",
+      "expect": [
+        "playwright-timeout"
+      ]
+    },
+    {
+      "name": "口语：Selenium 元素失效",
+      "error": "Selenium 元素失效",
+      "expect": [
+        "selenium-stale-element"
+      ]
     }
   ]
 }

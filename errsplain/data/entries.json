@@ -172,7 +172,8 @@
       "patterns": [
         "Cannot find module",
         "Module not found",
-        "Error: Cannot find module"
+        "Error: Cannot find module",
+        "npm 找不到模块"
       ],
       "meaning": "代码里 import / require 了一个包，但 Node 在 node_modules 里找不到它。要么没装，要么装错了位置，要么名字写错了。",
       "causes": [
@@ -205,7 +206,8 @@
       "title": "权限不足：npm 无法写入文件或目录",
       "patterns": [
         "EACCES: permission denied",
-        "npm ERR! code EACCES"
+        "npm ERR! code EACCES",
+        "npm 权限不足无法写入"
       ],
       "meaning": "npm 想写文件（装全局包、写缓存、建目录），但当前用户没有那个目录的写权限。常见于用 sudo 装过包导致文件归属 root。",
       "causes": [
@@ -239,7 +241,8 @@
       "patterns": [
         "ERESOLVE unable to resolve dependency tree",
         "npm ERR! code ERESOLVE",
-        "Could not resolve dependency"
+        "Could not resolve dependency",
+        "npm 依赖版本冲突"
       ],
       "meaning": "两个包对同一个依赖要求了互相矛盾的版本，npm 7+ 会严格校验并拒绝安装，避免给你装出一个运行时会崩的依赖树。",
       "causes": [
@@ -1268,7 +1271,8 @@
       "title": "TypeScript：找不到名称（TS2304）",
       "patterns": [
         "TS2304: Cannot find name",
-        "Cannot find name"
+        "Cannot find name",
+        "TS 找不到名称"
       ],
       "meaning": "TypeScript 在这个作用域里找不到你用的名字——可能是拼错了、没声明、或者忘了引入类型定义。",
       "causes": [
@@ -1299,7 +1303,8 @@
       "patterns": [
         "TS2322: Type",
         "TS2345: Argument of type",
-        "is not assignable to parameter of type"
+        "is not assignable to parameter of type",
+        "TS 类型不可赋值"
       ],
       "meaning": "你给一个变量/参数赋的值，类型和它声明的类型不兼容。TS 在编译期就拦住了，避免运行时出错。",
       "causes": [
@@ -1330,7 +1335,8 @@
       "title": "TypeScript：类型上不存在该属性（TS2339）",
       "patterns": [
         "TS2339: Property",
-        "Property does not exist on type"
+        "Property does not exist on type",
+        "TS 类型上不存在该属性"
       ],
       "meaning": "你访问了一个对象上 TS 认为不存在的属性。通常是类型定义不全，或对象其实是别的类型。",
       "causes": [
@@ -1363,7 +1369,8 @@
         "TS2531: Object is possibly",
         "TS2532: Object is possibly",
         "possibly 'null'",
-        "possibly 'undefined'"
+        "possibly 'undefined'",
+        "TS 对象可能为空"
       ],
       "meaning": "开启了 strictNullChecks 后，TS 要求你处理值为 null/undefined 的可能，不能直接访问属性，否则运行时会崩。",
       "causes": [
@@ -1395,7 +1402,8 @@
       "patterns": [
         "TS7006: Parameter",
         "TS7031: Binding element",
-        "implicitly has an 'any' type"
+        "implicitly has an 'any' type",
+        "TS 参数隐式 any"
       ],
       "meaning": "noImplicitAny 开启时，TS 要求每个参数和变量都有明确类型。它无法从上下文推断出类型，就报隐式 any。",
       "causes": [
@@ -1425,7 +1433,8 @@
       "title": "TypeScript：属性没有初始化器（TS2564）",
       "patterns": [
         "TS2564: Property",
-        "has no initializer and is not definitely assigned"
+        "has no initializer and is not definitely assigned",
+        "TS 属性没有初始化器"
       ],
       "meaning": "strictPropertyInitialization 要求类里声明的属性必须在声明处或构造函数里赋值，保证实例拿到后不会是 undefined。",
       "causes": [
@@ -1455,7 +1464,8 @@
       "title": "TypeScript：找不到模块或其类型声明（TS2307）",
       "patterns": [
         "TS2307: Cannot find module",
-        "Cannot find module or its corresponding type declarations"
+        "Cannot find module or its corresponding type declarations",
+        "TS 找不到模块"
       ],
       "meaning": "TS 找不到你 import 的模块，或者找到了 JS 实现但没有对应的类型声明文件（.d.ts）。",
       "causes": [
@@ -2142,7 +2152,8 @@
       "patterns": [
         "relation \"",
         "UndefinedTable",
-        "missing FROM-clause entry"
+        "missing FROM-clause entry",
+        "PG 表或关系不存在"
       ],
       "meaning": "你查询的表、视图或序列在当前数据库的当前 schema 里不存在。注意 relation 是个统称，可能是表也可能是索引。",
       "causes": [
@@ -2177,7 +2188,8 @@
         "duplicate key value violates unique constraint",
         "duplicate key value violates",
         "UniqueViolation",
-        "Key (.*)=(.*) already exists"
+        "Key (.*)=(.*) already exists",
+        "PG 唯一约束冲突"
       ],
       "meaning": "你要插入/更新的值和某条已有记录的唯一键重复了（主键或 UNIQUE 约束）。数据库拒绝写入以保护数据一致性。",
       "causes": [
@@ -2211,7 +2223,8 @@
         "could not translate host name",
         "psql: error: connection to server",
         "port 5432 failed",
-        "Is the server running on host"
+        "Is the server running on host",
+        "PG 连不上数据库服务器"
       ],
       "meaning": "客户端连不上 PostgreSQL 服务。要么是服务没起，要么是地址/端口不对，或者网络/防火墙拦了。",
       "causes": [
@@ -2247,7 +2260,8 @@
       "patterns": [
         "password authentication failed",
         "no password supplied",
-        "Peer authentication failed"
+        "Peer authentication failed",
+        "PG 密码认证失败"
       ],
       "meaning": "数据库拒绝了你的身份——密码不对，或者认证方式配置和你预期的不一样（比如本地走 peer 认证要求系统用户名匹配）。",
       "causes": [
@@ -2281,7 +2295,8 @@
       "patterns": [
         "Access denied for user",
         "using password",
-        "ERROR 1045 (28000)"
+        "ERROR 1045 (28000)",
+        "MySQL 访问被拒绝"
       ],
       "meaning": "MySQL 不接受这个用户名+密码+来源主机的组合。注意 MySQL 的权限是「用户@主机」维度，同一个用户在 localhost 和远程是两条不同权限。",
       "causes": [
@@ -2319,7 +2334,8 @@
       "patterns": [
         "Unknown column",
         "in 'field list'",
-        "in 'where clause'"
+        "in 'where clause'",
+        "MySQL 未知列"
       ],
       "meaning": "SQL 里引用了一个表里不存在的列。可能是拼写错误、字段改名了，或者在错误的表的上下文里用了这个字段。",
       "causes": [
@@ -2382,7 +2398,8 @@
       "title": "Redis：类型不匹配（WRONGTYPE）",
       "patterns": [
         "WRONGTYPE",
-        "Operation against a key holding the wrong kind of value"
+        "Operation against a key holding the wrong kind of value",
+        "Redis 值类型不匹配"
       ],
       "meaning": "你用错了命令操作某个 key——比如对字符串 key 执行 LPUSH（列表命令）。Redis 的 key 是有类型的，命令必须匹配。",
       "causes": [
@@ -2411,7 +2428,8 @@
       "title": "Redis：需要认证（NOAUTH Authentication required）",
       "patterns": [
         "NOAUTH Authentication required",
-        "NOAUTH"
+        "NOAUTH",
+        "Redis 需要认证"
       ],
       "meaning": "Redis 设置了密码（requirepass），但你连接后没有先认证就执行了命令。",
       "causes": [
@@ -2441,7 +2459,8 @@
       "patterns": [
         "bind() to",
         "failed (98: Address already in use)",
-        "Address already in use"
+        "Address already in use",
+        "Nginx 端口被占用"
       ],
       "meaning": "Nginx 想监听某个端口，但那个端口已经被别的进程占用了——可能是另一个 nginx 实例或其他服务。",
       "causes": [
@@ -2472,7 +2491,8 @@
         "nginx: [emerg]",
         "nginx: [error]",
         "nginx: configuration file",
-        "test failed"
+        "test failed",
+        "Nginx 配置语法错误"
       ],
       "meaning": "nginx 配置文件有语法错误或无效指令，无法加载。改完配置重载前必须先测试。",
       "causes": [
@@ -2504,7 +2524,8 @@
       "patterns": [
         "502 Bad Gateway",
         "connect() failed",
-        "no live upstreams"
+        "no live upstreams",
+        "Nginx 502 网关错误"
       ],
       "meaning": "Nginx 作为反向代理，把请求转发给后端应用时失败了——后端没起、挂了、或者地址配错。",
       "causes": [
@@ -2536,7 +2557,8 @@
       "patterns": [
         "ImagePullBackOff",
         "ErrImagePull",
-        "Failed to pull image"
+        "Failed to pull image",
+        "K8s 镜像拉取失败"
       ],
       "meaning": "K8s 拉不到容器镜像，反复重试并进入退避状态。90% 是镜像名/tag 写错，或私有仓库没有拉取凭证。",
       "causes": [
@@ -2568,7 +2590,8 @@
       "title": "Kubernetes：容器反复崩溃（CrashLoopBackOff）",
       "patterns": [
         "CrashLoopBackOff",
-        "Back-off restarting failed container"
+        "Back-off restarting failed container",
+        "容器反复崩溃"
       ],
       "meaning": "容器启动后很快就退出，K8s 反复重启它，重启间隔越来越长（退避）。要查的是容器为什么退出，而不是重启策略。",
       "causes": [
@@ -2607,7 +2630,8 @@
         "pod is pending",
         "Insufficient cpu",
         "Insufficient memory",
-        "node(s) had taint"
+        "node(s) had taint",
+        "Pod 一直 Pending 无法调度"
       ],
       "meaning": "Pod 创建成功了但调度器找不到合适的节点放它。看 FailedScheduling 事件里的原因。",
       "causes": [
@@ -2640,7 +2664,8 @@
       "patterns": [
         "pod has unbound immediate PersistentVolumeClaims",
         "unbound immediate PersistentVolumeClaims",
-        "persistentvolumeclaim is not bound"
+        "persistentvolumeclaim is not bound",
+        "PVC 未绑定"
       ],
       "meaning": "Pod 需要的 PersistentVolumeClaim 还没有绑定到 PersistentVolume，容器通常还没真正启动，所以这不是 CrashLoopBackOff。",
       "causes": [
@@ -2676,7 +2701,8 @@
       "patterns": [
         "OOMKilled",
         "container exited with code 137",
-        "System OOM encountered"
+        "System OOM encountered",
+        "容器被 OOMKilled"
       ],
       "meaning": "容器用的内存超过了 limits 里设的上限，被内核杀掉（退出码 137）。不是应用自己崩的，是系统把它干掉了。",
       "causes": [
@@ -2710,7 +2736,8 @@
         "x509: certificate signed by unknown authority",
         "Unauthorized",
         "certificate has expired",
-        "client certificate"
+        "client certificate",
+        "x509 证书错误认证失败"
       ],
       "meaning": "kubectl 或集群组件在 TLS 握手时证书验证失败——证书过期、CA 不匹配，或 kubeconfig 里的凭证失效/错误。",
       "causes": [
@@ -2806,7 +2833,8 @@
       "patterns": [
         "EADDRINUSE",
         "address already in use",
-        "listen EADDRINUSE"
+        "listen EADDRINUSE",
+        "npm 端口被占用"
       ],
       "meaning": "Node 程序想监听某个端口，但那个端口已经被别的程序占了。开发服务器（如 webpack、vite、express）重启时常见。",
       "causes": [
@@ -2837,7 +2865,8 @@
       "patterns": [
         "ENOENT",
         "spawnSync ENOENT",
-        "spawnSync"
+        "spawnSync",
+        "npm 找不到文件目录"
       ],
       "meaning": "npm 或 Node 试图访问一个不存在的文件/目录。常见于脚本里引用了不存在的文件，或 spawn 了一个不存在的命令。",
       "causes": [
@@ -3037,7 +3066,8 @@
         "Failed to read artifact descriptor",
         "Could not find artifact",
         "Non-resolvable parent POM",
-        "Failure to find"
+        "Failure to find",
+        "Maven 依赖解析失败"
       ],
       "meaning": "Maven 在配置的仓库里找不到项目声明的某个依赖（或它的父 POM），构建立刻失败。常见于坐标写错、版本不存在、仓库没配或网络/私服问题。",
       "causes": [
@@ -3071,7 +3101,8 @@
         "Execution failed for task",
         "Build failed with an exception",
         "Could not resolve all dependencies",
-        "FAILURE: Build failed"
+        "FAILURE: Build failed",
+        "Gradle 构建失败"
       ],
       "meaning": "Gradle 构建过程中某个 task 失败或依赖无法解析，它在 What went wrong 段落里给出了根因。报错很长，关键就在那一段。",
       "causes": [
@@ -3103,7 +3134,8 @@
       "patterns": [
         "Could not resolve host",
         "curl: (6)",
-        "curl: (6) Could not resolve host"
+        "curl: (6) Could not resolve host",
+        "curl 域名解析失败"
       ],
       "meaning": "curl 连不上目标，因为根本没把域名解析成 IP。问题在 DNS，不在服务器。",
       "causes": [
@@ -3131,7 +3163,8 @@
       "patterns": [
         "curl: (7)",
         "Failed to connect to",
-        "Connection refused"
+        "Connection refused",
+        "curl 连接被拒绝"
       ],
       "meaning": "域名解析成功了，但目标端口上没有任何程序在监听，或连接被主动拒绝。",
       "causes": [
@@ -3163,7 +3196,8 @@
         "curl: (28)",
         "Operation timed out",
         "Connection timed out",
-        "Peer connection reset"
+        "Peer connection reset",
+        "curl 操作超时"
       ],
       "meaning": "curl 等了很久都没等到响应，超时退出。服务器没回、网络不通或限速太慢。",
       "causes": [
@@ -3195,7 +3229,8 @@
         "curl: (35)",
         "SSL connect error",
         "SSL handshake failed",
-        "tlsv1 alert"
+        "tlsv1 alert",
+        "curl SSL 握手失败"
       ],
       "meaning": "TCP 连上了，但 SSL/TLS 握手阶段失败，加密通道没建立起来。通常是协议版本或 cipher 不兼容。",
       "causes": [
@@ -3227,7 +3262,8 @@
         "curl: (60)",
         "SSL certificate problem",
         "unable to get local issuer certificate",
-        "self signed certificate"
+        "self signed certificate",
+        "curl 证书验证失败"
       ],
       "meaning": "服务器证书没通过校验——可能是自签名证书、过期，或你本机缺少根证书，curl 拒绝信任它。",
       "causes": [
@@ -3259,7 +3295,8 @@
         "curl: (51)",
         "certificate subject name",
         "SSL: certificate subject name",
-        "HOST mismatch"
+        "HOST mismatch",
+        "curl 证书域名不匹配"
       ],
       "meaning": "证书本身有效，但证书里的域名和你访问的域名对不上，curl 判断这可能是冒充。",
       "causes": [
@@ -3292,7 +3329,8 @@
         "The requested URL returned error",
         "returned error: 404",
         "returned error: 403",
-        "returned error: 500"
+        "returned error: 500",
+        "curl HTTP 状态码错误"
       ],
       "meaning": "请求成功送达服务器，但服务器返回了 4xx/5xx 错误。网络没问题，是请求本身或服务端出错了。",
       "causes": [
@@ -3323,7 +3361,8 @@
       "patterns": [
         "curl: (56)",
         "Connection reset by peer",
-        "Recv failure: Connection reset"
+        "Recv failure: Connection reset",
+        "curl 连接被重置"
       ],
       "meaning": "传输过程中对方突然把连接掐断了，通常不是本地问题，而是服务端或中间设备主动断开。",
       "causes": [
@@ -3353,7 +3392,8 @@
       "title": "wget：无法解析主机地址（unable to resolve host address）",
       "patterns": [
         "wget: unable to resolve host address",
-        "unable to resolve host address"
+        "unable to resolve host address",
+        "wget 无法解析主机"
       ],
       "meaning": "wget 和 curl 一样卡在 DNS 阶段：域名没能解析成 IP，还没开始连接。",
       "causes": [
@@ -3384,7 +3424,8 @@
       "patterns": [
         "wget: unable to connect",
         "Connection timed out",
-        "connect: Connection timed out"
+        "connect: Connection timed out",
+        "wget 连接超时"
       ],
       "meaning": "wget 在规定时间内没能建立连接就放弃了。",
       "causes": [
@@ -3414,7 +3455,8 @@
       "patterns": [
         "ERROR 403: Forbidden",
         "403: Forbidden",
-        "HTTP request sent, awaiting response... 403"
+        "HTTP request sent, awaiting response... 403",
+        "wget 被 403 拒绝"
       ],
       "meaning": "服务器明白了请求，但明确拒绝提供资源——不是网络问题，是权限或反爬策略。",
       "causes": [
@@ -3444,7 +3486,8 @@
       "patterns": [
         "ssh: connect to host",
         "port 22: Connection refused",
-        "Connection refused"
+        "Connection refused",
+        "ssh 连接被拒绝"
       ],
       "meaning": "客户端连不上 SSH 服务：目标主机的 22 端口没人监听，或连接被拒绝。",
       "causes": [
@@ -3474,7 +3517,8 @@
       "title": "ssh：公钥认证失败（Permission denied (publickey)）",
       "patterns": [
         "Permission denied (publickey)",
-        "Permission denied, please try again"
+        "Permission denied, please try again",
+        "ssh 公钥认证失败"
       ],
       "meaning": "SSH 服务端不认可你的身份：没有提供密钥、私钥不对，或服务端没登记你的公钥。",
       "causes": [
@@ -3505,7 +3549,8 @@
       "patterns": [
         "Host key verification failed",
         "REMOTE HOST IDENTIFICATION HAS CHANGED",
-        "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED"
+        "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED",
+        "ssh 主机密钥变更"
       ],
       "meaning": "这台服务器的身份密钥和你上次记录的不一样。可能是服务器重装/换密钥，也可能是中间人攻击——ssh 拒绝连接以保护你。",
       "causes": [
@@ -3536,7 +3581,8 @@
       "patterns": [
         "ssh: connect to host",
         "Connection timed out",
-        "ssh: connect to host port"
+        "ssh: connect to host port",
+        "ssh 连接超时"
       ],
       "meaning": "SSH 客户端一直等不到响应。和 Connection refused 不同，超时通常意味着包被防火墙悄悄丢了，而不是端口主动拒绝。",
       "causes": [
@@ -3566,7 +3612,8 @@
       "title": "ssh：认证尝试次数过多（Too many authentication failures）",
       "patterns": [
         "Too many authentication failures",
-        "Received disconnect from"
+        "Received disconnect from",
+        "ssh 认证次数过多"
       ],
       "meaning": "SSH 服务端在收到太多次失败认证后主动断开。常见于客户端自动尝试了太多把密钥。",
       "causes": [
@@ -3597,7 +3644,8 @@
         "Name or service not known",
         "Temporary failure resolving",
         "getaddrinfo failed",
-        "11001"
+        "11001",
+        "DNS 名称解析失败"
       ],
       "meaning": "系统无法把域名解析成 IP——DNS 服务器没响应、配置错了，或域名根本不存在。所有联网命令都会受影响。",
       "causes": [
@@ -3627,7 +3675,8 @@
       "title": "ping：无法识别主机（ping: unknown host / Name or service not known）",
       "patterns": [
         "ping: unknown host",
-        "unknown host"
+        "unknown host",
+        "ping 无法识别主机"
       ],
       "meaning": "ping 连域名都解析不了就退出了——DNS 层面的问题，还没到真正发包的阶段。",
       "causes": [
@@ -3655,7 +3704,8 @@
       "title": "网络不可达（Network is unreachable / No route to host）",
       "patterns": [
         "Network is unreachable",
-        "No route to host"
+        "No route to host",
+        "网络不可达无路由"
       ],
       "meaning": "系统找不到通往目标网络的路径——多半是本机路由表、网关配置的问题，或目标网段根本不通。",
       "causes": [
@@ -3686,7 +3736,8 @@
       "patterns": [
         "401 Unauthorized",
         "HTTP 401",
-        "the server responds with a 401"
+        "the server responds with a 401",
+        "HTTP 401 未授权"
       ],
       "meaning": "服务器要求认证，但你没提供凭证或凭证无效。401 是「没登录」，403 是「登录了但没权限」。",
       "causes": [
@@ -3716,7 +3767,8 @@
       "patterns": [
         "403 Forbidden",
         "HTTP 403",
-        "the server responds with a 403"
+        "the server responds with a 403",
+        "HTTP 403 禁止访问"
       ],
       "meaning": "服务器知道你是谁，但拒绝访问这个资源。凭证对了，权限不够。",
       "causes": [
@@ -3746,7 +3798,8 @@
       "patterns": [
         "404 Not Found",
         "HTTP 404",
-        "the server responds with a 404"
+        "the server responds with a 404",
+        "HTTP 404 找不到"
       ],
       "meaning": "服务器能连通，但你要的资源不存在（或它假装不存在）。这是最常见的 HTTP 错误。",
       "causes": [
@@ -3780,7 +3833,8 @@
         "503 Service Unavailable",
         "504 Gateway Timeout",
         "HTTP 500",
-        "HTTP 503"
+        "HTTP 503",
+        "HTTP 5xx 服务端错误"
       ],
       "meaning": "服务器自己出错了——不是你的请求问题。5xx 永远是服务端的锅。",
       "causes": [
@@ -3812,7 +3866,8 @@
       "patterns": [
         "407 Proxy Authentication Required",
         "407 authenticationrequired",
-        "Proxy Authentication Required"
+        "Proxy Authentication Required",
+        "代理认证失败 407"
       ],
       "meaning": "请求经过了代理服务器，但代理要求认证而你没通过——卡在代理这一关，还没到目标服务器。",
       "causes": [
@@ -3843,7 +3898,8 @@
         "proxyconnect tcp",
         "Proxy connection failed",
         "could not connect to proxy",
-        "HTTP proxy connection failed"
+        "HTTP proxy connection failed",
+        "代理连接失败"
       ],
       "meaning": "客户端连不上配置的代理服务器本身——请求还没发出去就卡在代理这一环。",
       "causes": [
@@ -3874,7 +3930,8 @@
         "fatal: unable to access",
         "Could not resolve host",
         "Failed to connect to",
-        "SSL certificate problem: unable to get local issuer certificate"
+        "SSL certificate problem: unable to get local issuer certificate",
+        "git 克隆网络失败"
       ],
       "meaning": "git 走 HTTPS 传输时网络层失败——DNS、连接、证书任一环节出错都会这样报。",
       "causes": [
@@ -3907,7 +3964,8 @@
       "patterns": [
         "Connection reset by peer",
         "ECONNRESET",
-        "software caused connection abort"
+        "software caused connection abort",
+        "连接被对端重置"
       ],
       "meaning": "通信中途被对方（或中间设备）强行断开连接。程序正读写时连接突然没了。",
       "causes": [
@@ -3939,7 +3997,8 @@
         "DNS server not responding",
         "DNS request timed out",
         "server can't find",
-        "no servers could be reached"
+        "no servers could be reached",
+        "DNS 服务器无响应"
       ],
       "meaning": "配置的 DNS 服务器没有回应查询，导致所有域名解析都失败。",
       "causes": [
@@ -4849,7 +4908,8 @@
         "Could not find gem",
         "in locally installed gems",
         "Bundler could not find compatible versions",
-        "An error occurred while installing"
+        "An error occurred while installing",
+        "Bundler 找不到 gem"
       ],
       "meaning": "Bundler 找不到 Gemfile 里要求的 gem，或版本组合无解。",
       "causes": [
@@ -4881,7 +4941,8 @@
         "Unable to find git in your PATH",
         "flutter: command not found",
         "Dart SDK is not configured",
-        "No pubspec.yaml file found"
+        "No pubspec.yaml file found",
+        "Flutter 找不到命令或 SDK"
       ],
       "meaning": "Flutter/Dart 找不到它依赖的工具（git）、SDK 路径没配，或不在项目目录里运行。",
       "causes": [
@@ -4911,7 +4972,8 @@
       "title": "Flutter：对 null 用了感叹号（Null check operator used on a null value）",
       "patterns": [
         "Null check operator used on a null value",
-        "Null check operator used"
+        "Null check operator used",
+        "对 null 用了感叹号"
       ],
       "meaning": "对 null 值用了 `!`，等于断言它非空，但实际就是 null。",
       "causes": [
@@ -4938,7 +5000,8 @@
       "title": "Flutter：布局溢出（RenderFlex overflowed）",
       "patterns": [
         "RenderFlex overflowed",
-        "A RenderFlex overflowed by"
+        "A RenderFlex overflowed by",
+        "Flutter 布局溢出"
       ],
       "meaning": "内容超出可用空间，界面上出现黄黑条纹警示。",
       "causes": [
@@ -4966,7 +5029,8 @@
       "patterns": [
         "Could not find the correct Provider",
         "ProviderNotFoundException",
-        "Error: Could not find the correct Provider"
+        "Error: Could not find the correct Provider",
+        "找不到 Provider"
       ],
       "meaning": "沿着 widget 树往上找不到这个 Provider。",
       "causes": [
@@ -4994,7 +5058,8 @@
       "patterns": [
         "The method '.*' isn't defined for the class",
         "isn't defined for the type",
-        "No named parameter with the name"
+        "No named parameter with the name",
+        "类型上没有这个方法"
       ],
       "meaning": "这个静态类型上没有这个方法。Dart 在编译期就能发现，不用等运行。",
       "causes": [
@@ -5021,7 +5086,8 @@
       "title": "Flutter：依赖版本冲突（Version solving failed）",
       "patterns": [
         "Version solving failed",
-        "Because .* depends on"
+        "Because .* depends on",
+        "Flutter 依赖版本冲突"
       ],
       "meaning": "`flutter pub get` 找不到能同时满足所有约束的版本组合。",
       "causes": [
@@ -5050,7 +5116,8 @@
       "patterns": [
         "Unable to load asset",
         "Asset not found",
-        "Exception: Asset not found"
+        "Exception: Asset not found",
+        "Flutter 资源加载失败"
       ],
       "meaning": "代码里引用的图片或字体没打进包，或者路径写错了。",
       "causes": [
@@ -5078,7 +5145,8 @@
       "patterns": [
         "setState() called after dispose()",
         "setState called after dispose",
-        "called after dispose()"
+        "called after dispose()",
+        "页面销毁后还在 setState"
       ],
       "meaning": "页面已经销毁，回调里还在刷新状态。",
       "causes": [
@@ -5106,7 +5174,8 @@
       "patterns": [
         "No Material widget found",
         "No Directionality widget found",
-        "No MediaQuery widget found"
+        "No MediaQuery widget found",
+        "缺少 Material 上下文"
       ],
       "meaning": "用了需要 Material 上下文的组件，但外层没有 `MaterialApp` 或 `Scaffold`。",
       "causes": [
@@ -5133,7 +5202,8 @@
       "title": "Flutter：null 不是期望类型（type 'Null' is not a subtype）",
       "patterns": [
         "type 'Null' is not a subtype",
-        "is not a subtype of type"
+        "is not a subtype of type",
+        "null 不是期望类型"
       ],
       "meaning": "运行时把一个 null 塞进了非空类型，常见于 JSON 解析。",
       "causes": [
@@ -5163,7 +5233,8 @@
         "Too many open files",
         "EMFILE",
         "ulimit -n",
-        "Max open files"
+        "Max open files",
+        "系统打开的文件过多"
       ],
       "meaning": "进程打开的文件描述符达到上限，无法再打开新文件/连接。高并发服务、泄漏的连接池最常撞上。",
       "causes": [
@@ -5195,7 +5266,8 @@
         "Resource temporarily unavailable",
         "EAGAIN",
         "fork: retry",
-        "Cannot allocate memory"
+        "Cannot allocate memory",
+        "系统资源暂时不可用"
       ],
       "meaning": "系统资源（进程/线程/内存）暂时耗尽，内核让程序稍后重试。常见于 fork 失败、线程创建失败。",
       "causes": [
@@ -5226,7 +5298,8 @@
       "patterns": [
         "Out of memory: Killed process",
         "Killed",
-        "oom-kill"
+        "oom-kill",
+        "系统进程被 OOM 杀死"
       ],
       "meaning": "系统内存耗尽，内核的 OOM killer 主动杀掉了占内存最多的进程。程序往往没有报错就直接消失。",
       "causes": [
@@ -5257,7 +5330,8 @@
       "patterns": [
         "No space left on device",
         "cannot create",
-        "No space left"
+        "No space left",
+        "系统磁盘 inode 耗尽"
       ],
       "meaning": "磁盘还有空间却报「没空间」——多半是 inode 用完了（大量小文件把索引节点耗光）。",
       "causes": [
@@ -5288,7 +5362,8 @@
         "dpkg: error processing package",
         "Sub-process /usr/bin/dpkg returned an error code",
         "E: Sub-process",
-        "dpkg was interrupted"
+        "dpkg was interrupted",
+        "apt dpkg 包处理出错"
       ],
       "meaning": "dpkg 在处理某个包时失败，通常卡在配置阶段，导致后续 apt 操作全被阻塞。",
       "causes": [
@@ -5320,7 +5395,8 @@
         "Error: No such file or directory @ rb_sysopen",
         "brew link",
         "Error: Permission denied @ dir_s_mkdir",
-        "Homebrew requires"
+        "Homebrew requires",
+        "Homebrew 安装链接失败"
       ],
       "meaning": "Homebrew 在写入/链接目录时出错——权限不对、目录缺失，或之前用 sudo 装过导致属主混乱。",
       "causes": [
@@ -5382,7 +5458,8 @@
       "title": "npm：脚本不存在（Missing script: \"dev\"）",
       "patterns": [
         "Missing script:",
-        "npm ERR! missing script"
+        "npm ERR! missing script",
+        "npm 脚本不存在"
       ],
       "meaning": "你跑的 npm run 脚本在 package.json 的 scripts 里不存在。",
       "causes": [
@@ -5512,7 +5589,8 @@
       "title": "SQLite：表不存在（sqlite3.OperationalError: no such table）",
       "patterns": [
         "no such table",
-        "sqlite3.OperationalError: no such table"
+        "sqlite3.OperationalError: no such table",
+        "SQLite 表不存在"
       ],
       "meaning": "连上的数据库文件里没有这张表。SQLite 连一个不存在的文件会自动新建空库，所以最常见的情况其实是「连错文件了」，而不是表被删了。",
       "causes": [
@@ -5543,7 +5621,8 @@
       "patterns": [
         "database is locked",
         "database table is locked",
-        "sqlite_busy"
+        "sqlite_busy",
+        "SQLite 数据库被锁"
       ],
       "meaning": "另一个连接或进程正握着写锁，你这次写操作拿不到。SQLite 同一时刻只允许一个写者。",
       "causes": [
@@ -5574,7 +5653,8 @@
       "title": "SQLite：打不开数据库文件（unable to open database file）",
       "patterns": [
         "unable to open database file",
-        "sqlite3.OperationalError: unable to open"
+        "sqlite3.OperationalError: unable to open",
+        "SQLite 打不开数据库文件"
       ],
       "meaning": "文件路径不存在、目录不可写，或者路径拼错了。SQLite 只会建文件，不会帮你建目录。",
       "causes": [
@@ -5606,7 +5686,8 @@
         "org.apache.kafka.common.errors.TimeoutException",
         "Failed to update metadata",
         "TimeoutException: Topic",
-        "Connection to node .* could not be established"
+        "Connection to node .* could not be established",
+        "Kafka 请求超时"
       ],
       "meaning": "Kafka 客户端连不上 broker 或拿不到元数据，超时退出。",
       "causes": [
@@ -5637,7 +5718,8 @@
       "patterns": [
         "NoBrokersAvailable",
         "no brokers available",
-        "Failed to bootstrap"
+        "Failed to bootstrap",
+        "Kafka 连不上 broker"
       ],
       "meaning": "客户端拿不到集群元数据。要么 broker 没起，要么地址写错，要么容器网络不通。",
       "causes": [
@@ -5740,7 +5822,8 @@
         "failed (Result: exit-code)",
         "Main process exited, code=exited",
         "Job for",
-        "systemctl status"
+        "systemctl status",
+        "systemd 服务启动失败"
       ],
       "meaning": "systemd 尝试启动服务但主进程退出了。真正的错误在服务自己的日志里。",
       "causes": [
@@ -6170,7 +6253,8 @@
         "Error acquiring the state lock",
         "ConditionalCheckFailedException",
         "state lock",
-        "Lock Info"
+        "Lock Info",
+        "Terraform 状态锁被占用"
       ],
       "meaning": "上次 terraform 执行没正常结束，锁还挂在那里，导致新的操作被拒。",
       "causes": [
@@ -6201,7 +6285,8 @@
         "could not download",
         "Error while installing",
         "provider registry",
-        "Incompatible API version"
+        "Incompatible API version",
+        "Terraform Provider 下载失败"
       ],
       "meaning": "terraform init 时拉不到 provider 插件——网络、代理或版本约束问题。",
       "causes": [
@@ -6233,7 +6318,8 @@
         "Resource already exists",
         "Provider produced inconsistent result",
         "Error: resource already exists",
-        "state file does not have"
+        "state file does not have",
+        "Terraform 状态与资源不一致"
       ],
       "meaning": "Terraform 的 state 记录和云上真实资源对不上——手动改过资源，或 state 丢失。",
       "causes": [
@@ -6266,7 +6352,8 @@
         "The security token included in the request is invalid",
         "AuthFailure",
         "NoCredentialProviders",
-        "security token included in the request is expired"
+        "security token included in the request is expired",
+        "AWS 凭证缺失或无效"
       ],
       "meaning": "AWS CLI 找不到有效凭证，请求被拒。",
       "causes": [
@@ -6298,7 +6385,8 @@
         "AccessDenied",
         "is not authorized to perform:",
         "User is not authorized",
-        "no identity-based policy allows"
+        "no identity-based policy allows",
+        "AWS 权限不足"
       ],
       "meaning": "当前 IAM 身份没有执行该操作的权限。",
       "causes": [
@@ -6327,7 +6415,8 @@
       "patterns": [
         "You must specify a region",
         "Could not connect to the endpoint URL",
-        "Invalid endpoint"
+        "Invalid endpoint",
+        "AWS 区域未配置"
       ],
       "meaning": "AWS CLI 不知道该往哪个区域发请求。",
       "causes": [
@@ -6359,7 +6448,8 @@
         "UNREACHABLE!",
         "Failed to connect to the host via ssh",
         "ssh connection failed",
-        "Host key verification failed"
+        "Host key verification failed",
+        "Ansible 主机不可达"
       ],
       "meaning": "Ansible 通过 SSH 连不上目标主机，任务直接标记 UNREACHABLE。",
       "causes": [
@@ -6390,7 +6480,8 @@
       "patterns": [
         "Missing sudo password",
         "Incorrect sudo password",
-        "sudo: a password is required"
+        "sudo: a password is required",
+        "Ansible 提权缺密码"
       ],
       "meaning": "任务需要 root 权限，但没提供 sudo 密码。",
       "causes": [
@@ -6420,7 +6511,8 @@
         "Error: INSTALLATION FAILED",
         "Error: UPGRADE FAILED",
         "another operation (install/upgrade/rollback) is in progress",
-        "cannot re-use a name that is still in use"
+        "cannot re-use a name that is still in use",
+        "Helm 发布失败"
       ],
       "meaning": "Helm 安装/升级 chart 失败，或上一个操作卡住锁着 release。",
       "causes": [
@@ -6515,7 +6607,8 @@
       "patterns": [
         "Process completed with exit code",
         "Error: Process completed with exit code 1",
-        "The workflow is not valid"
+        "The workflow is not valid",
+        "工作流失败退出码"
       ],
       "meaning": "CI 里某一步返回非零退出码，或工作流配置不合法。",
       "causes": [
@@ -6547,7 +6640,8 @@
         "Context access might be invalid",
         "secrets.",
         "Input required and not supplied",
-        "Unable to resolve action"
+        "Unable to resolve action",
+        "CI 密钥上下文缺失"
       ],
       "meaning": "工作流引用了未配置的 secret，或 action 必填参数没传。",
       "causes": [
@@ -6579,7 +6673,8 @@
         "script returned exit code",
         "Build step 'Execute shell' marked build as failure",
         "Finished: FAILURE",
-        "hudson.AbortException"
+        "hudson.AbortException",
+        "Jenkins 构建失败"
       ],
       "meaning": "Jenkins 流水线里某个构建步骤返回非零。",
       "causes": [
@@ -6611,7 +6706,8 @@
         "jobs config should contain at least one visible job",
         "This GitLab CI configuration is invalid",
         "unknown keys",
-        "config contains unknown keys"
+        "config contains unknown keys",
+        "GitLab CI 配置错误"
       ],
       "meaning": ".gitlab-ci.yml 语法或结构不合法，流水线根本没创建。",
       "causes": [
@@ -6643,7 +6739,8 @@
         "ORA-12541",
         "TNS:no listener",
         "TNS:could not resolve the connect identifier",
-        "ORA-12154"
+        "ORA-12154",
+        "Oracle 监听器未启动"
       ],
       "meaning": "Oracle 客户端连不上数据库的监听服务——监听没起，或地址/端口不对。",
       "causes": [
@@ -6673,7 +6770,8 @@
       "title": "Oracle：服务名不存在（ORA-12514: TNS:listener does not currently know of service）",
       "patterns": [
         "ORA-12514",
-        "listener does not currently know of service"
+        "listener does not currently know of service",
+        "Oracle 服务名不存在"
       ],
       "meaning": "监听器在跑，但你要的服务名（SERVICE_NAME）没有被注册，或写错了。",
       "causes": [
@@ -6702,7 +6800,8 @@
       "title": "Oracle：表或视图不存在（ORA-00942: table or view does not exist）",
       "patterns": [
         "ORA-00942",
-        "table or view does not exist"
+        "table or view does not exist",
+        "Oracle 表或视图不存在"
       ],
       "meaning": "Oracle 找不到这张表——没权限看到、schema 前缀不对，或对象真不存在。",
       "causes": [
@@ -6733,7 +6832,8 @@
       "patterns": [
         "ORA-01017",
         "invalid username/password",
-        "logon denied"
+        "logon denied",
+        "Oracle 用户名密码无效"
       ],
       "meaning": "Oracle 认证失败。注意 Oracle 密码默认大小写敏感（11g 之后）。",
       "causes": [
@@ -6763,7 +6863,8 @@
       "title": "Oracle：账户被锁定（ORA-28000: the account is locked）",
       "patterns": [
         "ORA-28000",
-        "the account is locked"
+        "the account is locked",
+        "Oracle 账户被锁定"
       ],
       "meaning": "该数据库账户因多次密码错误或策略设置被锁定。",
       "causes": [
@@ -6826,7 +6927,8 @@
         "A network-related or instance-specific error",
         "error: 40",
         "Could not open a connection to SQL Server",
-        "Connection Timeout Expired"
+        "Connection Timeout Expired",
+        "SQL Server 连接超时"
       ],
       "meaning": "客户端连不上 SQL Server 实例——服务没起、TCP/IP 协议没启用，或端口不通。",
       "causes": [
@@ -6857,7 +6959,8 @@
       "patterns": [
         "deadlock victim",
         "was chosen as the deadlock victim",
-        "Transaction (Process ID"
+        "Transaction (Process ID",
+        "SQL Server 死锁"
       ],
       "meaning": "两个事务互相等待对方持有的锁，SQL Server 主动杀掉其中一个。",
       "causes": [
@@ -6889,7 +6992,8 @@
         "cluster health status",
         "unassigned_shards",
         "CLUSTER_COLOR",
-        "no shard available"
+        "no shard available",
+        "Elasticsearch 集群红色分片未分配"
       ],
       "meaning": "索引的主分片没有全部分配，部分数据不可读写。集群健康是 red。",
       "causes": [
@@ -6921,7 +7025,8 @@
         "disk usage exceeded",
         "flood-stage watermark",
         "read-only-allow-delete",
-        "index has read-only"
+        "index has read-only",
+        "Elasticsearch 磁盘水位触发只读"
       ],
       "meaning": "节点磁盘用超阈值，ES 自动把索引设为只读，拒绝写入。",
       "causes": [
@@ -6952,7 +7057,8 @@
         "failed to parse field",
         "illegal_argument_exception",
         "Field [",
-        "cannot be changed from type"
+        "cannot be changed from type",
+        "Elasticsearch 字段类型冲突"
       ],
       "meaning": "写入的字段类型和索引 mapping 里定义的不一致——ES 的 mapping 一旦确定就不能随意改。",
       "causes": [
@@ -6982,7 +7088,8 @@
       "patterns": [
         "Memory limit (for query) exceeded",
         "Code: 241",
-        "DB::Exception: Memory limit"
+        "DB::Exception: Memory limit",
+        "ClickHouse 查询超内存限制"
       ],
       "meaning": "单条查询用的内存超过了配置上限，被主动终止（防止拖垮整台机器）。",
       "causes": [
@@ -7013,7 +7120,8 @@
       "patterns": [
         "Too many parts",
         "Code: 252",
-        "parts count is too large"
+        "parts count is too large",
+        "ClickHouse 分区片段过多"
       ],
       "meaning": "写入太频繁产生大量小 part，超过后台合并能力，写入被拒。",
       "causes": [
@@ -7044,7 +7152,8 @@
         "UnavailableException",
         "Not enough replicas available",
         "Cannot achieve consistency level",
-        "All host(s) tried for query failed"
+        "All host(s) tried for query failed",
+        "Cassandra 副本不足"
       ],
       "meaning": "一致性级别要求的副本数达不到——节点宕机或副本没同步。",
       "causes": [
@@ -7075,7 +7184,8 @@
       "patterns": [
         "Access denied for user",
         "ERROR 1045",
-        "using password: YES"
+        "using password: YES",
+        "MariaDB 访问被拒绝"
       ],
       "meaning": "MariaDB 认证失败——用户名/密码/host 三者任一不匹配。",
       "causes": [
@@ -7107,7 +7217,8 @@
       "patterns": [
         "Neo.ClientError.Security.Unauthorized",
         "The client is unauthorized due to authentication failure",
-        "Invalid username or password"
+        "Invalid username or password",
+        "Neo4j 认证失败"
       ],
       "meaning": "Neo4j 认证失败——默认账号密码没改过就被要求改，或密码错。",
       "causes": [
@@ -7136,7 +7247,8 @@
       "patterns": [
         "neo4j.exceptions.ServiceUnavailable",
         "Failed to establish connection to",
-        "Unable to connect to neo4j"
+        "Unable to connect to neo4j",
+        "Neo4j 连不上数据库"
       ],
       "meaning": "驱动连不到 Bolt 端口。要么服务没起，要么连错了端口——浏览器是 7474，驱动要用 7687。",
       "causes": [
@@ -7169,7 +7281,8 @@
         "NOT_ALLOWED",
         "PLAIN login refused",
         "AMQPConnectionError",
-        "pika.exceptions"
+        "pika.exceptions",
+        "RabbitMQ 连接被拒绝"
       ],
       "meaning": "连不上 RabbitMQ 或被拒绝登录——服务没起、端口不对、vhost 或用户权限问题。",
       "causes": [
@@ -7200,7 +7313,8 @@
       "patterns": [
         "high watermark",
         "memory resource limit",
-        "queue is full"
+        "queue is full",
+        "RabbitMQ 队列积压内存告警"
       ],
       "meaning": "RabbitMQ 内存或磁盘超过告警水位，主动阻塞生产者防止崩溃。",
       "causes": [
@@ -7231,7 +7345,8 @@
       "patterns": [
         "NOT_FOUND - no queue",
         "ChannelClosedByBroker",
-        "no queue '"
+        "no queue '",
+        "RabbitMQ 队列不存在"
       ],
       "meaning": "往不存在的队列发消息或消费，broker 直接关掉 channel。队列名错了，或者还没声明。",
       "causes": [
@@ -7263,7 +7378,8 @@
         "connect to nameserver",
         "No route info of this topic",
         "MQClientException",
-        "sendDefaultImpl call timeout"
+        "sendDefaultImpl call timeout",
+        "RocketMQ NameServer 连接失败"
       ],
       "meaning": "RocketMQ 客户端连不上 NameServer 或查不到 topic 路由。",
       "causes": [
@@ -7295,7 +7411,8 @@
         "Address already in use: AH00072",
         "make_sock: could not bind",
         "(98)Address already in use",
-        "AH00451"
+        "AH00451",
+        "Apache 端口被占用"
       ],
       "meaning": "Apache 要监听的端口已被别的进程（常见是 nginx 或另一个 httpd）占用。",
       "causes": [
@@ -7327,7 +7444,8 @@
         "AH01630",
         "client denied by server configuration",
         "You don't have permission to access",
-        "AH00035"
+        "AH00035",
+        "Apache 403 禁止访问"
       ],
       "meaning": "Apache 拒绝提供文件——目录权限或访问控制配置不允许。",
       "causes": [
@@ -7356,7 +7474,8 @@
       "title": "Tomcat：启动失败端口占用（Address already in use: bind / LifecycleException）",
       "patterns": [
         "Address already in use: bind",
-        "java.net.BindException"
+        "java.net.BindException",
+        "Tomcat 端口占用"
       ],
       "meaning": "Tomcat 启动时端口（默认 8080）被占用，或某个组件初始化失败。",
       "causes": [
@@ -7387,7 +7506,8 @@
       "patterns": [
         "org.apache.catalina.LifecycleException",
         "Failed to start component",
-        "Context \\[.*\\] startup failed"
+        "Context \\[.*\\] startup failed",
+        "Tomcat 组件启动失败"
       ],
       "meaning": "某个 Web 应用或连接器初始化时报错，Tomcat 整体起不来。真实原因在这一行的上面。",
       "causes": [
@@ -7419,7 +7539,8 @@
         "HTTP Error 500.19",
         "500.19",
         "The requested page cannot be accessed because the related configuration data",
-        "config error"
+        "config error",
+        "IIS HTTP 错误 500.19"
       ],
       "meaning": "IIS 读不了 web.config——通常是 ASP.NET Core Module 没装或权限问题。",
       "causes": [
@@ -7451,7 +7572,8 @@
         "503 Service Unavailable",
         "Application pool",
         "app pool",
-        "was automatically disabled"
+        "was automatically disabled",
+        "IIS 应用程序池频繁崩溃"
       ],
       "meaning": "应用池因崩溃或快速失败保护被停用，站点返回 503。",
       "causes": [
@@ -7482,7 +7604,8 @@
       "patterns": [
         "Unresolved reference:",
         "unresolved reference",
-        "Kotlin: Unresolved reference"
+        "Kotlin: Unresolved reference",
+        "Kotlin 未解析的引用"
       ],
       "meaning": "编译器不认识这个名字——没 import、依赖没加，或拼错了。",
       "causes": [
@@ -7513,7 +7636,8 @@
       "patterns": [
         "Type mismatch: inferred type is",
         "null cannot be a value of a non-null type",
-        "Only safe (?.) or non-null asserted (!!.) calls are allowed"
+        "Only safe (?.) or non-null asserted (!!.) calls are allowed",
+        "Kotlin 空安全报错"
       ],
       "meaning": "Kotlin 的空安全在编译期拦住了可能的空值操作。",
       "causes": [
@@ -7544,7 +7668,8 @@
         "Kotlin Gradle plugin",
         "incompatible version of Kotlin",
         "compiled with an incompatible version",
-        "Module was compiled with an incompatible version of Kotlin"
+        "Module was compiled with an incompatible version of Kotlin",
+        "Kotlin 插件版本不兼容"
       ],
       "meaning": "Kotlin 编译器版本、Gradle 插件版本、依赖编译版本三者不匹配。",
       "causes": [
@@ -7575,7 +7700,8 @@
         "Cannot find type",
         "cannot find '",
         "has no member",
-        "Value of type"
+        "Value of type",
+        "Swift 找不到类型成员"
       ],
       "meaning": "Swift 编译器找不到该类型或成员——模块没导入、类型名错，或版本 API 变了。",
       "causes": [
@@ -7609,7 +7735,8 @@
         "could not resolve package",
         "Package.resolved",
         "Dependencies could not be resolved",
-        "because root depends on"
+        "because root depends on",
+        "SwiftPM 依赖解析失败"
       ],
       "meaning": "SPM 拉不到依赖仓库——网络、权限或版本约束冲突。",
       "causes": [
@@ -7641,7 +7768,8 @@
         "unresolved dependency",
         "not found: https://repo1.maven.org",
         "sbt.ResolveException",
-        "download error"
+        "download error",
+        "sbt 依赖解析失败"
       ],
       "meaning": "sbt 拉不到依赖，或 Scala 版本与库不兼容（二进制版本后缀不同）。",
       "causes": [
@@ -7672,7 +7800,8 @@
       "patterns": [
         "type mismatch; found",
         "type mismatch;",
-        "found   :"
+        "found   :",
+        "Scala 类型不匹配"
       ],
       "meaning": "Scala 编译器发现表达式类型和期望类型不符。",
       "causes": [
@@ -7703,7 +7832,8 @@
       "patterns": [
         "Can't locate",
         "in @INC",
-        "BEGIN failed--compilation aborted"
+        "BEGIN failed--compilation aborted",
+        "Perl 找不到模块"
       ],
       "meaning": "Perl 在 @INC 路径里找不到你要 use 的模块——没装，或装在了别的 Perl 版本下。",
       "causes": [
@@ -7734,7 +7864,8 @@
       "patterns": [
         "Bareword",
         "not allowed while \"strict subs\" in use",
-        "Global symbol requires explicit package name"
+        "Global symbol requires explicit package name",
+        "Perl 裸字报错"
       ],
       "meaning": "strict 模式下用了未声明的变量或裸字——漏了 my 或拼错了变量名。",
       "causes": [
@@ -7765,7 +7896,8 @@
       "patterns": [
         "attempt to index a nil value",
         "attempt to call a nil value",
-        "attempt to perform arithmetic on a nil value"
+        "attempt to perform arithmetic on a nil value",
+        "Lua 索引空值"
       ],
       "meaning": "Lua 里访问了 nil 的字段或把 nil 当函数调——变量没赋值或键名错。",
       "causes": [
@@ -7796,7 +7928,8 @@
       "patterns": [
         "module '.*' not found",
         "no field package.preload",
-        "module not found"
+        "module not found",
+        "Lua 模块找不到"
       ],
       "meaning": "Lua 的 require 在 package.path/cpath 里找不到模块。",
       "causes": [
@@ -7827,7 +7960,8 @@
       "patterns": [
         "there is no package called",
         "package or namespace load failed",
-        "could not find function"
+        "could not find function",
+        "R 包未安装"
       ],
       "meaning": "R 找不到这个包或函数——没装，或 library() 没调用。",
       "causes": [
@@ -7859,7 +7993,8 @@
         "subscript out of bounds",
         "undefined columns selected",
         "replacement has .* rows",
-        "non-numeric argument to binary operator"
+        "non-numeric argument to binary operator",
+        "R 下标越界"
       ],
       "meaning": "R 访问了不存在的行/列/元素——索引写错或数据结构与预期不符。",
       "causes": [
@@ -7891,7 +8026,8 @@
         "undefined function",
         "function .* is undefined or private",
         "CompileError",
-        "module .* is not loaded"
+        "module .* is not loaded",
+        "Elixir 函数未定义"
       ],
       "meaning": "Elixir 找不到该函数——模块没编译、名字/参数个数不对，或函数是私有的。",
       "causes": [
@@ -7924,7 +8060,8 @@
         "Failed to checkout",
         "mix deps.get",
         "Hex package",
-        "** (Mix) Could not"
+        "** (Mix) Could not",
+        "Elixir 依赖获取失败"
       ],
       "meaning": "`mix deps.get` 拉不到依赖，或者拉到之后编译不过。先看是网络问题还是版本约束冲突。",
       "causes": [
@@ -7955,7 +8092,8 @@
       "patterns": [
         "cabal: Could not find",
         "Failed to build",
-        "Dependency resolution failed"
+        "Dependency resolution failed",
+        "Haskell 依赖求解失败"
       ],
       "meaning": "Cabal/Stack 求解不出满足所有版本约束的依赖组合。",
       "causes": [
@@ -7987,7 +8125,8 @@
         "Couldn't match expected type",
         "Couldn't match type",
         "No instance for",
-        "Ambiguous type variable"
+        "Ambiguous type variable",
+        "Haskell 类型不匹配"
       ],
       "meaning": "Haskell 的类型检查器发现类型对不上——参数、返回值或缺少类型类实例。",
       "causes": [
@@ -8018,7 +8157,8 @@
       "patterns": [
         "Could not find module",
         "It is not a module name",
-        "hidden package"
+        "hidden package",
+        "Haskell 找不到模块"
       ],
       "meaning": "GHC 在依赖里找不到这个模块。要么没在构建配置里声明依赖，要么包没装。",
       "causes": [
@@ -8050,7 +8190,8 @@
         "error: expected type",
         "error: undeclared identifier",
         "error: no field named",
-        "error: unable to evaluate"
+        "error: unable to evaluate",
+        "Zig 编译错误"
       ],
       "meaning": "Zig 编译器报错——类型不符、标识符未声明，或用了错误的语法（Zig 版本迭代快）。",
       "causes": [
@@ -8082,7 +8223,8 @@
         "BeanCreationException",
         "UnsatisfiedDependencyException",
         "Error creating bean with name",
-        "NoSuchBeanDefinitionException"
+        "NoSuchBeanDefinitionException",
+        "Spring Bean 创建失败"
       ],
       "meaning": "Spring 容器创建 Bean 失败——依赖注入找不到候选、构造器抛异常，或配置缺失。",
       "causes": [
@@ -8114,7 +8256,8 @@
         "Failed to configure a DataSource",
         "url' attribute is not specified",
         "Failed to determine a suitable driver class",
-        "Cannot determine embedded database"
+        "Cannot determine embedded database",
+        "Spring 数据源配置失败"
       ],
       "meaning": "Spring Boot 想自动配置数据源，但没找到数据库连接信息。",
       "causes": [
@@ -8145,7 +8288,8 @@
       "patterns": [
         "Port .* was already in use",
         "Web server failed to start",
-        "APPLICATION FAILED TO START"
+        "APPLICATION FAILED TO START",
+        "Spring 端口被占用"
       ],
       "meaning": "Spring Boot 内嵌 Tomcat 启动时端口已被占用。",
       "causes": [
@@ -8174,7 +8318,8 @@
       "patterns": [
         "Migrations are pending",
         "Run `rails db:migrate`",
-        "PendingMigrationError"
+        "PendingMigrationError",
+        "Rails 有未执行迁移"
       ],
       "meaning": "数据库结构落后于代码里的迁移文件，Rails 拒绝启动。",
       "causes": [
@@ -8205,7 +8350,8 @@
         "Bundler::GemNotFound",
         "Could not find gem",
         "run `bundle install`",
-        "You have requested:"
+        "You have requested:",
+        "Rails 缺少 gem"
       ],
       "meaning": "Gemfile 里声明的 gem 没装，或 Gemfile.lock 与已装版本不符。",
       "causes": [
@@ -8818,7 +8964,8 @@
         "org.junit.ComparisonFailure",
         "AssertionFailedError",
         "expected:<",
-        "but was:<"
+        "but was:<",
+        "JUnit 测试失败"
       ],
       "meaning": "JUnit 断言失败——实际值和期望值不符。报错会直接给出 expected 和 actual。",
       "causes": [
@@ -8850,7 +8997,8 @@
         "Failed asserting that",
         "PHPUnit\\Framework\\ExpectationFailedException",
         "There was 1 failure",
-        "Tests: .* Failed"
+        "Tests: .* Failed",
+        "PHPUnit 测试失败"
       ],
       "meaning": "PHPUnit 断言失败，报错里会说明期望什么、实际得到什么。",
       "causes": [
@@ -8882,7 +9030,8 @@
         "Failure/Error",
         "RSpec::Expectations",
         "rspec ./",
-        "Failed examples:"
+        "Failed examples:",
+        "RSpec 测试失败"
       ],
       "meaning": "RSpec 期望值和实际值不符，输出格式是 expected/got 对照。",
       "causes": [
@@ -8914,7 +9063,8 @@
         "Timed out retrying",
         "cy.visit() failed trying to load",
         "expected .* to exist",
-        "CypressError"
+        "CypressError",
+        "Cypress 元素超时"
       ],
       "meaning": "Cypress 在超时时间内没等到期望的元素/状态——选择器错、页面没加载完或异步未完成。",
       "causes": [
@@ -8946,7 +9096,8 @@
         "Timeout .* exceeded",
         "locator resolved to",
         "waiting for locator",
-        "Playwright Test"
+        "Playwright Test",
+        "Playwright 等待超时"
       ],
       "meaning": "Playwright 等待元素可操作时超时——选择器不匹配或有多个匹配。",
       "causes": [
@@ -8979,7 +9130,8 @@
         "element is not attached to the page document",
         "ElementNotInteractableException",
         "selenium.NoSuchElementException",
-        "no such element: Unable to locate element"
+        "no such element: Unable to locate element",
+        "Selenium 元素失效"
       ],
       "meaning": "页面重新渲染后，之前拿到的元素引用失效了（DOM 已不是那个节点）。",
       "causes": [
@@ -9010,7 +9162,8 @@
         "failed to load configuration",
         "Config .* is not valid",
         "Cannot find module 'prettier",
-        "prettier --check"
+        "prettier --check",
+        "Prettier 配置冲突"
       ],
       "meaning": "Prettier 读配置失败，或与 ESLint 规则冲突。",
       "causes": [
@@ -9040,7 +9193,8 @@
       "patterns": [
         "would reformat",
         "would be reformatted",
-        "reformatted"
+        "reformatted",
+        "Black 格式不符合"
       ],
       "meaning": "Black 检查到文件格式不符合它的规范（这是没有 --fix 时的正常提示）。",
       "causes": [
@@ -9071,7 +9225,8 @@
         "Found .* errors",
         "error[E",
         "ruff check",
-        "Failed to parse"
+        "Failed to parse",
+        "Ruff 检查到问题"
       ],
       "meaning": "Ruff 静态检查发现问题（未使用导入、行太长、未定义名等），带规则码。",
       "causes": [
@@ -9102,7 +9257,8 @@
         "E501 line too long",
         "F401",
         "imported but unused",
-        "undefined name"
+        "undefined name",
+        "Flake8 检查报错"
       ],
       "meaning": "Flake8 报出风格或潜在问题，格式是 文件:行:列: 规则码 说明。",
       "causes": [
@@ -9133,7 +9289,8 @@
       "patterns": [
         "Incompatible types in assignment",
         "has no attribute",
-        "Missing return statement"
+        "Missing return statement",
+        "mypy 类型检查报错"
       ],
       "meaning": "mypy 静态类型检查发现类型不匹配或属性不存在。",
       "causes": [
@@ -9164,7 +9321,8 @@
       "patterns": [
         "nvm: command not found",
         "nvm is not compatible with the",
-        "N/A: version .* is not yet installed"
+        "N/A: version .* is not yet installed",
+        "nvm 命令找不到版本未切换"
       ],
       "meaning": "nvm 没被 shell 加载，或要用的 Node 版本没装。",
       "causes": [
@@ -9195,7 +9353,8 @@
         "version .* is not installed",
         "pyenv: python: command not found",
         "pyenv global",
-        "No such file or directory: python"
+        "No such file or directory: python",
+        "pyenv 版本未安装"
       ],
       "meaning": "pyenv 要切到的 Python 版本还没编译安装。",
       "causes": [
@@ -9225,7 +9384,8 @@
       "patterns": [
         "rbenv: version",
         "is not installed",
-        "rbenv: ruby: command not found"
+        "rbenv: ruby: command not found",
+        "rbenv Ruby 版本未安装"
       ],
       "meaning": "rbenv 要用的 Ruby 版本没装。",
       "causes": [
@@ -9356,7 +9516,8 @@
         "535 Authentication failed",
         "Username and Password not accepted",
         "535 5.7.8",
-        "SMTPAuthenticationError"
+        "SMTPAuthenticationError",
+        "SMTP 认证失败"
       ],
       "meaning": "邮件服务器拒绝了这组账号密码。注意很多邮箱要用「授权码」而不是登录密码。",
       "causes": [
@@ -9388,7 +9549,8 @@
         "Relay access denied",
         "550 5.7.1",
         "not permitted to relay",
-        "Sender address rejected"
+        "Sender address rejected",
+        "SMTP 中继被拒"
       ],
       "meaning": "邮件服务器不允许你用它中继发信——发件人域名/来源 IP 不在允许范围。",
       "causes": [
@@ -9420,7 +9582,8 @@
         "certificate has expired",
         "certificate is not yet valid",
         "SSL certificate verify failed",
-        "Expired"
+        "Expired",
+        "SSL 证书已过期"
       ],
       "meaning": "TLS 证书过期或系统时间不对导致校验失败。",
       "causes": [
@@ -9452,7 +9615,8 @@
         "Failed to renew certificate",
         "challenge failed",
         "Certbot failed to authenticate",
-        "Problem binding to port 80"
+        "Problem binding to port 80",
+        "certbot 续期失败"
       ],
       "meaning": "certbot 续期时域名验证失败——80/443 不通、DNS 不对或上次的验证残留。",
       "causes": [
@@ -9484,7 +9648,8 @@
         "are too open",
         "Permissions .* for .* are too open",
         "bad permissions",
-        "This private key will be ignored"
+        "This private key will be ignored",
+        "SSH 私钥权限过松"
       ],
       "meaning": "SSH 私钥文件权限太松，出于安全拒绝使用。",
       "causes": [
@@ -9743,7 +9908,8 @@
       "patterns": [
         "Unexpected character",
         "invalid character",
-        "\\ufeff"
+        "\\ufeff",
+        "编码 BOM 导致解析失败"
       ],
       "meaning": "文件带了 UTF-8 BOM（不可见字符），导致 JSON/脚本/配置解析失败。",
       "causes": [
@@ -9773,7 +9939,8 @@
       "patterns": [
         "Swap file .* already exists",
         "ATTENTION",
-        "Another program may be editing"
+        "Another program may be editing",
+        "Vim 交换文件已存在"
       ],
       "meaning": "上次 Vim 异常退出留下了 .swp 文件，Vim 担心同时编辑。",
       "causes": [
@@ -9834,7 +10001,8 @@
         "no server running on",
         "session not found",
         "tmux: no sessions",
-        "lost server"
+        "lost server",
+        "tmux 会话丢失"
       ],
       "meaning": "tmux 服务端没运行或会话已结束——服务器重启过，或误关了最后一个会话。",
       "causes": [
@@ -10068,7 +10236,8 @@
       "title": "npm：生命周期脚本失败（ELIFECYCLE）",
       "patterns": [
         "npm ERR! code ELIFECYCLE",
-        "ELIFECYCLE"
+        "ELIFECYCLE",
+        "npm 生命周期脚本失败"
       ],
       "meaning": "npm 执行某个包的脚本（通常是 build / postinstall / test）时以非零状态退出，npm 用 ELIFECYCLE 表示脚本生命周期失败。",
       "causes": [
@@ -10098,7 +10267,8 @@
       "patterns": [
         "ERROR 1064",
         "You have an error in your SQL syntax",
-        "check the manual that corresponds to your MySQL server version"
+        "check the manual that corresponds to your MySQL server version",
+        "MySQL SQL 语法错误"
       ],
       "meaning": "MySQL 解析 SQL 时遇到不认识的语法，通常是关键字拼错、缺逗号/引号，或用了当前版本不支持的写法。",
       "causes": [
@@ -12192,7 +12362,8 @@
       "title": "ARM 链接：执行区放不下（L6406E）",
       "patterns": [
         "l6406e",
-        "no space in execution regions with"
+        "no space in execution regions with",
+        "ARM 链接执行区放不下"
       ],
       "meaning": "链接器要给某个段分配执行区，但那里已经满了。报错会指出是哪个目标文件的哪个段。",
       "causes": [
@@ -12221,7 +12392,8 @@
       "title": "ARM 链接：合计多少字节放不进任何执行区（L6407E）",
       "patterns": [
         "l6407e",
-        "sections of aggregate size .* could not fit"
+        "sections of aggregate size .* could not fit",
+        "ARM 链接字节放不进执行区"
       ],
       "meaning": "L6406E 的汇总行：整块数据没有任何一个执行区装得下，通常会连着一堆 L6406E 一起出现。",
       "causes": [
@@ -12250,7 +12422,8 @@
         "l6915e",
         "__use_no_semihosting was requested",
         "library reports error",
-        "but _ttywrch was referenced"
+        "but _ttywrch was referenced",
+        "ARM 关半主机但库还引用函数"
       ],
       "meaning": "代码里声明了不使用半主机模式，但标准库内部还依赖 _ttywrch、_sys_exit 这类函数，而这些函数原本是靠半主机提供的，现在没人实现。",
       "causes": [
@@ -12315,7 +12488,8 @@
         "hardfault_handler",
         "hard fault",
         "hardfault",
-        "hard handler"
+        "hard handler",
+        "Cortex-M 程序进 HardFault"
       ],
       "meaning": "内核遇到了无法处理的异常，跳进 HardFault_Handler。默认实现是个 while(1)，所以表现为程序卡死。",
       "causes": [
@@ -16651,7 +16825,8 @@
       "title": "Maven：环境里只有 JRE 没有 JDK（No compiler is provided）",
       "patterns": [
         "No compiler is provided in this environment",
-        "running on a JRE rather than a JDK"
+        "running on a JRE rather than a JDK",
+        "环境只有 JRE 没有 JDK"
       ],
       "meaning": "Maven 找到的 Java 是运行环境，不带编译器，所以编译阶段直接失败。",
       "causes": [
@@ -16679,7 +16854,8 @@
       "title": "Maven：插件执行没绑定生命周期（Plugin execution not covered by lifecycle）",
       "patterns": [
         "Plugin execution not covered by lifecycle configuration",
-        "plugin execution not covered"
+        "plugin execution not covered",
+        "插件没绑定生命周期"
       ],
       "meaning": "某个插件的 goal 没绑定到构建阶段，Eclipse/IDEA 的 Maven 集成不知道该什么时候跑它。",
       "causes": [
@@ -16705,7 +16881,8 @@
       "category": "maven",
       "title": "Maven / Java：class 文件版本过高（Unsupported class file major version）",
       "patterns": [
-        "Unsupported class file major version"
+        "Unsupported class file major version",
+        "class 文件版本过高"
       ],
       "meaning": "编译这个 class 的 JDK 比当前运行的 JDK 新，JVM 不认。",
       "causes": [
@@ -16734,7 +16911,8 @@
       "patterns": [
         "Source option .* is no longer supported",
         "invalid target release",
-        "Target option .* is no longer supported"
+        "Target option .* is no longer supported",
+        "source target 版本不支持"
       ],
       "meaning": "pom 里写的 Java 版本太老，当前 JDK 已经不支持了。",
       "causes": [
@@ -16762,7 +16940,8 @@
       "patterns": [
         "Unsupported Java",
         "Your build is currently configured to use Java",
-        "Gradle does not support"
+        "Gradle does not support",
+        "Gradle 不支持当前 JDK"
       ],
       "meaning": "Gradle 版本太老，认不了当前 JDK，或者反过来。",
       "causes": [
@@ -16790,7 +16969,8 @@
       "patterns": [
         "Execution failed for task ':",
         "Execution failed for task",
-        "What went wrong:"
+        "What went wrong:",
+        "Gradle 任务执行失败"
       ],
       "meaning": "某个构建任务挂了。`What went wrong` 后面才是具体原因。",
       "causes": [
@@ -16820,7 +17000,8 @@
         "Could not resolve all dependencies",
         "Could not GET '",
         "Could not resolve com.",
-        "Could not resolve .*:"
+        "Could not resolve .*:",
+        "Gradle 依赖下载不下来"
       ],
       "meaning": "某个 configuration 的依赖没法解析——仓库地址错、网络不通、或者版本不存在。",
       "causes": [
@@ -16848,7 +17029,8 @@
       "patterns": [
         "Gradle daemon disappeared",
         "Could not create service of type",
-        "Daemon disappeared unexpectedly"
+        "Daemon disappeared unexpectedly",
+        "Gradle 守护进程挂了"
       ],
       "meaning": "后台的 Gradle 守护进程崩溃或被系统杀掉，构建中断。",
       "causes": [
@@ -16875,7 +17057,8 @@
       "title": "Unity：对象已被销毁还在用（MissingReferenceException）",
       "patterns": [
         "MissingReferenceException",
-        "The object of type .* has been destroyed"
+        "The object of type .* has been destroyed",
+        "Unity 对象已被销毁还在用"
       ],
       "meaning": "这个对象已经被 `Destroy` 了，但还有代码在访问它。",
       "causes": [
@@ -16903,7 +17086,8 @@
       "patterns": [
         "UnassignedReferenceException",
         "has not been assigned",
-        "variable .* has not been assigned"
+        "variable .* has not been assigned",
+        "Unity Inspector 没挂引用"
       ],
       "meaning": "public 字段在脚本里用了，但 Inspector 面板里没拖对象进去。",
       "causes": [
@@ -16931,7 +17115,8 @@
       "patterns": [
         "scripts have compiler errors",
         "All compiler errors have to be fixed",
-        "compiler errors before you can play"
+        "compiler errors before you can play",
+        "Unity 脚本有编译错误"
       ],
       "meaning": "工程里有脚本编译不过，Unity 拒绝进入播放模式。",
       "causes": [
@@ -16959,7 +17144,8 @@
       "patterns": [
         "Scene '.*' couldn't be loaded",
         "couldn't be loaded. It might not be added",
-        "Scene .* couldn't be loaded"
+        "Scene .* couldn't be loaded",
+        "Unity 场景加载失败"
       ],
       "meaning": "要加载的场景不在 Build Settings 的列表里，或者名字写错。",
       "causes": [
@@ -16987,7 +17173,8 @@
       "patterns": [
         "GetComponent requires that the requested component",
         "AddComponent",
-        "component .* is not attached"
+        "component .* is not attached",
+        "Unity 物体上没有这个组件"
       ],
       "meaning": "对着一个物体 `GetComponent<T>()`，但那个物体上没挂 T 组件。",
       "causes": [
@@ -17014,7 +17201,8 @@
       "title": "Unity：输入轴没定义（Input Axis is not setup）",
       "patterns": [
         "Input Axis .* is not setup",
-        "is not setup. To change the input settings"
+        "is not setup. To change the input settings",
+        "Unity 输入轴没定义"
       ],
       "meaning": "代码里用了 `Input.GetAxis(\"水平轴\")`，但 Input Manager 里没有这个名字。",
       "causes": [
@@ -17042,7 +17230,8 @@
       "patterns": [
         "Gradle build failed",
         "CommandInvokationFailure",
-        "Android Gradle build failed"
+        "Android Gradle build failed",
+        "Unity Android 打包失败"
       ],
       "meaning": "Unity 导出 Android 时 Gradle 构建失败，真实原因在更下面的日志里。",
       "causes": [
@@ -17071,7 +17260,8 @@
       "patterns": [
         "HDLCompiler",
         "syntax error near \"",
-        "Syntax error near"
+        "Syntax error near",
+        "Verilog 语法错误"
       ],
       "meaning": "词法或语法层面不合法，编译器在某个 token 附近卡住了。",
       "causes": [
@@ -17100,7 +17290,8 @@
       "patterns": [
         "implicit wire",
         "implicit definition of wire",
-        "Warning: Implicit"
+        "Warning: Implicit",
+        "Verilog 隐式声明线网"
       ],
       "meaning": "用了一个没声明的信号，编译器自动当成 1 位 wire——通常是名字拼错了。",
       "causes": [
@@ -17128,7 +17319,8 @@
       "patterns": [
         "multiple drivers",
         "more than one driver",
-        "Multi-source in Unit"
+        "Multi-source in Unit",
+        "Verilog 信号被多处驱动"
       ],
       "meaning": "同一个信号在多个 `always` 块或 `assign` 里被赋值，综合器不知道听谁的。",
       "causes": [
@@ -17156,7 +17348,8 @@
       "patterns": [
         "Undefined variable",
         "undeclared identifier",
-        "is not declared"
+        "is not declared",
+        "Verilog 标识符未声明"
       ],
       "meaning": "这个名字没定义过，或者定义在别的模块里没通过端口连过来。",
       "causes": [
@@ -17184,7 +17377,8 @@
       "patterns": [
         "width mismatch",
         "port width mismatch",
-        "WIDTH warning"
+        "WIDTH warning",
+        "Verilog 位宽不匹配"
       ],
       "meaning": "连接的信号位宽和端口声明不一致，高位会被截断或补零。",
       "causes": [
@@ -17211,7 +17405,8 @@
       "title": "MATLAB：下标越界（Index exceeds the number of array elements）",
       "patterns": [
         "Index exceeds the number of array elements",
-        "Index exceeds matrix dimensions"
+        "Index exceeds matrix dimensions",
+        "MATLAB 下标越界"
       ],
       "meaning": "访问的位置超过了数组实际长度。MATLAB 下标从 1 开始，不是 0。",
       "causes": [
@@ -17239,7 +17434,8 @@
       "patterns": [
         "Undefined function or variable",
         "Unrecognized function or variable",
-        "Undefined function '"
+        "Undefined function '",
+        "MATLAB 函数或变量未定义"
       ],
       "meaning": "这个名字在当前路径下找不到——拼错、没加路径、或者工具箱没装。",
       "causes": [
@@ -17269,7 +17465,8 @@
       "patterns": [
         "Matrix dimensions must agree",
         "dimensions must agree",
-        "Inner matrix dimensions must agree"
+        "Inner matrix dimensions must agree",
+        "MATLAB 矩阵维度不匹配"
       ],
       "meaning": "两个矩阵做运算时形状对不上。`*` 要求内维相等，`.*` 要求形状完全一致。",
       "causes": [
@@ -17297,7 +17494,8 @@
       "patterns": [
         "Not enough input arguments",
         "Too many input arguments",
-        "too many output arguments"
+        "too many output arguments",
+        "MATLAB 输入参数不足"
       ],
       "meaning": "调用时给的参数个数和函数定义对不上。",
       "causes": [
@@ -17324,7 +17522,8 @@
       "title": "MATLAB：下标类型不合法（Subscript indices must be positive integers）",
       "patterns": [
         "Subscript indices must either be real positive integers",
-        "Subscript indices must be"
+        "Subscript indices must be",
+        "MATLAB 下标类型不合法"
       ],
       "meaning": "用小数、0、负数或逻辑值当了下标。MATLAB 下标必须是正整数。",
       "causes": [
@@ -17351,7 +17550,8 @@
       "title": "Unreal：模块与引擎版本对不上（modules are missing or built with a different engine version）",
       "patterns": [
         "modules are missing or built with a different engine version",
-        "would you like to rebuild them now"
+        "would you like to rebuild them now",
+        "Unreal 模块与引擎版本对不上"
       ],
       "meaning": "工程引用的模块没编译，或者编译时用的引擎版本和当前引擎对不上。",
       "causes": [
@@ -17381,7 +17581,8 @@
       "patterns": [
         "ModuleManager: Module .* not found",
         "Failed to load module",
-        "Module .* could not be loaded"
+        "Module .* could not be loaded",
+        "Unreal 模块加载失败"
       ],
       "meaning": "引擎启动时要加载的模块在磁盘上找不到，通常是没编译或路径不对。",
       "causes": [
@@ -17409,7 +17610,8 @@
       "patterns": [
         ".generated.h",
         "unable to find .* generated.h",
-        "Cannot open include file: '.*generated.h'"
+        "Cannot open include file: '.*generated.h'",
+        "Unreal 找不到 generated.h"
       ],
       "meaning": "带 UCLASS/UPROPERTY 宏的类需要 UnrealHeaderTool 生成的 .generated.h，但这个文件还不存在。",
       "causes": [
@@ -17439,7 +17641,8 @@
       "patterns": [
         "Failed to load '.*': Can't find file",
         "LogLinker: Warning: Failed to load",
-        "Failed to load '/Game/"
+        "Failed to load '/Game/",
+        "Unreal 资源加载失败"
       ],
       "meaning": "工程引用的资产（蓝图、材质、贴图）在磁盘上不在了，或者被移动、改名。",
       "causes": [
@@ -17469,7 +17672,8 @@
       "patterns": [
         "Failed to compile Material",
         "LogShaderCompilers: Warning",
-        "Shader compile failed"
+        "Shader compile failed",
+        "Unreal 材质着色器编译失败"
       ],
       "meaning": "材质的节点图翻译成 GPU 着色器时出错了，通常和节点连线、平台特性有关。",
       "causes": [
@@ -17499,7 +17703,8 @@
       "patterns": [
         "PackagingResults: Error",
         "AutomationTool exiting with ExitCode",
-        "LogCook: Error"
+        "LogCook: Error",
+        "Unreal 打包失败"
       ],
       "meaning": "Cook 或 Package 阶段出错，最终产物没生成。",
       "causes": [
@@ -17529,7 +17734,8 @@
       "patterns": [
         "on a null instance",
         "Invalid get index",
-        "Invalid set index"
+        "Invalid set index",
+        "Godot 空实例上取属性"
       ],
       "meaning": "代码对一个 null 对象取属性或赋值，GDScript 直接报这个。",
       "causes": [
@@ -17558,7 +17764,8 @@
       "title": "Godot：调用了不存在的方法（Nonexistent function）",
       "patterns": [
         "Nonexistent function",
-        "Function .* not found in base"
+        "Function .* not found in base",
+        "Godot 调用不存在的方法"
       ],
       "meaning": "调用的方法在这个对象上不存在，一般是拼写错、版本 API 变了，或者对象类型不对。",
       "causes": [
@@ -17587,7 +17794,8 @@
       "title": "Godot：找不到节点（Node not found）",
       "patterns": [
         "Node not found:",
-        "Node not found in tree"
+        "Node not found in tree",
+        "Godot 找不到节点"
       ],
       "meaning": "get_node 给的路径在当前场景树里找不到对应节点。",
       "causes": [
@@ -17617,7 +17825,8 @@
       "patterns": [
         "Failed loading resource:",
         "Cannot open file 'res://",
-        "res://.*not found"
+        "res://.*not found",
+        "Godot 资源加载失败"
       ],
       "meaning": "load()/preload() 指向的资源在项目里不存在，或者导入失败。",
       "causes": [
@@ -17646,7 +17855,8 @@
       "title": "Godot：GDScript 语法错误（Parser Error）",
       "patterns": [
         "Parser Error:",
-        "Parse Error: Expected"
+        "Parse Error: Expected",
+        "Godot GDScript 语法错误"
       ],
       "meaning": "GDScript 解析器读不懂这段代码，语法层面就不通过。",
       "causes": [
@@ -17676,7 +17886,8 @@
       "patterns": [
         ".vhd.*syntax error",
         "syntax error near '",
-        "near .*: syntax error"
+        "near .*: syntax error",
+        "VHDL 语法错误"
       ],
       "meaning": "VHDL 解析器在这一行读不下去，通常是少分号、少关键字或者语句结构不完整。",
       "causes": [
@@ -17705,7 +17916,8 @@
       "title": "VHDL：标识符没声明（no declaration for）",
       "patterns": [
         "no declaration for",
-        "no declaration of"
+        "no declaration of",
+        "VHDL 标识符没声明"
       ],
       "meaning": "用到的信号、常量或类型在声明区里找不到。",
       "causes": [
@@ -17736,7 +17948,8 @@
         ".vhd.*type mismatch",
         "type mismatch in",
         "can't match type",
-        "types are incompatible"
+        "types are incompatible",
+        "VHDL 类型不匹配"
       ],
       "meaning": "赋值或运算两边的类型对不上，VHDL 是强类型语言，不会自动转。",
       "causes": [
@@ -17766,7 +17979,8 @@
       "patterns": [
         "has multiple drivers",
         "multiple sources for signal",
-        "multiple drivers for"
+        "multiple drivers for",
+        "VHDL 信号被多处驱动"
       ],
       "meaning": "同一个信号在多个 process 或并发赋值里被驱动，综合出来是冲突的。",
       "causes": [
@@ -17796,7 +18010,8 @@
       "patterns": [
         "No such design unit",
         "Entity .* not found",
-        "unit .* not found in library"
+        "unit .* not found in library",
+        "VHDL 设计单元找不到"
       ],
       "meaning": "实例化或引用了一个编译器在当前库里找不到的实体。",
       "causes": [
@@ -17827,7 +18042,8 @@
         "slack (VIOLATED)",
         "Timing requirements not met",
         "timing constraint .* not met",
-        "WNS is negative"
+        "WNS is negative",
+        "FPGA 时序不满足"
       ],
       "meaning": "布局布线后的实际延迟超过了约束要求，电路在目标频率下跑不稳。",
       "causes": [
@@ -17858,7 +18074,8 @@
         "IO placement is not constrained",
         "unconstrained port",
         "no IO standard specified",
-        "PACKAGE_PIN"
+        "PACKAGE_PIN",
+        "FPGA 引脚没约束"
       ],
       "meaning": "顶层端口没有在约束文件里指定具体引脚，工具不知道该接到芯片哪只脚上。",
       "causes": [
@@ -17888,7 +18105,8 @@
       "patterns": [
         "combinational loop",
         "combinational feedback loop",
-        "logic loop detected"
+        "logic loop detected",
+        "FPGA 组合逻辑成环"
       ],
       "meaning": "组合逻辑的输出又绕回自己的输入，形成了没有寄存器的环路。",
       "causes": [
@@ -17918,7 +18136,8 @@
       "patterns": [
         "Bitstream generation failed",
         "write_bitstream: failed",
-        "Error generating bitstream"
+        "Error generating bitstream",
+        "FPGA 比特流生成失败"
       ],
       "meaning": "实现走到最后一步生成下载文件时失败，前面的综合布局可能都过了。",
       "causes": [
@@ -17948,7 +18167,8 @@
       "patterns": [
         "exceeds the number of available",
         "not enough resources to fit",
-        "over-utilized resources"
+        "over-utilized resources",
+        "FPGA 资源不够用"
       ],
       "meaning": "设计用到的查找表、寄存器或 Block RAM 超过了这颗芯片的容量。",
       "causes": [
@@ -17977,7 +18197,8 @@
       "title": "Julia：变量没定义（UndefVarError）",
       "patterns": [
         "UndefVarError",
-        "is not defined in module"
+        "is not defined in module",
+        "Julia 变量没定义"
       ],
       "meaning": "这个名字在当前作用域里找不到，可能是没赋值、拼错，或者在别的函数里定义。",
       "causes": [
@@ -18006,7 +18227,8 @@
       "title": "Julia：没有匹配的方法（MethodError: no method matching）",
       "patterns": [
         "MethodError: no method matching",
-        "no method matching"
+        "no method matching",
+        "Julia 没有匹配的方法"
       ],
       "meaning": "函数存在，但没有一个方法签名能接受你传进去的参数类型或个数。",
       "causes": [
@@ -18036,7 +18258,8 @@
       "patterns": [
         "BoundsError:",
         "attempt to access .* at index",
-        "BoundsError"
+        "BoundsError",
+        "Julia 下标越界"
       ],
       "meaning": "用索引访问数组时超出了它的长度范围。",
       "causes": [
@@ -18066,7 +18289,8 @@
       "patterns": [
         "not found in current path",
         "Package .* not found",
-        "ArgumentError: Package"
+        "ArgumentError: Package",
+        "Julia 包没装"
       ],
       "meaning": "using/import 的包不在当前环境里，要么没装，要么装到了别的环境。",
       "causes": [
@@ -18096,7 +18320,8 @@
       "patterns": [
         "DimensionMismatch",
         "has dimensions .* but",
-        "dimensions must match"
+        "dimensions must match",
+        "Julia 维度不匹配"
       ],
       "meaning": "矩阵或向量运算时两边的形状对不上，没法按矩阵规则运算。",
       "causes": [
@@ -18125,7 +18350,8 @@
       "title": "VBA：下标越界（Run-time error '9': Subscript out of range）",
       "patterns": [
         "Run-time error '9'",
-        "Subscript out of range"
+        "Subscript out of range",
+        "VBA 下标越界"
       ],
       "meaning": "访问了不存在的数组元素、工作表或工作簿。",
       "causes": [
@@ -18154,7 +18380,8 @@
       "title": "VBA：类型不匹配（Run-time error '13': Type mismatch）",
       "patterns": [
         "Run-time error '13'",
-        "Type mismatch"
+        "Type mismatch",
+        "VBA 类型不匹配"
       ],
       "meaning": "把一种类型的值赋给了不兼容的变量，或者运算的两边类型不兼容。",
       "causes": [
@@ -18183,7 +18410,8 @@
       "title": "VBA：对象变量没赋值（Run-time error '91'）",
       "patterns": [
         "Run-time error '91'",
-        "Object variable or With block variable not set"
+        "Object variable or With block variable not set",
+        "VBA 对象变量没赋值"
       ],
       "meaning": "用了一个还没指向任何对象的对象变量，或者 With 块里的对象是空的。",
       "causes": [
@@ -18212,7 +18440,8 @@
       "title": "VBA：应用程序或对象定义错误（Run-time error '1004'）",
       "patterns": [
         "Run-time error '1004'",
-        "Application-defined or object-defined error"
+        "Application-defined or object-defined error",
+        "VBA 应用程序或对象定义错误"
       ],
       "meaning": "VBA 里最笼统的错误，Excel 拒绝执行某个操作但没给具体原因。",
       "causes": [
@@ -18242,7 +18471,8 @@
       "title": "VBA：对象不支持该属性或方法（Run-time error '438'）",
       "patterns": [
         "Run-time error '438'",
-        "Object doesn't support this property or method"
+        "Object doesn't support this property or method",
+        "VBA 对象不支持该属性方法"
       ],
       "meaning": "调用的属性或方法在这个对象上根本不存在，通常是对象类型搞错了。",
       "causes": [
@@ -18272,7 +18502,8 @@
       "patterns": [
         "Compile error:",
         "Variable not defined",
-        "Expected: end of statement"
+        "Expected: end of statement",
+        "VBA 编译错误"
       ],
       "meaning": "代码在运行前就没通过编译，通常是变量没声明或语句写错。",
       "causes": [
@@ -18301,7 +18532,8 @@
       "title": "Excel：#REF! 引用的单元格无效",
       "patterns": [
         "#REF!",
-        "invalid cell reference"
+        "invalid cell reference",
+        "Excel REF 引用单元格无效"
       ],
       "meaning": "公式引用的单元格或区域被删除、剪切后失效了。",
       "causes": [
@@ -18330,7 +18562,8 @@
       "title": "Excel：#VALUE! 参数或操作数类型不对",
       "patterns": [
         "#VALUE!",
-        "wrong type of argument or operand"
+        "wrong type of argument or operand",
+        "Excel VALUE 参数类型不对"
       ],
       "meaning": "公式里的某个参数类型不对，Excel 没法参与运算。",
       "causes": [
@@ -18359,7 +18592,8 @@
       "title": "Excel：#DIV/0! 除数为零",
       "patterns": [
         "#DIV/0!",
-        "divided by zero"
+        "divided by zero",
+        "Excel DIV 0 除数为零"
       ],
       "meaning": "公式的除数是 0 或者空单元格。",
       "causes": [
@@ -18388,7 +18622,8 @@
       "title": "Excel：循环引用（Circular reference）",
       "patterns": [
         "Circular reference",
-        "circular reference detected"
+        "circular reference detected",
+        "Excel 循环引用"
       ],
       "meaning": "公式直接或间接引用了自己所在的单元格，Excel 算不出来了。",
       "causes": [
@@ -18418,7 +18653,8 @@
       "patterns": [
         "Error establishing a database connection",
         "Error selecting database",
-        "Can't connect to local MySQL server"
+        "Can't connect to local MySQL server",
+        "WordPress 连不上数据库"
       ],
       "meaning": "WordPress 连不上配置里指定的数据库，整站直接打不开。",
       "causes": [
@@ -18448,7 +18684,8 @@
       "patterns": [
         "Briefly unavailable for scheduled maintenance",
         ".maintenance",
-        "Check back in a minute"
+        "Check back in a minute",
+        "WordPress 卡在维护模式"
       ],
       "meaning": "根目录残留了 .maintenance 文件，WordPress 以为还在升级，于是一直拦着。",
       "causes": [
@@ -18477,7 +18714,8 @@
       "title": "WordPress：站点发生严重错误（There has been a critical error）",
       "patterns": [
         "There has been a critical error on this website",
-        "critical error on this website"
+        "critical error on this website",
+        "WordPress 站点严重错误"
       ],
       "meaning": "PHP 抛了致命错误，WordPress 用这句统一兜底，具体原因藏在日志里。",
       "causes": [
@@ -18507,7 +18745,8 @@
       "patterns": [
         "Unable to create directory",
         "Is its parent directory writable by the server",
-        "wp-content/uploads.*not writable"
+        "wp-content/uploads.*not writable",
+        "WordPress 上传目录建不了"
       ],
       "meaning": "WordPress 想在 wp-content/uploads 下建日期目录但没权限。",
       "causes": [
@@ -18536,7 +18775,8 @@
       "title": "WordPress：响应不是合法 JSON（The response is not a valid JSON response）",
       "patterns": [
         "The response is not a valid JSON response",
-        "response is not a valid JSON"
+        "response is not a valid JSON",
+        "WordPress 响应不是合法 JSON"
       ],
       "meaning": "区块编辑器或 REST 接口请求返回了 HTML（通常是报错页），前端解析不了。",
       "causes": [
@@ -18566,7 +18806,8 @@
       "patterns": [
         "Unable to create the cache directory",
         "cache directory .* is not writable",
-        "Unable to create the log directory"
+        "Unable to create the log directory",
+        "Symfony 缓存目录不可写"
       ],
       "meaning": "Symfony 要在 var/cache 或 var/log 下写文件，但进程没有权限。",
       "causes": [
@@ -18596,7 +18837,8 @@
       "patterns": [
         "You have requested a non-existent service",
         "non-existent service",
-        "Cannot autowire service"
+        "Cannot autowire service",
+        "Symfony 服务不存在"
       ],
       "meaning": "容器里没有这个服务 id，通常是没注册、命名空间不对，或者自动装配猜不出来。",
       "causes": [
@@ -18626,7 +18868,8 @@
       "patterns": [
         "No route found for",
         "No route found",
-        "Unable to generate a URL for the named route"
+        "Unable to generate a URL for the named route",
+        "Symfony 路由不存在"
       ],
       "meaning": "请求的 URL 没有匹配到任何路由，或者生成 URL 时引用了不存在的路由名。",
       "causes": [
@@ -18656,7 +18899,8 @@
       "patterns": [
         "refers to the owning side field",
         "The association .* refers to",
-        "mapped by .* does not exist"
+        "mapped by .* does not exist",
+        "Symfony Doctrine 映射错"
       ],
       "meaning": "实体之间的关联注解写错了，指向的字段在对方类里不存在。",
       "causes": [
@@ -18687,7 +18931,8 @@
         "Hostname mismatch",
         "certificate is not valid for",
         "subject name does not match",
-        "doesn't match any of the subject alternative names"
+        "doesn't match any of the subject alternative names",
+        "TLS 证书域名对不上"
       ],
       "meaning": "服务器出示的证书不是给这个域名签的，校验直接失败。",
       "causes": [
@@ -18718,7 +18963,8 @@
         "unsupported protocol",
         "wrong version number",
         "no protocols available",
-        "protocol version .* not supported"
+        "protocol version .* not supported",
+        "TLS 协议版本不支持"
       ],
       "meaning": "客户端和服务端没有共同支持的 TLS 版本，握手谈不拢。",
       "causes": [
@@ -18748,7 +18994,8 @@
       "patterns": [
         "NO_PUBKEY",
         "The following signatures couldn't be verified",
-        "public key is not available"
+        "public key is not available",
+        "GPG 签名校验缺公钥"
       ],
       "meaning": "apt 或 git 校验签名时，本地没有对应的公钥，无法确认来源。",
       "causes": [
@@ -18779,7 +19026,8 @@
         "dh key too small",
         "ee key too small",
         "key is too small",
-        "dh key size"
+        "dh key size",
+        "TLS 密钥长度太短"
       ],
       "meaning": "服务端用的 DH 参数或证书密钥位数太低，现代客户端直接拒绝握手。",
       "causes": [
@@ -19167,7 +19415,8 @@
       "patterns": [
         "AH00558",
         "Could not reliably determine the server's fully qualified domain name",
-        "httpd: Could not reliably determine"
+        "httpd: Could not reliably determine",
+        "Apache 无法确定服务器域名"
       ],
       "meaning": "Apache 启动时不知道自己的完整域名（FQDN），于是拿系统 hostname 凑了一个。这只是个警告，不影响服务正常提供，但它会让 Apache 的行为依赖机器名。",
       "causes": [
@@ -19239,7 +19488,8 @@
       "title": "LaTeX：命令没定义（Undefined control sequence）",
       "patterns": [
         "! Undefined control sequence",
-        "Undefined control sequence \\\\"
+        "Undefined control sequence \\\\",
+        "LaTeX 命令没定义"
       ],
       "meaning": "用了一个 LaTeX 不认识的命令。要么命令拼错了，要么它所在的宏包没在导言区加载。",
       "causes": [
@@ -19274,7 +19524,8 @@
       "patterns": [
         "! Missing $ inserted",
         "Missing $ inserted",
-        "! Missing } inserted"
+        "! Missing } inserted",
+        "LaTeX 数学模式没切换"
       ],
       "meaning": "在正文里直接写了下划线、上标、希腊字母这类只有数学模式才认识的符号，LaTeX 猜你想进数学模式，但没看到 $。",
       "causes": [
@@ -19308,7 +19559,8 @@
       "patterns": [
         "LaTeX Error: File `.*' not found",
         "! LaTeX Error: File",
-        "I can't find file"
+        "I can't find file",
+        "LaTeX 宏包文件找不到"
       ],
       "meaning": "编译需要的宏包（.sty）或图片/代码文件不在搜索路径里。TeX 发行版没装这个包，或者文件名写错、扩展名不对。",
       "causes": [
@@ -19343,7 +19595,8 @@
       "patterns": [
         "Extra alignment tab has been changed to \\cr",
         "Misplaced alignment tab character &",
-        "! Extra alignment tab"
+        "! Extra alignment tab",
+        "LaTeX 表格列数对不上"
       ],
       "meaning": "表格里一行写的 & 个数超过了表头声明的列数，或者 & 用在了表格环境外面。",
       "causes": [
@@ -19378,7 +19631,8 @@
       "patterns": [
         "Unicode character .* not set up for use with LaTeX",
         "Package inputenc Error",
-        "! Package inputenc Error"
+        "! Package inputenc Error",
+        "LaTeX 编码不认识字符"
       ],
       "meaning": "文档里出现了当前编码设置处理不了的字符。中文、emoji、特殊符号都可能是元凶，根因通常是编译器选错了（用了 pdfLaTeX 编中文）。",
       "causes": [
@@ -19414,7 +19668,8 @@
         "There were undefined references",
         "LaTeX Warning: Reference .* on page .* undefined",
         "LaTeX Warning: Citation .* undefined",
-        "Label(s) may have changed. Rerun"
+        "Label(s) may have changed. Rerun",
+        "LaTeX 交叉引用没解析"
       ],
       "meaning": "\\ref / \\cite 引用的标签或文献还没写进 .aux 文件。LaTeX 需要编译两遍才能把编号对上，只编一遍就会出现问号。",
       "causes": [
@@ -19449,7 +19704,8 @@
       "patterns": [
         "Overfull \\hbox",
         "Underfull \\hbox",
-        "Overfull \\vbox"
+        "Overfull \\vbox",
+        "LaTeX 内容超出页面宽度"
       ],
       "meaning": "某一行（或某个盒子）比可用宽度宽，内容顶出了页边距。这是警告不是错误，PDF 照样能生成，但排版会难看。",
       "causes": [
@@ -19484,7 +19740,8 @@
       "patterns": [
         "xcrun: error: invalid active developer path",
         "xcode-select: error",
-        "active developer path .* does not exist"
+        "active developer path .* does not exist",
+        "macOS Xcode 命令行工具失效"
       ],
       "meaning": "系统里记录的 Xcode 命令行工具路径不存在了。通常是升级 macOS 大版本后旧路径被清掉，或者手动删过 Xcode。",
       "causes": [
@@ -19517,7 +19774,8 @@
         "dyld: Library not loaded",
         "Library not loaded: @rpath",
         "dyld: Symbol not found",
-        "Referenced from: .*\\.dylib"
+        "Referenced from: .*\\.dylib",
+        "macOS 动态库加载失败"
       ],
       "meaning": "程序启动时要加载的 .dylib 找不到，或者版本不对。macOS 的动态链接器叫 dyld，相当于 Linux 的 ld.so。",
       "causes": [
@@ -19552,7 +19810,8 @@
         "Operation not permitted",
         "EPERM: operation not permitted",
         "cannot be opened because you don't have permission",
-        "com.apple.quarantine"
+        "com.apple.quarantine",
+        "系统级拦截 Operation not permitted"
       ],
       "meaning": "不是 Unix 权限位不够（那是 Permission denied / EACCES，chmod 能解决），而是被操作系统的安全机制挡住了。chmod 改了也没用，方向完全不同。",
       "causes": [
@@ -19588,7 +19847,8 @@
       "patterns": [
         "Bad CPU type in executable",
         "have the wrong architecture",
-        "building for macOS-arm64 but attempting to link"
+        "building for macOS-arm64 but attempting to link",
+        "macOS CPU 架构不匹配"
       ],
       "meaning": "要运行的二进制是另一种 CPU 架构的。Apple Silicon（arm64）上跑纯 x86 程序时最常见。",
       "causes": [
@@ -19622,7 +19882,8 @@
       "patterns": [
         "cannot be opened because the developer cannot be verified",
         "is damaged and can't be opened",
-        "app is not notarized"
+        "app is not notarized",
+        "macOS 应用被安全机制拦截"
       ],
       "meaning": "Gatekeeper 拦下了一个没有苹果签名/公证的程序。系统不认为它来自可信开发者。",
       "causes": [
@@ -19656,7 +19917,8 @@
         "Glyph .* missing from current font",
         "findfont: Font family .* not found",
         "UserWarning: Glyph",
-        "missing from font(s)"
+        "missing from font(s)",
+        "matplotlib 中文显示成方块"
       ],
       "meaning": "matplotlib 默认字体不含中文字形，中文标签全变成小方块。这是国内用户第一张图就会遇到的问题。",
       "causes": [
@@ -19726,7 +19988,8 @@
         "openpyxl.utils.exceptions.InvalidFileException",
         "File is not a zip file",
         "BadZipFile: File is not a zip file",
-        "openpyxl does not support the old .xls"
+        "openpyxl does not support the old .xls",
+        "openpyxl 读不了 Excel 文件"
       ],
       "meaning": "openpyxl 只能读 .xlsx（本质是 zip 压缩包）。拿到 .xls 老格式或者伪装成 xlsx 的文件就会报这个。",
       "causes": [
@@ -20298,7 +20561,8 @@
         "ERROR 4013",
         "OceanBase.*timeout",
         "ob_error",
-        "ORA-00600.*OceanBase"
+        "ORA-00600.*OceanBase",
+        "OceanBase 租户资源不足连接失败"
       ],
       "meaning": "OceanBase 报错码多为 4xxx。4012 是执行超时，4013 是租户内存不足，这两个是运维最常撞的。",
       "causes": [
@@ -20335,7 +20599,8 @@
         "PD server timeout",
         "tikv server timeout",
         "Error 9001",
-        "Error 9002"
+        "Error 9002",
+        "TiDB Region 不可用"
       ],
       "meaning": "TiDB 的存储层（TiKV）某个 Region 没有可用副本，或者调度组件 PD 联系不上。这是分布式架构特有的故障。",
       "causes": [
@@ -20370,7 +20635,8 @@
         "FATAL:  Invalid username/password",
         "gaussdb.*authentication failed",
         "GAUSS.*ERROR",
-        "gsql: error while loading shared libraries"
+        "gsql: error while loading shared libraries",
+        "GaussDB 连接失败认证被拒"
       ],
       "meaning": "华为 GaussDB 的连接/认证问题。语法接近 PostgreSQL，但工具链（gsql、gs_ctl）和配置都自成一套。",
       "causes": [
@@ -20403,7 +20669,8 @@
       "patterns": [
         "ProvisionedThroughputExceededException",
         "The level of configured provisioned throughput for the table was exceeded",
-        "ThrottlingException.*dynamodb"
+        "ThrottlingException.*dynamodb",
+        "DynamoDB 预置吞吐量被超"
       ],
       "meaning": "请求速率超过了表的预置读写容量。DynamoDB 按容量单位计费，超了就限流。",
       "causes": [
@@ -20436,7 +20703,8 @@
       "patterns": [
         "field type conflict",
         "partial write: field type conflict",
-        "influxdb.*type conflict"
+        "influxdb.*type conflict",
+        "InfluxDB 字段类型冲突"
       ],
       "meaning": "同一个 measurement 的同一个 field，之前写的是数字，现在写字符串。InfluxDB 要求一个 field 在一个 shard 内的类型必须固定。",
       "causes": [
@@ -20470,7 +20738,8 @@
         "Unable to instantiate org.apache.hadoop.hive.metastore",
         "Could not connect to meta store",
         "MetaException.*metastore",
-        "hive.*metastore.*Connection refused"
+        "hive.*metastore.*Connection refused",
+        "Hive 元数据库连不上"
       ],
       "meaning": "Hive 的元数据服务（metastore）连不上它背后的数据库（通常是 MySQL）。Hive 本身不存元数据，全靠这个库。",
       "causes": [
@@ -20505,7 +20774,8 @@
         "Container killed by YARN for exceeding memory limits",
         "org.apache.spark.SparkException: Job aborted",
         "Container exited with a non-zero exit code 143",
-        "SparkOutOfMemoryError"
+        "SparkOutOfMemoryError",
+        "Spark 执行器内存溢出"
       ],
       "meaning": "Spark 任务的内存不够。要区分是 JVM 堆内存溢出，还是堆外/容器总内存超限——两者的调参方向完全不同。",
       "causes": [
@@ -20539,7 +20809,8 @@
       "patterns": [
         "Quota exceeded: Your project exceeded quota",
         "billingTierLimitExceeded",
-        "Exceeded rate limits: too many table update operations"
+        "Exceeded rate limits: too many table update operations",
+        "BigQuery 配额超限"
       ],
       "meaning": "BigQuery 有多个维度的配额：每日查询量、并发数、表更新次数。超了就得等或提额。",
       "causes": [
@@ -20572,7 +20843,8 @@
       "patterns": [
         "OOM command not allowed when used memory",
         "maxmemory.*reached",
-        "Redis is configured to save RDB snapshots"
+        "Redis is configured to save RDB snapshots",
+        "Redis 内存到上限写入被拒"
       ],
       "meaning": "Redis 用的内存到了 maxmemory 上限，且淘汰策略不允许再写。读通常还能用，写全拒。",
       "causes": [
@@ -20607,7 +20879,8 @@
         "CLUSTERDOWN",
         "CLUSTER_REDIRECT",
         "Cluster nodes not correctly configured",
-        "MOVED .* slot"
+        "MOVED .* slot",
+        "Redis 集群槽位不全"
       ],
       "meaning": "Redis Cluster 有槽位没有归属（主节点挂了且没故障转移），整个集群拒绝服务。或者客户端没按集群模式连。",
       "causes": [
@@ -20640,7 +20913,8 @@
       "patterns": [
         "MISCONF Redis is configured to save RDB snapshots",
         "Can't save in background: fork",
-        "Background saving error"
+        "Background saving error",
+        "Redis 持久化写盘失败"
       ],
       "meaning": "Redis 后台存盘失败，于是拒绝所有写操作，防止数据继续丢。fork 失败或磁盘写不进去都会这样。",
       "causes": [
@@ -20742,7 +21016,8 @@
       "patterns": [
         "jinja2.exceptions.TemplateNotFound",
         "TemplateNotFound:",
-        "TemplateNotFound: index.html"
+        "TemplateNotFound: index.html",
+        "Flask 模板找不到"
       ],
       "meaning": "render_template 要的模板文件在模板目录里不存在。",
       "causes": [
@@ -20773,7 +21048,8 @@
       "patterns": [
         "The session is unavailable because no secret key was set",
         "Set the app.secret_key attribute",
-        "no secret key was set"
+        "no secret key was set",
+        "没设置 secret_key"
       ],
       "meaning": "用到 session 或 flash 时，Flask 需要一个密钥来签名 Cookie，但 app.secret_key 是空的。",
       "causes": [
@@ -20803,7 +21079,8 @@
       "patterns": [
         "Working outside of request context",
         "Working outside of application context",
-        "This typically means that you attempted to use functionality that needed"
+        "This typically means that you attempted to use functionality that needed",
+        "不在请求上下文用了 request"
       ],
       "meaning": "request、session、g 这些对象只有在一次请求处理过程中才存在，在请求外调用就拿不到。",
       "causes": [
@@ -20835,7 +21112,8 @@
         "422 Unprocessable Entity",
         "field required",
         "value is not a valid",
-        "detail.*loc.*msg.*type"
+        "detail.*loc.*msg.*type",
+        "FastAPI 422 参数校验失败"
       ],
       "meaning": "请求发出了，但参数不符合接口声明的类型或必填约束，FastAPI 在进到你函数之前就挡下来了。",
       "causes": [
@@ -20870,7 +21148,8 @@
         "PydanticUserError",
         "has been moved to pydantic-settings",
         "pydantic.errors.PydanticImportError",
-        "PydanticImportError"
+        "PydanticImportError",
+        "Pydantic v1 v2 写法不兼容"
       ],
       "meaning": "代码是按 Pydantic v1 写的，装的是 v2，或者反过来。",
       "causes": [
@@ -20903,7 +21182,8 @@
       "patterns": [
         "Error loading ASGI app",
         "Could not import module",
-        "uvicorn.importer"
+        "uvicorn.importer",
+        "Uvicorn 加载不了 ASGI 应用"
       ],
       "meaning": "uvicorn 按你给的 \"模块:变量\" 去导入应用，但没导进来。",
       "causes": [
@@ -20936,7 +21216,8 @@
       "patterns": [
         "ResponseValidationError",
         "fastapi.exceptions.ResponseValidation",
-        "response_model"
+        "response_model",
+        "返回值不符合 response_model"
       ],
       "meaning": "视图函数跑完了，但返回的数据和 response_model 声明的结构对不上，序列化阶段报错。",
       "causes": [
@@ -20967,7 +21248,8 @@
       "patterns": [
         "DisallowedHost",
         "Invalid HTTP_HOST header",
-        "You may need to add"
+        "You may need to add",
+        "Django 域名未放行"
       ],
       "meaning": "请求带来的 Host 头不在 ALLOWED_HOSTS 白名单里，Django 直接拒绝。",
       "causes": [
@@ -20998,7 +21280,8 @@
       "patterns": [
         "CSRF verification failed",
         "CSRF token missing or incorrect",
-        "CSRF cookie not set"
+        "CSRF cookie not set",
+        "Django CSRF 校验失败"
       ],
       "meaning": "POST 表单没带 CSRF token，或带的 token 和服务器上的对不上。",
       "causes": [
@@ -21030,7 +21313,8 @@
       "patterns": [
         "TemplateDoesNotExist",
         "django.template.exceptions.TemplateDoesNotExist",
-        "Template-loader postmortem"
+        "Template-loader postmortem",
+        "Django 模板不存在"
       ],
       "meaning": "Django 按 TEMPLATES 里的 DIRS 和 APP_DIRS 找遍了也没找到这个模板。",
       "causes": [
@@ -21061,7 +21345,8 @@
       "patterns": [
         "Nest can't resolve dependencies",
         "Nest can't resolve dependencies of the",
-        "dependency resolution at index"
+        "dependency resolution at index",
+        "NestJS 依赖注入解析不了"
       ],
       "meaning": "Nest 的 IoC 容器在创建某个 Provider 时，构造参数里有个依赖它拿不到。",
       "causes": [
@@ -21127,7 +21412,8 @@
       "patterns": [
         "next() called multiple times",
         "koa-compose",
-        "middleware compose"
+        "middleware compose",
+        "Koa next 被调用多次"
       ],
       "meaning": "同一个中间件里对 next 调了不止一次，compose 的洋葱模型不允许。",
       "causes": [
@@ -21188,7 +21474,8 @@
       "patterns": [
         "SassError",
         "Undefined variable.",
-        "Undefined variable: \""
+        "Undefined variable: \"",
+        "Sass 变量未定义"
       ],
       "meaning": "SCSS 里用了一个没声明过的变量，或者声明在别处但没导入进来。",
       "causes": [
@@ -21219,7 +21506,8 @@
       "patterns": [
         "Can't find stylesheet to import",
         "SassError: Can't find",
-        "File to import not found"
+        "File to import not found",
+        "Sass 导入文件找不到"
       ],
       "meaning": "@use 或 @import 指向的文件在加载路径里不存在。",
       "causes": [
@@ -21596,7 +21884,8 @@
         "Liveness probe failed",
         "Startup probe failed",
         "probe failed.*connection refused",
-        "Back-off restarting failed container"
+        "Back-off restarting failed container",
+        "健康检查一直失败"
       ],
       "meaning": "kubelet 按配置去探 Pod，连续失败达到阈值就摘流量或者重启容器。",
       "causes": [
@@ -21630,7 +21919,8 @@
         "cannot list resource",
         "cannot get resource",
         "RBAC: .* permission",
-        "Error from server (Forbidden)"
+        "Error from server (Forbidden)",
+        "RBAC 权限不足"
       ],
       "meaning": "当前身份（用户或 ServiceAccount）没有被授权执行这个动作，被 API Server 的 RBAC 挡下。",
       "causes": [
@@ -21662,7 +21952,8 @@
       "patterns": [
         "pyproject.toml changed significantly since poetry.lock was last generated",
         "Run `poetry lock` to fix the lock file",
-        "poetry.lock is not consistent with pyproject.toml"
+        "poetry.lock is not consistent with pyproject.toml",
+        "Poetry lock 与 pyproject 对不上"
       ],
       "meaning": "改了 pyproject.toml 里的依赖或版本，但锁文件还是旧的，Poetry 拒绝继续装。",
       "causes": [
@@ -21694,7 +21985,8 @@
         "Python version constraint",
         "requires a different Python",
         "supported Python range does not have a compatible version",
-        "current project's supported Python range"
+        "current project's supported Python range",
+        "Poetry 当前 Python 版本不允许"
       ],
       "meaning": "pyproject.toml 里声明了 python 版本范围，当前解释器不满足。",
       "causes": [
@@ -21727,7 +22019,8 @@
         "PackagesNotFoundError",
         "UnsatisfiableError",
         "nothing provides",
-        "Conflicting dependencies"
+        "Conflicting dependencies",
+        "Conda 解不出依赖组合"
       ],
       "meaning": "Conda 在渠道里找不到能同时满足所有版本约束的一套包。",
       "causes": [
@@ -21761,7 +22054,8 @@
         "HTTP 000 CONNECTION FAILED",
         "SSLError",
         "CondaSSLError",
-        "An HTTP error occurred when trying to retrieve this URL"
+        "An HTTP error occurred when trying to retrieve this URL",
+        "Conda 渠道下载连不上"
       ],
       "meaning": "Conda 连不上配置的软件源，或 HTTPS 证书校验没过。",
       "causes": [
@@ -21795,7 +22089,8 @@
         "ERR_PNPM_",
         "ERR_PNPM_UNEXPECTED_STORE",
         "The store is corrupted",
-        "pnpm store prune"
+        "pnpm store prune",
+        "pnpm 内容寻址仓库损坏"
       ],
       "meaning": "pnpm 的全局 store 里文件坏了或者不完整，装包时读不出来。",
       "causes": [
@@ -21828,7 +22123,8 @@
         "ERR_PNPM_PEER_DEP_ISSUES",
         "peer dep",
         "Unmet peer dependency",
-        "has an unmet peer"
+        "has an unmet peer",
+        "pnpm peer 依赖缺失或冲突"
       ],
       "meaning": "某个包声明需要宿主项目提供某个 peer 依赖，但没装或版本不对。",
       "causes": [
@@ -21859,7 +22155,8 @@
         "Error: while loading vcpkg",
         "Building package .* failed",
         "error: building .* failed with",
-        "vcpkg install failed"
+        "vcpkg install failed",
+        "vcpkg 编译依赖失败"
       ],
       "meaning": "vcpkg 在按 triplet 编译这个库时失败了，或 CMake 找不到已经装好的包。",
       "causes": [
@@ -21893,7 +22190,8 @@
         "conan profile detect",
         "ERROR: Profile",
         "Invalid setting",
-        "conanfile.py not found"
+        "conanfile.py not found",
+        "Conan profile 不存在"
       ],
       "meaning": "Conan 找不到指定的构建 profile，或者 profile 里的设置不被识别。",
       "causes": [
@@ -21925,7 +22223,8 @@
         "ninja: build stopped",
         "subcommand failed",
         "ninja: error:",
-        "FAILED: CMakeFiles"
+        "FAILED: CMakeFiles",
+        "Ninja 构建中断"
       ],
       "meaning": "Ninja 并行跑编译任务时某个子命令失败了，它停下来了。",
       "causes": [
@@ -21958,7 +22257,8 @@
         "Dependency .* not found",
         "Run-time dependency .* found: NO",
         "ERROR: Dependency",
-        "meson setup failed"
+        "meson setup failed",
+        "Meson 依赖找不到"
       ],
       "meaning": "meson.build 里 dependency() 声明要用的库，在系统里探测不到。",
       "causes": [
@@ -21990,7 +22290,8 @@
         "no such target",
         "no such package",
         "BUILD file not found",
-        "Target .* was not found in package"
+        "Target .* was not found in package",
+        "Bazel 目标或包不存在"
       ],
       "meaning": "命令行里给的 //包:目标 在 WORKSPACE 里不存在，或 BUILD 文件没定义它。",
       "causes": [
@@ -22023,7 +22324,8 @@
         "configure: error:",
         "configure.ac:",
         "autoreconf",
-        "aclocal-1"
+        "aclocal-1",
+        "autotools configure 跑不起来"
       ],
       "meaning": "从源码装软件时，configure 脚本不存在或检查环境时判定不满足。",
       "causes": [
@@ -22056,7 +22358,8 @@
         "Board at .* is not available",
         "Please select a board",
         "no upload port provided",
-        "avrdude: ser_open()"
+        "avrdude: ser_open()",
+        "Arduino 没选开发板或端口"
       ],
       "meaning": "Arduino IDE 不知道往哪块板子、哪个串口烧程序。",
       "causes": [
@@ -22091,7 +22394,8 @@
         "Serial port .* busy",
         "Access is denied.*COM",
         "PermissionError.*COM",
-        "the port is busy"
+        "the port is busy",
+        "Arduino 串口被占用"
       ],
       "meaning": "串口是独占资源，同一时刻只能有一个程序打开它。",
       "causes": [
@@ -22124,7 +22428,8 @@
         "Timed out waiting for packet header",
         "Wrong boot mode detected",
         "A fatal error occurred: Failed to connect",
-        "Connecting........_____"
+        "Connecting........_____",
+        "ESP32 烧录连不上芯片"
       ],
       "meaning": "烧录工具在等芯片回应，但没等到，说明芯片没进下载模式或串口不通。",
       "causes": [
@@ -22159,7 +22464,8 @@
         "Brownout detector was triggered",
         "brownout",
         "rst:0x8 (TG1WDT_SYS_RESET)",
-        "RTCWDT_RTC_RESET"
+        "RTCWDT_RTC_RESET",
+        "ESP32 供电不足反复重启"
       ],
       "meaning": "电压跌到芯片的工作下限以下，掉电检测触发复位，程序看起来就是不停重启。",
       "causes": [
@@ -22194,7 +22500,8 @@
         "LoadProhibited",
         "StoreProhibited",
         "InstrFetchProhibited",
-        "abort() was called at PC"
+        "abort() was called at PC",
+        "ESP32 程序崩溃"
       ],
       "meaning": "ESP32 的异常处理器捕获到非法内存访问或断言失败，打印一堆寄存器后重启。",
       "causes": [
@@ -22230,7 +22537,8 @@
         "PlatformIO: Unknown environment",
         "Error: Unknown development platform",
         "Could not find the package with .* requirements",
-        "pio run failed"
+        "pio run failed",
+        "PlatformIO 开发板 ID 不认识"
       ],
       "meaning": "platformio.ini 里的 board / platform / env 名字写错了，或者对应的平台包没下下来。",
       "causes": [
@@ -22262,7 +22570,8 @@
         "Stack overflow detected",
         "vApplicationStackOverflowHook",
         "configCHECK_FOR_STACK_OVERFLOW",
-        "stack overflow in task"
+        "stack overflow in task",
+        "FreeRTOS 任务栈溢出"
       ],
       "meaning": "某个任务的栈用超了，把相邻内存踩了，FreeRTOS 的检查钩子报了出来。",
       "causes": [
@@ -22297,7 +22606,8 @@
         "malloc failed",
         "vApplicationMallocFailedHook",
         "heap_4.c",
-        "Out of memory.*heap"
+        "Out of memory.*heap",
+        "FreeRTOS 堆内存分配失败"
       ],
       "meaning": "FreeRTOS 的堆用完了，创建任务、队列、信号量时分配不出内存。",
       "causes": [
@@ -22500,7 +22810,8 @@
         "Mixed Content",
         "was loaded over HTTPS, but requested an insecure",
         "This request has been blocked; the content must be served over HTTPS",
-        "blocked:mixed-content"
+        "blocked:mixed-content",
+        "HTTPS 页面加载 HTTP 资源"
       ],
       "meaning": "页面本身是 HTTPS，却去请求 HTTP 的图片/脚本/接口，浏览器出于安全直接拦掉。",
       "causes": [
@@ -22534,7 +22845,8 @@
         "invalid signature",
         "JsonWebTokenError",
         "TokenExpiredError",
-        "jwt malformed"
+        "jwt malformed",
+        "JWT 令牌校验失败"
       ],
       "meaning": "服务端校验 JWT 时发现签名对不上、已过期或格式不对，拒绝这次请求。",
       "causes": [
@@ -22570,7 +22882,8 @@
         "GH013",
         "secret scanning",
         "Repository rule violations found",
-        "GITHUB PUSH PROTECTION"
+        "GITHUB PUSH PROTECTION",
+        "推送被拦检测到密钥泄露"
       ],
       "meaning": "提交里带了能识别的密钥/令牌，GitHub 的推送保护直接拒绝这次推送。",
       "causes": [
@@ -22602,7 +22915,8 @@
         "redirect_uri_mismatch",
         "invalid_redirect_uri",
         "Redirect URI mismatch",
-        "The redirect URI in the request does not match"
+        "The redirect URI in the request does not match",
+        "OAuth 回调地址不匹配"
       ],
       "meaning": "授权请求里的回调地址和平台上登记的地址不完全一致，被拒绝。",
       "causes": [
@@ -22636,7 +22950,8 @@
         "Content Security Policy",
         "violates the following Content Security Policy directive",
         "Refused to execute inline script",
-        "Refused to connect to"
+        "Refused to connect to",
+        "CSP 内容策略拦截"
       ],
       "meaning": "页面的 CSP 响应头/元标签规定了允许加载哪些来源，当前资源不在白名单里。",
       "causes": [
@@ -22670,7 +22985,8 @@
         "Error during WebSocket handshake",
         "Unexpected response code",
         "failed: WebSocket is closed before the connection is established",
-        "ws connection failed"
+        "ws connection failed",
+        "WebSocket 握手失败"
       ],
       "meaning": "客户端发起了 Upgrade 请求，但服务端没按 WebSocket 协议回应，握手没完成。",
       "causes": [
@@ -22704,7 +23020,8 @@
       "patterns": [
         "ERR_HTTP2_PROTOCOL_ERROR",
         "HTTP2_PROTOCOL_ERROR",
-        "HTTP/2 stream"
+        "HTTP/2 stream",
+        "HTTP/2 协议错误"
       ],
       "meaning": "浏览器和服务器在 HTTP/2 层的帧交互出了错，连接被重置。",
       "causes": [
@@ -22737,7 +23054,8 @@
         "Please run 'az login'",
         "az login",
         "The subscription of .* doesn't exist",
-        "InteractiveBrowserCredential"
+        "InteractiveBrowserCredential",
+        "Azure 登录授权失败"
       ],
       "meaning": "Azure 的身份认证（Entra ID）拒绝了这次登录或令牌请求，错误码以 AADSTS 开头。",
       "causes": [
@@ -22770,7 +23088,8 @@
         "Could not automatically determine credentials",
         "Application Default Credentials",
         "GOOGLE_APPLICATION_CREDENTIALS",
-        "The request had insufficient authentication scopes"
+        "The request had insufficient authentication scopes",
+        "GCP 找不到凭证或权限不足"
       ],
       "meaning": "Google Cloud 客户端库找不到可用的身份凭证，或这个身份没被授权。",
       "causes": [
@@ -22804,7 +23123,8 @@
         "AccessDenied.*OSS",
         "The OSS Access Key Id you provided does not exist",
         "You have no right to access this object",
-        "oss: error"
+        "oss: error",
+        "阿里云 OSS AccessKey 无效"
       ],
       "meaning": "OSS 拒绝了这次请求：密钥不对、没这个 Bucket 的权限，或 Bucket 是私有的。",
       "causes": [
@@ -22845,7 +23165,8 @@
         "Error 522",
         "Error 523",
         "Error 524",
-        "cloudflare.*origin"
+        "cloudflare.*origin",
+        "Cloudflare 回源失败"
       ],
       "meaning": "Cloudflare 能收到用户请求，但连不上或等不到你的源站，于是返回 5xx。",
       "causes": [
@@ -22879,7 +23200,8 @@
         "Command \"npm run build\" exited with 1",
         "Error: Command .* exited with",
         "vercel build",
-        "vercel deploy"
+        "vercel deploy",
+        "Vercel 构建失败"
       ],
       "meaning": "Vercel 在云端跑构建命令时失败了，通常是本地能跑但云端跑不了。",
       "causes": [
@@ -22914,7 +23236,8 @@
         "Fortran runtime error",
         "forrtl: severe",
         "Fortran runtime error: Index",
-        "list-directed I/O syntax error"
+        "list-directed I/O syntax error",
+        "Fortran 运行时错误"
       ],
       "meaning": "编译过了，运行到某一步触发运行时检查：数组下标越界、格式串和变量类型对不上、读写失败。",
       "causes": [
@@ -22947,7 +23270,8 @@
         "Fatal: Can't find unit",
         "Can't find unit .* used by",
         "Error: Identifier not found",
-        "unit not found"
+        "unit not found",
+        "Pascal 找不到单元"
       ],
       "meaning": "uses 子句里引用的单元编译时找不到，或者里面的标识符没声明。",
       "causes": [
@@ -22981,7 +23305,8 @@
         "unrecognized selector sent to instance",
         "release' is unavailable",
         "autorelease' is unavailable",
-        "does not recognize selector"
+        "does not recognize selector",
+        "Objective-C ARC 手动管理内存"
       ],
       "meaning": "开了自动引用计数（ARC）后不能再手写 retain/release；或者运行时给对象发了个它没实现的方法。",
       "causes": [
@@ -23015,7 +23340,8 @@
         "error: invalid use of register",
         "nasm: error",
         "Error: no instruction mnemonic suffix",
-        "operand type mismatch"
+        "operand type mismatch",
+        "汇编操作数不合法"
       ],
       "meaning": "汇编器看不懂这条指令的操作数组合：寄存器宽度不匹配、寻址方式不合法、操作数大小不确定。",
       "causes": [
@@ -23049,7 +23375,8 @@
         "awk: syntax error",
         "awk: cmd. line",
         "awk: fatal:",
-        "syntax error at source line"
+        "syntax error at source line",
+        "awk 脚本语法错误"
       ],
       "meaning": "awk 脚本的语法不对，或者引号、括号没配对。",
       "causes": [
@@ -23082,7 +23409,8 @@
         "sed: unknown command",
         "sed: unmatched",
         "sed: can't read",
-        "sed: no previous regular expression"
+        "sed: no previous regular expression",
+        "sed 表达式或命令写错"
       ],
       "meaning": "sed 的替换表达式语法不对，或引用的文件读不到。",
       "causes": [
@@ -23113,7 +23441,8 @@
       "patterns": [
         "exception error: undefined function",
         "** exception error",
-        "function_clause"
+        "function_clause",
+        "Erlang 调用未定义函数"
       ],
       "meaning": "运行时调用的 模块:函数/参数个数 在已加载的代码里不存在。",
       "causes": [
@@ -23145,7 +23474,8 @@
       "patterns": [
         "Could not locate",
         "on classpath",
-        "Unable to resolve symbol"
+        "Unable to resolve symbol",
+        "Clojure 依赖不在 classpath"
       ],
       "meaning": "require 的命名空间找不到对应文件，或者依赖没下载到本地仓库。",
       "causes": [
@@ -23176,7 +23506,8 @@
       "patterns": [
         "Invalid workflow file",
         "workflow is not valid",
-        "You have an error in your yaml syntax"
+        "You have an error in your yaml syntax",
+        "工作流文件语法错"
       ],
       "meaning": "工作流 YAML 解析不了，或用了不存在的键、缩进错了，导致整个 workflow 跑不起来。",
       "causes": [
@@ -23208,7 +23539,8 @@
       "patterns": [
         "has exceeded the maximum execution time",
         "The job running on runner",
-        "job timeout"
+        "job timeout",
+        "CI 任务超时被取消"
       ],
       "meaning": "某个 job 跑的时间超过了设定上限，GitHub 强制取消。",
       "causes": [
@@ -23241,7 +23573,8 @@
         "permission to .* is required",
         "GITHUB_TOKEN permissions",
         "403 Resource not accessible",
-        "workflow permissions"
+        "workflow permissions",
+        "CI 权限不足"
       ],
       "meaning": "工作流里的 GITHUB_TOKEN 或 PAT 权限不够，做不了这个操作。",
       "causes": [
@@ -23273,7 +23606,8 @@
         "Scripts not permitted to use method",
         "org.jenkinsci.plugins.scriptsecurity",
         "RejectedAccessException",
-        "script security"
+        "script security",
+        "脚本被沙箱拦下"
       ],
       "meaning": "Jenkins 的脚本安全沙箱不允许 Pipeline 调用这个方法，需要管理员批准。",
       "causes": [
@@ -23306,7 +23640,8 @@
         "No leader found",
         "Application does not exist",
         "JobManager",
-        "flink.*Connection refused"
+        "flink.*Connection refused",
+        "Flink 作业提交不到 JobManager"
       ],
       "meaning": "客户端把作业发给 JobManager 时连不上，或集群里根本没有这个作业。",
       "causes": [
@@ -23339,7 +23674,8 @@
         "Checkpoint expired before completing",
         "Checkpoint .* FAILED",
         "Decline checkpoint",
-        "checkpoint cancelled"
+        "checkpoint cancelled",
+        "Flink Checkpoint 做不出来"
       ],
       "meaning": "快照在规定时间内没对齐完成，或被某算子拒绝，Checkpoint 一直失败。",
       "causes": [
@@ -23375,7 +23711,8 @@
         "Master is initializing",
         "hbase: Shell",
         "HBaseConfiguration",
-        "ZooKeeper.*hbase"
+        "ZooKeeper.*hbase",
+        "HBase 连不上 Master"
       ],
       "meaning": "客户端或 RegionServer 连不上 HBase Master，或 ZK 上没有 hbase 节点信息。",
       "causes": [
@@ -23409,7 +23746,8 @@
         "NodeManager",
         "org.apache.hadoop.yarn",
         "ApplicationMaster",
-        "container killed by nm"
+        "container killed by nm",
+        "YARN 容器内存超限被驱逐"
       ],
       "meaning": "YARN 上的容器用超了分配的内存被 NodeManager 杀掉，或 NM 本身不可用。",
       "causes": [
@@ -23443,7 +23781,8 @@
         "has no installed distributions",
         "distribution not found",
         "wsl --install",
-        "0x80370102"
+        "0x80370102",
+        "WSL 分发版没装上"
       ],
       "meaning": "WSL 里找不到可用的 Linux 分发版，或安装/注册时报错退出。",
       "causes": [
@@ -23477,7 +23816,8 @@
         "WSL service",
         "resolv.conf",
         "wsl.conf",
-        "localhost forwarding"
+        "localhost forwarding",
+        "WSL 网络不通 DNS 解析不了"
       ],
       "meaning": "WSL 内访问不了外网，或域名解析失败，往往是虚拟网络或 resolv.conf 配置问题。",
       "causes": [
@@ -23655,7 +23995,8 @@
         "Svelte: component",
         "self-closing component",
         "unresolved component",
-        "Cannot find '"
+        "Cannot find '",
+        "Svelte 组件导入解析不到"
       ],
       "meaning": "模板里引用的 .svelte 组件路径解析不到，或导入的文件名/扩展名写错。",
       "causes": [
@@ -23686,7 +24027,8 @@
         "useFetch",
         "Nuxt module",
         "Cannot find module .nuxt",
-        "nuxt.config"
+        "nuxt.config",
+        "Nuxt 服务端渲染报错"
       ],
       "meaning": "Nuxt 在 SSR/构建阶段加载模块或取数据失败，页面直接 500。",
       "causes": [
@@ -23720,7 +24062,8 @@
         "self signed certificate in chain",
         "Postman",
         "proxy error",
-        "SSL certificate verification"
+        "SSL certificate verification",
+        "Postman 请求发不出去"
       ],
       "meaning": "Postman 没能把请求送出去或拿到响应，常见于代理、自签名证书或本机网络。",
       "causes": [
@@ -23754,7 +24097,8 @@
         "groovy.lang.MissingPropertyException",
         "groovy.lang.MissingMethodException",
         "Compilation failed; see the Groovy compiler",
-        "Groovy: unable to resolve"
+        "Groovy: unable to resolve",
+        "Groovy 编译不过动态方法找不到"
       ],
       "meaning": "Groovy 编译阶段解析不到类，或运行时访问了不存在的属性/方法。",
       "causes": [
@@ -23788,7 +24132,8 @@
         "unbound value",
         "Error: This variant",
         "cannot be bound to",
-        "OCaml"
+        "OCaml",
+        "OCaml 类型不匹配名字未绑定"
       ],
       "meaning": "表达式类型和期望对不上，或引用了一个当前作用域里不存在的值。",
       "causes": [
@@ -23820,7 +24165,8 @@
         "Error: required generic",
         "no overload matches",
         "can't compile",
-        "Crystal::"
+        "Crystal::",
+        "Crystal 类型约束匹配不上"
       ],
       "meaning": "编译期在泛型或重载分派阶段失败：没有能匹配实参的方法，或泛型类型没满足约束。",
       "causes": [
@@ -23853,7 +24199,8 @@
         "contract violation",
         "read: syntax error",
         "racket",
-        ": contract broke"
+        ": contract broke",
+        "Racket 绑定未定义合约违例"
       ],
       "meaning": "引用了未绑定的标识符，或函数返回/传参违反了模块对外的合约。",
       "causes": [
@@ -23887,7 +24234,8 @@
         "Astro:",
         "Cannot find .astro",
         "Astro component",
-        "Content collection '"
+        "Content collection '",
+        "Astro 组件找不到或渲染报错"
       ],
       "meaning": "模板里引用的 .astro 组件解析不到，或组件在服务端渲染阶段抛错。",
       "causes": [
@@ -23920,7 +24268,8 @@
         "Swagger",
         "schema is invalid",
         "failed to validate spec",
-        "operationId"
+        "operationId",
+        "OpenAPI 规范校验不通过"
       ],
       "meaning": "接口描述文件不符合 OpenAPI 规范，解析或发布时被校验器拦下。",
       "causes": [
@@ -23953,7 +24302,8 @@
         "MCP server",
         "JSON-RPC",
         "server process exited",
-        "Model Context Protocol"
+        "Model Context Protocol",
+        "MCP 服务端启动失败"
       ],
       "meaning": "MCP 服务进程起不来，或启动后在 initialize 握手阶段退出/断连。",
       "causes": [
@@ -23987,7 +24337,8 @@
         "unknown service",
         "protobuf",
         ".proto",
-        "grpc"
+        "grpc",
+        "gRPC 服务找不到或描述符不对"
       ],
       "meaning": "RPC 调用失败：服务/方法不存在，或 proto 描述符、生成代码版本不一致。",
       "causes": [
@@ -24057,7 +24408,8 @@
         "Couldn't find version",
         "yarn install",
         "Yarn",
-        "Lockfile"
+        "Lockfile",
+        "Yarn 依赖解析失败锁文件不一致"
       ],
       "meaning": "Yarn 装依赖时解析不到版本、仓库连不上，或锁文件与 package.json 不一致。",
       "causes": [
@@ -24447,7 +24799,8 @@
       "title": "MySQL：连接中途断开（server has gone away）",
       "patterns": [
         "MySQL server has gone away",
-        "Lost connection to MySQL server"
+        "Lost connection to MySQL server",
+        "MySQL 连接中途断开"
       ],
       "meaning": "已经建立的连接在使用过程中被断开，常见于查询超时、数据包过大或空闲连接被服务端回收。",
       "causes": [
@@ -24741,7 +25094,8 @@
       "category": "maven",
       "title": "Maven：插件目标执行失败（Failed to execute goal）",
       "patterns": [
-        "Failed to execute goal"
+        "Failed to execute goal",
+        "Maven 插件目标执行失败"
       ],
       "meaning": "Maven 某个插件目标（compile/test/package 等）执行报错退出；具体原因要看 goal 后面跟着的插件和编译/测试错误。",
       "causes": [
@@ -24947,7 +25301,8 @@
       "title": "Ruby：调用了不存在的方法（NoMethodError）",
       "patterns": [
         "NoMethodError",
-        "undefined method `"
+        "undefined method `",
+        "Ruby 调用不存在的方法"
       ],
       "meaning": "在某个对象上调用了一个它没有的方法；最常见的形态是 for nil:NilClass，即对 nil 调了方法。",
       "causes": [
@@ -24975,7 +25330,8 @@
       "title": "Ruby：加载不了文件或库（LoadError）",
       "patterns": [
         "LoadError: cannot load such file",
-        "cannot load such file --"
+        "cannot load such file --",
+        "Ruby 加载不了文件库"
       ],
       "meaning": "require 或 require_relative 要加载的文件/gem 找不到，通常是依赖没装、加载路径不对或路径写错。",
       "causes": [
@@ -25004,7 +25360,8 @@
       "title": "PostgreSQL：客户端地址不被 pg_hba 允许",
       "patterns": [
         "no pg_hba.conf entry for host",
-        "pg_hba.conf rejects connection"
+        "pg_hba.conf rejects connection",
+        "客户端地址不被 pg_hba 允许"
       ],
       "meaning": "PostgreSQL 的客户端认证配置里没有放行这个来源地址，连接在认证阶段就被拒绝。",
       "causes": [
@@ -25032,7 +25389,8 @@
       "title": "Redis：数据还在加载中（LOADING）",
       "patterns": [
         "LOADING Redis is loading the dataset in memory",
-        "Redis is loading the dataset"
+        "Redis is loading the dataset",
+        "Redis 数据还在加载中"
       ],
       "meaning": "Redis 启动后正在把持久化文件读回内存，加载完成前拒绝大部分命令；这不是配置错误，等加载完即可。",
       "causes": [
@@ -25061,7 +25419,8 @@
       "title": "IDE：符号无法解析（Cannot resolve symbol）",
       "patterns": [
         "Cannot resolve symbol",
-        "Cannot resolve method"
+        "Cannot resolve method",
+        "IDE 符号无法解析"
       ],
       "meaning": "IDE 的索引里找不到这个符号，通常是索引没建好、依赖没同步，代码本身可能没有错。",
       "causes": [
@@ -25532,7 +25891,8 @@
       "patterns": [
         "caching_sha2_password",
         "Authentication plugin 'caching_sha2_password' cannot be loaded",
-        "Plugin caching_sha2_password could not be loaded"
+        "Plugin caching_sha2_password could not be loaded",
+        "caching_sha2 认证不认"
       ],
       "meaning": "MySQL 8 默认用 caching_sha2_password 认证，老版本的客户端/驱动不认识这个插件，于是连不上。",
       "causes": [
@@ -25746,7 +26106,8 @@
       "title": "Excel：#NAME? 公式里的名字不认识",
       "patterns": [
         "#NAME?",
-        "#NAME！"
+        "#NAME！",
+        "Excel NAME 公式名字不认识"
       ],
       "meaning": "公式里有个名字 Excel 认不出来。要么函数名拼错，要么引用的名称没定义，要么中文引号混进去了。",
       "causes": [
@@ -25816,7 +26177,8 @@
       "title": "Windows：设置默认打印机报 0x00000709",
       "patterns": [
         "0x00000709",
-        "Operation could not be completed. The printer"
+        "Operation could not be completed. The printer",
+        "Windows 设置默认打印机报错"
       ],
       "meaning": "系统想把某台打印机设为默认，但注册表里记录默认打印机的那一项写不进去或指向了已失效的打印机。",
       "causes": [
@@ -25921,7 +26283,8 @@
       "patterns": [
         "License Manager Error -9",
         "License checkout failed",
-        "License Manager Error"
+        "License Manager Error",
+        "MATLAB 许可证检出不通过"
       ],
       "meaning": "MATLAB 启动时向许可证服务申请授权，被拒了。-9 通常表示这台机器的身份和许可证绑定的不一致。",
       "causes": [
@@ -28181,7 +28544,8 @@
       "category": "spring",
       "title": "Spring：同类型 Bean 有多个候选（NoUniqueBeanDefinitionException）",
       "patterns": [
-        "NoUniqueBeanDefinitionException"
+        "NoUniqueBeanDefinitionException",
+        "同类型 Bean 多候选"
       ],
       "meaning": "按类型注入时，容器里找到了多个同类型 Bean，Spring 不知道该注入哪一个，启动或注入阶段报错。",
       "causes": [
@@ -28212,7 +28576,8 @@
       "title": "Spring：请求方法不支持 405（HttpRequestMethodNotSupportedException）",
       "patterns": [
         "HttpRequestMethodNotSupportedException",
-        "Request method '.*' not supported"
+        "Request method '.*' not supported",
+        "请求方法不支持 405"
       ],
       "meaning": "后端接口只注册了某一种方法（如 GET），前端却用另一种方法（如 POST）访问，返回 405 Method Not Allowed。",
       "causes": [
@@ -28243,7 +28608,8 @@
       "title": "Spring：请求体 JSON 解析失败（HttpMessageNotReadableException）",
       "patterns": [
         "HttpMessageNotReadableException",
-        "JSON parse error"
+        "JSON parse error",
+        "Spring 请求体 JSON 解析失败"
       ],
       "meaning": "后端想把请求体反序列化成对象，但 JSON 格式不对、字段类型对不上或请求体为空，读不出来。",
       "causes": [
@@ -28273,7 +28639,8 @@
       "category": "spring",
       "title": "Spring：缺少必填请求参数（MissingServletRequestParameterException）",
       "patterns": [
-        "MissingServletRequestParameterException"
+        "MissingServletRequestParameterException",
+        "缺少必填请求参数"
       ],
       "meaning": "控制器用 @RequestParam 声明了必填参数，但请求里没带这个参数，后端拒绝处理。",
       "causes": [
@@ -28303,7 +28670,8 @@
       "category": "spring",
       "title": "Spring：查询结果为空但代码要求必须有一条（EmptyResultDataAccessException）",
       "patterns": [
-        "EmptyResultDataAccessException"
+        "EmptyResultDataAccessException",
+        "Spring 查询结果为空"
       ],
       "meaning": "用 JdbcTemplate 或相关 DAO 方法按单条记录查询，库里实际一条都没有，方法却被设计成查到空就抛异常。",
       "causes": [
@@ -28333,7 +28701,8 @@
       "category": "spring",
       "title": "Spring：请求参数类型转换失败（MethodArgumentTypeMismatchException）",
       "patterns": [
-        "MethodArgumentTypeMismatchException"
+        "MethodArgumentTypeMismatchException",
+        "请求参数类型转换失败"
       ],
       "meaning": "参数带到了，但字符串转不成目标类型，比如要整数却传了字母，路径变量或请求参数类型不匹配。",
       "causes": [
@@ -28363,7 +28732,8 @@
       "category": "spring",
       "title": "Spring：权限不足拒绝访问（AccessDeniedException）",
       "patterns": [
-        "AccessDeniedException"
+        "AccessDeniedException",
+        "Spring 权限不足拒绝访问"
       ],
       "meaning": "用户已登录但当前角色/权限访问不了这个接口，被 Spring Security 拦截，属于授权失败而不是认证失败。",
       "causes": [
@@ -28394,7 +28764,8 @@
       "title": "Django：URL 反向解析找不到名字（NoReverseMatch）",
       "patterns": [
         "NoReverseMatch",
-        "Reverse for '.*' not found"
+        "Reverse for '.*' not found",
+        "URL 反向解析找不到名字"
       ],
       "meaning": "在模板或代码里用 URL 名字反查路径，但 urls.py 里注册的 URL 没有这个名字，反向解析失败。",
       "causes": [
@@ -28424,7 +28795,8 @@
       "title": "Django：模板标签语法错误（TemplateSyntaxError）",
       "patterns": [
         "TemplateSyntaxError",
-        "Invalid block tag"
+        "Invalid block tag",
+        "Django 模板标签语法错误"
       ],
       "meaning": "模板里写的标签、过滤器或语法块解析不了，常见于标签拼写错误、块没闭合或用了没加载的标签。",
       "causes": [
@@ -28454,7 +28826,8 @@
       "title": "Django：查询关键字和模型字段对不上（FieldError: Cannot resolve keyword）",
       "patterns": [
         "FieldError: Cannot resolve keyword",
-        "Cannot resolve keyword"
+        "Cannot resolve keyword",
+        "查询关键字和字段对不上"
       ],
       "meaning": "用 ORM 过滤时写的字段名在模型里不存在，ORMM 解析不到这个关键字。",
       "causes": [
@@ -28483,7 +28856,8 @@
       "category": "django",
       "title": "Django：关联对象不存在（RelatedObjectDoesNotExist）",
       "patterns": [
-        "RelatedObjectDoesNotExist"
+        "RelatedObjectDoesNotExist",
+        "关联对象不存在"
       ],
       "meaning": "通过外键或一对一关系访问关联对象，但关联指向的记录在库里不存在。",
       "causes": [
@@ -28513,7 +28887,8 @@
       "title": "Django：传入了不带时区的 datetime（naive datetime 警告）",
       "patterns": [
         "received a naive datetime",
-        "naive datetime"
+        "naive datetime",
+        "传入不带时区的时间"
       ],
       "meaning": "模型启用了时区支持，代码却传了一个不带时区信息的 datetime，Django 发出警告，跨时区比较可能出错。",
       "causes": [
@@ -28543,7 +28918,8 @@
       "title": "Django：表单/模型字段校验不通过（ValidationError: This field is required）",
       "patterns": [
         "This field is required",
-        "ValidationError: ["
+        "ValidationError: [",
+        "表单字段校验不通过"
       ],
       "meaning": "提交的数据没通过表单或模型校验，必填字段为空、格式非法或取值不被允许。",
       "causes": [
@@ -28573,7 +28949,8 @@
       "title": "Django：视图没有返回 HttpResponse 对象",
       "patterns": [
         "didn't return an HttpResponse object",
-        "return an HttpResponse"
+        "return an HttpResponse",
+        "视图没返回 HttpResponse"
       ],
       "meaning": "视图函数执行完返回了 None 或其他类型，Django 要求视图必须返回一个 HttpResponse（或其子类）对象。",
       "causes": [
@@ -28603,7 +28980,8 @@
       "title": "Jinja2：模板变量未定义（UndefinedError）",
       "patterns": [
         "jinja2.exceptions.UndefinedError",
-        "UndefinedError"
+        "UndefinedError",
+        "Jinja2 模板变量未定义"
       ],
       "meaning": "模板访问了一个后端没有传过来的变量，或访问了未定义变量的属性，Jinja2 渲染时报 UndefinedError。",
       "causes": [
@@ -28633,7 +29011,8 @@
       "title": "Pydantic：模型数据校验失败（ValidationError: N validation error for）",
       "patterns": [
         "1 validation error for",
-        "validation error for"
+        "validation error for",
+        "Pydantic 模型数据校验失败"
       ],
       "meaning": "在代码里直接构造或解析 Pydantic 模型时，传入的数据不符合模型定义，字段类型、必填或取值范围没过校验。",
       "causes": [
@@ -28787,7 +29166,8 @@
       "title": "TypeScript：对象字面量多了类型里没有的属性（TS2353）",
       "patterns": [
         "TS2353",
-        "Object literal may only specify known properties"
+        "Object literal may only specify known properties",
+        "对象字面量多了多余属性"
       ],
       "meaning": "传给类型的对象字面量里包含一个类型定义中不存在的属性，TS 认为这是拼写错误或多余字段。",
       "causes": [
@@ -28817,7 +29197,8 @@
       "title": "TypeScript：对象缺少必填属性（TS2741）",
       "patterns": [
         "TS2741",
-        "Property '.*' is missing in type"
+        "Property '.*' is missing in type",
+        "对象缺少必填属性"
       ],
       "meaning": "构造的对象少了类型要求的必填属性，类型检查不通过。",
       "causes": [
@@ -28847,7 +29228,8 @@
       "title": "TypeScript：第三方包没有类型声明文件（TS7016）",
       "patterns": [
         "TS7016",
-        "Could not find a declaration file for module"
+        "Could not find a declaration file for module",
+        "第三方包缺类型声明"
       ],
       "meaning": "导入的 npm 包自带类型声明，项目里也找不到对应的 @types 包，TS 把它当成隐式 any。",
       "causes": [
@@ -28877,7 +29259,8 @@
       "title": "TypeScript：类型名称找不到（TS2538）",
       "patterns": [
         "TS2538",
-        "Type '.*' is not defined"
+        "Type '.*' is not defined",
+        "TS 类型名称找不到"
       ],
       "meaning": "代码引用了一个类型/接口/别名，但这个名称在当前作用域里定义不存在，或没有被导入。",
       "causes": [
@@ -28907,7 +29290,8 @@
       "title": "TypeScript：模块没有导出该成员（TS2305）",
       "patterns": [
         "TS2305",
-        "Module '.*' has no exported member"
+        "Module '.*' has no exported member",
+        "模块没有导出该成员"
       ],
       "meaning": "从模块里导入的函数/类型/常量在该模块的导出列表里不存在，名字对不上或导出方式不对。",
       "causes": [
@@ -28937,7 +29321,8 @@
       "title": "TypeScript：语法上缺少分号（TS1005）",
       "patterns": [
         "TS1005",
-        "expected, ';'"
+        "expected, ';'",
+        "TS 缺少分号"
       ],
       "meaning": "编译器在当前位置期望看到分号或其他结束标记，说明上一行/上一个表达式没写完，或标点位置写错。",
       "causes": [
@@ -28967,7 +29352,8 @@
       "title": "Redis：命令参数个数不对（wrong number of arguments）",
       "patterns": [
         "ERR wrong number of arguments for",
-        "wrong number of arguments for '.*' command"
+        "wrong number of arguments for '.*' command",
+        "Redis 命令参数个数不对"
       ],
       "meaning": "命令给的参数个数不对，比如 SET 只给了键没给值，Redis 拒绝执行这条命令。",
       "causes": [
@@ -28994,7 +29380,8 @@
       "title": "Redis：不认识的命令（ERR unknown command）",
       "patterns": [
         "ERR unknown command",
-        "unknown command '.*'"
+        "unknown command '.*'",
+        "Redis 不认识的命令"
       ],
       "meaning": "Redis 不认识这个命令名，通常是拼错、当前版本不支持，或根本不是 Redis 命令。",
       "causes": [
@@ -29021,7 +29408,8 @@
       "category": "redis",
       "title": "Redis：事务队列被中止（EXECABORT Transaction discarded）",
       "patterns": [
-        "EXECABORT Transaction discarded"
+        "EXECABORT Transaction discarded",
+        "Redis 事务队列被中止"
       ],
       "meaning": "事务队列里前面的命令已经报错，EXEC 整批被中止，队列里一条都没真正执行。",
       "causes": [
@@ -29048,7 +29436,8 @@
       "category": "redis",
       "title": "Redis：Lua 脚本卡住占住单线程（BUSY Redis is busy running a script）",
       "patterns": [
-        "BUSY Redis is busy running a script"
+        "BUSY Redis is busy running a script",
+        "Redis Lua 脚本卡住"
       ],
       "meaning": "上一段 Lua 脚本还在执行且卡住，Redis 单线程被占住，新命令暂时进不来。",
       "causes": [
@@ -29076,7 +29465,8 @@
       "category": "redis",
       "title": "Redis：账号无权限执行命令（NOPERM）",
       "patterns": [
-        "NOPERM this user has no permissions"
+        "NOPERM this user has no permissions",
+        "Redis 账号无权限执行"
       ],
       "meaning": "当前账号被 ACL 规则限制，无权执行这条命令，服务器拒绝了操作。",
       "causes": [
@@ -29278,7 +29668,8 @@
       "category": "sqlite",
       "title": "SQLite：列不存在（no such column）",
       "patterns": [
-        "no such column"
+        "no such column",
+        "SQLite 列不存在"
       ],
       "meaning": "SQL 里引用了一张表里不存在的列，数据库无法解析该字段。",
       "causes": [
@@ -29306,7 +29697,8 @@
       "title": "SQLite：数据库只读无法写入（readonly database）",
       "patterns": [
         "attempt to write a readonly database",
-        "readonly database"
+        "readonly database",
+        "SQLite 数据库只读无法写入"
       ],
       "meaning": "数据库以只读方式打开，或文件没有写权限，写操作被拒绝。",
       "causes": [
@@ -29334,7 +29726,8 @@
       "category": "sqlite",
       "title": "SQLite：文件不是数据库（file is not a database）",
       "patterns": [
-        "file is not a database"
+        "file is not a database",
+        "文件不是数据库"
       ],
       "meaning": "打开的文件根本不是 SQLite 库（可能是空文件、其他格式或已损坏），读不到表结构。",
       "causes": [
@@ -29362,7 +29755,8 @@
       "category": "sqlite",
       "title": "SQLite：表已存在（table already exists）",
       "patterns": [
-        "table .* already exists"
+        "table .* already exists",
+        "SQLite 表已存在"
       ],
       "meaning": "建表语句要创建的表已经存在，CREATE TABLE 失败。",
       "causes": [
@@ -29389,7 +29783,8 @@
       "title": "SQLite：数据库镜像损坏（database disk image is malformed）",
       "patterns": [
         "database disk image is malformed",
-        "malformed database"
+        "malformed database",
+        "SQLite 数据库镜像损坏"
       ],
       "meaning": "数据库文件内部结构损坏，读取时校验不过，SQLite 无法正常解析。",
       "causes": [
@@ -29418,7 +29813,8 @@
       "title": "Neo4j：Cypher 语句语法错误（Statement.SyntaxError）",
       "patterns": [
         "Neo.ClientError.Statement.SyntaxError",
-        "Invalid input \""
+        "Invalid input \"",
+        "Neo4j Cypher 语法错误"
       ],
       "meaning": "Cypher 语句语法不合法，解析阶段就报错，常见于关键字、括号或引号写错。",
       "causes": [
@@ -29447,7 +29843,8 @@
       "patterns": [
         "Neo.ClientError.Schema.ConstraintViolation",
         "ConstraintValidationFailed",
-        "Node already exists with label"
+        "Node already exists with label",
+        "Neo4j 违反唯一性约束"
       ],
       "meaning": "写入违反了已有的唯一性或属性约束，比如同一标签下重复了唯一属性。",
       "causes": [
@@ -29477,7 +29874,8 @@
       "patterns": [
         "Neo.ClientError.Schema.ConstraintAlreadyExists",
         "ConstraintAlreadyExistsException",
-        "an index or constraint already exists"
+        "an index or constraint already exists",
+        "Neo4j 约束索引已存在"
       ],
       "meaning": "要创建的约束或索引已经存在，重复创建被拒绝。",
       "causes": [
@@ -29503,7 +29901,8 @@
       "category": "kafka",
       "title": "Kafka：消息序列化失败（SerializationException）",
       "patterns": [
-        "org.apache.kafka.common.errors.SerializationException"
+        "org.apache.kafka.common.errors.SerializationException",
+        "Kafka 消息序列化失败"
       ],
       "meaning": "生产者把消息对象序列化成字节时失败，消息没能发出去。",
       "causes": [
@@ -29530,7 +29929,8 @@
       "category": "kafka",
       "title": "Kafka：消息反序列化失败（DeserializationException）",
       "patterns": [
-        "org.apache.kafka.common.errors.DeserializationException"
+        "org.apache.kafka.common.errors.DeserializationException",
+        "Kafka 消息反序列化失败"
       ],
       "meaning": "消费者把收到的字节反序列化成对象时失败，消息解析不出来。",
       "causes": [
@@ -29559,7 +29959,8 @@
       "title": "Kafka：单条消息过大（RecordTooLargeException）",
       "patterns": [
         "org.apache.kafka.common.errors.RecordTooLargeException",
-        "The record is larger than the maximum configured size"
+        "The record is larger than the maximum configured size",
+        "Kafka 单条消息过大"
       ],
       "meaning": "单条消息超过 broker 配置的最大消息字节数，发送被拒绝。",
       "causes": [
@@ -29588,7 +29989,8 @@
       "title": "Kafka：位移提交失败（CommitFailedException）",
       "patterns": [
         "org.apache.kafka.clients.consumer.CommitFailedException",
-        "Offset commit failed"
+        "Offset commit failed",
+        "Kafka 位移提交失败"
       ],
       "meaning": "消费者提交位移失败，通常是组成员已被踢出或会话过期，位移没保存住。",
       "causes": [
@@ -29616,7 +30018,8 @@
       "title": "Kafka：主题名非法（InvalidTopicException）",
       "patterns": [
         "org.apache.kafka.common.errors.InvalidTopicException",
-        "Invalid characters in topic name"
+        "Invalid characters in topic name",
+        "Kafka 主题名非法"
       ],
       "meaning": "主题名不符合 Kafka 命名规则（含非法字符或长度不对），无法使用。",
       "causes": [
@@ -29643,7 +30046,8 @@
       "title": "Kafka：分区无可用 leader（NotLeaderForPartitionException）",
       "patterns": [
         "org.apache.kafka.common.errors.NotLeaderForPartitionException",
-        "The leader for the partition is not available"
+        "The leader for the partition is not available",
+        "Kafka 分区无可用 leader"
       ],
       "meaning": "该分区当前没有可用的 leader 节点，生产或消费暂时找不到负责节点。",
       "causes": [
@@ -29671,7 +30075,8 @@
       "title": "Kafka：主题已存在（TopicExistsException）",
       "patterns": [
         "org.apache.kafka.common.errors.TopicExistsException",
-        "Topic already exists"
+        "Topic already exists",
+        "Kafka 主题已存在"
       ],
       "meaning": "要创建的主题已经存在，重复创建被拒绝。",
       "causes": [
@@ -29698,7 +30103,8 @@
       "title": "RabbitMQ：重声明参数不一致（PRECONDITION_FAILED）",
       "patterns": [
         "PRECONDITION_FAILED",
-        "inequivalent arg"
+        "inequivalent arg",
+        "RabbitMQ 重声明参数不一致"
       ],
       "meaning": "队列或交换器重声明时参数和已存在的对象不一致（如 durable 不一样），通道被关闭。",
       "causes": [
@@ -29725,7 +30131,8 @@
       "title": "RabbitMQ：交换器不存在（no exchange）",
       "patterns": [
         "NOT_FOUND - no exchange",
-        "no exchange '"
+        "no exchange '",
+        "RabbitMQ 交换器不存在"
       ],
       "meaning": "发布消息时找不到对应的交换器，路由失败。",
       "causes": [
@@ -29754,7 +30161,8 @@
       "patterns": [
         "Invalid dependency version",
         "Invalid version number",
-        "dependency version string is invalid"
+        "dependency version string is invalid",
+        "依赖版本号写法非法"
       ],
       "meaning": "package.json 里某个依赖的版本号格式不合法，npm 没法解析这个版本约束。",
       "causes": [
@@ -29783,7 +30191,8 @@
       "patterns": [
         "npm ci can only install with an existing package-lock.json",
         "package-lock.json is missing",
-        "npm-shrinkwrap.json is missing"
+        "npm-shrinkwrap.json is missing",
+        "跑 npm ci 缺锁文件"
       ],
       "meaning": "执行 npm ci 时仓库里没有 package-lock.json（或 shrinkwrap），npm ci 必须依赖现成锁文件才能按锁定版本安装。",
       "causes": [
@@ -29812,7 +30221,8 @@
       "patterns": [
         "ERR_PNPM_OUTDATED_LOCKFILE",
         "lockfile is out of date relative to package.json",
-        "lockfile is not up to date with package.json"
+        "lockfile is not up to date with package.json",
+        "pnpm 锁文件与 package.json 不一致"
       ],
       "meaning": "pnpm-lock.yaml 与当前 package.json 对不上，依赖清单改过但锁文件没更新，pnpm 拒绝直接安装。",
       "causes": [
@@ -29841,7 +30251,8 @@
       "patterns": [
         "Could not transfer artifact",
         "Failed to download artifact",
-        "Could not download from"
+        "Could not download from",
+        "构件从远程仓库传输失败"
       ],
       "meaning": "Maven 尝试从远程仓库下载某个构件（jar/pom）失败，通常是网络、仓库地址、认证或仓库里没有该版本。",
       "causes": [
@@ -29872,7 +30283,8 @@
       "patterns": [
         "Dependency convergence error",
         "multiple versions of the same dependency",
-        "paths to dependency differ"
+        "paths to dependency differ",
+        "同一依赖出现多个版本"
       ],
       "meaning": "依赖树里同一个构件被多条路径引入了不同版本，依赖版本没能收敛到一个，构建被拦下。",
       "causes": [
@@ -29901,7 +30313,8 @@
       "patterns": [
         "Minimum supported Gradle version",
         "Gradle version is too low",
-        "requires Gradle version"
+        "requires Gradle version",
+        "Gradle 版本低于最低要求"
       ],
       "meaning": "项目要求的 Gradle 版本比本机当前版本高，旧版本 Gradle 无法加载这个构建脚本。",
       "causes": [
@@ -29930,7 +30343,8 @@
       "patterns": [
         "Could not create the Gradle daemon",
         "could not start the Gradle daemon",
-        "Gradle daemon failed to start"
+        "Gradle daemon failed to start",
+        "Gradle 守护进程起不来"
       ],
       "meaning": "Gradle 无法创建后台守护进程，构建在启动阶段就中断，常和 JVM 配置、目录权限或内存有关。",
       "causes": [
@@ -29960,7 +30374,8 @@
       "patterns": [
         "Gradle JVM specification is invalid",
         "The selected JVM is not a valid Java home",
-        "specified JVM is not a valid Java installation"
+        "specified JVM is not a valid Java installation",
+        "指定的 JVM 无效"
       ],
       "meaning": "Gradle 配置里指向的 JVM 不是合法的 Java 安装，无法用它启动构建。",
       "causes": [
@@ -30171,7 +30586,8 @@
         "SolverError",
         "could not solve the constraints",
         "solver failed to find a valid solution",
-        "failed to determine a set of packages"
+        "failed to determine a set of packages",
+        "Poetry 约束下解不出依赖版本"
       ],
       "meaning": "Poetry 求解器在当前 Python 版本和依赖约束下，找不到一套同时满足所有要求的版本组合。",
       "causes": [
@@ -30200,7 +30616,8 @@
       "patterns": [
         "Nest could not find a suitable adapter",
         "could not find a valid adapter",
-        "no suitable platform adapter"
+        "no suitable platform adapter",
+        "NestJS 找不到平台适配器"
       ],
       "meaning": "Nest 启动时找不到适配当前平台的 HTTP 适配器（如 Express/Fastify），应用无法监听请求。",
       "causes": [
@@ -30229,7 +30646,8 @@
       "patterns": [
         "Cannot find the required module",
         "module is not imported",
-        "the required module is missing"
+        "the required module is missing",
+        "NestJS 所需模块未导入"
       ],
       "meaning": "当前模块依赖的另一个 Nest 模块没有被导入，依赖注入找不到该模块提供的内容。",
       "causes": [
@@ -30258,7 +30676,8 @@
       "patterns": [
         "Provider is not registered",
         "cannot find a provider",
-        "provider not found in the module"
+        "provider not found in the module",
+        "NestJS 提供器未注册"
       ],
       "meaning": "控制器或服务注入的某个 Provider 没有在所属模块里注册，容器无法提供它。",
       "causes": [
@@ -30287,7 +30706,8 @@
       "patterns": [
         "Unknown dependency at index",
         "unknown dependency",
-        "cannot resolve dependency at index"
+        "cannot resolve dependency at index",
+        "NestJS 依赖项无法识别"
       ],
       "meaning": "构造函数里某个位置的依赖无法被解析，注入容器不知道该注入什么。",
       "causes": [
@@ -30316,7 +30736,8 @@
       "patterns": [
         "ctx is undefined",
         "this.body has not been set",
-        "ctx.body is not defined"
+        "ctx.body is not defined",
+        "Koa 中间件上下文未就绪"
       ],
       "meaning": "Koa 中间件里拿不到上下文对象 ctx，或响应体 this.body 没有被正确设置。",
       "causes": [
@@ -30344,7 +30765,8 @@
       "title": "Rails：常量/类未定义（uninitialized constant）",
       "patterns": [
         "NameError: uninitialized constant",
-        "uninitialized constant"
+        "uninitialized constant",
+        "Rails 常量类未定义"
       ],
       "meaning": "代码引用了一个尚未定义的常量或类，常见于控制器/模型名写错、文件未自动加载。",
       "causes": [
@@ -30372,7 +30794,8 @@
       "title": "Rails：按条件找不到记录（ActiveRecord::RecordNotFound）",
       "patterns": [
         "ActiveRecord::RecordNotFound",
-        "RecordNotFound"
+        "RecordNotFound",
+        "Rails 找不到记录"
       ],
       "meaning": "按 ID 或条件查询模型记录时没有匹配结果，Rails 抛出记录找不到错误。",
       "causes": [
@@ -30400,7 +30823,8 @@
       "title": "Rails：缺少必填参数（Missing required arguments）",
       "patterns": [
         "ArgumentError: Missing required arguments",
-        "Missing required arguments:"
+        "Missing required arguments:",
+        "Rails 缺少必填参数"
       ],
       "meaning": "调用模型方法或构造记录时缺少必需参数，Rails 报参数缺失。",
       "causes": [
@@ -30428,7 +30852,8 @@
       "title": "Rails：翻译缺失（I18n::MissingTranslationData）",
       "patterns": [
         "I18n::MissingTranslationData",
-        "Translation missing:"
+        "Translation missing:",
+        "Rails 翻译缺失"
       ],
       "meaning": "请求的多语言翻译键在 locale 文件里找不到，页面显示翻译缺失或抛错。",
       "causes": [
@@ -30457,7 +30882,8 @@
       "patterns": [
         "This module cannot be used on the server side",
         "cannot be used on the server side",
-        "client-only module in SSR"
+        "client-only module in SSR",
+        "Nuxt 仅客户端模块在服务端使用"
       ],
       "meaning": "一个只能在浏览器运行的模块被 Nuxt 服务端渲染流程调用，SSR 环境里没有对应的浏览器 API。",
       "causes": [
@@ -30486,7 +30912,8 @@
       "patterns": [
         "[nuxt] error during build",
         "ERROR in Nuxt build",
-        "Nuxt build failed"
+        "Nuxt build failed",
+        "Nuxt 构建期模块解析失败"
       ],
       "meaning": "Nuxt 构建过程中模块无法解析或打包失败，常伴随具体找不到的模块/别名报错。",
       "causes": [
@@ -31588,7 +32015,8 @@
       "patterns": [
         "Unknown database '",
         "ERROR 1049",
-        "Unknown database"
+        "Unknown database",
+        "MySQL 库不存在"
       ],
       "meaning": "连接时指定了一个不存在的库名。可能是拼错、多打了空格，或者库压根还没建。",
       "causes": [
@@ -32147,7 +32575,8 @@
         "undefined reference to `WSAStartup@8'",
         "undefined reference to 'WSAStartup@8'",
         "undefined reference to `WSAStartup'",
-        "-lws2_32"
+        "-lws2_32",
+        "链接不到 Winsock"
       ],
       "meaning": "Windows 的 socket 函数都在 ws2_32 这个库里，MinGW 的 gcc 默认不链它，所以编译过了、链接时找不到。",
       "causes": [
@@ -32181,7 +32610,8 @@
       "patterns": [
         "required a bean of type",
         "Consider defining a bean of type",
-        "No qualifying bean of type"
+        "No qualifying bean of type",
+        "容器里找不到这个 Bean"
       ],
       "meaning": "Spring 容器里没有这个类型的实例。最常见是忘了加注解，或者这个类所在包不在启动类的扫描范围里。",
       "causes": [
@@ -32214,7 +32644,8 @@
       "patterns": [
         "Failed to load ApplicationContext",
         "Failed to load ApplicationContext for",
-        "IllegalStateException: Failed to load ApplicationContext"
+        "IllegalStateException: Failed to load ApplicationContext",
+        "Spring 上下文加载失败"
       ],
       "meaning": "这是最外面的一层壳，真正的原因藏在下面的 Caused by 里。它只说明「有 Bean 建不出来或配置解析失败」，不说明具体是哪一步。",
       "causes": [
@@ -32246,7 +32677,8 @@
       "patterns": [
         "Whitelabel Error Page",
         "no explicit mapping for /error",
-        "There was an unexpected error (type=Not Found"
+        "There was an unexpected error (type=Not Found",
+        "Whitelabel 错误页 404"
       ],
       "meaning": "请求已经进了 Spring，但没有 Controller 映射这个路径，于是落到默认错误页。服务是活的，问题在路由。",
       "causes": [
@@ -32279,7 +32711,8 @@
       "patterns": [
         "server time zone value",
         "is unrecognized or represents more than one time zone",
-        "serverTimezone"
+        "serverTimezone",
+        "MySQL 服务器时区不识别"
       ],
       "meaning": "MySQL 8 的 JDBC 驱动要能识别服务器时区。Windows 上服务器返回的是「中国标准时间」这种本地化名字，驱动解析不了。",
       "causes": [
@@ -32632,7 +33065,8 @@
       "patterns": [
         "GLFW Error 65542",
         "The driver does not appear to support OpenGL",
-        "WGL: The driver does not appear to support OpenGL"
+        "WGL: The driver does not appear to support OpenGL",
+        "OpenGL 显卡驱动不支持"
       ],
       "meaning": "GLFW 建窗口时向驱动要 OpenGL 上下文，驱动给不出来。多见于老核显、虚拟机和远程桌面。",
       "causes": [
@@ -32678,7 +33112,8 @@
         "undefined reference to 'glew",
         "undefined reference to 'glut",
         "'glGenBuffers' was not declared in this scope",
-        "‘glGenBuffers’ was not declared in this scope"
+        "‘glGenBuffers’ was not declared in this scope",
+        "OpenGL 头文件库没配好"
       ],
       "meaning": "图形学课设最常见的一类：系统没装 OpenGL 开发包，或者调用了 GLEW 的现代函数却没 include/初始化。",
       "causes": [
@@ -32816,7 +33251,8 @@
       "title": "Tomcat：JSP 编译失败（Unable to compile class for JSP）",
       "patterns": [
         "Unable to compile class for JSP",
-        "org.apache.jasper.JasperException"
+        "org.apache.jasper.JasperException",
+        "Tomcat JSP 编译失败"
       ],
       "meaning": "JSP 第一次被访问时由 Jasper 编译成 Servlet，编译不过就报这个，真正原因在下面的 root cause。",
       "causes": [
