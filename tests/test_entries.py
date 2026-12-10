@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from errsplain.database import DatasetError, load_entries, load_entries_with_overrides
 from errsplain.matcher import match
-from errsplain.models import normalize
+from errsplain.models import normalize, validate_entry
 
 
 class TestDatasetQuality(unittest.TestCase):
@@ -252,6 +252,48 @@ class TestDatasetLoading(unittest.TestCase):
             self._write(path, [self._entry(pattern="err")])
             with self.assertRaisesRegex(DatasetError, "短于 4 个字符"):
                 load_entries(builtin=path, include_user=False)
+
+
+class TestAliasesValidation(unittest.TestCase):
+    """口语别名的校验：太短或太泛的别名会把所有报错都吸走，必须挡住。"""
+
+    @staticmethod
+    def _entry(**覆盖):
+        基础 = {
+            "id": "a-b",
+            "category": "general",
+            "title": "标题",
+            "patterns": ["unique error text"],
+            "meaning": "解释",
+            "causes": [],
+            "fixes": [],
+            "tags": [],
+            "note": "",
+        }
+        基础.update(覆盖)
+        return 基础
+
+    def test_valid_aliases_accepted(self):
+        self.assertEqual(validate_entry(self._entry(aliases=["段错误", "死循环"])), [])
+
+    def test_alias_shorter_than_two_rejected(self):
+        问题 = validate_entry(self._entry(aliases=["错"]))
+        self.assertTrue(any("短于 2" in p for p in 问题), 问题)
+
+    def test_banned_alias_rejected(self):
+        问题 = validate_entry(self._entry(aliases=["错误"]))
+        self.assertTrue(any("太泛化" in p for p in 问题), 问题)
+
+    def test_aliases_must_be_list(self):
+        问题 = validate_entry(self._entry(aliases="段错误"))
+        self.assertTrue(any("aliases 必须是数组" in p for p in 问题), 问题)
+
+    def test_empty_alias_rejected(self):
+        问题 = validate_entry(self._entry(aliases=["  "]))
+        self.assertTrue(any("非空字符串" in p for p in 问题), 问题)
+
+    def test_entry_without_aliases_still_valid(self):
+        self.assertEqual(validate_entry(self._entry()), [])
 
 
 if __name__ == "__main__":

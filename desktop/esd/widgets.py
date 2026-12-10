@@ -1,8 +1,11 @@
-"""界面部件：卡片、胶囊、键帽、线性图标、指标卡、结果卡。
+"""界面部件：卡片、键帽、状态点、线性图标、指标卡、结果卡。
 
 排版语言沿用命令行版（编辑器风）：「含义 / 原因 / 修复 / 注意」分段，
-修复步骤带 01/02/03 编号。视觉上换成白卡 + 细描边 + 胶囊徽章，
-颜色一律「用到时再读 theme.X」，这样切换深浅模式时不用重建部件。
+修复步骤带 01/02/03 编号。视觉上只留三件事：中性卡片 + 1px 细线、安静的等宽小字、
+有含义时才出现的状态点。颜色一律「用到时再读 theme.X」，切换深浅模式不用重建部件。
+
+字号只用六档：12 元信息 / 13 正文 / 14 导航与按钮 / 16 卡片标题 / 22 页面标题 /
+28 指标数字。圆角分三档：键帽 6、控件 8、卡片 16。
 """
 
 from __future__ import annotations
@@ -78,17 +81,20 @@ def label(
     return lab
 
 
-def chip(
-    text: str, bg: str, fg: str, *, mono: bool = True, upper: bool = True
-) -> QLabel:
-    """胶囊徽章：分类、来源、耗时这类小标签。"""
-    lab = QLabel(text.upper() if upper else text)
-    字体 = f"font-family:{theme.MONO_FONT}; " if mono else ""
-    lab.setStyleSheet(
-        f"background:{bg}; color:{fg}; border-radius:7px; padding:3px 9px; "
-        f"font-size:10px; letter-spacing:0.6px; {字体}"
+def tag(text: str, *, mono: bool = True, color: str = "TEXT_DIM") -> QLabel:
+    """安静的小字标签：分类、来源、耗时这类元信息，不再是发光胶囊。"""
+    return label(text, size=12, color=color, mono=mono)
+
+
+def dot(color: str, size: int = 6) -> QLabel:
+    """状态点：颜色只在有含义的时候出现（绿=可用 / 橙=注意 / 红=出错）。"""
+    色 = color if color.startswith("#") else getattr(theme, color)
+    点 = QLabel()
+    点.setFixedSize(size, size)
+    点.setStyleSheet(
+        f"background:{色}; border:none; border-radius:{size // 2}px;"
     )
-    return lab
+    return 点
 
 
 def keycap(text: str) -> QLabel:
@@ -97,23 +103,7 @@ def keycap(text: str) -> QLabel:
     lab.setStyleSheet(
         f"background:{theme.BTN_BG}; color:{theme.TEXT_SOFT}; "
         f"border:1px solid {theme.BTN_BORDER}; border-radius:6px; "
-        f"padding:2px 8px; font-family:{theme.MONO_FONT}; font-size:11px;"
-    )
-    return lab
-
-
-def status_badge(text: str, kind: str = "ok") -> QLabel:
-    """状态徽章：绿 / 橙 / 红 / 蓝四档，底色和字色成套。"""
-    前景, 底色 = {
-        "ok": (theme.OK, theme.OK_TINT),
-        "warn": (theme.WARN, theme.WARN_TINT),
-        "danger": (theme.DANGER, theme.DANGER_TINT),
-        "accent": (theme.ACCENT, theme.ACCENT_TINT),
-    }[kind]
-    lab = QLabel(text)
-    lab.setStyleSheet(
-        f"background:{底色}; color:{前景}; border-radius:8px; "
-        f"padding:5px 12px; font-size:12px;"
+        f"padding:2px 8px; font-family:{theme.MONO_FONT}; font-size:12px;"
     )
     return lab
 
@@ -126,11 +116,11 @@ def divider() -> QFrame:
 
 
 def card(
-    margins: tuple[int, int, int, int] = (20, 18, 20, 18),
+    margins: tuple[int, int, int, int] = (20, 20, 20, 20),
     spacing: int = 12,
     radius: int = 16,
 ) -> tuple[QFrame, QVBoxLayout]:
-    """白卡 + 1px 描边。注意样式表不写选择器，只作用于卡片自身，不会传给子控件。"""
+    """卡片 + 1px 细线。注意样式表不写选择器，只作用于卡片自身，不会传给子控件。"""
     卡片 = QFrame()
     卡片.setStyleSheet(
         f"background:{theme.PANEL}; border:1px solid {theme.BORDER}; "
@@ -143,31 +133,33 @@ def card(
 
 
 def primary_button(text: str) -> QPushButton:
+    """主按钮：中性填充（深色米白底深字 / 浅色墨底白字），不抢内容的颜色。"""
     btn = QPushButton(text)
-    btn.setFixedHeight(38)
+    btn.setFixedHeight(36)
     btn.setCursor(Qt.PointingHandCursor)
     btn.setStyleSheet(
-        f"QPushButton {{ background:{theme.ACCENT}; color:#FFFFFF; border:none; "
-        f"border-radius:10px; padding:0 22px; font-size:14px; font-weight:600; }}"
-        f"QPushButton:hover {{ background:{theme.ACCENT_HOVER}; }}"
-        f"QPushButton:pressed {{ background:{theme.ACCENT_PRESSED}; }}"
-        f"QPushButton:disabled {{ background:{theme.ACCENT_SOFT}; color:{theme.TEXT_DIM}; }}"
+        f"QPushButton {{ background:{theme.BTN_PRIMARY_BG}; color:{theme.BTN_PRIMARY_FG}; "
+        f"border:none; border-radius:8px; padding:0 20px; font-size:14px; "
+        f"font-weight:600; }}"
+        f"QPushButton:hover {{ background:{theme.BTN_PRIMARY_HOVER}; }}"
+        f"QPushButton:pressed {{ background:{theme.BTN_PRIMARY_PRESSED}; }}"
+        f"QPushButton:disabled {{ background:{theme.BTN_BG}; color:{theme.TEXT_DIM}; "
+        f"border:1px solid {theme.BTN_BORDER}; }}"
     )
     return btn
 
 
-def ghost_button(text: str, *, accent: bool = False) -> QPushButton:
+def ghost_button(text: str) -> QPushButton:
     btn = QPushButton(text)
-    btn.setFixedHeight(38)
+    btn.setFixedHeight(36)
     btn.setCursor(Qt.PointingHandCursor)
-    字色 = theme.ACCENT if accent else theme.TEXT_SOFT
     btn.setStyleSheet(
-        f"QPushButton {{ background:{theme.BTN_BG}; color:{字色}; "
-        f"border:1px solid {theme.BTN_BORDER}; border-radius:10px; "
+        f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.TEXT}; "
+        f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
         f"padding:0 16px; font-size:13px; }}"
         f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
         f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
-        f"QPushButton:disabled {{ color:{theme.TEXT_FAINT}; }}"
+        f"QPushButton:disabled {{ color:{theme.TEXT_DIM}; }}"
     )
     return btn
 
@@ -179,7 +171,7 @@ def make_icon(kind: str, color: str) -> QIcon:
     画笔 = QPainter(图)
     画笔.setRenderHint(QPainter.Antialiasing)
     笔 = QPen(QColor(color))
-    笔.setWidthF(1.6)
+    笔.setWidthF(1.5)
     笔.setCapStyle(Qt.RoundCap)
     笔.setJoinStyle(Qt.RoundJoin)
     画笔.setPen(笔)
@@ -210,8 +202,20 @@ def make_icon(kind: str, color: str) -> QIcon:
             )
         画笔.drawEllipse(QRectF(4.5, 4.5, 9, 9))
         画笔.drawEllipse(QRectF(7.2, 7.2, 3.6, 3.6))
+    elif kind == "chevron":      # 右箭头（列表行尾）
+        画笔.drawLine(7.0, 4.5, 11.5, 9.0)
+        画笔.drawLine(11.5, 9.0, 7.0, 13.5)
     画笔.end()
     return QIcon(图)
+
+
+def icon_label(kind: str, color: str = "TEXT_DIM") -> QLabel:
+    """把线性图标放进一个固定 18x18 的框里，保证每行图标占位一致。"""
+    lab = QLabel()
+    lab.setFixedSize(18, 18)
+    lab.setPixmap(make_icon(kind, getattr(theme, color)).pixmap(18, 18))
+    lab.setStyleSheet(透明)
+    return lab
 
 
 class ClickableFrame(QFrame):
@@ -230,19 +234,19 @@ class ClickableFrame(QFrame):
 
 
 class MetricCard(QFrame):
-    """指标小卡：灰标签 + 大数字。"""
+    """指标小卡：弱标签 + 大数字。"""
 
     def __init__(self, name: str, value: str) -> None:
         super().__init__()
         self.setStyleSheet(
             f"background:{theme.PANEL}; border:1px solid {theme.BORDER}; "
-            f"border-radius:14px;"
+            f"border-radius:16px;"
         )
         布局 = QVBoxLayout(self)
-        布局.setContentsMargins(16, 14, 16, 14)
+        布局.setContentsMargins(16, 16, 16, 16)
         布局.setSpacing(4)
-        布局.addWidget(label(name, size=11, color="TEXT_DIM"))
-        self._value = label(value, size=21, color="TEXT", bold=700)
+        布局.addWidget(label(name, size=12, color="TEXT_DIM"))
+        self._value = label(value, size=28, color="TEXT", bold=600)
         布局.addWidget(self._value)
 
     def update_values(self, value: str) -> None:
@@ -261,7 +265,7 @@ def _commands_of(entry) -> list[str]:
 def _小按钮样式() -> str:
     """复制类小按钮的统一样式（用到时再读 theme，深浅模式都不用重建）。"""
     return (
-        f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
+        f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.TEXT_SOFT}; "
         f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
         f"padding:0 12px; font-size:12px; }}"
         f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
@@ -291,6 +295,15 @@ def _confidence_kind(confidence: str) -> str:
     return {"高": "ok", "中": "warn", "低": "danger"}.get(confidence, "accent")
 
 
+def _confidence_color(confidence: str) -> str:
+    """置信度只用一个状态点表示颜色，文字保持弱档。"""
+    return {
+        "高": theme.OK,
+        "中": theme.WARN,
+        "低": theme.DANGER,
+    }.get(confidence, theme.TEXT_DIM)
+
+
 class ResultCard(QFrame):
     """一条匹配结果的完整卡片。"""
 
@@ -304,30 +317,24 @@ class ResultCard(QFrame):
             f"border-radius:16px;"
         )
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(22, 18, 22, 18)
+        outer.setContentsMargins(24, 20, 24, 20)
         outer.setSpacing(12)
 
-        # ---- 顶部：分类胶囊 + 首选 + 置信度
+        # ---- 顶部：分类 + 首选 + 置信度（状态点 + 安静小字）
         top = QHBoxLayout()
         top.setSpacing(8)
-        top.addWidget(chip(entry.category, theme.ACCENT_TINT, theme.ACCENT))
+        top.addWidget(tag(entry.category))
         if rank == 0:
-            首选 = QLabel("首选")
-            首选.setStyleSheet(
-                f"background:{theme.BTN_BG}; border:1px solid {theme.BTN_BORDER}; "
-                f"color:{theme.TEXT_SOFT}; border-radius:7px; padding:3px 10px; "
-                f"font-size:10px;"
-            )
-            top.addWidget(首选)
+            top.addWidget(tag("首选", mono=False))
         top.addStretch(1)
+        top.addWidget(dot(_confidence_color(match.confidence)))
         top.addWidget(
-            status_badge(f"置信度 {match.confidence}", _confidence_kind(match.confidence))
+            label(f"{match.confidence} {match.score:.2f}", size=12, color="TEXT_DIM", mono=True)
         )
-        top.addWidget(label(f"{match.score:.2f}", size=12, color="TEXT_DIM"))
         outer.addLayout(top)
 
         # ---- 标题
-        outer.addWidget(label(entry.title, size=17, color="TEXT", bold=600, wrap=True))
+        outer.addWidget(label(entry.title, size=16, color="TEXT", bold=600, wrap=True))
 
         # ---- 分段正文：含义 / 原因 / 修复，段与段之间一条细线
         # 默认只给「含义 + 2 条原因 + 2 条修复」，其余折叠在「展开全部」后面：
@@ -340,7 +347,7 @@ class ResultCard(QFrame):
         if entry.causes:
             def 原因文本(条数: int) -> str:
                 return "<br>".join(
-                    f'<span style="color:{theme.TEXT_FAINT};">•</span>&nbsp;&nbsp;'
+                    f'<span style="color:{theme.TEXT_DIM};">•</span>&nbsp;&nbsp;'
                     f"{inline_html(c)}"
                     for c in entry.causes[:条数]
                 )
@@ -350,7 +357,7 @@ class ResultCard(QFrame):
         if entry.fixes:
             def 修复文本(条数: int) -> str:
                 return "<br>".join(
-                    f'<span style="color:{theme.ACCENT}; font-family:{theme.MONO_FONT};">'
+                    f'<span style="color:{theme.TEXT_DIM}; font-family:{theme.MONO_FONT};">'
                     f"{i:02d}</span>&nbsp;&nbsp;{inline_html(fix)}"
                     for i, fix in enumerate(entry.fixes[:条数], start=1)
                 )
@@ -379,7 +386,7 @@ class ResultCard(QFrame):
             行.setSpacing(8)
             行.addWidget(label(命令, size=12, color="TEXT_SOFT", mono=True, wrap=True), 1)
             按钮 = QPushButton("复制")
-            按钮.setFixedHeight(26)
+            按钮.setFixedHeight(28)
             按钮.setCursor(Qt.PointingHandCursor)
             按钮.setStyleSheet(_小按钮样式())
             按钮.clicked.connect(
@@ -393,10 +400,10 @@ class ResultCard(QFrame):
         if entry.note:
             注意条 = QFrame()
             注意条.setStyleSheet(
-                f"background:{theme.WARN_TINT}; border:none; border-radius:10px;"
+                f"background:{theme.WARN_TINT}; border:none; border-radius:8px;"
             )
             注意布局 = QHBoxLayout(注意条)
-            注意布局.setContentsMargins(14, 11, 14, 11)
+            注意布局.setContentsMargins(16, 12, 16, 12)
             注意文本 = label(inline_html(entry.note), wrap=True, rich=True)
             注意文本.setStyleSheet(
                 f"{透明} color:{theme.WARN}; font-size:13px; line-height:155%;"
@@ -410,27 +417,16 @@ class ResultCard(QFrame):
         foot.addStretch(1)
         if self._可折叠:
             self._expanded = False
-            self._toggle_btn = ghost_button("展开全部", accent=True)
-            self._toggle_btn.setFixedHeight(30)
-            self._toggle_btn.setStyleSheet(
-                f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
-                f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
-                f"padding:0 14px; font-size:12px; }}"
-                f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
-                f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
-            )
+            self._toggle_btn = QPushButton("展开全部")
+            self._toggle_btn.setFixedHeight(32)
+            self._toggle_btn.setCursor(Qt.PointingHandCursor)
+            self._toggle_btn.setStyleSheet(_小按钮样式())
             self._toggle_btn.clicked.connect(self._toggle)
             foot.addWidget(self._toggle_btn)
         self._copy_btn = QPushButton("复制")
-        self._copy_btn.setFixedHeight(30)
+        self._copy_btn.setFixedHeight(32)
         self._copy_btn.setCursor(Qt.PointingHandCursor)
-        self._copy_btn.setStyleSheet(
-            f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
-            f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
-            f"padding:0 14px; font-size:12px; }}"
-            f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
-            f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
-        )
+        self._copy_btn.setStyleSheet(_小按钮样式())
         self._copy_btn.clicked.connect(self._copy)
         foot.addWidget(self._copy_btn)
         outer.addLayout(foot)
@@ -456,26 +452,20 @@ class ResultCard(QFrame):
 
     def _copy(self) -> None:
         QGuiApplication.clipboard().setText(self.plain_text())
-        # 复制成功给个明确反馈：按钮变绿勾，1.2 秒后复原
+        # 复制成功给个明确反馈：按钮变绿，1.2 秒后复原
         btn = self._copy_btn
         btn.setText("✓ 已复制")
         btn.setEnabled(False)
         btn.setStyleSheet(
             f"QPushButton {{ background:{theme.OK_TINT}; color:{theme.OK}; "
             f"border:1px solid {theme.OK}; border-radius:8px; "
-            f"padding:0 14px; font-size:12px; }}"
+            f"padding:0 12px; font-size:12px; }}"
         )
         QTimer.singleShot(
             1200,
             lambda: (
                 btn.setText("复制"),
                 btn.setEnabled(True),
-                btn.setStyleSheet(
-                    f"QPushButton {{ background:{theme.BTN_BG}; color:{theme.ACCENT}; "
-                    f"border:1px solid {theme.BTN_BORDER}; border-radius:8px; "
-                    f"padding:0 14px; font-size:12px; }}"
-                    f"QPushButton:hover {{ background:{theme.BTN_HOVER}; }}"
-                    f"QPushButton:pressed {{ background:{theme.BTN_PRESSED}; }}"
-                ),
+                btn.setStyleSheet(_小按钮样式()),
             ),
         )

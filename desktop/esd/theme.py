@@ -1,10 +1,12 @@
-"""桌面版的视觉定义：深色（默认）+ 压暗浅色两套调色板，可切换。
+"""桌面版的视觉定义：深色（默认）+ 浅色两套调色板，可切换。
 
-设计取向：
-- 深色是默认：低亮度底、细描边，长时间盯着不刺眼；
-- 浅色刻意压暗：窗口底用蓝灰而不是近白，卡片用灰白而不是纯白，避免一屏惨白；
-- 只用一种强调色（科技蓝），其余全是灰度；绿 / 橙 / 红只在固定的状态位置出现；
-- 卡片靠 1px 描边区分层次，只有贴在桌面上的悬浮卡才用投影。
+设计取向（按 unslop 的做法收敛过一遍）：
+- 表面全部走一条中性 ramp（墨色），深浅两套都保持「灰」，蓝色只当强调色用；
+- 文字只有三档：主 / 次 / 弱（TEXT_FAINT 与 TEXT_DIM 同值，占位与禁用不再单独一档）；
+- 强调色只出现在三处：侧栏选中项、logo 方块、文本选中底；主按钮用中性填充
+  （深色是米白底深字，浅色是墨底白字），比彩色按钮更克制；
+- 绿 / 橙 / 红只在「状态点」和「注意条」这种有含义的位置出现；
+- 卡片靠 1px 细线区分层次，只有贴在桌面上的悬浮卡才用投影。
 
 切换方式：``theme.apply("dark")`` / ``theme.apply("light")``，会把下面所有模块级
 颜色名和 ``STYLESHEET`` 一起换成对应调色板。界面代码一律「用到时再读 theme.X」，
@@ -26,88 +28,97 @@ MONO_FONT = "Consolas"
 SETTINGS_FILE = Path.home() / ".errsplain" / "desktop_settings.json"
 
 DARK = {
-    "BG": "#0E121B",           # 窗口底
-    "SIDEBAR": "#141925",      # 侧栏底
-    "PANEL": "#181D2A",        # 卡片底
-    "PANEL_DEEP": "#1F2637",   # 输入框 / 代码块底
-    "PANEL_HOVER": "#222A3C",
-    "BORDER": "#262F42",       # 卡片描边
-    "BORDER_SOFT": "#222A3A",  # 更弱一档的分隔
-    "LINE": "#222A3A",         # 卡片内部分隔线
-    "TEXT": "#E9EEF8",         # 主文字
-    "TEXT_SOFT": "#B7C1D2",    # 正文
-    "TEXT_DIM": "#7D879B",     # 说明文字
-    "TEXT_FAINT": "#4A556B",   # 占位 / 禁用
-    "ACCENT": "#5B8CFF",       # 科技蓝（深色下提亮一档）
-    "ACCENT_HOVER": "#4A7BF0",
+    "BG": "#0B0D14",           # 页面底
+    "SIDEBAR": "#07080D",      # 侧栏底（最深一档）
+    "PANEL": "#11141C",        # 卡片底
+    "PANEL_DEEP": "#1A1E28",   # 输入框 / 代码块 / 选中行（抬一档）
+    "PANEL_HOVER": "#1E2330",
+    "NAV_SELECTED": "#1A1E28",  # 侧栏选中行：比侧栏底抬一档
+    "BORDER": "#23262D",       # 卡片描边（主文字 8% 叠在卡片上）
+    "BORDER_SOFT": "#1E2129",  # 更弱一档的分隔
+    "LINE": "#1E2129",         # 卡片内部分隔线
+    "TEXT": "#EEF0F5",         # 主文字
+    "TEXT_SOFT": "#A3A9B8",    # 正文
+    "TEXT_DIM": "#838B9F",     # 弱文字（元信息、标签）
+    "TEXT_FAINT": "#838B9F",   # 与弱文字同值：占位 / 禁用不再单独一档
+    "ACCENT": "#4C7DFF",       # 强调色，只给选中态 / logo / 文本选中底
+    "ACCENT_HOVER": "#5F8DFF",
     "ACCENT_PRESSED": "#3D6BE0",
-    "ACCENT_SOFT": "#2A3F73",  # 选区底
-    "ACCENT_TINT": "#1C2946",  # 选中项 / 徽章底
-    "OK": "#34C98A",
-    "OK_TINT": "#14332A",
-    "WARN": "#FFA53A",
-    "WARN_TINT": "#332616",
-    "DANGER": "#F2686F",
-    "DANGER_TINT": "#3A1D22",
+    "ACCENT_SOFT": "#1C2A4A",  # 文本选中底
+    "ACCENT_TINT": "#18233B",
+    "OK": "#4CC38A",
+    "OK_TINT": "#12261D",
+    "WARN": "#D99B3C",
+    "WARN_TINT": "#2A2013",
+    "DANGER": "#F06A6E",
+    "DANGER_TINT": "#2E1619",
     "INFO": "#5FB3C7",
-    "CODE_BG": "#1F2637",
-    "CODE_FG": "#CBD5E7",
-    "BTN_BG": "#1B2130",
-    "BTN_BORDER": "#2B3549",
-    "BTN_HOVER": "#222A3C",
-    "BTN_PRESSED": "#262F43",
+    "CODE_BG": "#1A1E28",
+    "CODE_FG": "#D5DBE6",
+    "BTN_BG": "#1A1E28",
+    "BTN_BORDER": "#2A2E38",
+    "BTN_HOVER": "#222836",
+    "BTN_PRESSED": "#262C3B",
+    "BTN_PRIMARY_BG": "#EEF0F5",      # 主按钮：米白底 + 深字
+    "BTN_PRIMARY_FG": "#0B0D14",
+    "BTN_PRIMARY_HOVER": "#D9DEE8",
+    "BTN_PRIMARY_PRESSED": "#C6CCD8",
     "SHADOW": "#000000",
-    "SCROLL": "#2E374B",
-    "SCROLL_HOVER": "#3B465E",
+    "SCROLL": "#2A2F3A",
+    "SCROLL_HOVER": "#3A404D",
 }
 
-# 浅色压暗：BG 是蓝灰而不是 #F0F5FD 那种近白，卡片 #F8FAFD 而不是 #FFFFFF，
-# 大面积白会晃眼；徽章底、代码底也各降一档亮度。
 LIGHT = {
-    "BG": "#E9EEF6",
-    "SIDEBAR": "#F1F4FA",
-    "PANEL": "#F8FAFD",
-    "PANEL_DEEP": "#EDF2F9",
-    "PANEL_HOVER": "#E4EAF4",
-    "BORDER": "#D9E1EE",
-    "BORDER_SOFT": "#E2E8F2",
-    "LINE": "#E6EBF3",
-    "TEXT": "#1A2233",
-    "TEXT_SOFT": "#3C4658",
-    "TEXT_DIM": "#6E7889",
-    "TEXT_FAINT": "#A3ACBB",
-    "ACCENT": "#3B6EF6",
-    "ACCENT_HOVER": "#2F5FD8",
-    "ACCENT_PRESSED": "#2752BE",
-    "ACCENT_SOFT": "#C3D4FB",
-    "ACCENT_TINT": "#DDE7FD",
-    "OK": "#1E9E63",
-    "OK_TINT": "#DCEFE5",
-    "WARN": "#C9780A",
-    "WARN_TINT": "#F8EAD5",
-    "DANGER": "#D64550",
-    "DANGER_TINT": "#F9E0E2",
+    "BG": "#F5F7FA",
+    "SIDEBAR": "#EEF1F6",
+    "PANEL": "#FFFFFF",
+    "PANEL_DEEP": "#ECEFF4",
+    "PANEL_HOVER": "#E6EAF1",
+    "NAV_SELECTED": "#FFFFFF",  # 浅色下选中行比侧栏底更亮一档
+    "BORDER": "#E6E8EC",
+    "BORDER_SOFT": "#ECEEF2",
+    "LINE": "#ECEEF2",
+    "TEXT": "#111827",
+    "TEXT_SOFT": "#4B5565",
+    "TEXT_DIM": "#5F6B7D",
+    "TEXT_FAINT": "#5F6B7D",
+    "ACCENT": "#2F5FD8",
+    "ACCENT_HOVER": "#2752BE",
+    "ACCENT_PRESSED": "#1F45A3",
+    "ACCENT_SOFT": "#CFDCEB",
+    "ACCENT_TINT": "#E6ECFD",
+    "OK": "#16A34A",
+    "OK_TINT": "#E3F4EA",
+    "WARN": "#8A5A06",
+    "WARN_TINT": "#F7ECD9",
+    "DANGER": "#C81E1E",
+    "DANGER_TINT": "#FBE6E6",
     "INFO": "#3D8FA8",
-    "CODE_BG": "#EDF2FA",
-    "CODE_FG": "#2A3346",
-    "BTN_BG": "#F8FAFD",
-    "BTN_BORDER": "#D3DCEB",
-    "BTN_HOVER": "#EDF2FB",
-    "BTN_PRESSED": "#E1E9F7",
-    "SHADOW": "#1A2233",
-    "SCROLL": "#C5CEDD",
-    "SCROLL_HOVER": "#AEB9CC",
+    "CODE_BG": "#ECEFF4",
+    "CODE_FG": "#27303F",
+    "BTN_BG": "#FFFFFF",
+    "BTN_BORDER": "#DCDFE6",
+    "BTN_HOVER": "#F1F3F7",
+    "BTN_PRESSED": "#E8EBF1",
+    "BTN_PRIMARY_BG": "#111827",      # 主按钮：墨底 + 白字
+    "BTN_PRIMARY_FG": "#FFFFFF",
+    "BTN_PRIMARY_HOVER": "#1F2937",
+    "BTN_PRIMARY_PRESSED": "#273244",
+    "SHADOW": "#111827",
+    "SCROLL": "#CFD4DD",
+    "SCROLL_HOVER": "#B5BCC8",
 }
 
 _PALETTES = {"dark": DARK, "light": LIGHT}
 
 # 模块级颜色名，导入时先给深色占位，随后 apply() 按模式覆盖
-BG = SIDEBAR = PANEL = PANEL_DEEP = PANEL_HOVER = BORDER = BORDER_SOFT = LINE = ""
+BG = SIDEBAR = PANEL = PANEL_DEEP = PANEL_HOVER = NAV_SELECTED = BORDER = BORDER_SOFT = LINE = ""
 TEXT = TEXT_SOFT = TEXT_DIM = TEXT_FAINT = ""
 ACCENT = ACCENT_HOVER = ACCENT_PRESSED = ACCENT_SOFT = ACCENT_TINT = ""
 OK = OK_TINT = WARN = WARN_TINT = DANGER = DANGER_TINT = INFO = ""
 CODE_BG = CODE_FG = ""
 BTN_BG = BTN_BORDER = BTN_HOVER = BTN_PRESSED = ""
+BTN_PRIMARY_BG = BTN_PRIMARY_FG = BTN_PRIMARY_HOVER = BTN_PRIMARY_PRESSED = ""
 SHADOW = SCROLL = SCROLL_HOVER = ""
 
 _MODE = "dark"
@@ -178,7 +189,7 @@ QToolTip {{
     color: {TEXT};
     border: 1px solid {BORDER};
     border-radius: 6px;
-    padding: 5px 9px;
+    padding: 4px 8px;
 }}
 
 /* ---------------- 滚动条 ---------------- */
@@ -201,8 +212,8 @@ QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 QPlainTextEdit {{
     background: {PANEL_DEEP};
     border: 1px solid {BORDER_SOFT};
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: 8px;
+    padding: 12px 16px;
     color: {TEXT_SOFT};
     font-family: "{MONO_FONT}";
     font-size: 13px;
@@ -217,8 +228,8 @@ QMenu {{
     border-radius: 8px;
     padding: 4px;
 }}
-QMenu::item {{ padding: 6px 20px; border-radius: 5px; color: {TEXT_SOFT}; }}
-QMenu::item:selected {{ background: {ACCENT_TINT}; color: {ACCENT}; }}
+QMenu::item {{ padding: 8px 16px; border-radius: 4px; color: {TEXT_SOFT}; }}
+QMenu::item:selected {{ background: {PANEL_DEEP}; color: {TEXT}; }}
 QMenu::separator {{ height: 1px; background: {LINE}; margin: 4px 8px; }}
 """
 

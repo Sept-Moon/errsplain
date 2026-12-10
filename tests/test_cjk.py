@@ -190,5 +190,245 @@ class TestChineseNoiseTolerance(unittest.TestCase):
         self.assertEqual(results[0].entry.id, "python-modulenotfound")
 
 
+class TestChineseColloquial(unittest.TestCase):
+    """口语说法要落到对的词条上。
+
+    这类查询里一个英文 token 都没有，只能靠中文 pattern（≥4 字，走原文命中）
+    或中文标签命中。补之前它们分别落在 jinja / mongo / gha / android 这些
+    不相关的词条上。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def _top(self, query):
+        results = match(query, self.entries, top_k=1)
+        self.assertTrue(results, f"{query!r} 没有命中任何词条")
+        return results[0].entry.id
+
+    def test_mojibake(self):
+        self.assertEqual(self._top("中文乱码"), "encoding-mojibake")
+
+    def test_undefined_variable(self):
+        self.assertEqual(self._top("变量未定义"), "py-nameerror-undefined")
+
+    def test_permission(self):
+        self.assertEqual(self._top("权限不够"), "general-permission-denied")
+
+    def test_indentation(self):
+        self.assertEqual(self._top("缩进错误"), "python-indentation")
+
+    def test_header_not_found(self):
+        self.assertEqual(self._top("找不到头文件"), "cpp-header-not-found")
+
+    def test_flash_download(self):
+        self.assertEqual(self._top("烧录失败"), "arm-flash-download-failed")
+
+    def test_array_out_of_bounds(self):
+        self.assertIn(
+            self._top("数组越界"),
+            {"java-array-index-oob", "py-index-out-of-range"},
+        )
+
+    def test_type_mismatch(self):
+        self.assertEqual(self._top("类型不匹配"), "python-type-error")
+
+    def test_pip_install_failed(self):
+        self.assertEqual(self._top("pip 安装失败"), "pip-install-failed-zh")
+
+
+class TestColloquialRound4(unittest.TestCase):
+    """第四轮：口语查询要么落到正确词条，要么落到如实说明的通用条。
+
+    通用条只在「只说了结果、没给报错原文」时接手，词条里会明说「贴原文才能
+    落到具体词条」，不假装能定位。贴了英文原文的查询不受它们影响。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def _top(self, query):
+        results = match(query, self.entries, top_k=1)
+        self.assertTrue(results, f"{query!r} 没有命中任何词条")
+        return results[0].entry.id
+
+    def test_general_fallback_entries(self):
+        期望 = {
+            "编译失败": "general-compile-failed",
+            "编译报错": "general-compile-failed",
+            "链接错误": "general-link-error",
+            "文件找不到": "general-file-not-found",
+            "读不到文件": "general-file-not-found",
+            "程序崩溃": "general-program-crashed",
+            "运行就崩": "general-program-crashed",
+            "缺少依赖": "general-missing-dependency",
+            "版本不兼容": "general-version-mismatch",
+            "内存不够": "general-memory-not-enough",
+            "npm 安装失败": "npm-install-failed-zh",
+            "串口打不开": "general-serial-port-open-failed",
+        }
+        跑偏 = []
+        for 查询, 词条id in 期望.items():
+            命中 = self._top(查询)
+            if 命中 != 词条id:
+                跑偏.append(f"{查询} -> {命中}，应为 {词条id}")
+        self.assertEqual(跑偏, [], "\n".join(跑偏))
+
+    def test_colloquial_now_hits_right_entry(self):
+        期望 = {
+            "头文件找不到": "cpp-header-not-found",
+            "变量没定义": "py-nameerror-undefined",
+            "类型不对": "python-type-error",
+            "编码错误": "encoding-mojibake",
+            "磁盘满了": "general-disk-full",
+            "路径太长": "win-path-too-long",
+            "推送被拒绝": "git-push-non-fast-forward",
+            "redis 连不上": "redis-connection-refused",
+            "mysql 连不上": "mysql-connection-refused",
+            "stlink 连不上": "arm-no-target-connected",
+            "keil 下载失败": "arm-flash-download-failed",
+            "docker 启动不了": "docker-daemon-not-running",
+            "写不进文件": "general-permission-denied",
+            "pip 装不上": "pip-install-failed-zh",
+            "python 装不上库": "pip-install-failed-zh",
+            "超时了": "general-connection-timeout",
+            "栈溢出": "java-stack-overflow",
+        }
+        跑偏 = []
+        for 查询, 词条id in 期望.items():
+            命中 = self._top(查询)
+            if 命中 != 词条id:
+                跑偏.append(f"{查询} -> {命中}，应为 {词条id}")
+        self.assertEqual(跑偏, [], "\n".join(跑偏))
+
+    def test_index_out_of_bounds_accepts_both_languages(self):
+        self.assertIn(
+            self._top("下标越界"),
+            {"java-array-index-oob", "py-index-out-of-range"},
+        )
+
+    def test_general_entries_do_not_steal_english_errors(self):
+        """贴了英文原文时，第四轮新增的通用口语条不能抢到第一。"""
+        新通用条 = {
+            "general-compile-failed",
+            "general-link-error",
+            "general-file-not-found",
+            "general-program-crashed",
+            "general-missing-dependency",
+            "general-version-mismatch",
+            "general-memory-not-enough",
+            "npm-install-failed-zh",
+            "general-serial-port-open-failed",
+        }
+        英文原文 = (
+            "error: 'x' undeclared here (not in a function)",
+            "ECONNREFUSED 127.0.0.1:6379",
+            "No space left on device",
+            "fatal error: stdio.h: No such file or directory",
+            'npm ERR! Missing script: "dev"',
+            "ModuleNotFoundError: No module named 'requests'",
+            "Segmentation fault (core dumped)",
+            "Access is denied. (os error 5)",
+            "timed out",
+        )
+        跑偏 = []
+        for 文本 in 英文原文:
+            命中 = self._top(文本)
+            if 命中 in 新通用条:
+                跑偏.append(f"{文本!r} -> {命中}")
+        self.assertEqual(跑偏, [], "\n".join(跑偏))
+
+
+class TestTagCoverageBonus(unittest.TestCase):
+    """短查询的双字组全部落在 tags 上时补一档分。
+
+    jaccard 的分母是「查询 ∪ 词条」：词条特征一多，短查询就算整句都在词条里
+    也只有 0.2~0.3 分（"段错误"原本 0.28）。标签是人工维护的关键词，全部命中
+    比撞上叙述性标题可靠得多，所以只对标签覆盖给补偿。
+    """
+
+    @staticmethod
+    def _entry(eid, *, tags=(), title="x"):
+        return Entry(
+            id=eid,
+            category="general",
+            title=title,
+            patterns=("zzz-no-such-pattern",),
+            meaning="测试用",
+            tags=tags,
+        )
+
+    def test_tag_covered_short_query_gets_bonus(self):
+        词条 = self._entry(
+            "zzz-seg", tags=("段错误", "内存", "崩溃", "指针", "调试", "信号")
+        )
+        结果 = match("段错误", [词条])
+        self.assertTrue(结果, "标签全覆盖的短查询应当命中")
+        self.assertGreaterEqual(结果[0].score, 0.44)
+
+    def test_title_only_hit_gets_no_bonus(self):
+        词条 = self._entry(
+            "zzz-title", title="段错误", tags=("内存", "崩溃", "指针", "调试", "信号")
+        )
+        结果 = match("段错误", [词条])
+        分数 = 结果[0].score if 结果 else 0.0
+        self.assertLess(分数, 0.44, "只撞上标题不该拿到标签覆盖补偿")
+
+    def test_long_query_gets_no_bonus(self):
+        """长查询不拿标签覆盖补偿：分数只来自 jaccard。
+
+        词条特征刻意保持很少（4 个双字组），这样长查询的 jaccard 已经到 0.5、
+        拿满 0.55 分——如果补偿也生效，分数会被抬到 0.55 以上，这里断言它没有。
+        """
+        词条 = self._entry("zzz-long", tags=("段错误", "内存", "崩溃", "指针"))
+        结果 = match("段错误 内存 崩溃 指针", [词条])
+        self.assertTrue(结果, "长查询应当命中")
+        self.assertLessEqual(结果[0].score, 0.55 + 1e-9, "长查询不该拿到标签覆盖补偿")
+
+
+class TestShortAliases(unittest.TestCase):
+    """2~3 字的口语说法走别名。
+
+    这类短语短于 pattern 的长度下限（≥4 字符），当不了 pattern，但学生就是这么
+    打的。别名按原文命中给分，且只在查询几乎就是这条别名时生效。
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def _top(self, query):
+        results = match(query, self.entries, top_k=1)
+        self.assertTrue(results, f"{query!r} 没有命中任何词条")
+        return results[0]
+
+    def test_segmentation_fault_alias(self):
+        顶层 = self._top("段错误")
+        self.assertEqual(顶层.entry.id, "cpp-segmentation-fault")
+        self.assertGreaterEqual(顶层.score, 0.6)
+
+    def test_null_pointer_alias(self):
+        顶层 = self._top("空指针")
+        self.assertEqual(顶层.entry.id, "java-null-pointer")
+        self.assertGreaterEqual(顶层.score, 0.6)
+
+    def test_infinite_loop_alias(self):
+        顶层 = self._top("死循环")
+        self.assertEqual(顶层.entry.id, "general-infinite-loop")
+        self.assertGreaterEqual(顶层.score, 0.6)
+
+    def test_alias_does_not_hijack_longer_query(self):
+        """带上下文的查询仍归具体词条，别名不许接管。"""
+        顶层 = self._top("Scanner 死循环")
+        self.assertNotEqual(顶层.entry.id, "general-infinite-loop")
+
+    def test_memory_overflow_with_question_prefix(self):
+        顶层 = self._top("为什么会内存溢出")
+        self.assertEqual(顶层.entry.id, "java-out-of-memory-heap")
+        self.assertGreaterEqual(顶层.score, 0.6)
+
+
 if __name__ == "__main__":
     unittest.main()

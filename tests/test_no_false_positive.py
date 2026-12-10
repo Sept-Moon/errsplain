@@ -100,6 +100,9 @@ UNRELATED: tuple[str, ...] = (
     "安装步骤 1/3",
     "服务已启动，端口 8080 监听中",
     "INFO 步骤 1 正常",
+    # 正常构建输出：npm-missing-script 曾用「npm run」当 pattern，把这段判成「脚本不存在」
+    "npm run build\n> app@1.0.0 build\n> vite build",
+    "npm run dev\n> app@1.0.0 dev\n> vite",
 )
 
 

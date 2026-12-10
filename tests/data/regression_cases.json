@@ -1333,6 +1333,7 @@
       "name": "g++ 函数未声明 in this scope",
       "error": "error: 'printf' was not declared in this scope",
       "expect": [
+        "cpp-not-declared",
         "c-implicit-declaration"
       ]
     },
@@ -2189,6 +2190,718 @@
       "error": "Exception in thread \"main\" java.lang.OutOfMemoryError: Java heap space\n\tat java.base/java.util.Arrays.copyOf(Arrays.java:3512)",
       "expect": [
         "java-out-of-memory-heap"
+      ]
+    },
+    {
+      "name": "C 断言失败（glibc 格式）",
+      "error": "main: main.c:42: insert: Assertion `head != NULL' failed.\nAborted (core dumped)",
+      "expect": [
+        "c-assertion-failed"
+      ]
+    },
+    {
+      "name": "C 格式符 %f 参数是指针",
+      "error": "main.c:12:9: warning: format '%f' expects argument of type 'double', but argument 2 has type 'float *' [-Wformat=]",
+      "expect": [
+        "c-format-expects"
+      ]
+    },
+    {
+      "name": "C 局部变量未初始化",
+      "error": "main.c:9:13: warning: 'sum' is used uninitialized in this function [-Wuninitialized]",
+      "expect": [
+        "c-uninitialized"
+      ]
+    },
+    {
+      "name": "ASan 释放后使用",
+      "error": "==12345==ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000010 at pc 0x000000401234",
+      "expect": [
+        "c-asan-use-after-free"
+      ]
+    },
+    {
+      "name": "C++ substr 越界",
+      "error": "terminate called after throwing an instance of 'std::out_of_range'\n  what():  basic_string::substr: __pos (which is 5) > this->size() (which is 3)",
+      "expect": [
+        "cpp-string-substr-oob",
+        "cpp-terminate-called"
+      ]
+    },
+    {
+      "name": "C++ 漏 include vector",
+      "error": "main.cpp:5:5: error: 'vector' was not declared in this scope\n    5 |     vector<int> a;",
+      "expect": [
+        "cpp-not-declared"
+      ]
+    },
+    {
+      "name": "C++ int 赋给 int*",
+      "error": "main.cpp:7:14: error: invalid conversion from 'int' to 'int*' [-fpermissive]\n    7 |     int *p = 5;",
+      "expect": [
+        "cpp-invalid-conversion"
+      ]
+    },
+    {
+      "name": "Java 类名和文件名不一致（中文）",
+      "error": "Main.java:1: error: 类 Student 是公共的, 应在名为 Student.java 的文件中声明\npublic class Student {",
+      "expect": [
+        "java-public-class-filename"
+      ]
+    },
+    {
+      "name": "numpy 扩展 DLL 加载失败",
+      "error": "ImportError: DLL load failed while importing _multiarray_umath: 找不到指定的模块。",
+      "expect": [
+        "py-numpy-dll-failed",
+        "win-dll-not-found"
+      ]
+    },
+    {
+      "name": "NumPy 1.24 删了 np.float",
+      "error": "AttributeError: module 'numpy' has no attribute 'float'. `np.float` was a deprecated alias for the builtin `float`.",
+      "expect": [
+        "numpy-float-removed"
+      ]
+    },
+    {
+      "name": "Windows 绑定端口 10013",
+      "error": "OSError: [WinError 10013] 以一种访问权限不允许的方式做了一个访问套接字的尝试。",
+      "expect": [
+        "win-winerror-10013"
+      ]
+    },
+    {
+      "name": "MySQL 1045 密码错",
+      "error": "ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)",
+      "expect": [
+        "mysql-access-denied",
+        "mariadb-access-denied"
+      ]
+    },
+    {
+      "name": "前端接口 404",
+      "error": "GET http://localhost:8080/api/users 404 (Not Found)",
+      "expect": [
+        "fe-http-404"
+      ]
+    },
+    {
+      "name": "VS 调试填充 0xCCCCCCCC",
+      "error": "Exception thrown: read access violation.\np was 0xCCCCCCCC.",
+      "expect": [
+        "c-msvc-debug-fill"
+      ]
+    },
+    {
+      "name": "堆被写坏 malloc corruption",
+      "error": "*** Error in `./a.out': malloc(): memory corruption: 0x0000000001a2b3c0 ***",
+      "expect": [
+        "c-malloc-corrupted"
+      ]
+    },
+    {
+      "name": "不完整类型 struct Node",
+      "error": "list.c:12:24: error: invalid use of undefined type 'struct Node'\n   12 |     p->next = head;",
+      "expect": [
+        "c-incomplete-type"
+      ]
+    },
+    {
+      "name": "指针类型不匹配赋值",
+      "error": "list.c:9:11: warning: assignment to 'struct node *' from incompatible pointer type 'int' [-Wincompatible-pointer-types]",
+      "expect": [
+        "c-incompatible-pointer-types"
+      ]
+    },
+    {
+      "name": "C++ 结构体没写 operator==",
+      "error": "main.cpp:14:15: error: no match for 'operator==' (operand types are 'Node' and 'Node')",
+      "expect": [
+        "cpp-no-matching-function"
+      ]
+    },
+    {
+      "name": "共享内存 shm_open 找不到",
+      "error": "shm_open: No such file or directory",
+      "expect": [
+        "linux-posix-ipc-missing"
+      ]
+    },
+    {
+      "name": "消息队列 Message too long",
+      "error": "msgsnd: Message too long",
+      "expect": [
+        "linux-msg-too-long"
+      ]
+    },
+    {
+      "name": "Windows 句柄无效",
+      "error": "OSError: [WinError 6] 句柄无效。",
+      "expect": [
+        "win-invalid-handle"
+      ]
+    },
+    {
+      "name": "Windows 非套接字 10038",
+      "error": "OSError: [WinError 10038] 在一个非套接字上尝试了一个操作。",
+      "expect": [
+        "win-wsa-10038"
+      ]
+    },
+    {
+      "name": "MinGW 缺 ws2_32",
+      "error": "C:\\server.c:5: undefined reference to `WSAStartup@8'",
+      "expect": [
+        "win-winsock-link"
+      ]
+    },
+    {
+      "name": "getaddrinfo 失败",
+      "error": "socket.gaierror: [Errno 11001] getaddrinfo failed",
+      "expect": [
+        "net-dns-name-resolution"
+      ]
+    },
+    {
+      "name": "Spring 找不到 Bean",
+      "error": "Consider defining a bean of type 'com.example.mapper.UserMapper' in your configuration.",
+      "expect": [
+        "spring-bean-not-found"
+      ]
+    },
+    {
+      "name": "Spring 上下文加载失败",
+      "error": "java.lang.IllegalStateException: Failed to load ApplicationContext",
+      "expect": [
+        "spring-context-load-failed"
+      ]
+    },
+    {
+      "name": "Spring Whitelabel 404",
+      "error": "Whitelabel Error Page\nThis application has no explicit mapping for /error\nThere was an unexpected error (type=Not Found, status=404).",
+      "expect": [
+        "spring-whitelabel-404"
+      ]
+    },
+    {
+      "name": "Spring javax.servlet 不存在",
+      "error": "UserController.java:3: error: package javax.servlet does not exist",
+      "expect": [
+        "spring-javax-jakarta"
+      ]
+    },
+    {
+      "name": "MySQL 8 时区不识别",
+      "error": "java.sql.SQLException: The server time zone value '中国标准时间' is unrecognized or represents more than one time zone.",
+      "expect": [
+        "mysql-server-timezone"
+      ]
+    },
+    {
+      "name": "Java 格式化参数不够",
+      "error": "Exception in thread \"main\" java.util.MissingFormatArgumentException: Format specifier '%s'",
+      "expect": [
+        "java-missing-format-arg"
+      ]
+    },
+    {
+      "name": "Node 17 老 webpack 报 OSSL",
+      "error": "Error: error:0308010C:digital envelope routines::unsupported",
+      "expect": [
+        "node-ossl-evp-unsupported"
+      ]
+    },
+    {
+      "name": "Python 线程重复 start",
+      "error": "RuntimeError: threads can only be started once",
+      "expect": [
+        "py-thread-reuse"
+      ]
+    },
+    {
+      "name": "pandas .ix 已删除",
+      "error": "AttributeError: 'DataFrame' object has no attribute 'ix'",
+      "expect": [
+        "pandas-ix-removed"
+      ]
+    },
+    {
+      "name": "Python 内存分配失败",
+      "error": "OSError: [Errno 12] Cannot allocate memory",
+      "expect": [
+        "py-oserror-enomem"
+      ]
+    },
+    {
+      "name": "pandas 列混类型警告",
+      "error": "sys:1: DtypeWarning: Columns (3) have mixed types. Specify dtype option on import or set low_memory=False.",
+      "expect": [
+        "pandas-dtype-warning"
+      ]
+    },
+    {
+      "name": "flex 缺 yywrap",
+      "error": "undefined reference to `yywrap'",
+      "expect": [
+        "flex-yywrap"
+      ]
+    },
+    {
+      "name": "GLFW 驱动不支持 OpenGL",
+      "error": "GLFW Error 65542: WGL: The driver does not appear to support OpenGL",
+      "expect": [
+        "glfw-driver-opengl"
+      ]
+    },
+    {
+      "name": "glut.h 头文件缺失",
+      "error": "main.cpp:2:10: fatal error: GL/glut.h: No such file or directory\n    2 | #include <GL/glut.h>",
+      "expect": [
+        "opengl-env"
+      ]
+    },
+    {
+      "name": "freeglut 打不开显示",
+      "error": "freeglut (./a.out): failed to open display ''",
+      "expect": [
+        "opengl-env"
+      ]
+    },
+    {
+      "name": "glGenBuffers 未声明",
+      "error": "main.cpp:45:5: error: ‘glGenBuffers’ was not declared in this scope",
+      "expect": [
+        "opengl-env"
+      ]
+    },
+    {
+      "name": "CUDA 驱动太旧",
+      "error": "UserWarning: CUDA initialization: The NVIDIA driver on your system is too old (found version 11040).",
+      "expect": [
+        "torch-cuda-driver-old"
+      ]
+    },
+    {
+      "name": "Eclipse 找不到 HttpServlet",
+      "error": "The superclass \"javax.servlet.http.HttpServlet\" was not found on the Java Build Path",
+      "expect": [
+        "java-servlet-classpath"
+      ]
+    },
+    {
+      "name": "Tomcat 返回 404",
+      "error": "HTTP Status 404 - 未找到\n\n类型 状态报告\n\n消息 /shop/index.jsp",
+      "expect": [
+        "tomcat-http-404"
+      ]
+    },
+    {
+      "name": "JSP 编译失败",
+      "error": "org.apache.jasper.JasperException: Unable to compile class for JSP",
+      "expect": [
+        "tomcat-jsp-compile"
+      ]
+    },
+    {
+      "name": "SQLServer 对象名无效",
+      "error": "com.microsoft.sqlserver.jdbc.SQLServerException: 对象名 'dbo.Users' 无效。",
+      "expect": [
+        "mssql-invalid-object"
+      ]
+    },
+    {
+      "name": "requests 代理连不上",
+      "error": "requests.exceptions.ProxyError: HTTPSConnectionPool(host='www.baidu.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy'))",
+      "expect": [
+        "py-requests-proxy"
+      ]
+    },
+    {
+      "name": "requests 证书校验失败",
+      "error": "requests.exceptions.SSLError: HTTPSConnectionPool(host='www.example.com', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)')))",
+      "expect": [
+        "py-requests-ssl-verify"
+      ]
+    },
+    {
+      "name": "select 坏文件描述符",
+      "error": "select: Bad file descriptor",
+      "expect": [
+        "py-bad-fd"
+      ]
+    },
+    {
+      "name": "epoll 参数无效",
+      "error": "epoll_wait: Invalid argument",
+      "expect": [
+        "py-bad-fd"
+      ]
+    },
+    {
+      "name": "ASan 栈溢出",
+      "error": "AddressSanitizer: stack-overflow on address 0x7ffd12345678",
+      "expect": [
+        "c-asan-stack-overflow"
+      ]
+    },
+    {
+      "name": "数组下标越界编译告警",
+      "error": "list.c:8:14: error: array subscript 10 is above array bounds of 'int[10]' [-Warray-bounds]",
+      "expect": [
+        "c-array-bounds"
+      ]
+    },
+    {
+      "name": "Node 里用了 export",
+      "error": "Uncaught SyntaxError: Unexpected token 'export'",
+      "expect": [
+        "node-esm-export"
+      ]
+    },
+    {
+      "name": "模块脚本被当 HTML",
+      "error": "Failed to load module script: Expected a JavaScript module script but the server responded with a MIME type of \"text/html\". Strict MIME type checking is enforced for module scripts per HTML spec.",
+      "expect": [
+        "fe-module-script-mime"
+      ]
+    },
+    {
+      "name": "sem_init 没链接 pthread",
+      "error": "server.c:12: undefined reference to `sem_init'",
+      "expect": [
+        "c-pthread-link"
+      ]
+    },
+    {
+      "name": "glfwInit 没链接 GLFW",
+      "error": "main.cpp:9: undefined reference to `glfwInit'",
+      "expect": [
+        "cpp-undefined-reference",
+        "opengl-env"
+      ]
+    },
+    {
+      "name": "Keil L104 重复定义",
+      "error": "*** ERROR L104: MULTIPLE PUBLIC DEFINITIONS",
+      "expect": [
+        "mcu-l104-multiple-public"
+      ]
+    },
+    {
+      "name": "ARM #20 标识符未定义",
+      "error": "error: #20: identifier \"GPIO_InitTypeDef\" is undefined",
+      "expect": [
+        "arm-error-20-identifier-undefined"
+      ]
+    },
+    {
+      "name": "ARM #18 括号不配对",
+      "error": "error: #18: expected a \")\"",
+      "expect": [
+        "arm-error-18-expected-paren"
+      ]
+    },
+    {
+      "name": "ARM #111-D 代码不可达",
+      "error": "warning: #111-D: statement is unreachable",
+      "expect": [
+        "arm-warning-111-unreachable"
+      ]
+    },
+    {
+      "name": "WinError 10061 连接被拒",
+      "error": "OSError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。",
+      "expect": [
+        "win-winerror-10061"
+      ]
+    },
+    {
+      "name": "gcc printf undeclared here",
+      "error": "error: 'printf' undeclared here (not in a function)",
+      "expect": [
+        "c-undeclared-identifier"
+      ]
+    },
+    {
+      "name": "口语：中文乱码",
+      "error": "中文乱码",
+      "expect": [
+        "encoding-mojibake"
+      ]
+    },
+    {
+      "name": "口语：变量未定义",
+      "error": "变量未定义",
+      "expect": [
+        "py-nameerror-undefined"
+      ]
+    },
+    {
+      "name": "口语：权限不够",
+      "error": "权限不够",
+      "expect": [
+        "general-permission-denied"
+      ]
+    },
+    {
+      "name": "口语：缩进错误",
+      "error": "缩进错误",
+      "expect": [
+        "python-indentation"
+      ]
+    },
+    {
+      "name": "口语：找不到头文件",
+      "error": "找不到头文件",
+      "expect": [
+        "cpp-header-not-found"
+      ]
+    },
+    {
+      "name": "口语：烧录失败",
+      "error": "烧录失败",
+      "expect": [
+        "arm-flash-download-failed"
+      ]
+    },
+    {
+      "name": "口语：类型不匹配",
+      "error": "类型不匹配",
+      "expect": [
+        "python-type-error"
+      ]
+    },
+    {
+      "name": "口语：pip 安装失败",
+      "error": "pip 安装失败",
+      "expect": [
+        "pip-install-failed-zh"
+      ]
+    },
+    {
+      "name": "口语：段错误",
+      "error": "段错误",
+      "expect": [
+        "cpp-segmentation-fault"
+      ]
+    },
+    {
+      "name": "口语：空指针",
+      "error": "空指针",
+      "expect": [
+        "java-null-pointer"
+      ]
+    },
+    {
+      "name": "口语：死循环",
+      "error": "死循环",
+      "expect": [
+        "general-infinite-loop"
+      ]
+    },
+    {
+      "name": "口语：内存溢出",
+      "error": "内存溢出",
+      "expect": [
+        "java-out-of-memory-heap"
+      ]
+    },
+    {
+      "name": "口语：为什么会内存溢出",
+      "error": "为什么会内存溢出",
+      "expect": [
+        "java-out-of-memory-heap"
+      ]
+    },
+    {
+      "name": "口语：编译失败",
+      "error": "编译失败",
+      "expect": [
+        "general-compile-failed"
+      ]
+    },
+    {
+      "name": "口语：链接错误",
+      "error": "链接错误",
+      "expect": [
+        "general-link-error"
+      ]
+    },
+    {
+      "name": "口语：文件找不到",
+      "error": "文件找不到",
+      "expect": [
+        "general-file-not-found"
+      ]
+    },
+    {
+      "name": "口语：程序崩溃",
+      "error": "程序崩溃",
+      "expect": [
+        "general-program-crashed"
+      ]
+    },
+    {
+      "name": "口语：缺少依赖",
+      "error": "缺少依赖",
+      "expect": [
+        "general-missing-dependency"
+      ]
+    },
+    {
+      "name": "口语：版本不兼容",
+      "error": "版本不兼容",
+      "expect": [
+        "general-version-mismatch"
+      ]
+    },
+    {
+      "name": "口语：内存不够",
+      "error": "内存不够",
+      "expect": [
+        "general-memory-not-enough"
+      ]
+    },
+    {
+      "name": "口语：npm 安装失败",
+      "error": "npm 安装失败",
+      "expect": [
+        "npm-install-failed-zh"
+      ]
+    },
+    {
+      "name": "口语：串口打不开",
+      "error": "串口打不开",
+      "expect": [
+        "general-serial-port-open-failed"
+      ]
+    },
+    {
+      "name": "口语：git 推送被拒绝",
+      "error": "git 推送被拒绝",
+      "expect": [
+        "git-push-non-fast-forward"
+      ]
+    },
+    {
+      "name": "口语：redis 连不上",
+      "error": "redis 连不上",
+      "expect": [
+        "redis-connection-refused"
+      ]
+    },
+    {
+      "name": "口语：mysql 连不上",
+      "error": "mysql 连不上",
+      "expect": [
+        "mysql-connection-refused"
+      ]
+    },
+    {
+      "name": "口语：stlink 连不上",
+      "error": "stlink 连不上",
+      "expect": [
+        "arm-no-target-connected"
+      ]
+    },
+    {
+      "name": "口语：keil 下载失败",
+      "error": "keil 下载失败",
+      "expect": [
+        "arm-flash-download-failed"
+      ]
+    },
+    {
+      "name": "口语：docker 启动不了",
+      "error": "docker 启动不了",
+      "expect": [
+        "docker-daemon-not-running"
+      ]
+    },
+    {
+      "name": "口语：磁盘满了",
+      "error": "磁盘满了",
+      "expect": [
+        "general-disk-full"
+      ]
+    },
+    {
+      "name": "口语：路径太长",
+      "error": "路径太长",
+      "expect": [
+        "win-path-too-long"
+      ]
+    },
+    {
+      "name": "口语：头文件找不到",
+      "error": "头文件找不到",
+      "expect": [
+        "cpp-header-not-found"
+      ]
+    },
+    {
+      "name": "口语：变量没定义",
+      "error": "变量没定义",
+      "expect": [
+        "py-nameerror-undefined"
+      ]
+    },
+    {
+      "name": "口语：下标越界",
+      "error": "下标越界",
+      "expect": [
+        "java-array-index-oob",
+        "py-index-out-of-range"
+      ]
+    },
+    {
+      "name": "口语：类型不对",
+      "error": "类型不对",
+      "expect": [
+        "python-type-error"
+      ]
+    },
+    {
+      "name": "口语：编码错误",
+      "error": "编码错误",
+      "expect": [
+        "encoding-mojibake"
+      ]
+    },
+    {
+      "name": "口语：写不进文件",
+      "error": "写不进文件",
+      "expect": [
+        "general-permission-denied"
+      ]
+    },
+    {
+      "name": "口语：pip 装不上",
+      "error": "pip 装不上",
+      "expect": [
+        "pip-install-failed-zh"
+      ]
+    },
+    {
+      "name": "口语：python 装不上库",
+      "error": "python 装不上库",
+      "expect": [
+        "pip-install-failed-zh"
+      ]
+    },
+    {
+      "name": "口语：超时了",
+      "error": "超时了",
+      "expect": [
+        "general-connection-timeout"
+      ]
+    },
+    {
+      "name": "口语：栈溢出",
+      "error": "栈溢出",
+      "expect": [
+        "java-stack-overflow"
       ]
     }
   ]

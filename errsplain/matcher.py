@@ -44,6 +44,13 @@ _CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]+")
 _CJK_FULL_JACCARD = 0.5
 _CJK_MAX_BONUS = 0.55
 
+# 短查询的标签覆盖补偿：查询的双字组不超过这个数、并且全部落在词条的 tags 上时，
+# 额外给一档分（见 `_score_entry` 里 2b 的注释）。权重不到 1，是为了让它低于
+# 真正的原文命中（0.62）——标签覆盖只是"这词条确实把这件事当关键词写着"，
+# 不是"这词条就是答案"。
+_CJK_COVER_MAX_TOKENS = 3
+_CJK_COVER_WEIGHT = 0.8
+
 # 中文泛词：几乎每条词条的标题里都会出现，留住它们只会让所有条目一起涨分。
 # 这份表是按基准用例（20 条中文查询）调出来的，加词之前请先跑 tests/test_cjk.py。
 _CJK_STOPWORDS = frozenset(
@@ -153,6 +160,19 @@ def _norm_patterns(entry: Entry) -> tuple[str, ...]:
     return tuple(pn for pn in (normalize(p) for p in entry.patterns) if pn)
 
 
+# 口语别名（entry.aliases）：2~3 个字的中文说法，短于 pattern 的长度下限
+# （词库要求 pattern 归一化后 ≥4 字符），但学生就是这么打的——"段错误""死循环"
+# "空指针"。别名按原文命中给分，但只在查询几乎就是这条别名时才生效：多带上下文
+# 的长查询（"Scanner 死循环"）交给 pattern 和标签，免得通用别名把具体问题接管。
+# 允许的余量：查询比别名多出不超过 2 个字符（"段错误了""报段错误"也算）。
+_ALIAS_SLACK = 2
+
+
+@lru_cache(maxsize=4096)
+def _norm_aliases(entry: Entry) -> tuple[str, ...]:
+    return tuple(a for a in (normalize(x) for x in entry.aliases) if a)
+
+
 @lru_cache(maxsize=4096)
 def _clean_patterns(entry: Entry) -> tuple[str, ...]:
     return tuple(pn for pn in (normalize(_strip_noise(p)) for p in entry.patterns) if pn)
@@ -229,6 +249,17 @@ def _score_entry(
             span = min(best_len, _SPEC_FULL_LEN) - _SPEC_MIN_LEN
             score += _SPEC_MAX_BONUS * span / (_SPEC_FULL_LEN - _SPEC_MIN_LEN)
 
+    # 1b) 口语别名命中。和原文命中同分，但只认「查询几乎就是这条别名」的情况，
+    #     长查询留给 pattern 与标签（规则见 `_ALIAS_SLACK` 上方的注释）。
+    best_alias = False
+    for an in _norm_aliases(entry):
+        if an in query_norm and len(query_compact) <= len(an.replace(" ", "")) + _ALIAS_SLACK:
+            best_alias = True
+            break
+    if best_alias:
+        score += 0.62
+        reasons.append("口语说法命中")
+
     # 2) 关键词重叠（Jaccard），带停用词过滤
     entry_tokens = _entry_tokens(entry)
     overlap = 0
@@ -262,7 +293,22 @@ def _score_entry(
             if cjk_overlap:
                 tag_hits = len(query_cjk & _entry_cjk_tags(entry))
                 cjk_jaccard = cjk_overlap / len(query_cjk | entry_cjk)
-                score += _CJK_MAX_BONUS * min(1.0, cjk_jaccard / _CJK_FULL_JACCARD)
+                信号 = cjk_jaccard / _CJK_FULL_JACCARD
+                # 短查询的标签覆盖补偿：查询只有一两个双字组时，jaccard 的分母被词条
+                # 庞大的特征集撑大——"段错误"整句都落在词条里，却只有 0.28 分。
+                # 只有当查询的双字组**全部**落在人工维护的 tags 上（而不是撞上叙述性
+                # 的标题）才补这一档，并且只对短查询生效：长查询覆盖率高不代表认得
+                # 准。权重不到 1，是为了让它低于真正的原文命中（0.62）。
+                # 查询侧的泛词在这里现剔（词条侧的特征已经剔过）：不剔的话
+                # "段错误"会因为"错误"这个泛词对不上标签而拿不到补偿。
+                有效 = {t for t in query_cjk if t not in _CJK_STOPWORDS}
+                if (
+                    有效
+                    and len(query_cjk) <= _CJK_COVER_MAX_TOKENS
+                    and tag_hits == len(有效)
+                ):
+                    信号 = max(信号, _CJK_COVER_WEIGHT)
+                score += _CJK_MAX_BONUS * min(1.0, 信号)
                 if cjk_jaccard >= 0.12:
                     reasons.append(f"{cjk_overlap} 个中文关键词吻合")
 
@@ -315,7 +361,7 @@ def _score_entry(
         entry=entry,
         score=min(score, 1.0),
         reasons=tuple(reasons),
-        exact=best_pattern >= 0.95,
+        exact=best_pattern >= 0.95 or best_alias,
         tag_hits=tag_hits,
         pattern_len=best_len,
     )
@@ -516,6 +562,7 @@ def suggest(
 def clear_cache() -> None:
     """清空词条缓存（词库热重载/测试时用）。"""
     _norm_patterns.cache_clear()
+    _norm_aliases.cache_clear()
     _clean_patterns.cache_clear()
     _entry_tokens.cache_clear()
     _entry_cjk.cache_clear()

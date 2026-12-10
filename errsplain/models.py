@@ -202,6 +202,9 @@ class Entry:
     tags:     搜索关键词，提高命中率
     note:     可选的补充说明 / 注意事项
     commands: 可选，直接可执行的命令；不写就从 fixes 里保守地抽
+    aliases:  可选，2~3 个字的中文口语说法（"段错误""死循环"）。这类短语短于
+              pattern 的长度下限、不能当 pattern 用，但学生就是这么打的；
+              只在查询几乎就是这条别名时才算命中（见 matcher 的别名规则）
     """
 
     id: str
@@ -214,6 +217,7 @@ class Entry:
     tags: tuple[str, ...] = field(default_factory=tuple)
     note: str = ""
     commands: tuple[str, ...] = field(default_factory=tuple)
+    aliases: tuple[str, ...] = field(default_factory=tuple)
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Entry":
@@ -228,6 +232,7 @@ class Entry:
             tags=tuple(str(t) for t in raw.get("tags", [])),
             note=str(raw.get("note", "")),
             commands=tuple(str(c) for c in raw.get("commands", [])),
+            aliases=tuple(str(a) for a in raw.get("aliases", [])),
         )
 
     def runnable_commands(self) -> tuple[str, ...]:
@@ -243,11 +248,26 @@ class Entry:
 
     def searchable_text(self) -> str:
         """把所有可匹配文本拼成一个归一化字符串。"""
-        parts = [self.title, *self.patterns, self.meaning, *self.tags, self.id]
+        parts = [
+            self.title,
+            *self.patterns,
+            self.meaning,
+            *self.tags,
+            *self.aliases,
+            self.id,
+        ]
         return normalize(" ".join(parts))
 
 
 _ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+
+# 别名里不许出现的泛词：这种词谁都会打，放进别名等于让所有词条一起命中。
+_BANNED_ALIASES = frozenset(
+    {
+        "错误", "失败", "报错", "问题", "异常", "无法", "不能",
+        "怎么办", "为什么", "怎么回事", "帮我看看",
+    }
+)
 
 
 def validate_entry(raw: dict[str, Any]) -> list[str]:
@@ -294,6 +314,20 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
             errors.append("patterns 中不能有空字符串")
         elif key == "patterns" and any(len(normalize(p)) < 4 for p in items):
             errors.append("patterns 归一化后长度不能短于 4 个字符")
+
+    if "aliases" in raw:
+        items = raw["aliases"]
+        if not isinstance(items, list):
+            errors.append("aliases 必须是数组")
+        elif not all(isinstance(item, str) and item.strip() for item in items):
+            errors.append("aliases 的元素必须是非空字符串")
+        else:
+            for item in items:
+                归一 = normalize(item)
+                if len(归一) < 2:
+                    errors.append(f"aliases 归一化后长度不能短于 2 个字符: {item!r}")
+                elif 归一 in _BANNED_ALIASES:
+                    errors.append(f"aliases 太泛化，任何报错都会命中: {item!r}")
     return errors
 
 

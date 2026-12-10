@@ -77,6 +77,54 @@ class TestNewEntries(unittest.TestCase):
         )
         self.assertEqual(self.top_id(query), "pg-connection-refused")
 
+    def test_translation_batch_entries_present(self):
+        ids = {e.id for e in self.entries}
+        for entry_id in (
+            "mcu-l104-multiple-public",
+            "arm-error-20-identifier-undefined",
+            "arm-error-18-expected-paren",
+            "arm-warning-111-unreachable",
+            "win-winerror-10061",
+            "pip-install-failed-zh",
+        ):
+            self.assertIn(entry_id, ids)
+
+    def test_keil_l104_multiple_public(self):
+        self.assertEqual(
+            self.top_id("*** ERROR L104: MULTIPLE PUBLIC DEFINITIONS"),
+            "mcu-l104-multiple-public",
+        )
+
+    def test_arm_error_20(self):
+        self.assertEqual(
+            self.top_id('error: #20: identifier "GPIO_InitTypeDef" is undefined'),
+            "arm-error-20-identifier-undefined",
+        )
+
+    def test_arm_error_18(self):
+        self.assertEqual(
+            self.top_id('error: #18: expected a ")"'),
+            "arm-error-18-expected-paren",
+        )
+
+    def test_arm_warning_111(self):
+        self.assertEqual(
+            self.top_id("warning: #111-D: statement is unreachable"),
+            "arm-warning-111-unreachable",
+        )
+
+    def test_winerror_10061(self):
+        self.assertEqual(
+            self.top_id("OSError: [WinError 10061] 由于目标计算机积极拒绝，无法连接。"),
+            "win-winerror-10061",
+        )
+
+    def test_gcc_undeclared_here(self):
+        self.assertEqual(
+            self.top_id("error: 'printf' undeclared here (not in a function)"),
+            "c-undeclared-identifier",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

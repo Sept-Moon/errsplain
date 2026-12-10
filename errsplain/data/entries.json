@@ -69,7 +69,9 @@
         "(fetch first)",
         "Updates were rejected because the remote contains work that you do",
         "Updates were rejected because the remote contains work",
-        "failed to push some refs"
+        "failed to push some refs",
+        "推送被拒绝",
+        "git 推送被拒绝"
       ],
       "meaning": "远端分支比你本地新——别人推了代码，或你在网页上改过文件。Git 不允许你直接用旧版本覆盖掉新版本。",
       "causes": [
@@ -357,7 +359,8 @@
       "patterns": [
         "IndentationError:",
         "unexpected indent",
-        "expected an indented block"
+        "expected an indented block",
+        "缩进错误"
       ],
       "meaning": "Python 靠缩进表示代码块，缩进不一致它就无法理解结构。这是个语法层面的错误，程序根本没开始运行。",
       "causes": [
@@ -387,7 +390,8 @@
       "patterns": [
         "Cannot connect to the Docker daemon",
         "Is the docker daemon running?",
-        "docker: Cannot connect to the Docker daemon"
+        "docker: Cannot connect to the Docker daemon",
+        "docker 启动不了"
       ],
       "meaning": "docker 命令行客户端在，但后台的 Docker 服务（daemon）没启动，客户端连不上它，所以什么命令都执行不了。",
       "causes": [
@@ -601,7 +605,10 @@
         "超时",
         "网络"
       ],
-      "note": "超时说明包发出去没有回应，和「连接被拒绝」（有回应但拒绝）是两个方向的问题。"
+      "note": "超时说明包发出去没有回应，和「连接被拒绝」（有回应但拒绝）是两个方向的问题。",
+      "aliases": [
+        "超时了"
+      ]
     },
     {
       "id": "general-ssl-certificate",
@@ -651,7 +658,8 @@
         "磁盘空间不足",
         "磁盘已满",
         "空间不足",
-        "设备上没有空间"
+        "设备上没有空间",
+        "磁盘满了"
       ],
       "meaning": "磁盘写满了，程序无法再写入任何数据。注意有时是 inode 用尽而非字节用尽——df -h 看着还有空间也会报这个。",
       "causes": [
@@ -1481,8 +1489,7 @@
       "title": "C/C++：段错误（Segmentation fault）",
       "patterns": [
         "Segmentation fault",
-        "SIGSEGV",
-        "core dumped"
+        "SIGSEGV"
       ],
       "meaning": "程序访问了不该访问的内存——野指针、越界、空指针解引用等。操作系统直接把进程杀掉。这是 C/C++ 最经典的运行时崩溃。",
       "causes": [
@@ -1505,9 +1512,13 @@
         "segfault",
         "pointer",
         "内存",
-        "崩溃"
+        "崩溃",
+        "段错误"
       ],
-      "note": "-fsanitize=address 是排查内存问题最有效的工具，强烈建议平时就开着。"
+      "note": "-fsanitize=address 是排查内存问题最有效的工具，强烈建议平时就开着。",
+      "aliases": [
+        "段错误"
+      ]
     },
     {
       "id": "cpp-header-not-found",
@@ -1516,7 +1527,9 @@
       "patterns": [
         "fatal error: .*: No such file or directory",
         "Cannot open include file:",
-        "fatal error:"
+        "fatal error:",
+        "找不到头文件",
+        "头文件找不到"
       ],
       "meaning": "编译器按 #include 的指示找不到头文件——搜索路径里没有它，或者文件名/路径写错了。",
       "causes": [
@@ -1600,7 +1613,10 @@
         "空指针",
         "异常"
       ],
-      "note": "报错栈里第一个属于你自己代码的帧，就是空指针真正被解引用的地方。"
+      "note": "报错栈里第一个属于你自己代码的帧，就是空指针真正被解引用的地方。",
+      "aliases": [
+        "空指针"
+      ]
     },
     {
       "id": "java-out-of-memory-heap",
@@ -1609,7 +1625,8 @@
       "patterns": [
         "OutOfMemoryError: Java heap space",
         "Java heap space",
-        "GC overhead limit exceeded"
+        "GC overhead limit exceeded",
+        "内存溢出"
       ],
       "meaning": "JVM 堆内存不够用了，垃圾回收也腾不出空间。可能是真的内存不够，也可能是内存泄漏——对象一直被引用着回收不掉。",
       "causes": [
@@ -2216,7 +2233,8 @@
       "title": "MySQL：访问被拒绝（Access denied for user）",
       "patterns": [
         "Access denied for user",
-        "using password"
+        "using password",
+        "ERROR 1045 (28000)"
       ],
       "meaning": "MySQL 不接受这个用户名+密码+来源主机的组合。注意 MySQL 的权限是「用户@主机」维度，同一个用户在 localhost 和远程是两条不同权限。",
       "causes": [
@@ -2285,7 +2303,8 @@
       "patterns": [
         "ECONNREFUSED",
         "Connection refused",
-        "connect to redis"
+        "connect to redis",
+        "redis 连不上"
       ],
       "meaning": "客户端连不上 Redis 服务——服务没起、地址端口不对、或者 bind 配置限制了来源。",
       "causes": [
@@ -3522,7 +3541,9 @@
       "patterns": [
         "Temporary failure in name resolution",
         "Name or service not known",
-        "Temporary failure resolving"
+        "Temporary failure resolving",
+        "getaddrinfo failed",
+        "11001"
       ],
       "meaning": "系统无法把域名解析成 IP——DNS 服务器没响应、配置错了，或域名根本不存在。所有联网命令都会受影响。",
       "causes": [
@@ -5287,8 +5308,7 @@
       "title": "npm：脚本不存在（Missing script: \"dev\"）",
       "patterns": [
         "Missing script:",
-        "npm ERR! missing script",
-        "npm run"
+        "npm ERR! missing script"
       ],
       "meaning": "你跑的 npm run 脚本在 package.json 的 scripts 里不存在。",
       "causes": [
@@ -5707,7 +5727,9 @@
         "unsupported operand type",
         "is not callable",
         "takes .* positional argument",
-        "can only concatenate"
+        "can only concatenate",
+        "类型不匹配",
+        "类型不对"
       ],
       "meaning": "用错了类型——拿字符串当函数调、把 None 参与运算、或函数参数个数不对。",
       "causes": [
@@ -6688,7 +6710,8 @@
         "Login failed for user",
         "error: 18456",
         "Login failed",
-        "Cannot open database"
+        "Cannot open database",
+        "用户 '.*' 登录失败"
       ],
       "meaning": "SQL Server 拒绝了这次登录——认证方式、密码或数据库权限有问题。",
       "causes": [
@@ -9732,7 +9755,9 @@
         "权限不足",
         "没有权限",
         "无权限访问",
-        "不允许的操作"
+        "不允许的操作",
+        "权限不够",
+        "写不进文件"
       ],
       "meaning": "当前用户/进程没有执行该操作的权限。这是系统级通用错误，不同工具的触发原因不同。",
       "causes": [
@@ -10563,8 +10588,7 @@
       "patterns": [
         "implicit declaration of function",
         "call to undeclared function",
-        "implicitly declaring library function",
-        "was not declared in this scope"
+        "implicitly declaring library function"
       ],
       "meaning": "调用了一个还没声明的函数。C99 之后这是错误而不是警告；不声明就调用，编译器只能瞎猜参数和返回值类型。",
       "causes": [
@@ -10592,7 +10616,8 @@
       "title": "C：变量名没定义（undeclared identifier）",
       "patterns": [
         "undeclared (first use in this function)",
-        "use of undeclared identifier"
+        "use of undeclared identifier",
+        "undeclared here (not in a function)"
       ],
       "meaning": "这个名字在当前作用域里没声明过。编译器只能在这里第一次见到它。",
       "causes": [
@@ -10783,7 +10808,8 @@
       "patterns": [
         "storage size of .* isn't known",
         "dereferencing pointer to incomplete type",
-        "invalid use of incomplete type"
+        "invalid use of incomplete type",
+        "invalid use of undefined type"
       ],
       "meaning": "编译器只看到类型名，没看到完整定义，所以不知道它有多大、有哪些成员。",
       "causes": [
@@ -10837,7 +10863,8 @@
       "patterns": [
         "format '%d' expects argument of type",
         "format '%s' expects argument of type",
-        "format specifies type"
+        "format specifies type",
+        "format '.*' expects argument of type"
       ],
       "meaning": "格式字符串里写的类型，和实际传进去的变量类型不一致。",
       "causes": [
@@ -10892,7 +10919,6 @@
       "category": "c",
       "title": "C：链接失败（collect2: error: ld returned 1 exit status）",
       "patterns": [
-        "collect2: error: ld returned 1 exit status",
         "ld returned 1 exit status"
       ],
       "meaning": "这是链接失败的总结行，不是根因。真正的错误在它上面几行（通常是 undefined reference）。",
@@ -11146,7 +11172,8 @@
         "free(): invalid pointer",
         "free(): invalid next size",
         "munmap_chunk(): invalid pointer",
-        "realloc(): invalid next size"
+        "realloc(): invalid next size",
+        "malloc(): memory corruption"
       ],
       "meaning": "堆管理器的元数据被破坏。典型原因是在已分配内存之外写入了数据，或者释放了不是 malloc 返回的指针。",
       "causes": [
@@ -11290,7 +11317,8 @@
       "patterns": [
         "no matching function for call to",
         "no matching function for call",
-        "none of the .* candidates are viable"
+        "none of the .* candidates are viable",
+        "no match for 'operator"
       ],
       "meaning": "传进去的实参类型和所有重载版本都对不上。编译器把每个候选都列出来了，逐个看差在哪。",
       "causes": [
@@ -12136,7 +12164,8 @@
         "no target connected",
         "cannot access target",
         "no cortex-m device found",
-        "target not found"
+        "target not found",
+        "stlink 连不上"
       ],
       "meaning": "调试器能工作，但找不到目标芯片。多数是接线、供电或芯片状态的问题。",
       "causes": [
@@ -12168,7 +12197,10 @@
       "patterns": [
         "flash download failed",
         "error: flash download failed",
-        "target dll has been cancelled"
+        "target dll has been cancelled",
+        "烧录失败",
+        "烧写失败",
+        "keil 下载失败"
       ],
       "meaning": "连接建立了，但烧写 Flash 的过程失败。常见原因是算法配置和芯片对不上，或 Flash 被保护了。",
       "causes": [
@@ -12189,7 +12221,8 @@
         "Flash",
         "烧写",
         "STM32",
-        "算法"
+        "算法",
+        "Keil"
       ],
       "note": "报错里 `Cortex-M3` 这类字样是算法名，说明它按这个内核去擦写，型号对不上就会失败。"
     },
@@ -12513,7 +12546,10 @@
       "title": "Python：变量名没定义（NameError）",
       "patterns": [
         "nameerror: name",
-        "name '.*' is not defined"
+        "name '.*' is not defined",
+        "变量未定义",
+        "变量没有定义",
+        "变量没定义"
       ],
       "meaning": "用了一个当前作用域里不存在的名字。要么拼错了，要么赋值语句还没执行到，要么作用域不对。",
       "causes": [
@@ -12632,7 +12668,9 @@
         "indexerror",
         "list index out of range",
         "string index out of range",
-        "tuple index out of range"
+        "tuple index out of range",
+        "数组越界",
+        "下标越界"
       ],
       "meaning": "访问的下标超出了序列的实际长度。Python 下标从 0 开始，长度 3 的列表合法下标是 0、1、2。",
       "causes": [
@@ -13274,7 +13312,10 @@
       "title": "Java 编译：public 类名和文件名不一致",
       "patterns": [
         "is public, should be declared in a file named",
-        "class .* is public, should be declared"
+        "class .* is public, should be declared",
+        "是公共的, 应在名为",
+        "是公共的，应在名为",
+        "应在名为 .* 的文件中声明"
       ],
       "meaning": "一个被声明为 public 的类，必须放在与类名完全相同（含大小写）的 .java 文件里。",
       "causes": [
@@ -13359,7 +13400,9 @@
       "title": "Java 运行：数组下标越界（ArrayIndexOutOfBoundsException）",
       "patterns": [
         "arrayindexoutofboundsexception",
-        "index .* out of bounds for length"
+        "index .* out of bounds for length",
+        "数组越界",
+        "下标越界"
       ],
       "meaning": "访问的数组下标超出了范围。长度 5 的数组合法下标是 0 到 4。",
       "causes": [
@@ -13464,7 +13507,10 @@
         "栈溢出",
         "运行时"
       ],
-      "note": "报错里会打印一长串重复的调用栈，看重复的那几帧就知道是谁在自我调用。"
+      "note": "报错里会打印一长串重复的调用栈，看重复的那几帧就知道是谁在自我调用。",
+      "aliases": [
+        "栈溢出"
+      ]
     },
     {
       "id": "java-noclassdeffound",
@@ -16249,7 +16295,7 @@
         "winerror 126",
         "the specified module could not be found",
         "找不到指定的模块",
-        "dll load failed"
+        "DLL load failed while importing _C"
       ],
       "meaning": "导入深度学习库时，它依赖的某个动态库加载不了。Windows 上很常见。",
       "causes": [
@@ -18506,7 +18552,8 @@
         "Can't connect to MySQL server",
         "ERROR 2003",
         "Connection to .*:3306 refused",
-        "port 3306"
+        "port 3306",
+        "mysql 连不上"
       ],
       "meaning": "客户端连不上 MySQL 服务。服务没起、端口不对、或者只监听了 127.0.0.1 而你在从外面连——这几种都会报同一个错。",
       "causes": [
@@ -23923,7 +23970,11 @@
         "ï¿½ï¿½",
         "mojibake",
         "encoding mismatch",
-        "character encoding"
+        "character encoding",
+        "中文乱码",
+        "显示乱码",
+        "输出乱码",
+        "编码错误"
       ],
       "meaning": "文件或输出能打开，但文字全是乱码：字节被按错误的字符集解释，属于编码与读取方式不匹配，而不是文件损坏。",
       "causes": [
@@ -23958,7 +24009,8 @@
       "title": "C：运行时断言失败（Assertion failed）",
       "patterns": [
         "Assertion failed:",
-        "Assertion failed ("
+        "Assertion failed (",
+        "Assertion .* failed"
       ],
       "meaning": "程序内部断言条件不成立，运行时被中断；通常是对函数返回值、指针或边界条件的检查没通过。",
       "causes": [
@@ -24703,7 +24755,8 @@
       "title": "Windows：路径过长（path too long）",
       "patterns": [
         "The specified path, file name, or both are too long",
-        "path too long"
+        "path too long",
+        "路径太长"
       ],
       "meaning": "路径总长度超过 Windows 传统 260 字符上限，创建或访问文件被拒绝。",
       "causes": [
@@ -27540,7 +27593,8 @@
       "title": "C：传参的指针类型不匹配（incompatible pointer types）",
       "patterns": [
         "incompatible pointer types passing",
-        "incompatible pointer types"
+        "incompatible pointer types",
+        "from incompatible pointer type"
       ],
       "meaning": "传给函数的实参指针类型，和形参要求的类型对不上。比如 int* 传给 char* 参数。",
       "causes": [
@@ -30514,7 +30568,10 @@
       "patterns": [
         "undefined reference to `pthread_create'",
         "undefined reference to 'pthread_create'",
-        "undefined reference to pthread_create"
+        "undefined reference to pthread_create",
+        "undefined reference to .*sem_",
+        "undefined reference to `sem_",
+        "undefined reference to 'sem_"
       ],
       "meaning": "代码包含了 pthread.h，编译能过，链接时找不到 pthread 的实现。Linux 上 pthread 在单独的库里，必须显式链接。",
       "causes": [
@@ -31106,6 +31163,1876 @@
         "模块"
       ],
       "note": "notebook 右上角切换内核，比重新装一遍 jupyter 有用得多。"
+    },
+    {
+      "id": "c-uninitialized",
+      "category": "c",
+      "title": "C：变量没赋初值就用了（is used uninitialized）",
+      "patterns": [
+        "' is used uninitialized",
+        "may be used uninitialized",
+        "is used uninitialized in this function"
+      ],
+      "meaning": "局部变量不会自动清 0，它拿到的是栈上残留的随机值。你后面所有计算都建立在这个随机数上，结果可能每次运行都不一样。",
+      "causes": [
+        "int sum; 之后直接 sum += a[i]",
+        "指针只声明了没赋 NULL 就判断 if (p)",
+        "结构体成员只填了一部分，剩下的还是随机值"
+      ],
+      "fixes": [
+        "定义时就给初值：int sum = 0;、char *p = NULL;",
+        "编译加 -Wall -Wextra，这条警告会明确指出是哪个变量",
+        "结构体用 memset(&s, 0, sizeof(s)) 或 {0} 初始化",
+        "数组用 int a[10] = {0}; 整片清零"
+      ],
+      "tags": [
+        "c",
+        "未初始化",
+        "随机值",
+        "warning",
+        "uninitialized",
+        "局部变量"
+      ],
+      "note": "全局变量和 static 变量会被自动清 0，只有局部变量不会，这个差别最容易记混。"
+    },
+    {
+      "id": "c-asan-use-after-free",
+      "category": "c",
+      "title": "C：内存已经释放还在用（AddressSanitizer: heap-use-after-free）",
+      "patterns": [
+        "heap-use-after-free",
+        "AddressSanitizer: heap-use-after-free"
+      ],
+      "meaning": "free 之后那块内存已经还给系统了，指针却还指着它。再读或再写，就是访问一块不属于你的内存；中间如果又被 malloc 分配出去，就会改坏别人的数据。",
+      "causes": [
+        "free(p) 之后继续 p->next 或 *p",
+        "两个指针指向同一块内存，其中一个 free 了，另一个还在用",
+        "链表删除节点时只 free 了节点，前驱的 next 还指着它"
+      ],
+      "fixes": [
+        "free 之后立刻置空：free(p); p = NULL;",
+        "删链表节点时先把前驱的 next 指向后继，再 free",
+        "编译时带上检查器，能直接指出是哪一行：gcc -g -fsanitize=address main.c -o main",
+        "确认这块内存是不是被两个地方各自 free 了一次"
+      ],
+      "commands": [
+        "gcc -g -fsanitize=address main.c -o main"
+      ],
+      "tags": [
+        "c",
+        "asan",
+        "use-after-free",
+        "释放后使用",
+        "指针",
+        "链表",
+        "内存"
+      ],
+      "note": "ASan 报的地址和行号通常就在输出的前几行，先看那里，别从栈底往上找。"
+    },
+    {
+      "id": "cpp-string-substr-oob",
+      "category": "cpp",
+      "title": "C++：substr/at 的位置超出字符串长度（basic_string::substr / __pos > this->size()）",
+      "patterns": [
+        "basic_string::substr",
+        "basic_string::at",
+        "basic_string::erase",
+        "__pos (which is"
+      ],
+      "meaning": "substr(pos, len) 的第一位是起始下标，必须不超过字符串长度；at(i) 的下标必须小于长度。传超了，标准库就直接抛 out_of_range。",
+      "causes": [
+        "substr(5) 但字符串只有 3 个字符",
+        "循环里 i <= s.size() 用了小于等于，最后一位越界",
+        "先 find() 再 substr()，find 返回 npos 时没判断",
+        "按字节切中文，一个汉字占 3 个字节，算出来的位置对不上"
+      ],
+      "fixes": [
+        "切之前先判长度：if (pos < s.size()) ...",
+        "find 之后必须查：if (idx != std::string::npos)",
+        "循环边界用 i < s.size()，不要写 <=",
+        "要按字符切中文，先转成 std::wstring 或用 UTF-8 库处理"
+      ],
+      "tags": [
+        "cpp",
+        "string",
+        "substr",
+        "out_of_range",
+        "越界",
+        "字符串",
+        "npos"
+      ],
+      "note": "npos 是一个极大的无符号数，拿它当下标不会立刻报错，往往要到 substr 才炸，所以 find 的返回值一定要判。"
+    },
+    {
+      "id": "win-winerror-10013",
+      "category": "windows",
+      "title": "Windows：绑定端口被拒（WinError 10013 访问权限不允许）",
+      "patterns": [
+        "[WinError 10013]",
+        "WinError 10013",
+        "以一种访问权限不允许的方式做了一个访问套接字的尝试"
+      ],
+      "meaning": "你要用的端口被系统或别的程序占着，或者这个端口落在系统保留区间里，当前权限拿不到。常见于跑 Flask/Django 起服务时。",
+      "causes": [
+        "端口已被别的进程占用（上一个服务没关干净）",
+        "端口在 Windows 的保留区间里（Hyper-V / WSL 会占一段）",
+        "用了 80、443 这类低端口，普通权限绑不上"
+      ],
+      "fixes": [
+        "换一个端口试：5000 改成 5001 或 8000",
+        "查是谁占着：netstat -ano | findstr :5000，再按 PID 结束",
+        "看保留区间：netsh interface ipv4 show excludedportrange protocol=tcp",
+        "以管理员身份重开终端，或干脆换高位端口"
+      ],
+      "commands": [
+        "netstat -ano | findstr :5000",
+        "netsh interface ipv4 show excludedportrange protocol=tcp"
+      ],
+      "tags": [
+        "windows",
+        "socket",
+        "10013",
+        "端口",
+        "占用",
+        "flask",
+        "权限"
+      ],
+      "note": "Hyper-V 和 WSL 会动态占走一段端口，重启后段位可能变，所以「昨天还能用今天不行」很常见。"
+    },
+    {
+      "id": "fe-http-404",
+      "category": "frontend",
+      "title": "前端：请求接口 404（GET ... 404 Not Found）",
+      "patterns": [
+        "404 (Not Found)",
+        "GET .* 404"
+      ],
+      "meaning": "浏览器把请求发出去了，但服务端说这个路径上没有东西。404 不是网络问题，是路径或路由没对上。",
+      "causes": [
+        "接口路径拼错，或者少了 /api 前缀",
+        "后端没启动，或前端代理没配到后端端口",
+        "后端路由只写了 /user 而前端请求 /users",
+        "静态资源路径写成了绝对路径，部署到子目录后失效"
+      ],
+      "fixes": [
+        "先在浏览器直接打开这个地址，确认后端是否真的响应",
+        "对照后端 controller 上的路径，逐段核对大小写和斜杠",
+        "开发环境在 vite.config 或 proxy 里配好代理，别写死 IP",
+        "看 Network 面板里请求的真实 URL，以它为准排查"
+      ],
+      "tags": [
+        "frontend",
+        "404",
+        "接口",
+        "路径",
+        "代理",
+        "路由",
+        "not found"
+      ],
+      "note": "404 和 500 要分开看：404 是找不到这个地址，500 是找到了但代码抛异常。"
+    },
+    {
+      "id": "py-numpy-dll-failed",
+      "category": "ml",
+      "title": "Python：import numpy 报 DLL load failed while importing _multiarray_umath",
+      "patterns": [
+        "DLL load failed while importing _multiarray_umath",
+        "DLL load failed while importing numpy",
+        "ImportError: DLL load failed while importing _multiarray"
+      ],
+      "meaning": "numpy 的 C 扩展加载不起来，说明装的那份二进制和当前 Python 对不上，或者依赖的运行库缺了。不是代码写错。",
+      "causes": [
+        "numpy 版本和 Python 版本不匹配（比如给 3.8 装的轮子跑到 3.14 上）",
+        "多个环境混着装，装到了别的解释器里",
+        "缺 Microsoft Visual C++ 运行库",
+        "conda 和 pip 混用，把依赖关系装乱了"
+      ],
+      "fixes": [
+        "先确认当前解释器：python -c \"import sys; print(sys.executable)\"",
+        "卸了重装：python -m pip install --force-reinstall numpy",
+        "conda 环境里优先用 conda install numpy，别和 pip 混着来",
+        "实在不行建个干净虚拟环境重装，比修快"
+      ],
+      "commands": [
+        "python -c \"import sys; print(sys.executable)\"",
+        "python -m pip install --force-reinstall numpy"
+      ],
+      "tags": [
+        "python",
+        "numpy",
+        "dll",
+        "import",
+        "dll load failed",
+        "环境",
+        "重装",
+        "找不到指定的模块",
+        "模块",
+        "加载",
+        "扩展"
+      ],
+      "note": "报错里出现 _multiarray_umath 就是 numpy 自己的扩展，别去查 torch 或显卡驱动。"
+    },
+    {
+      "id": "cpp-not-declared",
+      "category": "cpp",
+      "title": "C++：名字没声明（was not declared in this scope，多半是漏了 #include）",
+      "patterns": [
+        "error: '.*' was not declared in this scope",
+        "'vector' was not declared in this scope",
+        "'string' was not declared in this scope",
+        "'cout' was not declared in this scope"
+      ],
+      "meaning": "编译器在这个位置不认识这个名字。C++ 里最常见的不是拼错，而是忘了 include 对应的头文件，或者忘了写 std:: 前缀。",
+      "causes": [
+        "用了 vector 却没 #include <vector>",
+        "用了 string 却没 #include <string>",
+        "忘了 using namespace std; 又没写 std::",
+        "变量定义在另一个分支或另一个函数里，作用域没覆盖到"
+      ],
+      "fixes": [
+        "按名字补头文件：vector → <vector>，string → <string>，cout → <iostream>",
+        "加上命名空间限定：std::vector、std::cout",
+        "不想每次都写 std:: 可以 using namespace std;（只建议在作业和小程序里用）",
+        "确认变量确实定义在使用之前，且在同一对花括号内"
+      ],
+      "tags": [
+        "cpp",
+        "not declared",
+        "未声明",
+        "include",
+        "头文件",
+        "namespace",
+        "作用域"
+      ],
+      "note": "C 里对应的是 undeclared (first use in this function)，C++ 的提示是 was not declared in this scope，两者处理思路不同。"
+    },
+    {
+      "id": "numpy-float-removed",
+      "category": "ml",
+      "title": "NumPy：np.float 被删了（module 'numpy' has no attribute 'float'）",
+      "patterns": [
+        "module 'numpy' has no attribute 'float'",
+        "module 'numpy' has no attribute 'int'",
+        "np.float was a deprecated alias"
+      ],
+      "meaning": "NumPy 1.24 起把 np.float、np.int、np.bool 这些内置类型的别名删了，因为它们和 Python 自己的 float/int 不是一回事，容易让人误以为能直接用。",
+      "causes": [
+        "老代码或老教程里写了 np.float、np.int、np.bool",
+        "依赖的第三方库版本太老，还在用这些别名",
+        "跟着别人的代码抄，没注意 NumPy 版本"
+      ],
+      "fixes": [
+        "改成 Python 内置类型：float、int、bool",
+        "要指定位宽就写明确：np.float64、np.int32、np.bool_",
+        "第三方库报这个错就升级它：pip install --upgrade 包名",
+        "临时兼容（不推荐长期用）可以降级：pip install \"numpy<1.24\""
+      ],
+      "commands": [
+        "pip install --upgrade numpy"
+      ],
+      "tags": [
+        "numpy",
+        "np.float",
+        "attribute",
+        "1.24",
+        "弃用",
+        "别名",
+        "版本"
+      ],
+      "note": "降级只能压住一时，正规做法是把 np.float 换成 float；降级还会连带别的库不兼容。"
+    },
+    {
+      "id": "cpp-invalid-conversion",
+      "category": "cpp",
+      "title": "C++：类型不能隐式转换（invalid conversion from 'int' to 'int*'）",
+      "patterns": [
+        "invalid conversion from '.*' to '.*'",
+        "invalid conversion from 'int' to 'int*'",
+        "cannot convert '.*' to '.*' in initialization"
+      ],
+      "meaning": "C++ 的类型检查比 C 严：整数不会自动当指针用，字符串字面量也不能直接塞给 char*。C 里能过的写法挪到 C++ 就报这条。",
+      "causes": [
+        "int *p = 5; 把整数当成了地址",
+        "char *s = \"abc\"; 字面量是 const char*，C++11 起不允许",
+        "scanf 或函数调用的实参类型和形参对不上",
+        "二维数组传参时形参写成了 int**"
+      ],
+      "fixes": [
+        "指针要接地址：int a = 5; int *p = &a;",
+        "字符串改用 const char *s = \"abc\"; 或 std::string s = \"abc\";",
+        "确实需要转换就用 static_cast<int *>(...)，先想清楚这个地址从哪来",
+        "对照函数声明逐个核对实参类型，别只看变量名"
+      ],
+      "tags": [
+        "cpp",
+        "conversion",
+        "类型转换",
+        "指针",
+        "const char",
+        "初始化"
+      ],
+      "note": "这类报错常指向调用处而不是定义处，顺着 required from here 往下看才是根因。"
+    },
+    {
+      "id": "c-msvc-debug-fill",
+      "category": "c",
+      "title": "C：指针里是 0xCCCCCCCC / 0xCDCDCDCD（调试器填的未初始化标记）",
+      "patterns": [
+        "0xCCCCCCCC",
+        "0xCDCDCDCD",
+        "0xFEEEFEEE",
+        "0xDDDDDDDD"
+      ],
+      "meaning": "这几个不是随机数，是调试器给「还没初始化的内存」填的固定标记。看到它们等于调试器直接告诉你：这块内存你从来没赋过值。",
+      "causes": [
+        "局部指针只声明没初始化就用了",
+        "malloc 之后没赋值就访问里面的成员",
+        "free / delete 之后没置空，又拿它去访问"
+      ],
+      "fixes": [
+        "定义时就置空：struct Node *p = NULL;",
+        "malloc 后立刻初始化：p = malloc(sizeof(*p)); memset(p, 0, sizeof(*p));",
+        "free 之后马上 p = NULL;",
+        "在调试器里看调用栈最上面那一帧，就是第一次用坏指针的地方"
+      ],
+      "tags": [
+        "c",
+        "指针",
+        "未初始化",
+        "0xCCCCCCCC",
+        "0xCDCDCDCD",
+        "调试",
+        "vs"
+      ],
+      "note": "0xCCCCCCCC 是栈未初始化，0xCDCDCDCD 是堆未初始化，0xFEEEFEEE 是已经释放的堆。"
+    },
+    {
+      "id": "linux-posix-ipc-missing",
+      "category": "linux",
+      "title": "Linux：共享内存/信号量打不开（shm_open / sem_open: No such file or directory）",
+      "patterns": [
+        "shm_open: No such file or directory",
+        "sem_open: No such file or directory",
+        "mq_open: No such file or directory"
+      ],
+      "meaning": "POSIX 的共享内存、信号量、消息队列在内核里各有一个名字，不是磁盘上的文件。创建的一方还没跑，或者名字写法不对，open 就找不到。",
+      "causes": [
+        "先 open 后 create，顺序反了：应该由一方用 O_CREAT 先建",
+        "名字没以 / 开头（必须是 /myshm 这种形式）",
+        "上一个程序退出时把名字 unlink 掉了",
+        "系统没挂载 /dev/shm，或容器里没有"
+      ],
+      "fixes": [
+        "创建方用 shm_open(\"/myshm\", O_CREAT | O_RDWR, 0666)",
+        "所有进程用同一个名字，且只能有一个 /，不能带子目录",
+        "确认 /dev/shm 存在：ls -l /dev/shm",
+        "父进程先创建再 fork，子进程只 open 不 create"
+      ],
+      "commands": [
+        "ls -l /dev/shm",
+        "df -h /dev/shm"
+      ],
+      "tags": [
+        "linux",
+        "共享内存",
+        "信号量",
+        "shm_open",
+        "sem_open",
+        "ipc",
+        "进程通信"
+      ],
+      "note": "sem_open 在部分系统上要加 -pthread 链接，报 undefined reference 是另一类问题。"
+    },
+    {
+      "id": "linux-msg-too-long",
+      "category": "linux",
+      "title": "Linux：消息队列发不出去（msgsnd: Message too long）",
+      "patterns": [
+        "msgsnd: Message too long",
+        "Message too long",
+        "msgsnd"
+      ],
+      "meaning": "System V 消息队列对单条消息有长度上限（默认 8192 字节），消息体超了就直接拒收。另一个常见错是 msgsz 传成了整个结构体大小。",
+      "causes": [
+        "消息体超过内核的 MSGMAX",
+        "msgsz 传了 sizeof(struct msg)，把 long mtype 也算进去了",
+        "结构体里放了指针，指针本身跨进程没意义"
+      ],
+      "fixes": [
+        "msgsz 用 sizeof(struct msg) - sizeof(long)",
+        "消息体太大就改传文件路径或共享内存偏移",
+        "看当前上限：cat /proc/sys/kernel/msgmax",
+        "发送和接收两边的结构体定义必须完全一致"
+      ],
+      "commands": [
+        "cat /proc/sys/kernel/msgmax"
+      ],
+      "tags": [
+        "linux",
+        "消息队列",
+        "msgsnd",
+        "msgmax",
+        "进程通信",
+        "ipc"
+      ],
+      "note": "消息队列只能传纯数据，传指针过去对面拿到的是野指针。"
+    },
+    {
+      "id": "win-invalid-handle",
+      "category": "windows",
+      "title": "Windows：句柄无效（WinError 6 / 句柄无效）",
+      "patterns": [
+        "[WinError 6]",
+        "WinError 6",
+        "句柄无效"
+      ],
+      "meaning": "你拿着一个已经关闭、或者根本没能成功打开的句柄在用。文件、管道、进程、线程在 Windows 上都用句柄表示。",
+      "causes": [
+        "文件已经 close 了还在读或写",
+        "subprocess 的 stdout 被关掉后继续读",
+        "打开失败返回了无效值，没检查就直接用"
+      ],
+      "fixes": [
+        "每次 open 之后先检查是否成功",
+        "close 之后把变量置 None，别复用",
+        "读文件用 with open(...) as f，退出自动关",
+        "subprocess 用完记得 communicate() 再关管道"
+      ],
+      "tags": [
+        "windows",
+        "句柄",
+        "handle",
+        "WinError 6",
+        "文件",
+        "管道"
+      ],
+      "note": "句柄和 Linux 的文件描述符不是一回事，Windows 上两者并存，别混着理解。"
+    },
+    {
+      "id": "win-wsa-10038",
+      "category": "network",
+      "title": "Windows：在一个非套接字上操作（WinError 10038 WSAENOTSOCK）",
+      "patterns": [
+        "[WinError 10038]",
+        "WinError 10038",
+        "在一个非套接字上尝试了一个操作"
+      ],
+      "meaning": "你传给 send / recv / closesocket 的那个值不是有效 socket。多半是 socket() 失败返回了无效值，或者已经 close 过又用了一次。",
+      "causes": [
+        "socket() 失败没检查返回值就直接用",
+        "closesocket 之后又调了一次 send 或 close",
+        "把文件描述符当成 socket 传进网络函数"
+      ],
+      "fixes": [
+        "检查 socket() 的返回值是不是 INVALID_SOCKET",
+        "close 之后把句柄置 0 或 INVALID_SOCKET",
+        "Windows 上网络编程第一步必须 WSAStartup",
+        "出错先打印 WSAGetLastError() 的真实值"
+      ],
+      "tags": [
+        "windows",
+        "socket",
+        "10038",
+        "WSAENOTSOCK",
+        "网络",
+        "套接字"
+      ],
+      "note": "10038 和 10048 经常一起出现：前者是句柄坏了，后者是端口被占，别混。"
+    },
+    {
+      "id": "win-winsock-link",
+      "category": "network",
+      "title": "MinGW：链接不到 Winsock（undefined reference to `WSAStartup@8'）",
+      "patterns": [
+        "undefined reference to `WSAStartup@8'",
+        "undefined reference to 'WSAStartup@8'",
+        "undefined reference to `WSAStartup'",
+        "-lws2_32"
+      ],
+      "meaning": "Windows 的 socket 函数都在 ws2_32 这个库里，MinGW 的 gcc 默认不链它，所以编译过了、链接时找不到。",
+      "causes": [
+        "gcc 命令少了 -lws2_32",
+        "-lws2_32 写在了 .c 文件前面（链接顺序有要求）",
+        "用 CMake 但没 target_link_libraries"
+      ],
+      "fixes": [
+        "把库加在命令最后：gcc server.c -o server -lws2_32",
+        "CMake 里写：target_link_libraries(server ws2_32)",
+        "确认 include 的是 winsock2.h，且 WSAStartup 已调用"
+      ],
+      "commands": [
+        "gcc server.c -o server -lws2_32"
+      ],
+      "tags": [
+        "windows",
+        "mingw",
+        "winsock",
+        "ws2_32",
+        "链接",
+        "socket",
+        "undefined reference"
+      ],
+      "note": "-lws2_32 必须放在源文件后面，和 -lm 一个道理。"
+    },
+    {
+      "id": "spring-bean-not-found",
+      "category": "spring",
+      "title": "Spring Boot：容器里找不到这个 Bean（required a bean of type ... that could not be found）",
+      "patterns": [
+        "required a bean of type",
+        "Consider defining a bean of type",
+        "No qualifying bean of type"
+      ],
+      "meaning": "Spring 容器里没有这个类型的实例。最常见是忘了加注解，或者这个类所在包不在启动类的扫描范围里。",
+      "causes": [
+        "实现类没加 @Service / @Component / @Repository",
+        "启动类在子包里，扫不到同级的其他包",
+        "MyBatis 的 Mapper 没加 @Mapper 或 @MapperScan",
+        "同一接口有多个实现，注入时没指定 @Qualifier"
+      ],
+      "fixes": [
+        "给实现类补注解：@Service、@Component、@Repository",
+        "启动类放在最外层包，保证能扫到所有子包",
+        "Mapper 加 @Mapper，或在启动类写 @MapperScan(\"com.example.mapper\")",
+        "多实现时用 @Qualifier(\"beanName\") 指定"
+      ],
+      "tags": [
+        "spring",
+        "boot",
+        "bean",
+        "注入",
+        "mapper",
+        "组件扫描",
+        "注解"
+      ],
+      "note": "报错里写的类型往往是接口，Spring 要找到的是它的实现类。"
+    },
+    {
+      "id": "spring-context-load-failed",
+      "category": "spring",
+      "title": "Spring Boot：上下文加载失败（Failed to load ApplicationContext）",
+      "patterns": [
+        "Failed to load ApplicationContext",
+        "Failed to load ApplicationContext for",
+        "IllegalStateException: Failed to load ApplicationContext"
+      ],
+      "meaning": "这是最外面的一层壳，真正的原因藏在下面的 Caused by 里。它只说明「有 Bean 建不出来或配置解析失败」，不说明具体是哪一步。",
+      "causes": [
+        "数据源 url / 用户名 / 密码配错",
+        "两个 Bean 循环依赖",
+        "端口被占用，Web 容器起不来",
+        "某个 Bean 的构造方法或 @PostConstruct 抛了异常"
+      ],
+      "fixes": [
+        "往下翻到最后一个 Caused by，那才是根因",
+        "先修最内层异常，再往上逐层看",
+        "开 debug 日志看 Bean 创建顺序：logging.level.org.springframework=DEBUG",
+        "测试类里可以只加载必要的配置切片，先隔离问题"
+      ],
+      "tags": [
+        "spring",
+        "boot",
+        "ApplicationContext",
+        "启动失败",
+        "Caused by",
+        "bean"
+      ],
+      "note": "只看第一行永远修不好这个错，答案一定在 Caused by 链的最底部。"
+    },
+    {
+      "id": "spring-whitelabel-404",
+      "category": "spring",
+      "title": "Spring Boot：Whitelabel Error Page 404（no explicit mapping for /error）",
+      "patterns": [
+        "Whitelabel Error Page",
+        "no explicit mapping for /error",
+        "There was an unexpected error (type=Not Found"
+      ],
+      "meaning": "请求已经进了 Spring，但没有 Controller 映射这个路径，于是落到默认错误页。服务是活的，问题在路由。",
+      "causes": [
+        "@RequestMapping / @GetMapping 的路径和请求对不上",
+        "类上忘了 @RestController 或 @Controller",
+        "Controller 所在包不在启动类扫描范围",
+        "前端请求多写了 /api 前缀而后端没有"
+      ],
+      "fixes": [
+        "把注解里的完整路径和浏览器地址逐段对照",
+        "确认 Controller 在启动类同级或子包下",
+        "临时开 actuator 看已注册路径：/actuator/mappings",
+        "前后端联调时以 Network 面板里的真实 URL 为准"
+      ],
+      "tags": [
+        "spring",
+        "boot",
+        "404",
+        "whitelabel",
+        "controller",
+        "路由",
+        "映射"
+      ],
+      "note": "能看到这个页面说明应用启动成功了，别再去查依赖和端口。"
+    },
+    {
+      "id": "mysql-server-timezone",
+      "category": "mysql",
+      "title": "MySQL 8：服务器时区不识别（server time zone value ... is unrecognized）",
+      "patterns": [
+        "server time zone value",
+        "is unrecognized or represents more than one time zone",
+        "serverTimezone"
+      ],
+      "meaning": "MySQL 8 的 JDBC 驱动要能识别服务器时区。Windows 上服务器返回的是「中国标准时间」这种本地化名字，驱动解析不了。",
+      "causes": [
+        "JDBC URL 里没写 serverTimezone",
+        "MySQL 的时区表没导入",
+        "用的驱动版本太老，和新服务器对不上"
+      ],
+      "fixes": [
+        "URL 加参数：jdbc:mysql://localhost:3306/db?serverTimezone=Asia/Shanghai",
+        "或者写 serverTimezone=UTC（注意时间会按 UTC 存）",
+        "升级驱动到 mysql-connector-j 8.x",
+        "服务器端也可以设 default-time-zone='+08:00'"
+      ],
+      "tags": [
+        "mysql",
+        "时区",
+        "serverTimezone",
+        "jdbc",
+        "连接",
+        "mysql8"
+      ],
+      "note": "这个错和字符集无关，别去改 characterEncoding 或 utf8mb4。"
+    },
+    {
+      "id": "java-missing-format-arg",
+      "category": "java",
+      "title": "Java：String.format 参数不够（MissingFormatArgumentException）",
+      "patterns": [
+        "MissingFormatArgumentException",
+        "Format specifier '%s'",
+        "Format specifier"
+      ],
+      "meaning": "格式串里的占位符比实际参数多，format 找不到对应的值可填。",
+      "causes": [
+        "\"%s %s\" 只传了一个参数",
+        "%d 位置传了字符串或 null",
+        "想输出百分号却只写了一个 %，被当成占位符"
+      ],
+      "fixes": [
+        "数一遍占位符个数和参数个数",
+        "字面百分号要写 %%",
+        "占位符和参数类型要对上：%d 整数、%s 字符串、%f 浮点",
+        "不确定就先 System.out.println 把参数打出来"
+      ],
+      "tags": [
+        "java",
+        "format",
+        "占位符",
+        "格式化",
+        "参数",
+        "异常"
+      ],
+      "note": "%n 是换行，不消耗参数，别把它算进去。"
+    },
+    {
+      "id": "node-ossl-evp-unsupported",
+      "category": "node",
+      "title": "Node：ERR_OSSL_EVP_UNSUPPORTED（Node 17+ 跑老 webpack）",
+      "patterns": [
+        "ERR_OSSL_EVP_UNSUPPORTED",
+        "digital envelope routines::unsupported"
+      ],
+      "meaning": "Node 17 起默认用 OpenSSL 3，老版本 webpack 依赖的 md4 哈希被禁用，构建一开始就崩。",
+      "causes": [
+        "Node 版本太新，项目还是 webpack 4",
+        "vue-cli / create-react-app 老项目",
+        "依赖版本锁死，没跟着升级"
+      ],
+      "fixes": [
+        "临时绕过（Windows）：set NODE_OPTIONS=--openssl-legacy-provider",
+        "PowerShell：$env:NODE_OPTIONS=\"--openssl-legacy-provider\"",
+        "长期方案：升级到 webpack 5 或换 Vite",
+        "或者把 Node 降到 16 的 LTS"
+      ],
+      "commands": [
+        "set NODE_OPTIONS=--openssl-legacy-provider"
+      ],
+      "tags": [
+        "node",
+        "webpack",
+        "openssl",
+        "ERR_OSSL_EVP_UNSUPPORTED",
+        "构建",
+        "版本"
+      ],
+      "note": "legacy provider 只是兼容开关，不是修复；新项目别再依赖 md4。"
+    },
+    {
+      "id": "py-thread-reuse",
+      "category": "python",
+      "title": "Python：线程或线程池用完了还想再用（threads can only be started once）",
+      "patterns": [
+        "threads can only be started once",
+        "cannot schedule new futures after shutdown",
+        "RuntimeError: cannot schedule new futures"
+      ],
+      "meaning": "Thread 对象只能 start 一次；线程池 shutdown 之后就不能再 submit。要再跑就新建一个对象。",
+      "causes": [
+        "循环里对同一个 Thread 反复 start",
+        "with ThreadPoolExecutor 出了作用域还继续提交任务",
+        "主流程结束后又往已关闭的池里 submit"
+      ],
+      "fixes": [
+        "每次新建：Thread(target=worker, args=(i,)).start()",
+        "线程池只在最后 shutdown，中间复用同一个池",
+        "把要重复执行的逻辑写成函数，用循环调用而不是复用线程对象"
+      ],
+      "tags": [
+        "python",
+        "线程",
+        "thread",
+        "线程池",
+        "executor",
+        "RuntimeError",
+        "shutdown"
+      ],
+      "note": "这不是线程没结束，是对象生命周期已经用完了，重建最快。"
+    },
+    {
+      "id": "pandas-ix-removed",
+      "category": "ml",
+      "title": "pandas：.ix 已经被删了（DataFrame object has no attribute 'ix'）",
+      "patterns": [
+        "object has no attribute 'ix'",
+        "DataFrame.ix"
+      ],
+      "meaning": ".ix 在 pandas 1.0 就删了。它当年既支持按标签又支持按位置，行为不明确，所以被拆成了 loc 和 iloc。",
+      "causes": [
+        "抄了 2018 年前的老教程",
+        "老项目迁移到新 pandas",
+        "别人给的示例代码没更新"
+      ],
+      "fixes": [
+        "按标签取用 .loc[row, col]",
+        "按位置取用 .iloc[row, col]",
+        "条件筛选用布尔索引：df[df['score'] > 60]"
+      ],
+      "tags": [
+        "pandas",
+        "ix",
+        "loc",
+        "iloc",
+        "AttributeError",
+        "版本"
+      ],
+      "note": "loc 含尾端、iloc 不含尾端，迁移时这个差别最容易出错。"
+    },
+    {
+      "id": "py-oserror-enomem",
+      "category": "python",
+      "title": "Python：内存分配失败（OSError: [Errno 12] Cannot allocate memory）",
+      "patterns": [
+        "[Errno 12] Cannot allocate memory",
+        "OSError: [Errno 12]"
+      ],
+      "meaning": "进程向系统要内存被拒。可能是真不够，也可能是容器或 ulimit 限制，或者你一次读了太大的文件。",
+      "causes": [
+        "一次性读入超大文件",
+        "pandas 全量加载大表",
+        "容器内存上限太小",
+        "32 位 Python 地址空间不够"
+      ],
+      "fixes": [
+        "分块读：pd.read_csv(path, chunksize=100000)",
+        "只读需要的列：usecols=[...]",
+        "检查容器内存限制和 ulimit -v",
+        "换 64 位解释器"
+      ],
+      "commands": [
+        "ulimit -v"
+      ],
+      "tags": [
+        "python",
+        "内存",
+        "OSError",
+        "Errno 12",
+        "oom",
+        "分块"
+      ],
+      "note": "Linux 上内存真的耗尽时，进程可能被 OOM Killer 直接杀掉，日志里只有 Killed。"
+    },
+    {
+      "id": "pandas-dtype-warning",
+      "category": "ml",
+      "title": "pandas：某列混了多种类型（DtypeWarning: Columns have mixed types）",
+      "patterns": [
+        "Columns (.*) have mixed types",
+        "DtypeWarning"
+      ],
+      "meaning": "同一列里既有数字又有字符串，pandas 只能整列按 object 存。常见原因是缺失值被写成了「无」「-」或者带千分位逗号。",
+      "causes": [
+        "缺失值用文字表示，没设 na_values",
+        "数字里带千分位逗号或单位",
+        "导出时格式不统一，同一列混了两种写法"
+      ],
+      "fixes": [
+        "读的时候声明：pd.read_csv(path, na_values=['无', '-', ''])",
+        "先按字符串读：dtype=str，再逐列清洗",
+        "转数字用 pd.to_numeric(col, errors='coerce')"
+      ],
+      "tags": [
+        "pandas",
+        "dtype",
+        "mixed types",
+        "DtypeWarning",
+        "清洗",
+        "缺失值"
+      ],
+      "note": "这条只是警告，但整列变成 object 后，所有数值计算都会悄悄变成字符串拼接。"
+    },
+    {
+      "id": "spring-javax-jakarta",
+      "category": "spring",
+      "title": "Spring Boot 3：javax.servlet 包不存在（javax 换成了 jakarta）",
+      "patterns": [
+        "package javax.servlet does not exist",
+        "程序包javax.servlet不存在",
+        "package jakarta.servlet does not exist"
+      ],
+      "meaning": "Spring Boot 3 和 Tomcat 10 把 javax.* 整体改名成了 jakarta.*，Servlet API 首当其冲。老教程里的 import javax.servlet 到新环境就编译不过。",
+      "causes": [
+        "照 Boot 2 的教程写 import javax.servlet.*",
+        "pom 里手工引了老的 javax.servlet-api",
+        "反过来：Boot 2 项目用了 jakarta 的依赖，容器不认"
+      ],
+      "fixes": [
+        "Boot 3 项目：import 改成 jakarta.servlet.*",
+        "依赖交给 spring-boot-starter-web 带，别手工引 javax.servlet-api",
+        "必须用 javax 就把 Boot 降到 2.7.x",
+        "核对 Tomcat 版本：Tomcat 10 只认 jakarta，Tomcat 9 还是 javax"
+      ],
+      "tags": [
+        "spring",
+        "boot",
+        "javax",
+        "jakarta",
+        "servlet",
+        "tomcat",
+        "包不存在",
+        "升级"
+      ],
+      "note": "容器版本和依赖要一起看：Boot 3 + Tomcat 9 也会打架。"
+    },
+    {
+      "id": "flex-yywrap",
+      "category": "c",
+      "title": "flex：链接时找不到 yywrap（undefined reference to `yywrap'）",
+      "patterns": [
+        "undefined reference to `yywrap'",
+        "undefined reference to 'yywrap'",
+        "undefined reference to \"yywrap\""
+      ],
+      "meaning": "flex 生成的扫描器读到文件尾会调用 yywrap() 问“还有没有下一个输入文件”。老版本靠 libfl 提供它，新环境经常没链接上。",
+      "causes": [
+        "编译只写了 lex.yy.c，没加 -lfl",
+        "新版 flex 不再默认带 libfl",
+        "自己写了 main，却没实现 yywrap"
+      ],
+      "fixes": [
+        "链接时加 -lfl（Linux 装 flex 包自带）",
+        "自己写 int yywrap(void){return 1;}，表示没有更多输入文件",
+        "在 .l 的定义段加 %option noyywrap，让 flex 不生成这个调用"
+      ],
+      "tags": [
+        "flex",
+        "lex",
+        "yacc",
+        "bison",
+        "yywrap",
+        "链接",
+        "undefined reference",
+        "编译原理"
+      ],
+      "note": "%option noyywrap 要写进 .l 文件再重新 flex 生成，只改 C 文件不生效。"
+    },
+    {
+      "id": "c-array-bounds",
+      "category": "c",
+      "title": "C：数组下标越界（array subscript is above array bounds）",
+      "patterns": [
+        "array subscript .* is above array bounds",
+        "array subscript .* is below array bounds",
+        "\\[-Warray-bounds\\]"
+      ],
+      "meaning": "编译器在编译期就算出下标超出数组长度，说明循环边界或常量下标写错了。这种越界能提前抓到，比运行时段错误好查。",
+      "causes": [
+        "for 循环条件写成了 <= 长度",
+        "下标常量比数组长度大",
+        "数组定义的长度和实际访问范围不匹配"
+      ],
+      "fixes": [
+        "循环条件改成 < 长度",
+        "长度用 sizeof(数组)/sizeof(数组[0]) 算，别手写",
+        "开 -fsanitize=address 再跑一遍，确认没有别的越界"
+      ],
+      "tags": [
+        "c",
+        "数组",
+        "越界",
+        "array",
+        "bounds",
+        "下标",
+        "for"
+      ],
+      "note": "编译器只报它算得出来的常量下标，动态下标越界还得靠 ASan。"
+    },
+    {
+      "id": "c-asan-stack-overflow",
+      "category": "c",
+      "title": "C：栈溢出（AddressSanitizer: stack-overflow）",
+      "patterns": [
+        "AddressSanitizer: stack-overflow",
+        "stack-overflow on address"
+      ],
+      "meaning": "栈空间被递归或超大局部数组耗尽，ASan 在真正踩坏内存之前先报出来。",
+      "causes": [
+        "递归没有终止条件，或深度过大",
+        "函数里开了几 MB 的局部数组",
+        "大结构体按值传参"
+      ],
+      "fixes": [
+        "给递归加终止条件，或改成迭代",
+        "大数组改用 malloc 放堆上",
+        "调大栈：Linux 用 ulimit -s，Windows 链接加 /STACK"
+      ],
+      "tags": [
+        "c",
+        "asan",
+        "栈溢出",
+        "递归",
+        "stack",
+        "overflow",
+        "局部数组"
+      ],
+      "note": "默认栈一般 1MB 左右，递归几千层就可能爆。"
+    },
+    {
+      "id": "glfw-driver-opengl",
+      "category": "graphics",
+      "title": "OpenGL：显卡驱动不支持（GLFW Error 65542）",
+      "patterns": [
+        "GLFW Error 65542",
+        "The driver does not appear to support OpenGL",
+        "WGL: The driver does not appear to support OpenGL"
+      ],
+      "meaning": "GLFW 建窗口时向驱动要 OpenGL 上下文，驱动给不出来。多见于老核显、虚拟机和远程桌面。",
+      "causes": [
+        "显卡驱动太旧或没装",
+        "在远程桌面/虚拟机里跑，图形加速被禁",
+        "环境只支持 DirectX，没有 OpenGL"
+      ],
+      "fixes": [
+        "更新显卡驱动",
+        "换到本机物理机跑，别在远程桌面里开",
+        "虚拟机开 3D 加速，或放 Mesa3D 的 opengl32.dll 到 exe 旁边做软件渲染"
+      ],
+      "tags": [
+        "opengl",
+        "glfw",
+        "图形学",
+        "驱动",
+        "65542",
+        "远程桌面",
+        "虚拟机",
+        "wgl"
+      ],
+      "note": "65542 就是 GLFW_API_UNAVAILABLE，和代码无关。"
+    },
+    {
+      "id": "opengl-env",
+      "category": "graphics",
+      "title": "OpenGL：头文件/库没配好（glut.h 缺失、glGenBuffers 未声明）",
+      "patterns": [
+        "GL/glut.h: No such file or directory",
+        "glGenBuffers.*was not declared in this scope",
+        "failed to open display",
+        "GL/glew.h: No such file or directory",
+        "fatal error: GL/glut.h.*No such file",
+        "undefined reference to .*glfw",
+        "undefined reference to .*glew",
+        "undefined reference to .*glut",
+        "fatal error: GL/glut.h: No such file or directory",
+        "undefined reference to `glfw",
+        "undefined reference to `glew",
+        "undefined reference to `glut",
+        "undefined reference to 'glfw",
+        "undefined reference to 'glew",
+        "undefined reference to 'glut",
+        "'glGenBuffers' was not declared in this scope",
+        "‘glGenBuffers’ was not declared in this scope"
+      ],
+      "meaning": "图形学课设最常见的一类：系统没装 OpenGL 开发包，或者调用了 GLEW 的现代函数却没 include/初始化。",
+      "causes": [
+        "Ubuntu 没装 freeglut3-dev / libglew-dev",
+        "只 include 了 GL/gl.h，却调用扩展函数",
+        "服务器/无显示器环境没有 X11"
+      ],
+      "fixes": [
+        "Ubuntu：sudo apt install freeglut3-dev libglew-dev libgl1-mesa-dev",
+        "链接加 -lglut -lGLEW -lGL（或 -lglfw）",
+        "用 glGenBuffers 前先 include <GL/glew.h>，建好上下文后 glewInit()",
+        "无显示器用 xvfb-run 跑"
+      ],
+      "tags": [
+        "opengl",
+        "图形学",
+        "glut",
+        "glew",
+        "glfw",
+        "头文件",
+        "链接",
+        "x11",
+        "display",
+        "include",
+        "cpp",
+        "c++",
+        "main.cpp",
+        "glgenbuffers"
+      ],
+      "note": "Windows 自带 opengl32.lib 只到 OpenGL 1.1，现代函数要靠 GLEW/GLAD 取。"
+    },
+    {
+      "id": "torch-cuda-driver-old",
+      "category": "ml",
+      "title": "PyTorch：显卡驱动太旧（CUDA driver version is insufficient）",
+      "patterns": [
+        "CUDA initialization: The NVIDIA driver on your system is too old",
+        "driver on your system is too old",
+        "CUDA driver version is insufficient for CUDA runtime version"
+      ],
+      "meaning": "装的 torch 自带 CUDA 运行时，比本机 NVIDIA 驱动支持的版本新，初始化 CUDA 时被拒。",
+      "causes": [
+        "驱动很久没更新",
+        "装了 cu121 的 torch，但驱动只支持到 CUDA 11.x",
+        "笔记本双显卡切到了核显"
+      ],
+      "fixes": [
+        "先 nvidia-smi 看驱动支持到哪个 CUDA 版本，再装不超过它的 torch",
+        "作业够用就直接装 CPU 版 torch",
+        "更新驱动后重启再试"
+      ],
+      "tags": [
+        "pytorch",
+        "cuda",
+        "驱动",
+        "nvidia",
+        "版本",
+        "深度学习",
+        "gpu"
+      ],
+      "note": "torch.version.cuda 是运行时版本，nvidia-smi 右上角才是驱动支持的最高版本。"
+    },
+    {
+      "id": "java-servlet-classpath",
+      "category": "java",
+      "title": "Java Web：找不到 HttpServlet（Build Path 没加 Tomcat 库）",
+      "patterns": [
+        "The superclass .*javax.servlet.http.HttpServlet.* was not found",
+        "HttpServlet.*was not found on the Java Build Path",
+        "javax.servlet.http.HttpServlet.*cannot be resolved"
+      ],
+      "meaning": "代码里 extends HttpServlet，但编译时 classpath 里没有 servlet-api。Eclipse 老项目最常见。",
+      "causes": [
+        "新建 Dynamic Web Project 没关联 Tomcat 运行时",
+        "Maven 项目缺 servlet-api 依赖",
+        "依赖 scope 写成了 test"
+      ],
+      "fixes": [
+        "Eclipse：项目属性 → Java Build Path → Libraries → Add Library → Server Runtime → 选 Tomcat",
+        "Maven 加 servlet-api（Boot 3 用 jakarta.servlet-api），scope 用 provided",
+        "确认 IDE 里已经配置了 Tomcat"
+      ],
+      "tags": [
+        "java",
+        "web",
+        "servlet",
+        "httpservlet",
+        "eclipse",
+        "build",
+        "path",
+        "tomcat",
+        "maven"
+      ],
+      "note": "servlet-api 由容器提供，打 war 时不要塞进 WEB-INF/lib。"
+    },
+    {
+      "id": "tomcat-http-404",
+      "category": "tomcat",
+      "title": "Tomcat：访问返回 404（项目没部署或路径不对）",
+      "patterns": [
+        "HTTP Status 404",
+        "HTTP Status 404 - 未找到",
+        "The requested resource .* is not available"
+      ],
+      "meaning": "Tomcat 起来了，但按这个 URL 找不到应用或资源。",
+      "causes": [
+        "项目没部署成功（看 logs 里的 catalina 日志）",
+        "访问路径少了 context path（如 /项目名/）",
+        "web.xml 或 @WebServlet 的路径写错",
+        "端口被别的应用占着，访问到的是另一个服务"
+      ],
+      "fixes": [
+        "看 Tomcat 启动日志有没有部署异常",
+        "URL 补上 context path",
+        "核对 @WebServlet(\"/xxx\") 和表单 action 是否一致",
+        "IDE 里确认 Artifact / Deployment 配好了"
+      ],
+      "tags": [
+        "tomcat",
+        "404",
+        "java",
+        "web",
+        "部署",
+        "context",
+        "path",
+        "servlet"
+      ],
+      "note": "404 是“服务器在，但没这个东西”；500 才是代码抛了异常。"
+    },
+    {
+      "id": "tomcat-jsp-compile",
+      "category": "tomcat",
+      "title": "Tomcat：JSP 编译失败（Unable to compile class for JSP）",
+      "patterns": [
+        "Unable to compile class for JSP",
+        "org.apache.jasper.JasperException"
+      ],
+      "meaning": "JSP 第一次被访问时由 Jasper 编译成 Servlet，编译不过就报这个，真正原因在下面的 root cause。",
+      "causes": [
+        "JSP 里的 Java 代码语法错、少分号",
+        "用了没 import 的类",
+        "页面编码和 contentType 不一致",
+        "缺依赖 jar"
+      ],
+      "fixes": [
+        "往下翻 root cause，按里面的 Java 编译错误改",
+        "JSP 顶部 page 指令补 import",
+        "统一 UTF-8",
+        "jar 放进 WEB-INF/lib"
+      ],
+      "tags": [
+        "tomcat",
+        "jsp",
+        "jasper",
+        "编译",
+        "java",
+        "web",
+        "500"
+      ],
+      "note": "报错行号对应生成的 .java，不是你的 .jsp 行号。"
+    },
+    {
+      "id": "mssql-invalid-object",
+      "category": "sqlserver",
+      "title": "SQL Server：对象名无效（Invalid object name）",
+      "patterns": [
+        "对象名 '.*' 无效",
+        "Invalid object name",
+        "无效的对象名称"
+      ],
+      "meaning": "SQL Server 找不到这张表或视图，多半是没切库，或者 schema 不对。",
+      "causes": [
+        "连接串没指定 database，落在 master",
+        "表建在别的 schema（不是 dbo）",
+        "表名拼错，或者表还没建"
+      ],
+      "fixes": [
+        "SQL 前加 USE 库名，或连接串加 databaseName",
+        "表名写全 dbo.表名",
+        "用 SSMS 确认表在哪个库、哪个架构",
+        "检查排序规则是否大小写敏感"
+      ],
+      "tags": [
+        "sqlserver",
+        "数据库",
+        "对象名",
+        "无效",
+        "invalid",
+        "object",
+        "表不存在",
+        "dbo"
+      ],
+      "note": "SQL Server 默认 schema 是 dbo，建表不写 schema 就归 dbo。"
+    },
+    {
+      "id": "py-requests-proxy",
+      "category": "python",
+      "title": "requests：代理连不上（ProxyError）",
+      "patterns": [
+        "requests.exceptions.ProxyError",
+        "Unable to connect to proxy",
+        "ProxyError"
+      ],
+      "meaning": "requests 走了系统或环境变量里的代理，但代理端口没人监听，或者拒绝连接。",
+      "causes": [
+        "开过 VPN/代理软件，关掉后系统代理没清",
+        "HTTP_PROXY / HTTPS_PROXY 环境变量指错",
+        "代理需要认证"
+      ],
+      "fixes": [
+        "代码里 requests.get(url, proxies={\"http\": None, \"https\": None}) 显式不走代理",
+        "或设 NO_PROXY=*",
+        "检查系统代理设置和环境变量",
+        "确实要代理就确认端口和账号"
+      ],
+      "tags": [
+        "python",
+        "requests",
+        "爬虫",
+        "代理",
+        "proxy",
+        "环境变量",
+        "vpn"
+      ],
+      "note": "报错里 NewConnectionError 的目标端口通常是代理端口，不是网站端口。"
+    },
+    {
+      "id": "py-bad-fd",
+      "category": "python",
+      "title": "Python：文件描述符无效（Bad file descriptor / Errno 9）",
+      "patterns": [
+        "Bad file descriptor",
+        "OSError: \\[Errno 9\\]",
+        "select: Bad file descriptor",
+        "epoll_wait: Invalid argument"
+      ],
+      "meaning": "拿一个已经关闭或没打开的 fd 去读写、select。常见于 socket 关了还在用、文件出了 with 块还继续操作。",
+      "causes": [
+        "socket/文件已经 close，或对端断开",
+        "多线程里一个线程关了，另一个还在用",
+        "epoll 注册了普通文件（不支持）"
+      ],
+      "fixes": [
+        "close 后把变量置 None，并加状态判断",
+        "多线程下用锁或引用计数管理连接",
+        "epoll 只注册 socket/管道，普通文件用同步读"
+      ],
+      "tags": [
+        "python",
+        "errno",
+        "9",
+        "bad",
+        "file",
+        "descriptor",
+        "select",
+        "epoll",
+        "socket",
+        "关闭"
+      ],
+      "note": "Windows 上 select 只支持 socket，传文件句柄会报 WinError 10038。"
+    },
+    {
+      "id": "node-esm-export",
+      "category": "node",
+      "title": "Node：CommonJS 里用了 export（Unexpected token 'export'）",
+      "patterns": [
+        "Unexpected token 'export'",
+        "Cannot use import statement outside a module",
+        "ERR_REQUIRE_ESM"
+      ],
+      "meaning": "文件被当成 CommonJS 解析，里面却写了 ESM 的 import/export。",
+      "causes": [
+        "package.json 没写 \"type\": \"module\"",
+        "扩展名是 .js，内容却是新语法",
+        "Node 版本太老不认 ESM"
+      ],
+      "fixes": [
+        "package.json 加 \"type\": \"module\"",
+        "或把文件改成 .mjs",
+        "或改回 require / module.exports",
+        "Node 升到 14 以上"
+      ],
+      "tags": [
+        "node",
+        "javascript",
+        "esm",
+        "commonjs",
+        "export",
+        "import",
+        "type",
+        "module",
+        "语法"
+      ],
+      "note": "加了 type: module 之后，原来的 require 也要一起改成 import。"
+    },
+    {
+      "id": "fe-module-script-mime",
+      "category": "frontend",
+      "title": "前端：模块脚本被当成 HTML 返回（MIME type text/html）",
+      "patterns": [
+        "Expected a JavaScript module script but the server responded with a MIME type of \"text/html\"",
+        "Failed to load module script",
+        "MIME type of \"text/html\""
+      ],
+      "meaning": "浏览器按 <script type=\"module\"> 去取文件，服务器却回了 index.html（通常 404 被前端路由兜底），MIME 不对就拒绝执行。",
+      "causes": [
+        "引入路径写错（少了 ./ 或大小写不对）",
+        "Vite/Webpack 的 base/publicPath 配错",
+        "直接用 file:// 打开打包产物",
+        "后端把未知路径全返回 index.html"
+      ],
+      "fixes": [
+        "打开 Network 看这个请求是不是 404",
+        "修正 import 路径的大小写和相对路径",
+        "Vite 配 base",
+        "用本地服务器打开，别双击 html"
+      ],
+      "tags": [
+        "前端",
+        "module",
+        "script",
+        "mime",
+        "text/html",
+        "404",
+        "vite",
+        "webpack",
+        "路径"
+      ],
+      "note": "这个报错几乎总是“文件没找到，回了首页”，先查 Network 状态码。"
+    },
+    {
+      "id": "py-requests-ssl-verify",
+      "category": "python",
+      "title": "requests：SSL 证书校验失败（CERTIFICATE_VERIFY_FAILED）",
+      "patterns": [
+        "requests.exceptions.SSLError",
+        "CERTIFICATE_VERIFY_FAILED",
+        "certificate verify failed",
+        "SSLCertVerificationError",
+        "unable to get local issuer certificate"
+      ],
+      "meaning": "requests 校验服务器证书失败。常见于公司代理、自签证书、证书链不全，或本机证书库太旧。",
+      "causes": [
+        "目标站点证书过期或是自签的",
+        "公司网络做了 HTTPS 中间人，根证书没装",
+        "certifi 太旧",
+        "系统时间不对"
+      ],
+      "fixes": [
+        "pip install --upgrade certifi",
+        "临时调试可以 requests.get(url, verify=False)，正式代码别这么写",
+        "公司代理：把根证书装进系统，或 verify=证书路径",
+        "校准系统时间"
+      ],
+      "tags": [
+        "python",
+        "requests",
+        "爬虫",
+        "ssl",
+        "证书",
+        "verify",
+        "certifi",
+        "https",
+        "代理"
+      ],
+      "note": "verify=False 只是不校验，并没有解决证书问题。"
+    },
+    {
+      "id": "mcu-l104-multiple-public",
+      "category": "mcu",
+      "title": "单片机链接：同一个符号被定义了多次（L104）",
+      "patterns": [
+        "error L104",
+        "multiple public definitions"
+      ],
+      "meaning": "链接器发现同一个全局符号（变量或函数）在不止一个模块里都有定义，于是判定重复定义。头文件里直接写了定义、又被多个 .c 包含，是最常见的原因。",
+      "causes": [
+        "头文件里直接写了变量或函数的定义，被多个 .c 文件包含",
+        "同一个全局变量或函数在两个 .c 文件里各定义了一次",
+        "函数体写在了头文件里",
+        "启动文件或库文件里已经有同名符号"
+      ],
+      "fixes": [
+        "头文件里只留声明（`extern`），定义放到唯一一个 .c 文件里",
+        "确认每个全局变量只在一个 .c 里定义",
+        "只在当前文件用的函数和变量加 `static`",
+        "对照报错里给出的符号名和模块名，逐一检查是谁重复定义了它"
+      ],
+      "tags": [
+        "L104",
+        "重复定义",
+        "多重定义",
+        "链接错误",
+        "单片机",
+        "Keil",
+        "C51",
+        "头文件"
+      ],
+      "note": "L104 是链接阶段的错误，编译阶段不会报；报错里通常会跟着符号名和所在模块两行，按它们定位重复的定义。"
+    },
+    {
+      "id": "arm-error-20-identifier-undefined",
+      "category": "arm",
+      "title": "ARM 编译：标识符没定义（error #20）",
+      "patterns": [
+        "error: #20",
+        "identifier .* is undefined"
+      ],
+      "meaning": "编译器在当前作用域里找不到这个标识符：要么没包含声明它的头文件，要么名字拼错或大小写不对，要么变量根本没声明。",
+      "causes": [
+        "没包含对应的头文件（外设库的头文件最容易漏）",
+        "名字拼错，或大小写和声明不一致",
+        "变量、函数只在使用处出现，没有先声明",
+        "外设库没启用：缺少 USE_STDPERIPH_DRIVER 之类的宏"
+      ],
+      "fixes": [
+        "补上对应的头文件包含",
+        "核对拼写与大小写",
+        "先声明再使用；跨文件使用的函数在头文件里写原型",
+        "确认工程里外设库的宏已经打开，然后全量重新编译一次"
+      ],
+      "tags": [
+        "ARM",
+        "error #20",
+        "标识符",
+        "未定义",
+        "头文件",
+        "编译错误",
+        "STM32",
+        "Keil"
+      ],
+      "note": "同一个问题在 51 的 C51 编译器里报 C202，在 ARM 编译器里是 #20。"
+    },
+    {
+      "id": "arm-error-18-expected-paren",
+      "category": "arm",
+      "title": "ARM 编译：括号不配对（error #18）",
+      "patterns": [
+        "error: #18",
+        "expected a \")\""
+      ],
+      "meaning": "语法错误：编译器期望一个右括号却没找到，通常是这一行或上一行的括号没配平。",
+      "causes": [
+        "函数调用或表达式少了右括号",
+        "上一行语句没写完，括号被带到下一行",
+        "宏展开之后多出或少了括号",
+        "中英文括号混用"
+      ],
+      "fixes": [
+        "从报错行往上逐行数括号，配平为止",
+        "把长表达式拆成几行，先写完一对括号再填内容",
+        "检查宏定义展开后的样子",
+        "确认用的是英文半角括号"
+      ],
+      "tags": [
+        "ARM",
+        "error #18",
+        "括号",
+        "语法错误",
+        "编译错误",
+        "STM32",
+        "Keil"
+      ],
+      "note": "#18 是语法错误号，编译器会指出它期望的是什么（这里是右括号）。"
+    },
+    {
+      "id": "arm-warning-111-unreachable",
+      "category": "arm",
+      "title": "ARM 编译：这段代码永远执行不到（warning #111-D）",
+      "patterns": [
+        "warning: #111-d",
+        "statement is unreachable"
+      ],
+      "meaning": "编译器发现这条语句在逻辑上永远不会被执行：它前面有 return、break、continue 或无条件跳转，或者所在的条件恒为假。",
+      "causes": [
+        "代码写在了 return 之后",
+        "switch 的某个分支里已经 break，后面的语句自然到不了",
+        "条件写成了恒假",
+        "循环体里先 continue，逻辑写在后面"
+      ],
+      "fixes": [
+        "删掉这段代码，或把它挪到 return 之前",
+        "检查是不是把逻辑写在了 break 或 continue 后面",
+        "确认条件表达式不是恒假",
+        "确实想留着的兜底代码，加注释说明为什么留着"
+      ],
+      "tags": [
+        "ARM",
+        "warning #111",
+        "不可达",
+        "死代码",
+        "编译警告",
+        "STM32",
+        "Keil"
+      ],
+      "note": "这是警告不是错误，不影响生成可执行文件，但通常说明逻辑写错了。"
+    },
+    {
+      "id": "win-winerror-10061",
+      "category": "win",
+      "title": "Windows：连接被对方拒绝（WinError 10061）",
+      "patterns": [
+        "[winerror 10061]",
+        "winerror 10061",
+        "由于目标计算机积极拒绝"
+      ],
+      "meaning": "TCP 连接已经发出，但目标地址的端口上没有程序在监听，于是被拒绝。服务没启动、端口写错、或被防火墙拦下都会这样。",
+      "causes": [
+        "目标服务没启动，或已经退出",
+        "端口号或 IP 写错",
+        "防火墙或安全软件拦了这个端口",
+        "本机服务写成了外网 IP 或错误的网卡地址"
+      ],
+      "fixes": [
+        "确认服务已启动并在监听：`netstat -ano | findstr 8080`（端口换成自己的）",
+        "核对 IP 与端口；本机服务用 `127.0.0.1`",
+        "临时关掉防火墙，或给这个端口放行后再试",
+        "跨机器访问时确认服务端监听的是所有网卡而不是只听本机回环"
+      ],
+      "tags": [
+        "windows",
+        "10061",
+        "连接被拒绝",
+        "拒绝连接",
+        "端口",
+        "防火墙",
+        "socket",
+        "服务未启动"
+      ],
+      "note": "和 WinError 10013 区分：10013 是本机不允许绑定这个端口，10061 是连过去了但对面没人接。"
+    },
+    {
+      "id": "pip-install-failed-zh",
+      "category": "pip",
+      "title": "pip 安装失败（只说了结果，没给报错原文）",
+      "patterns": [
+        "pip 安装失败",
+        "pip 安装出错",
+        "pip 装不上",
+        "python 装不上库"
+      ],
+      "meaning": "只说「pip 安装失败」定位不到具体原因：常见的是找不到匹配版本、网络超时、权限不够、系统 Python 被保护这四类。把 pip 的原始报错整段贴进来，才能落到具体那一条。",
+      "causes": [
+        "找不到匹配版本：包名或版本号写错，或 Python 版本不匹配",
+        "网络超时，或被代理、镜像源拦下",
+        "没有写权限：往系统目录里装",
+        "系统 Python 受保护（externally-managed-environment）"
+      ],
+      "fixes": [
+        "把 pip 的完整报错贴出来，按报错里的关键词查具体词条",
+        "先确认包名和版本：`pip index versions <包名>`",
+        "换镜像源或检查代理后重试",
+        "权限不够时加 `--user`，或改用虚拟环境",
+        "系统 Python 受保护时改用虚拟环境，不要习惯性加 `--break-system-packages`"
+      ],
+      "tags": [
+        "pip",
+        "Python",
+        "pip install",
+        "装不上"
+      ],
+      "note": "这条只接「只说安装失败、没给原文」的情况；贴了 pip 原始报错时会落到更具体的词条。"
+    },
+    {
+      "id": "general-infinite-loop",
+      "category": "general",
+      "title": "程序死循环：一直转、不出结果",
+      "patterns": [
+        "程序死循环"
+      ],
+      "meaning": "程序进去了就出不来：循环条件永远成立、输入读不完、递归没有出口，或者在等一个永远不会到来的条件。它本身不是某一种报错，而是很多报错的共同原因。",
+      "causes": [
+        "循环变量没有更新，或终止条件写反了",
+        "多组输入没判断结束（EOF / 行数 / 哨兵值），读不到就继续循环",
+        "递归没有出口，或出口永远达不到",
+        "在等一个不会发生的事件（锁、信号、网络响应）",
+        "while 条件里把比较写成了赋值"
+      ],
+      "fixes": [
+        "在循环体里打印循环变量，看它有没有朝结束条件走",
+        "确认输入的结束判断写对了",
+        "给递归补出口，并确认参数在收敛",
+        "等待类循环加上超时，避免无限等下去",
+        "检查 while 条件里是不是把 == 写成了 ="
+      ],
+      "tags": [
+        "循环",
+        "卡死",
+        "无响应",
+        "不结束",
+        "超时"
+      ],
+      "note": "这条接的是「只说死循环、没给报错原文」的情况；OJ 的输出超限、运行超时和 Java 的 Scanner 死循环各有更具体的词条，贴出原文会落到那几条。",
+      "aliases": [
+        "死循环",
+        "卡死",
+        "不出结果"
+      ]
+    },
+    {
+      "id": "general-compile-failed",
+      "category": "general",
+      "title": "编译失败（只说了结果，没给报错原文）",
+      "patterns": [
+        "编译失败",
+        "编译报错"
+      ],
+      "meaning": "只说「编译失败」定位不到原因：语法错误、头文件或源文件找不到、类型不匹配、缺依赖是最常见的四类。把编译器输出的第一条报错贴出来，才能落到具体词条。",
+      "causes": [
+        "语法错误：括号、分号、关键字写错",
+        "头文件或源文件找不到",
+        "类型不匹配，或函数参数个数不对",
+        "依赖的库没装，或链接时没带上"
+      ],
+      "fixes": [
+        "从编译器输出的第一条 error 开始看，后面多半是连带错误",
+        "把完整的报错原文贴进来",
+        "确认编译命令里的文件路径，以及 -I / -L 这类参数",
+        "缺库先把依赖装上"
+      ],
+      "tags": [
+        "编译",
+        "语法",
+        "编译器",
+        "报错"
+      ],
+      "note": "编译器一次会报很多条，第一条通常才是根因。"
+    },
+    {
+      "id": "general-link-error",
+      "category": "general",
+      "title": "链接错误（只说了结果，没给报错原文）",
+      "patterns": [
+        "链接错误",
+        "链接失败"
+      ],
+      "meaning": "编译过了但链接不过：符号没定义、符号重复定义、找不到库文件，或者存储空间放不下。链接器的报错里通常会给出是哪个符号。",
+      "causes": [
+        "函数或变量只有声明没有定义（.c 里没写，或库没链接）",
+        "同一个符号在多个目标文件里都定义了",
+        "找不到库文件（-l 名字写错，或没给 -L 路径）",
+        "单片机项目里存储空间放不下"
+      ],
+      "fixes": [
+        "看报错里的符号名：undefined reference 是缺定义，multiple definition 是重复",
+        "确认库已经链接：检查 -l 与 -L 参数",
+        "头文件里只留声明，定义放进 .c",
+        "单片机项目检查存储模式，以及大数组放在哪一段"
+      ],
+      "tags": [
+        "链接",
+        "符号",
+        "库",
+        "undefined reference"
+      ],
+      "note": "链接错误和编译错误的区别：编译错误是语法/类型问题，链接错误是符号找不到或重复。"
+    },
+    {
+      "id": "general-file-not-found",
+      "category": "general",
+      "title": "文件找不到（只说了结果，没给报错原文）",
+      "patterns": [
+        "文件找不到",
+        "读不到文件",
+        "找不到文件"
+      ],
+      "meaning": "程序要读的路径上没有这个文件：路径写错、相对路径的起点不对、文件其实还没生成，或者没权限看那个目录。",
+      "causes": [
+        "路径拼错，或用了相对路径但工作目录不对",
+        "文件是运行时才生成的，生成的那一步没跑",
+        "文件名大小写不一致（Linux 区分大小写）",
+        "目录没权限，列不出来看起来就像没有"
+      ],
+      "fixes": [
+        "先确认当前工作目录，再核对相对路径",
+        "用绝对路径试一次，能通就说明是工作目录的问题",
+        "确认生成文件的那一步已经执行",
+        "Linux 上核对文件名大小写"
+      ],
+      "tags": [
+        "文件",
+        "路径",
+        "找不到",
+        "读取"
+      ],
+      "note": "贴出报错里的完整路径，能直接看出是路径写错还是文件真的没有。"
+    },
+    {
+      "id": "general-program-crashed",
+      "category": "general",
+      "title": "程序崩溃（只说了结果，没给报错原文）",
+      "patterns": [
+        "程序崩溃",
+        "程序闪退",
+        "运行就崩"
+      ],
+      "meaning": "程序跑起来就崩：段错误、空指针、数组越界、栈溢出，或者依赖的动态库没找到。崩溃时终端里通常会留下一行关键信息。",
+      "causes": [
+        "空指针解引用、数组越界",
+        "栈溢出（递归太深）",
+        "缺动态库，或运行库版本不对",
+        "内存不足，被系统杀掉"
+      ],
+      "fixes": [
+        "把崩溃时终端里的那一行贴出来（Segmentation fault、退出码、Traceback）",
+        "Windows 上记下退出码：0xC0000005 是访问冲突",
+        "用调试器或加打印，定位崩在哪一行",
+        "确认依赖库在 PATH 或 LD_LIBRARY_PATH 里"
+      ],
+      "tags": [
+        "崩溃",
+        "闪退",
+        "退出码",
+        "调试"
+      ],
+      "note": "没有报错原文时只能给通用排查方向；贴出那一行才能区分是段错误、缺库还是内存不足。"
+    },
+    {
+      "id": "general-missing-dependency",
+      "category": "general",
+      "title": "缺少依赖（只说了结果，没给报错原文）",
+      "patterns": [
+        "缺少依赖",
+        "依赖没装"
+      ],
+      "meaning": "代码用到的库没装，或者装了但环境对不上。不同语言的说法不一样：Python 是 ModuleNotFoundError，Node 是 Cannot find module，Java 是 ClassNotFoundException。",
+      "causes": [
+        "依赖根本没装",
+        "装到了另一个 Python 或 Node 环境里",
+        "版本不匹配，接口对不上",
+        "包名和导入名不一样（安装名和 import 的名字不同）"
+      ],
+      "fixes": [
+        "先确认用的是哪个解释器：`which python`（Windows 用 `where python`）",
+        "把报错原文贴出来，按报错里的包名去装",
+        "Node 用 `npm install`，Python 用 `pip install <包名>`",
+        "确认装的环境和跑的环境是同一个"
+      ],
+      "tags": [
+        "依赖",
+        "库",
+        "包",
+        "安装"
+      ],
+      "note": "「装了还是找不到」多半是装到了另一个环境里，先核对解释器路径。"
+    },
+    {
+      "id": "general-version-mismatch",
+      "category": "general",
+      "title": "版本不兼容（只说了结果，没给报错原文）",
+      "patterns": [
+        "版本不兼容",
+        "版本对不上"
+      ],
+      "meaning": "两个东西的版本对不上：运行环境版本、依赖包要求的版本，或者编译器/语言标准。报错里通常会写明是哪两个版本冲突。",
+      "causes": [
+        "依赖包要求的运行环境版本更高",
+        "机器上装了两个版本，运行时用的不是预期的那个",
+        "编译器标准与代码写法不匹配（C99/C11、ES5/ES6）",
+        "升级了包但没重新安装依赖"
+      ],
+      "fixes": [
+        "把报错里提到的两个版本号记下来，对照着改",
+        "按包要求的版本装：`pip install <包名>==<版本号>`",
+        "确认 PATH 里没有旧版本抢先",
+        "改完依赖后重新安装或重新编译一次"
+      ],
+      "tags": [
+        "版本",
+        "不兼容",
+        "依赖",
+        "运行环境"
+      ],
+      "note": "贴出报错里写明的两个版本号，才能判断该升哪个、降哪个。"
+    },
+    {
+      "id": "general-memory-not-enough",
+      "category": "general",
+      "title": "内存不足（只说了结果，没给报错原文）",
+      "patterns": [
+        "内存不够",
+        "内存不足"
+      ],
+      "meaning": "内存不够用：程序申请不到内存、被系统杀掉，或者显存不够。不同环境的报错不一样：Python 是 MemoryError，Linux 是 OOM Killer，CUDA 是 out of memory。",
+      "causes": [
+        "一次读进内存的数据太大",
+        "循环里不断累积，没有释放",
+        "递归太深，或一次开了太多线程",
+        "显存被别的进程占着"
+      ],
+      "fixes": [
+        "把报错原文贴出来，先区分是内存还是显存",
+        "大数据分批处理，别一次全读进来",
+        "确认没有别的进程占着内存：`tasklist`（Windows）或 `ps aux`（Linux）",
+        "显存不够时减小 batch，或先释放缓存"
+      ],
+      "tags": [
+        "内存",
+        "显存",
+        "OOM",
+        "不足"
+      ],
+      "note": "「内存不足」和「显存不足」是两回事，报错原文里能看出来。"
+    },
+    {
+      "id": "npm-install-failed-zh",
+      "category": "npm",
+      "title": "npm 安装失败（只说了结果，没给报错原文）",
+      "patterns": [
+        "npm 安装失败",
+        "npm 装不上"
+      ],
+      "meaning": "只说「npm 安装失败」定位不到原因：常见的是找不到包、依赖树冲突、权限不够、网络或镜像源问题。把 npm 的原始报错贴出来才能落到具体词条。",
+      "causes": [
+        "包名或版本写错，找不到",
+        "依赖版本冲突（ERESOLVE）",
+        "全局安装没有权限（EACCES）",
+        "网络或镜像源问题"
+      ],
+      "fixes": [
+        "把 npm 的完整报错贴出来",
+        "删掉 node_modules 和 package-lock.json 后重装一次",
+        "权限不够时改用项目内安装，或修好目录权限",
+        "换镜像源后重试"
+      ],
+      "tags": [
+        "npm",
+        "node",
+        "安装",
+        "依赖"
+      ],
+      "note": "这条只接「只说安装失败、没给原文」的情况；贴了 npm 原始报错会落到更具体的词条。"
+    },
+    {
+      "id": "general-serial-port-open-failed",
+      "category": "general",
+      "title": "串口打不开（只说了结果，没给报错原文）",
+      "patterns": [
+        "串口打不开",
+        "串口被占用"
+      ],
+      "meaning": "串口工具或下载器连不上串口：端口被别的程序占着、没权限、驱动没装，或者线和端口选错了。",
+      "causes": [
+        "串口监视器、IDE 或上一个程序还占着这个口",
+        "Linux 上当前用户不在 dialout 组，没有权限",
+        "USB 转串口驱动没装，或线只插了供电",
+        "选错了端口号（拔插后编号会变）"
+      ],
+      "fixes": [
+        "先把串口监视器、IDE 的串口窗口关掉再试",
+        "Windows 在设备管理器里看端口号；Linux 用 `ls /dev/ttyUSB*`",
+        "Linux 上把用户加进 dialout 组，重新登录后生效",
+        "确认驱动已装，线插在数据口而不是只供电的口"
+      ],
+      "tags": [
+        "串口",
+        "COM",
+        "ttyUSB",
+        "占用",
+        "权限",
+        "嵌入式"
+      ],
+      "note": "「被占用」和「没权限」在报错里写法不同：Access is denied / the port is busy 是占用，Permission denied 是权限。"
     }
   ]
 }
