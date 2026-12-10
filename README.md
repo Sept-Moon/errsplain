@@ -404,7 +404,7 @@ python -m esd
 
 ## 收录的报错
 
-目前 **1047 条**，覆盖 **152 个分类**，仍在持续增加。
+目前 **1063 条**，覆盖 **154 个分类**，仍在持续增加。
 
 其中有一批是按大学课程、实验和作业场景补的：pip 换源与虚拟环境、Jupyter 内核起不来、pandas 读 Excel 与取行越界、C 语言 OJ 的越界与 `-lm` 链接、断言失败与 ASan 释放后使用、C++ 类型转换与漏 include、`javac`/`jar` 打包、MySQL 建库与授权、Windows 上 `python` 跳到应用商店和 WinError 10013、前端接口 404；再往后补了数据结构课设的指针与堆破坏、操作系统的 `pthread`/共享内存/消息队列、Spring Boot 课设的 Bean 与上下文、SQL Server 登录、Vue 3 响应式，以及 pandas 的 `.ix` 与列类型警告；再补编译原理的 flex/bison、图形学的 OpenGL 环境、JavaWeb 的 Servlet/Tomcat 部署、爬虫的 requests 证书与代理。
 
@@ -451,8 +451,8 @@ python -m esd
 ### 嵌入式与单片机
 | 分类 | 数量 | 典型报错 |
 |------|------|----------|
-| **mcu** | 17 | 单片机 C51 编译（C100/C102/C129/C141/C202/C206/C231/C237/C267/C318）、汇编 A45、链接 L1/L2/L10/L16/L107/L210、Target not created |
-| **arm** | 19 | Cortex-M 链接 L6218E/L6200E/L6406E/L6407E/L6915E、半主机与 printf 重定向、HardFault、下载失败（No target connected / Flash Download failed / Core is locked-up / RDDI-DAP）、读保护、裸机 syscalls、链接脚本溢出、FPU 与软浮点 |
+| **mcu** | 18 | 单片机 C51 编译（C100/C102/C129/C141/C202/C206/C231/C237/C267/C318）、汇编 A45、链接 L1/L2/L10/L16/L104/L107/L210、Target not created |
+| **arm** | 22 | Cortex-M 链接 L6218E/L6200E/L6406E/L6407E/L6915E、半主机与 printf 重定向、HardFault、下载失败（No target connected / Flash Download failed / Core is locked-up / RDDI-DAP / Flash 算法 / 读保护）、裸机 syscalls、链接脚本溢出、栈太小、启动文件缺失、ROM/RAM 地址配错、FPU 与软浮点、编译 error #18/#20 与 warning #111 |
 | **verilog** | 5 | 语法错误、隐式线网、多驱动、标识符未声明、位宽不匹配 |
 | **vhdl** | 5 | 语法错误、标识符未声明、类型不匹配、信号多处驱动、设计单元找不到 |
 | **fpga** | 5 | 时序 slack 不满足、引脚未约束、组合逻辑成环、比特流生成失败、资源超容量 |
@@ -537,7 +537,7 @@ python -m esd
 | **archive** | 2 | 压缩包损坏（不可预料的压缩文件末端、CRC 校验失败）、加密压缩包要密码 |
 | **mcp** | 1 | 服务端启动失败、JSON-RPC 握手阶段退出断开 |
 | **oj** | 8 | 判题结果：Wrong Answer、Time Limit Exceeded、Memory Limit Exceeded、Runtime Error、Presentation Error、Compilation Error、Output Limit Exceeded、多组输入读不对 |
-| **general** | 6 | 权限不足、连接拒绝、连接超时、SSL 证书、磁盘已满 |
+| **general** | 15 | 权限不足、连接拒绝、连接超时、SSL 证书、磁盘已满、死循环，以及编译失败/链接错误/文件找不到/程序崩溃/缺少依赖/版本不兼容/内存不足/npm 安装失败/串口打不开等只说结果的通用口语条 |
 
 词库是项目的生命线，欢迎 PR 补充——见 [CONTRIBUTING.md](CONTRIBUTING.md)。同一个错误（如 `ECONNREFUSED`）可能匹配到多个工具的词条，结果按相关度排序并标注分类，照着你的实际环境选即可。`general` 分类是**通用兜底**：当报错不带具体工具上下文时，会给出系统级的排查方向。
 
@@ -549,7 +549,7 @@ python -m esd
 2. **关键词重合** — 去掉 `error`/`failed` 这类到处都是的停用词后，计算关键词 Jaccard 相似度。
 3. **模糊比对** — 对路径、时间戳、数字做噪声剥离后，用 `difflib` 做序列相似度兜底。
 
-性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**1047 条词库下单次匹配中位约 15ms，P90 约 35ms**。
+性能上做了三处优化：词条的归一化/分词结果用 `lru_cache` 预计算；关键词零重合时跳过最贵的序列比对；序列比对共用一个 matcher 实例（查询串只建一次索引），并按「长度比上界」提前排除不可能达标的 pattern。**1063 条词库下单次匹配中位约 15ms，P90 约 35ms**。
 
 结果按得分排序，附「相关度：高/中/低」和命中理由，方便你判断靠不靠谱，也方便维护者发现词条质量问题。
 
@@ -564,7 +564,7 @@ python -m esd
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 380 项：默认 379 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 420 项：默认 419 项运行，真实剪贴板集成测试按需开启
 python -m errsplain --validate             # 词库校验
 python -m ruff check errsplain desktop tests   # 静态检查（未用导入/变量等真错误）
 python -m mypy errsplain                        # 类型检查（桌面端暂不纳入）
@@ -576,7 +576,7 @@ python -m build                            # 构建源码包和 wheel（开发�
 
 词库质量有自动化测试守护：每条词条必须能命中自己、原始 JSON 的 id 不重复、字段类型正确、不含有害泛化 pattern、没有完全重复的 pattern 集，词条数只增不减。加词时如果引入了坏 pattern 或重复数据，测试会直接失败。
 
-另有一套 367 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
+另有一套 883 条真实报错回归基准集（`tests/data/regression_cases.json`）：每条都是从真实终端、编译器、构建日志里摘下来的原文，带路径、行号、多行堆栈这些噪声，校验 top1 是否落到人工核对过的词条，并检查命中得分不低于 0.6。它防的不是「加错了」，而是「改 A 弄坏 B」——词库调优最容易悄悄弄丢已经认得的东西，这套会立刻报警。
 
 CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词库校验，另有独立的静态检查 job 跑 ruff，并独立构建 wheel、在全新虚拟环境安装后检查词库 JSON 与 `py.typed` 是否随包安装。
 

@@ -7,7 +7,8 @@
       "title": "Git 拒绝合并两个没有共同祖先的历史",
       "patterns": [
         "fatal: refusing to merge unrelated histories",
-        "refusing to merge unrelated histories"
+        "refusing to merge unrelated histories",
+        "拒绝合并无关历史"
       ],
       "meaning": "Git 发现你要合并的两个分支（或本地与远端）从没有任何一次共同的提交，出于安全考虑拒绝合并——它怕你把两个毫不相干的项目硬拼在一起。",
       "causes": [
@@ -37,7 +38,8 @@
       "title": "你正处于 detached HEAD（脱离头指针）状态",
       "patterns": [
         "You are in 'detached HEAD' state",
-        "detached HEAD"
+        "detached HEAD",
+        "处于分离头指针"
       ],
       "meaning": "HEAD 没有指向任何分支，而是直接指向了某一次具体的提交。你现在做的提交不属于任何分支，一旦切走就可能被垃圾回收掉，看起来像「丢了」。",
       "causes": [
@@ -101,7 +103,8 @@
       "title": "SSH 密钥认证失败，Git 无法证明你是谁",
       "patterns": [
         "Permission denied (publickey)",
-        "git@github.com: Permission denied"
+        "git@github.com: Permission denied",
+        "SSH 密钥认证失败"
       ],
       "meaning": "你用 SSH 方式访问仓库，但 Git 服务器不认识你这台机器上的密钥（或者根本没找到密钥）。这是认证问题，不是代码问题。",
       "causes": [
@@ -136,7 +139,8 @@
       "patterns": [
         "CONFLICT (content): Merge conflict in",
         "Automatic merge failed; fix conflicts",
-        "<<<<<<< HEAD"
+        "<<<<<<< HEAD",
+        "合并冲突"
       ],
       "meaning": "Git 自动合并时，发现同一个文件的同一段被两边改成了不同样子，它不敢替你决定留哪个，于是把两边都写进文件里，等你自己挑。",
       "causes": [
@@ -265,7 +269,8 @@
       "title": "连接被拒绝（ECONNREFUSED）",
       "patterns": [
         "ECONNREFUSED",
-        "connect ECONNREFUSED"
+        "connect ECONNREFUSED",
+        "Node 连接被拒"
       ],
       "meaning": "程序尝试连接某个地址端口（数据库、API、另一个服务），但那台机器上那个端口没有任何程序在监听——相当于你敲门但屋里没人。",
       "causes": [
@@ -297,7 +302,8 @@
       "title": "Python 找不到模块（ModuleNotFoundError / ImportError）",
       "patterns": [
         "ModuleNotFoundError: No module named",
-        "ImportError: No module named"
+        "ImportError: No module named",
+        "Python 找不到模块"
       ],
       "meaning": "当前 Python 在模块搜索路径中找不到这个包。最常见的原因是：装包和运行程序用了两个不同的 Python。",
       "causes": [
@@ -329,7 +335,8 @@
       "title": "Python 找不到文件（FileNotFoundError）",
       "patterns": [
         "FileNotFoundError: [Errno 2] No such file or directory",
-        "FileNotFoundError: [WinError 3]"
+        "FileNotFoundError: [WinError 3]",
+        "Python 找不到文件"
       ],
       "meaning": "代码要打开一个文件，但那个路径不存在。绝大多数情况是相对路径的基准目录和你以为的不一样。",
       "causes": [
@@ -421,7 +428,8 @@
       "patterns": [
         "port is already allocated",
         "address already in use",
-        "failed to bind to"
+        "failed to bind to",
+        "Docker 端口被占用"
       ],
       "meaning": "Docker 想把容器的某个端口映射到宿主机，但宿主机那个端口已经被别的程序（或另一个容器）占了。",
       "causes": [
@@ -450,7 +458,8 @@
       "title": "权限不足（Permission denied）",
       "patterns": [
         "Permission denied",
-        "bash: ./script.sh: Permission denied"
+        "bash: ./script.sh: Permission denied",
+        "bash 权限被拒"
       ],
       "meaning": "你尝试执行一个文件、读写一个目录或访问一个设备，但当前用户没有相应权限。Linux 下脚本文件默认不可执行，需要显式加执行权限。",
       "causes": [
@@ -481,7 +490,8 @@
       "patterns": [
         "command not found",
         "bash: xxx: command not found",
-        "zsh: command not found"
+        "zsh: command not found",
+        "找不到命令"
       ],
       "meaning": "Shell 在 PATH 环境变量列出的目录里找不到你输入的这个程序。要么没装，要么装了但不在 PATH 里，要么单纯拼错了。",
       "causes": [
@@ -512,7 +522,8 @@
       "category": "java",
       "title": "找不到类（ClassNotFoundException）",
       "patterns": [
-        "ClassNotFoundException"
+        "ClassNotFoundException",
+        "找不到类"
       ],
       "meaning": "JVM 在运行时找不到某个类的定义。编译能通过但运行时报这个，通常意味着编译时有这个类，运行时类路径里却没有。",
       "causes": [
@@ -545,7 +556,8 @@
       "patterns": [
         "cannot borrow",
         "borrowed value does not live long enough",
-        "cannot borrow as mutable more than once"
+        "cannot borrow as mutable more than once",
+        "借用检查器拒绝"
       ],
       "meaning": "Rust 在编译期检查内存安全，发现你同时持有可变引用和不可变引用，或引用的数据活不过引用本身——它拒绝编译来防止悬垂指针和数据竞争。",
       "causes": [
@@ -689,7 +701,8 @@
       "category": "python",
       "title": "程序被手动中断（KeyboardInterrupt）",
       "patterns": [
-        "KeyboardInterrupt"
+        "KeyboardInterrupt",
+        "程序被手动中断"
       ],
       "meaning": "用户按了 Ctrl+C 中断了程序，Python 抛出 KeyboardInterrupt。这通常是主动行为，不是 bug——不过它常伴随真正的报错一起出现，容易看错重点。",
       "causes": [
@@ -718,7 +731,8 @@
       "title": "Go：声明了变量却没使用",
       "patterns": [
         "declared and not used",
-        "declared and not used:"
+        "declared and not used:",
+        "声明变量没使用"
       ],
       "meaning": "Go 编译器把「声明了却不用的变量/导入」当成错误，而不是警告。这是 Go 的哲学：不留死代码。",
       "causes": [
@@ -748,7 +762,8 @@
       "patterns": [
         "cannot use",
         "cannot use as",
-        "cannot use value of type"
+        "cannot use value of type",
+        "Go 类型不兼容"
       ],
       "meaning": "Go 是强静态类型语言，不同类型之间不会隐式转换。你把一个类型的值放到了期望另一个类型的地方。",
       "causes": [
@@ -778,7 +793,8 @@
       "patterns": [
         "undefined:",
         "undefined: fmt",
-        "undefined: xxx"
+        "undefined: xxx",
+        "标识符未定义"
       ],
       "meaning": "编译器找不到这个名字的定义——可能是拼写错误、作用域不对，或者忘了导入定义它的包。",
       "causes": [
@@ -809,7 +825,8 @@
       "patterns": [
         "go: cannot find main module",
         "go.mod file not found",
-        "go: go.mod file not found in current directory"
+        "go: go.mod file not found in current directory",
+        "找不到 go.mod"
       ],
       "meaning": "Go Modules 模式下，命令需要在模块根目录（有 go.mod 的目录）里运行，当前目录不在任何模块中。",
       "causes": [
@@ -838,7 +855,8 @@
       "category": "go",
       "title": "Go：循环导入（import cycle not allowed）",
       "patterns": [
-        "import cycle not allowed"
+        "import cycle not allowed",
+        "Go 导入形成环"
       ],
       "meaning": "包 A 导入 B，B 又导入 A，形成环。Go 不允许循环依赖，因为它无法确定编译顺序。",
       "causes": [
@@ -868,7 +886,8 @@
       "patterns": [
         "updates to go.mod needed",
         "to update it: go mod tidy",
-        "missing go.sum entry"
+        "missing go.sum entry",
+        "go.mod 需要更新"
       ],
       "meaning": "go.mod / go.sum 和代码里实际 import 的依赖不一致——多了、少了或版本没记录。Go 要求依赖声明精确。",
       "causes": [
@@ -898,7 +917,8 @@
       "title": "Go：所有协程都在睡——死锁（deadlock）",
       "patterns": [
         "all goroutines are asleep - deadlock",
-        "fatal error: all goroutines are asleep"
+        "fatal error: all goroutines are asleep",
+        "协程都在睡死锁"
       ],
       "meaning": "程序里所有 goroutine 都在等待（通常是等 channel 收发），没有任何一个能继续推进。Go 运行时检测到后主动崩溃并报错。",
       "causes": [
@@ -931,7 +951,8 @@
       "title": "Go：空指针解引用（nil pointer dereference）",
       "patterns": [
         "invalid memory address or nil pointer dereference",
-        "panic: runtime error: invalid memory address"
+        "panic: runtime error: invalid memory address",
+        "Go 空指针解引用"
       ],
       "meaning": "你试图访问一个 nil 指针指向的内容（如调用方法、取字段）。nil 在 Go 里是零值，不代表任何对象，访问它就会 panic。",
       "causes": [
@@ -963,7 +984,8 @@
       "title": "Go：数组/切片越界（index out of range）",
       "patterns": [
         "index out of range",
-        "slice bounds out of range"
+        "slice bounds out of range",
+        "切片下标越界"
       ],
       "meaning": "访问的下标超出了切片/数组的有效范围（0 到 len-1），或者切片的 [low:high] 边界写错了。Go 会立即 panic 而不是悄悄读越界内存。",
       "causes": [
@@ -996,7 +1018,8 @@
       "patterns": [
         "assignment mismatch",
         "not enough arguments",
-        "too many arguments"
+        "too many arguments",
+        "赋值数量不匹配"
       ],
       "meaning": "等号左右两边的值/变量个数对不上，或者函数调用的参数个数不对。Go 要求精确匹配。",
       "causes": [
@@ -1025,7 +1048,8 @@
       "title": "Go：多返回值用在单值上下文",
       "patterns": [
         "multiple-value",
-        "in single-value context"
+        "in single-value context",
+        "多返回值单值上下文"
       ],
       "meaning": "一个函数返回了多个值，但你把它当成单个值来用（比如直接当参数传、直接参与运算）。",
       "causes": [
@@ -1053,7 +1077,8 @@
       "title": "Go：模块路径声明不匹配",
       "patterns": [
         "module declares its path as",
-        "but was required as"
+        "but was required as",
+        "模块路径不匹配"
       ],
       "meaning": "你 require 的模块路径和该模块自己在 go.mod 里声明的 module 名字对不上。通常是仓库改名或 import 路径写错。",
       "causes": [
@@ -1084,7 +1109,8 @@
       "patterns": [
         "is not in std",
         "package xxx is not in GOROOT",
-        "cannot find package"
+        "cannot find package",
+        "包路径写错"
       ],
       "meaning": "Go 按你写的 import 路径找不到包——它既不是标准库，也不在当前模块的依赖里。多半是路径拼错或没下载依赖。",
       "causes": [
@@ -1115,7 +1141,8 @@
       "patterns": [
         "syntax error: unexpected",
         "unexpected newline",
-        "expected declaration, found"
+        "expected declaration, found",
+        "语法意外标记"
       ],
       "meaning": "Go 解析器遇到了不符合语法的内容。常见的是括号/大括号没配对，或一行末尾该有逗号的地方换行了。",
       "causes": [
@@ -1147,7 +1174,8 @@
       "patterns": [
         "go.mod file indicates go",
         "but maximum version supported",
-        "go.mod requires go"
+        "go.mod requires go",
+        "go.mod 版本过新"
       ],
       "meaning": "go.mod 里写的 Go 版本要求高于你本地安装的 Go 版本，当前工具链无法满足。",
       "causes": [
@@ -1178,7 +1206,8 @@
         "dial tcp",
         "no such host",
         "proxy.golang.org",
-        "module lookup disabled"
+        "module lookup disabled",
+        "下载模块失败"
       ],
       "meaning": "Go 在从模块代理下载依赖时连不上网络。国内环境常见，因为默认代理 proxy.golang.org 访问不稳定。",
       "causes": [
@@ -1208,7 +1237,8 @@
       "title": "Go：并发写 map（concurrent map writes）",
       "patterns": [
         "concurrent map writes",
-        "fatal error: concurrent map"
+        "fatal error: concurrent map",
+        "并发写 map"
       ],
       "meaning": "多个 goroutine 同时写同一个 map，而 map 不是并发安全的。Go 运行时检测到后会直接 fatal，防止数据损坏。",
       "causes": [
@@ -1456,7 +1486,8 @@
       "title": "C/C++：链接时找不到定义（undefined reference）",
       "patterns": [
         "undefined reference to",
-        "ld: undefined reference"
+        "ld: undefined reference",
+        "链接时找不到定义"
       ],
       "meaning": "编译通过了但链接失败——你声明/调用了某个函数或变量，但链接器在所有目标文件里都找不到它的实现。这是链接错误，不是语法错误。",
       "causes": [
@@ -1559,7 +1590,8 @@
       "title": "C/C++：重复定义（multiple definition）",
       "patterns": [
         "multiple definition of",
-        "redefinition of"
+        "redefinition of",
+        "同一符号定义多次"
       ],
       "meaning": "同一个函数或全局变量被定义了多次，链接器不知道该用哪个。常见于把定义写在了头文件里，而头文件被多个 .cpp 包含。",
       "causes": [
@@ -1658,7 +1690,8 @@
       "title": "Java：类型转换异常（ClassCastException）",
       "patterns": [
         "ClassCastException",
-        "cannot be cast to"
+        "cannot be cast to",
+        "类型转换异常"
       ],
       "meaning": "你把一个对象强制转成它不是的类型。编译期看不出来（因为用的是父类型引用），运行时才发现类型不对。",
       "causes": [
@@ -1688,7 +1721,8 @@
       "patterns": [
         "use of moved value",
         "value moved here",
-        "borrow of moved value"
+        "borrow of moved value",
+        "值已被移动"
       ],
       "meaning": "Rust 的所有权规则：非 Copy 类型赋值给别人或传参后，原变量就失去了所有权（被「移动」），不能再使用。",
       "causes": [
@@ -1719,7 +1753,8 @@
         "the trait bound",
         "trait bound",
         "is not implemented for",
-        "the trait `"
+        "the trait `",
+        "不满足 trait 约束"
       ],
       "meaning": "泛型函数要求类型实现某个 trait（如 Display、Clone），但你传入的类型没有实现它。",
       "causes": [
@@ -1750,7 +1785,8 @@
       "patterns": [
         "mismatched types",
         "expected `",
-        "found `"
+        "found `",
+        "Rust 类型不一致"
       ],
       "meaning": "表达式的类型和期望的类型不一致。Rust 几乎不做隐式类型转换，需要显式处理。",
       "causes": [
@@ -1782,7 +1818,8 @@
       "patterns": [
         "missing lifetime specifier",
         "E0106",
-        "lifetime may not live long enough"
+        "lifetime may not live long enough",
+        "缺少生命周期标注"
       ],
       "meaning": "函数返回引用，但编译器判断不出它借的是哪个参数。返回的引用活多久，必须由输入参数担保。",
       "causes": [
@@ -1811,7 +1848,8 @@
       "patterns": [
         "failed to resolve: use of undeclared",
         "E0433",
-        "use of undeclared crate or module"
+        "use of undeclared crate or module",
+        "模块 crate 未声明"
       ],
       "meaning": "用了没在 Cargo.toml 里声明的 crate，或者 `use` 路径的层级写错了。",
       "causes": [
@@ -1840,7 +1878,8 @@
       "patterns": [
         "cannot find value",
         "E0425",
-        "cannot find function"
+        "cannot find function",
+        "名字不存在"
       ],
       "meaning": "变量或函数在当前作用域里不存在。拼错、没导入、或者定义在别的模块但没公开。",
       "causes": [
@@ -1869,7 +1908,8 @@
       "patterns": [
         "cannot borrow as mutable, as it is not declared as mutable",
         "E0596",
-        "cannot assign to"
+        "cannot assign to",
+        "变量没声明可变"
       ],
       "meaning": "变量声明时没写 `mut`，现在却想改它。可变性是声明处决定的，不能临时加。",
       "causes": [
@@ -1897,7 +1937,8 @@
       "patterns": [
         "no method named",
         "E0599",
-        "no function or associated item named"
+        "no function or associated item named",
+        "类型上没有方法"
       ],
       "meaning": "这个方法不存在，或者它来自某个 trait 而你没把这个 trait 导进来。",
       "causes": [
@@ -1925,7 +1966,8 @@
       "patterns": [
         "linking with",
         "linker `cc` not found",
-        "error: linker"
+        "error: linker",
+        "链接器失败"
       ],
       "meaning": "代码编译过了，链接阶段失败——找不到 C 链接器或系统库。",
       "causes": [
@@ -1955,7 +1997,8 @@
       "patterns": [
         "type annotations needed",
         "E0282",
-        "type must be known at this point"
+        "type must be known at this point",
+        "推不出类型标注"
       ],
       "meaning": "编译器无法从这个值的用法推出它的类型，需要你显式写出来。",
       "causes": [
@@ -1983,7 +2026,8 @@
       "patterns": [
         "cannot move out of",
         "E0507",
-        "cannot move out of borrowed content"
+        "cannot move out of borrowed content",
+        "不能从借用搬走值"
       ],
       "meaning": "手上只有引用，却想把引用指向的值整个搬走。引用没有所有权，搬不动。",
       "causes": [
@@ -2011,7 +2055,8 @@
       "patterns": [
         "future cannot be sent between threads safely",
         "cannot be sent between threads safely",
-        "is not `Send`"
+        "is not `Send`",
+        "future 不能跨线程"
       ],
       "meaning": "async 代码要被调度到别的线程，但里面捕获了非线程安全的类型。",
       "causes": [
@@ -2040,7 +2085,8 @@
       "patterns": [
         "use of unstable library feature",
         "E0658",
-        "requires the nightly channel"
+        "requires the nightly channel",
+        "用了未稳定特性"
       ],
       "meaning": "这个特性还没进稳定版，stable 编译器不让用。",
       "causes": [
@@ -2067,7 +2113,8 @@
       "title": "Rust：构建失败（could not compile）",
       "patterns": [
         "error: could not compile",
-        "could not compile `"
+        "could not compile `",
+        "Rust 编译构建失败"
       ],
       "meaning": "`cargo build` 的总结论。真实错误在前面，这一行只是收尾。",
       "causes": [
@@ -2695,7 +2742,8 @@
       "title": "Git：当前目录不是 Git 仓库",
       "patterns": [
         "fatal: not a git repository",
-        "not a git repository"
+        "not a git repository",
+        "当前目录不是仓库"
       ],
       "meaning": "你在没有 .git 目录的地方运行了 git 命令。Git 需要知道你在哪个仓库里才能工作。",
       "causes": [
@@ -2726,7 +2774,8 @@
       "patterns": [
         "pathspec",
         "did not match any file(s) known to git",
-        "error: pathspec"
+        "error: pathspec",
+        "路径不匹配"
       ],
       "meaning": "你给 git 指定了一个文件或路径，但仓库里找不到它——可能是拼写错误、文件没被跟踪，或者路径写错。",
       "causes": [
@@ -2819,7 +2868,8 @@
       "title": "Python：属性不存在（AttributeError）",
       "patterns": [
         "AttributeError",
-        "object has no attribute"
+        "object has no attribute",
+        "属性不存在"
       ],
       "meaning": "你访问了一个对象上不存在的方法或属性。通常说明对象的类型和你以为的不一样；如果报错里的模块名是你自己写的文件，多半是文件名和库重名，导进来的根本不是那个库。 如果报错里的对象是某个框架的类型（DataFrame、Series、Tensor、ndarray 等），说明是那个框架的 API 改了或用法不对，去看对应的框架词条，别在这里查重名。",
       "causes": [
@@ -2849,7 +2899,8 @@
       "title": "Python：字典键不存在（KeyError）",
       "patterns": [
         "KeyError:",
-        "KeyError: '"
+        "KeyError: '",
+        "字典键不存在"
       ],
       "meaning": "你用 [] 访问字典里不存在的键。Python 会直接抛异常，不会返回 None。",
       "causes": [
@@ -2881,7 +2932,8 @@
       "patterns": [
         "is not subscriptable",
         "NoneType",
-        "not iterable"
+        "not iterable",
+        "对 None 取下标"
       ],
       "meaning": "你试图对 None 用 [] 取值或遍历，但 None 不支持这些操作。说明某个本该是列表/字典的东西变成了 None。",
       "causes": [
@@ -2912,7 +2964,8 @@
         "executable file not found",
         "exec format error",
         "executable file not found in $PATH",
-        "OCI runtime exec failed"
+        "OCI runtime exec failed",
+        "可执行文件找不到"
       ],
       "meaning": "容器启动时找不到 ENTRYPOINT/CMD 指定的程序，或者格式不对（exec format error 常见于架构不匹配）。",
       "causes": [
@@ -2944,7 +2997,8 @@
         "syntax error near unexpected token",
         "syntax error: unexpected end of file",
         "unexpected EOF while looking for matching",
-        "bad interpreter"
+        "bad interpreter",
+        "Shell 语法错误"
       ],
       "meaning": "Shell 解析命令时遇到不符合语法的内容——括号、引号没配对，或者管道/分号后面缺了命令。",
       "causes": [
@@ -4143,7 +4197,8 @@
       "patterns": [
         "No matching distribution found for",
         "Could not find a version that satisfies the requirement",
-        "ERROR: No matching distribution"
+        "ERROR: No matching distribution",
+        "pip 找不到符合条件的包"
       ],
       "meaning": "pip 在配置的源里找不到你要的包（或那个版本）。不代表包不存在，多半是源、版本或环境不匹配。",
       "causes": [
@@ -4174,7 +4229,8 @@
       "patterns": [
         "externally-managed-environment",
         "This environment is externally managed",
-        "marked as externally-managed"
+        "marked as externally-managed",
+        "外部管理环境"
       ],
       "meaning": "Python 3.11+（尤其 Linux 发行版和 Homebrew）禁止直接用 pip 装包到系统环境，防止破坏系统依赖。",
       "causes": [
@@ -4205,7 +4261,8 @@
         "pip._vendor.urllib3",
         "Read timed out",
         "WARNING: Retrying",
-        "Connection to pypi.org timed out"
+        "Connection to pypi.org timed out",
+        "pip 下载超时"
       ],
       "meaning": "pip 下载包时网络超时或反复重试，通常是默认源太慢或被墙。",
       "causes": [
@@ -4239,7 +4296,8 @@
       "patterns": [
         "Could not install packages due to an OSError",
         "Consider using the --user option",
-        "Permission denied"
+        "Permission denied",
+        "pip 安装权限不足"
       ],
       "meaning": "pip 想把包装到当前用户无写权限的目录（系统 Python 的 site-packages）。",
       "causes": [
@@ -4305,7 +4363,8 @@
         "DJANGO_SETTINGS_MODULE",
         "Settings cannot be imported",
         "ImproperlyConfigured",
-        "Could not import settings"
+        "Could not import settings",
+        "Django 找不到设置模块"
       ],
       "meaning": "Django 不知道该用哪个配置文件——通常在直接跑脚本、没走 manage.py 时发生。",
       "causes": [
@@ -4337,7 +4396,8 @@
         "no such table",
         "You have unapplied migrations",
         "relation does not exist",
-        "table.*doesn't exist"
+        "table.*doesn't exist",
+        "数据库缺少表或迁移未应用"
       ],
       "meaning": "数据库结构和代码里的模型对不上——改了 models.py 却没迁移，或换了个空数据库。",
       "causes": [
@@ -4368,7 +4428,8 @@
         "no tests ran",
         "collected 0 items",
         "ERROR collecting",
-        "no tests found"
+        "no tests found",
+        "pytest 没收集到测试"
       ],
       "meaning": "pytest 运行了但一个测试都没发现——通常不是测试失败，而是它压根没找到。",
       "causes": [
@@ -4400,7 +4461,8 @@
         "UnicodeDecodeError",
         "codec can't decode byte",
         "'gbk' codec can't decode",
-        "'utf-8' codec can't decode"
+        "'utf-8' codec can't decode",
+        "解码错误"
       ],
       "meaning": "读取文件时用的编码和文件实际编码不一致——中文环境里 GBK 和 UTF-8 混用最典型。",
       "causes": [
@@ -4431,7 +4493,8 @@
         "has been blocked by CORS policy",
         "Access-Control-Allow-Origin",
         "No 'Access-Control-Allow-Origin' header",
-        "CORS policy: Response to preflight"
+        "CORS policy: Response to preflight",
+        "跨域被拦截"
       ],
       "meaning": "前端请求被浏览器的同源策略拦下——后端没允许这个来源访问。这不是网络错误，是浏览器的安全策略。",
       "causes": [
@@ -4460,7 +4523,8 @@
       "patterns": [
         "Failed to resolve import",
         "[vite] Internal server error",
-        "vite:import-analysis"
+        "vite:import-analysis",
+        "无法解析导入"
       ],
       "meaning": "Vite 找不到你 import 的模块——路径写错、没装依赖，或别名没配。",
       "causes": [
@@ -4491,7 +4555,8 @@
       "patterns": [
         "Module not found: Error: Can't resolve",
         "Can't resolve",
-        "ERROR in ./"
+        "ERROR in ./",
+        "Webpack 模块找不到"
       ],
       "meaning": "Webpack 打包时找不到 import 的模块。和 Vite 的报错不同，但本质一样。",
       "causes": [
@@ -4523,7 +4588,8 @@
         "Failed to load config",
         "Definition for rule",
         "ESLint couldn't find a configuration file",
-        "No ESLint configuration found"
+        "No ESLint configuration found",
+        "配置加载失败"
       ],
       "meaning": "ESLint 找不到或读不懂配置文件——升级到扁平配置（eslint.config.js）后最常见。",
       "causes": [
@@ -4553,7 +4619,8 @@
       "patterns": [
         "Invalid hook call",
         "Rendered more hooks than during the previous render",
-        "Hooks can only be called inside the body of a function component"
+        "Hooks can only be called inside the body of a function component",
+        "Hooks 调用错误"
       ],
       "meaning": "React Hook 用错了位置或次数——违反了「只在函数组件顶层调用」的规则。",
       "causes": [
@@ -4586,7 +4653,8 @@
         "CMake Error:",
         "CMakeCache.txt",
         "CMake Warning at",
-        "find_package"
+        "find_package",
+        "CMake 配置失败"
       ],
       "meaning": "CMake 在配置阶段报错——找不到依赖、编译器或配置写错，还没到真正编译。",
       "causes": [
@@ -4617,7 +4685,8 @@
       "patterns": [
         "No rule to make target",
         "make: *** No rule",
-        "make: *** No targets"
+        "make: *** No targets",
+        "没有规则制作目标"
       ],
       "meaning": "make 找不到构建某个目标所需的规则——通常是依赖文件缺失或 Makefile 目标名写错。",
       "causes": [
@@ -4649,7 +4718,8 @@
         "cannot find -l",
         "ld: library not found for",
         "cannot find -lstdc++",
-        "ld: cannot find"
+        "ld: cannot find",
+        "链接器找不到库"
       ],
       "meaning": "链接阶段找不到你用 -l 指定的库。编译通过了，但链接器在库搜索路径里没找到它。",
       "causes": [
@@ -4681,7 +4751,8 @@
         "Your requirements could not be resolved",
         "Could not find a matching version",
         "does not match your minimum-stability",
-        "composer.json requires"
+        "composer.json requires",
+        "依赖无法解析"
       ],
       "meaning": "Composer 找不到同时满足所有版本约束的依赖组合——通常是版本要求冲突或 PHP 版本不满足。",
       "causes": [
@@ -4712,7 +4783,8 @@
       "patterns": [
         "CS0246",
         "The type or namespace name",
-        "could not be found (are you missing a using directive"
+        "could not be found (are you missing a using directive",
+        "找不到类型"
       ],
       "meaning": "编译器不认识这个名字——没 using 对应的命名空间，或没引用包含它的程序集/包。",
       "causes": [
@@ -4744,7 +4816,8 @@
         "NU1101",
         "Unable to find package",
         "NU1102",
-        "NU1301"
+        "NU1301",
+        "找不到包"
       ],
       "meaning": "NuGet 在配置的源里找不到这个包，或版本不存在。",
       "causes": [
@@ -5279,7 +5352,8 @@
         "EBADENGINE",
         "The engine \"node\" is incompatible",
         "Unsupported engine",
-        "required: {\"node\""
+        "required: {\"node\"",
+        "Node 版本不满足"
       ],
       "meaning": "当前 Node 版本不在这个包声明的支持范围内，npm 拒绝安装或给出警告。",
       "causes": [
@@ -5339,7 +5413,8 @@
         "MongoServerError: Authentication failed",
         "Authentication failed.",
         "SCRAM-SHA",
-        "command find requires authentication"
+        "command find requires authentication",
+        "Mongo 认证失败"
       ],
       "meaning": "连上了 MongoDB，但用户名/密码/认证库不对，被拒绝。",
       "causes": [
@@ -5371,7 +5446,8 @@
         "connect ECONNREFUSED 127.0.0.1:27017",
         "MongoNetworkError",
         "Error: couldn't connect to server",
-        "connection refused.*27017"
+        "connection refused.*27017",
+        "连不上 Mongo 服务"
       ],
       "meaning": "客户端连到 27017 但没有服务在监听。要么没启动，要么只监听了本机而你从别处连。",
       "causes": [
@@ -5402,7 +5478,8 @@
       "patterns": [
         "ServerSelectionTimeoutError",
         "No servers found yet",
-        "could not reach any servers"
+        "could not reach any servers",
+        "选不到可用节点"
       ],
       "meaning": "驱动在超时时间内没找到满足条件的节点。这层超时会把底下真正的连接错误藏起来。",
       "causes": [
@@ -5593,7 +5670,8 @@
         "Test Suites:",
         "Test suite failed to run",
         "● .*›",
-        "at Object.<anonymous>"
+        "at Object.<anonymous>",
+        "Jest 测试未通过"
       ],
       "meaning": "Jest 跑完了但有断言失败或异常。报错里会直接指出哪个文件、哪一行、期望什么实际什么。",
       "causes": [
@@ -5628,7 +5706,8 @@
         "Unexpected token .* in JSON",
         "Unterminated string",
         "Unterminated array",
-        "Unterminated object"
+        "Unterminated object",
+        "JSON 解析失败"
       ],
       "meaning": "要解析的内容不是合法 JSON——空响应、HTML 错误页、或编码问题。",
       "causes": [
@@ -5693,7 +5772,8 @@
         "SyntaxError: invalid syntax",
         "SyntaxError: unexpected EOF",
         "SyntaxError: expected",
-        "TabError"
+        "TabError",
+        "语法错误"
       ],
       "meaning": "Python 解释器在解析阶段就读不懂你的代码——还没开始运行。报错里的 ^ 指向出问题的位置。",
       "causes": [
@@ -5764,7 +5844,8 @@
         "is not a function",
         "of null",
         "is not a constructor",
-        "Cannot read property"
+        "Cannot read property",
+        "读空值属性"
       ],
       "meaning": "要么在 undefined/null 上取属性，要么把不是函数的东西加括号调用了。报错会写出具体是哪个属性名、哪个名字不是函数，照着它往上找是谁没给值。",
       "causes": [
@@ -6371,7 +6452,8 @@
         "port is already allocated",
         "Bind for 0.0.0.0",
         "address already in use",
-        "driver failed programming external connectivity"
+        "driver failed programming external connectivity",
+        "Compose 端口冲突"
       ],
       "meaning": "要映射的宿主机端口已被其他容器/进程占用。",
       "causes": [
@@ -6402,7 +6484,8 @@
         "dependency failed to start",
         "container is unhealthy",
         "depends_on",
-        "condition: service_healthy"
+        "condition: service_healthy",
+        "依赖服务未就绪"
       ],
       "meaning": "Compose 启动时某个依赖服务没起来或没通过健康检查，导致后续服务不启动。",
       "causes": [
@@ -8153,7 +8236,8 @@
       "patterns": [
         "No application encryption key has been specified",
         "APP_KEY",
-        "MissingAppKeyException"
+        "MissingAppKeyException",
+        "应用密钥未生成"
       ],
       "meaning": "Laravel 没有 APP_KEY，加密功能无法工作。",
       "causes": [
@@ -8182,7 +8266,8 @@
       "patterns": [
         "The stream or file",
         "could not be opened in append mode",
-        "failed to open stream: Permission denied"
+        "failed to open stream: Permission denied",
+        "目录不可写"
       ],
       "meaning": "Laravel 要写日志/缓存/编译视图，但 storage 或 bootstrap/cache 没有写权限。",
       "causes": [
@@ -8210,7 +8295,8 @@
       "patterns": [
         "Parse error: syntax error",
         "PHP Parse error",
-        "syntax error, unexpected"
+        "syntax error, unexpected",
+        "PHP 语法错误"
       ],
       "meaning": "语法错误，PHP 连执行都没开始。少分号、括号不配对、字符串没闭合这类。",
       "causes": [
@@ -8238,7 +8324,8 @@
       "title": "PHP：调用了不存在的函数（Call to undefined function）",
       "patterns": [
         "Call to undefined function",
-        "Uncaught Error: Call to undefined function"
+        "Uncaught Error: Call to undefined function",
+        "调用不存在的函数"
       ],
       "meaning": "函数不存在——扩展没装、名字拼错，或者在命名空间里没指定全局函数。",
       "causes": [
@@ -8266,7 +8353,8 @@
       "patterns": [
         "Class \".*\" not found",
         "Uncaught Error: Class",
-        "Class '.*' not found"
+        "Class '.*' not found",
+        "类没找到"
       ],
       "meaning": "类没被加载——autoload 没生效，或者命名空间和文件路径对不上。",
       "causes": [
@@ -8295,7 +8383,8 @@
       "patterns": [
         "Undefined array key",
         "Undefined index",
-        "Undefined offset"
+        "Undefined offset",
+        "数组键不存在"
       ],
       "meaning": "访问了数组里没有的键。PHP 8 把它从 Notice 升级成了 Warning。",
       "causes": [
@@ -8323,7 +8412,8 @@
       "patterns": [
         "Allowed memory size",
         "memory_limit",
-        "Out of memory (allocated"
+        "Out of memory (allocated",
+        "PHP 内存占用超限"
       ],
       "meaning": "超过 `memory_limit` 设置，PHP 主动终止脚本。",
       "causes": [
@@ -8352,7 +8442,8 @@
       "patterns": [
         "Maximum execution time",
         "max_execution_time",
-        "exceeded maximum execution time"
+        "exceeded maximum execution time",
+        "执行超时"
       ],
       "meaning": "脚本跑太久被 PHP 掐断，默认 30 秒。",
       "causes": [
@@ -8379,7 +8470,8 @@
       "title": "PHP：响应头已发送（headers already sent）",
       "patterns": [
         "headers already sent",
-        "Cannot modify header information"
+        "Cannot modify header information",
+        "响应头已发送"
       ],
       "meaning": "已经有内容输出到浏览器，这时再改 header 就晚了。",
       "causes": [
@@ -8407,7 +8499,8 @@
       "patterns": [
         "SQLSTATE[HY000] [2002]",
         "SQLSTATE[HY000] [1045]",
-        "could not find driver"
+        "could not find driver",
+        "PDO 连不上数据库"
       ],
       "meaning": "PDO 连不上数据库，或者账号密码/驱动不对。",
       "causes": [
@@ -8438,7 +8531,8 @@
       "patterns": [
         "must be of type",
         "Argument #.* must be of type",
-        "PHP Fatal error:  Uncaught TypeError"
+        "PHP Fatal error:  Uncaught TypeError",
+        "PHP 类型不匹配"
       ],
       "meaning": "传进去的类型和声明的类型不符，PHP 7 之后会直接抛异常。",
       "causes": [
@@ -8465,7 +8559,8 @@
       "title": "PHP：动态属性已废弃（Creation of dynamic property）",
       "patterns": [
         "Creation of dynamic property",
-        "Deprecated: Creation of dynamic property"
+        "Deprecated: Creation of dynamic property",
+        "动态属性已废弃"
       ],
       "meaning": "PHP 8.2 起，给没有声明的属性赋值会报废弃警告。",
       "causes": [
@@ -8493,7 +8588,8 @@
       "patterns": [
         "Cannot GET /",
         "Cannot POST /",
-        "Cannot PUT /"
+        "Cannot PUT /",
+        "Express 路由 404"
       ],
       "meaning": "Express 没有匹配到该路径和方法的路由，返回默认 404。",
       "causes": [
@@ -8525,7 +8621,8 @@
         "Failed to resolve component",
         "Component is not defined",
         "Unknown custom element",
-        "did you register the component correctly"
+        "did you register the component correctly",
+        "组件未注册"
       ],
       "meaning": "Vue 模板里用了组件但没注册，或注册名与使用名不一致。",
       "causes": [
@@ -8556,7 +8653,8 @@
       "patterns": [
         "Property \".*\" was accessed during render but is not defined on instance",
         "Cannot read properties of undefined",
-        "is not defined on instance"
+        "is not defined on instance",
+        "响应式失效"
       ],
       "meaning": "模板里用了 data/setup 中不存在的属性，或后加的属性没走响应式。",
       "causes": [
@@ -8587,7 +8685,8 @@
       "patterns": [
         "NullInjectorError",
         "No provider for",
-        "R3InjectorError"
+        "R3InjectorError",
+        "依赖注入失败"
       ],
       "meaning": "Angular DI 找不到某个服务的 provider。",
       "causes": [
@@ -8620,7 +8719,8 @@
         "is not a known element",
         "Can't bind to",
         "NG8002",
-        "Parser Error"
+        "Parser Error",
+        "模板编译错误"
       ],
       "meaning": "Angular 模板里用了未导入的组件/指令，或绑定了不存在的属性。",
       "causes": [
@@ -8652,7 +8752,8 @@
         "Hydration failed because",
         "Text content does not match server-rendered HTML",
         "did not match. Server:",
-        "Warning: Expected server HTML"
+        "Warning: Expected server HTML",
+        "水合不匹配"
       ],
       "meaning": "服务端渲染的 HTML 和客户端首次渲染结果不一致，React 无法复用。",
       "causes": [
@@ -8684,7 +8785,8 @@
         "Module not found: Can't resolve",
         "Failed to compile",
         "next build",
-        "You're importing a component that needs"
+        "You're importing a component that needs",
+        "Next 模块找不到构建失败"
       ],
       "meaning": "Next.js 构建时找不到模块，或在 Server Component 里用了客户端专属 API。",
       "causes": [
@@ -9154,7 +9256,8 @@
         "SELinux is preventing",
         "avc:  denied",
         "setenforce",
-        "Permission denied (13)"
+        "Permission denied (13)",
+        "SELinux 拒绝访问"
       ],
       "meaning": "SELinux 安全策略阻止了访问——文件权限都对，但仍被拒。这在 CentOS/RHEL 上很典型。",
       "causes": [
@@ -9185,7 +9288,8 @@
         "firewalld",
         "-j DROP",
         "-j REJECT",
-        "IN=.*OUT=.*SRC="
+        "IN=.*OUT=.*SRC=",
+        "防火墙拦截端口"
       ],
       "meaning": "防火墙规则没放行目标端口，包被丢弃或拒绝。",
       "causes": [
@@ -9218,7 +9322,8 @@
         "access denied by server",
         "Stale file handle",
         "No route to host",
-        "Connection refused"
+        "Connection refused",
+        "NFS 挂载失败"
       ],
       "meaning": "NFS 挂载被拒或连接失败——导出配置、权限或网络问题。",
       "causes": [
@@ -9409,7 +9514,8 @@
         "CUDA out of memory",
         "torch.cuda.OutOfMemoryError",
         "CUDA error: out of memory",
-        "Tried to allocate"
+        "Tried to allocate",
+        "GPU 显存不足"
       ],
       "meaning": "GPU 显存不够了。报错会写已占用多少、还差多少。",
       "causes": [
@@ -9441,7 +9547,8 @@
       "patterns": [
         "CUDA driver version is insufficient for CUDA runtime version",
         "CUDA error: unknown error",
-        "CUDA driver version"
+        "CUDA driver version",
+        "驱动与运行时版本不匹配"
       ],
       "meaning": "NVIDIA 驱动版本太旧，支撑不了 PyTorch 等库编译时用的 CUDA 运行时版本。",
       "causes": [
@@ -9473,7 +9580,8 @@
         "Kernel died",
         "The kernel appears to have died",
         "KernelRestarter",
-        "DeadKernelError"
+        "DeadKernelError",
+        "Jupyter 内核挂掉"
       ],
       "meaning": "Jupyter 的 Python 内核进程崩溃了——通常是内存爆了或被系统杀掉。",
       "causes": [
@@ -9508,7 +9616,8 @@
         "operands could not be broadcast together",
         "could not broadcast input array",
         "shape .* is not aligned",
-        "ValueError: shapes"
+        "ValueError: shapes",
+        "NumPy 形状不匹配"
       ],
       "meaning": "数组维度/形状不兼容，无法做广播运算——矩阵乘法或逐元素运算的形状要求不同。",
       "causes": [
@@ -9539,7 +9648,8 @@
       "patterns": [
         "not in index",
         "No column named",
-        "column not found"
+        "column not found",
+        "pandas 列名不存在"
       ],
       "meaning": "DataFrame 里没有这一列——列名拼错、有空格，或读文件时表头没对上。能确认是列问题的报错会写 not in index。",
       "causes": [
@@ -9572,7 +9682,8 @@
         "smudge filter lfs failed",
         "exceeds GitHub's file size limit",
         "git-lfs: command not found",
-        "pointer file"
+        "pointer file",
+        "LFS 大文件指针未拉取"
       ],
       "meaning": "仓库用了 Git LFS，但本地没装 LFS 或没拉取真实文件，只拿到了指针文件。",
       "causes": [
@@ -9602,7 +9713,8 @@
       "patterns": [
         "Filename too long",
         "unable to create file",
-        "path too long"
+        "path too long",
+        "文件名过长"
       ],
       "meaning": "Windows 的 260 字符路径限制导致 git checkout/clone 失败。",
       "causes": [
@@ -9825,7 +9937,8 @@
         "JAVA_HOME is not defined correctly",
         "Error: JAVA_HOME",
         "java: command not found",
-        "The java command is not recognized"
+        "The java command is not recognized",
+        "找不到 java 命令"
       ],
       "meaning": "系统找不到 JDK——要么没装，要么装了但 JAVA_HOME 没指向它，或 java 的 bin 目录不在 PATH 里。Maven、Gradle、Tomcat、Android 构建都依赖它。",
       "causes": [
@@ -9897,7 +10010,8 @@
       "title": "Python：递归太深（RecursionError）",
       "patterns": [
         "RecursionError: maximum recursion depth exceeded",
-        "maximum recursion depth exceeded"
+        "maximum recursion depth exceeded",
+        "递归太深"
       ],
       "meaning": "函数递归调用的层数超过了 Python 的默认上限（通常 1000 层），解释器为了保护栈直接报错。",
       "causes": [
@@ -9925,7 +10039,8 @@
       "title": "Python：管道已关闭（BrokenPipeError）",
       "patterns": [
         "BrokenPipeError",
-        "[Errno 32] Broken pipe"
+        "[Errno 32] Broken pipe",
+        "管道已关闭"
       ],
       "meaning": "程序往一个已经被对端关闭的管道或套接字写数据。常见于 python script.py | head 这类下游提前退出的管道。",
       "causes": [
@@ -10012,7 +10127,8 @@
       "title": "Git：仓库所有者可疑（dubious ownership）",
       "patterns": [
         "detected dubious ownership in repository",
-        "dubious ownership"
+        "dubious ownership",
+        "仓库所有者可疑"
       ],
       "meaning": "Git 发现仓库目录的所有者和当前用户不一致，出于安全考虑（CVE-2022-24765）拒绝执行操作。",
       "causes": [
@@ -10040,7 +10156,8 @@
       "patterns": [
         "pandas.errors.ParserError",
         "Error tokenizing data",
-        "CParserError"
+        "CParserError",
+        "pandas CSV 解析失败"
       ],
       "meaning": "pandas 读 CSV 时行列数对不上，解析器在中途卡住。常见于分隔符不对、引号没闭合，或文件里混了表头/空行。",
       "causes": [
@@ -10070,7 +10187,8 @@
       "title": "Docker：拉取镜像被拒绝（pull access denied）",
       "patterns": [
         "pull access denied for",
-        "requested access to the resource is denied"
+        "requested access to the resource is denied",
+        "拉取镜像被拒绝"
       ],
       "meaning": "Docker 拉镜像时被仓库拒绝，通常是镜像名写错、私有仓库没登录，或账号没有该镜像的读权限。",
       "causes": [
@@ -10100,7 +10218,8 @@
       "title": "单片机编译：源文件里有非法字符（C100）",
       "patterns": [
         "error C100",
-        "unprintable character"
+        "unprintable character",
+        "源文件有非法字符"
       ],
       "meaning": "编译器在源文件里发现了非法字符。最常见的是中文标点、全角符号，或从网页、文档里复制带进来的不可见字符。",
       "causes": [
@@ -10129,7 +10248,8 @@
       "title": "单片机编译：字符串太长（C102）",
       "patterns": [
         "error C102",
-        "string too long"
+        "string too long",
+        "字符串太长"
       ],
       "meaning": "一个字符串不能超过 4096 个字符。官方给的解法是用续行符 `\\` 把长字符串拆成多行，以 `\\` 结尾的行会在词法分析阶段和下一行接起来。",
       "causes": [
@@ -10156,7 +10276,8 @@
       "title": "单片机编译：上一行少了分号（C129）",
       "patterns": [
         "error C129",
-        "missing ';' before"
+        "missing ';' before",
+        "上一行少了分号"
       ],
       "meaning": "这个错误通常表示上一行缺了分号。分号一缺，编译器后面没法正确做语法分析，所以会连带刷出一大片报错，那些后续报错基本不用管，先把分号补上。",
       "causes": [
@@ -10183,7 +10304,8 @@
       "title": "单片机编译：语法错误（C141）",
       "patterns": [
         "error C141",
-        "syntax error near"
+        "syntax error near",
+        "单片机语法错误"
       ],
       "meaning": "编译器在报错位置看到的符号不对，具体缺什么要看后面给出的「期望符号」。常见是括号、引号没配对，或者上一行出错把这一行带歪了。",
       "causes": [
@@ -10214,7 +10336,8 @@
       "title": "单片机编译：标识符没定义（C202）",
       "patterns": [
         "error C202",
-        "undefined identifier"
+        "undefined identifier",
+        "单片机标识符未声明"
       ],
       "meaning": "用到的名字（变量、函数、宏、寄存器名）在当前作用域里找不到定义。",
       "causes": [
@@ -10245,7 +10368,8 @@
       "title": "单片机编译警告：函数没有原型声明（C206）",
       "patterns": [
         "warning C206",
-        "missing function-prototype"
+        "missing function-prototype",
+        "函数没有原型声明"
       ],
       "meaning": "调用的函数没有原型声明，编译器不知道它的参数个数和类型，所以没法检查你传的对不对。参数个数不匹配时，函数会被按错误的方式调用。",
       "causes": [
@@ -10271,7 +10395,8 @@
       "category": "mcu",
       "title": "单片机编译：名字重复定义（C231）",
       "patterns": [
-        "error C231"
+        "error C231",
+        "名字重复定义"
       ],
       "meaning": "这个名字已经定义过了，不能再定义一次。同一个变量或函数在工程里只能有一处定义。",
       "causes": [
@@ -10299,7 +10424,8 @@
       "title": "单片机编译：函数体定义了两次（C237）",
       "patterns": [
         "error C237",
-        "already has a body"
+        "already has a body",
+        "函数体定义两次"
       ],
       "meaning": "同一个函数被写了两遍函数体，也就是试图给已经定义过的函数再定义一次。",
       "causes": [
@@ -10327,7 +10453,8 @@
       "title": "单片机编译：函数声明的参数表是空的（C267）",
       "patterns": [
         "error C267",
-        "requires ansi-style prototype"
+        "requires ansi-style prototype",
+        "参数表是空的"
       ],
       "meaning": "调用函数时传了参数，但声明里参数表是空的（写成 `void f();` 这种）。官方说明：原型要写全参数类型，编译器才有机会用寄存器传参。",
       "causes": [
@@ -10355,7 +10482,8 @@
       "title": "单片机编译：文件打不开（C318）",
       "patterns": [
         "error C318",
-        "can't open file"
+        "can't open file",
+        "编译文件打不开"
       ],
       "meaning": "要打开的文件打不开，通常是 `#include` 的头文件找不到，或者路径写错了。",
       "causes": [
@@ -10384,7 +10512,8 @@
       "title": "单片机汇编：符号没定义（A45）",
       "patterns": [
         "error A45",
-        "undefined symbol"
+        "undefined symbol",
+        "汇编符号没定义"
       ],
       "meaning": "汇编里用到的符号（标号、变量名）在当前模块里没有定义。",
       "causes": [
@@ -10412,7 +10541,8 @@
       "title": "单片机链接：段放不进地址空间（L107）",
       "patterns": [
         "error L107",
-        "address space overflow"
+        "address space overflow",
+        "段放不进地址空间"
       ],
       "meaning": "链接器要把某个段放进指定的地址空间，但那里已经放不下了，这个段被忽略。51 的内部 RAM 很小，变量一多就容易撑爆。",
       "causes": [
@@ -10443,7 +10573,8 @@
       "title": "单片机链接：外部符号没解析出来（L1 / L2）",
       "patterns": [
         "unresolved external symbol",
-        "reference made to unresolved external"
+        "reference made to unresolved external",
+        "外部符号没解析"
       ],
       "meaning": "链接器在所有输入模块里都找不到这个符号的地址。L1 是「符号没解析」，L2 是「引用了一个没解析的符号」，两个通常一起出现。",
       "causes": [
@@ -10472,7 +10603,8 @@
       "title": "单片机链接：无法确定根段（L10）",
       "patterns": [
         "warning L10",
-        "cannot determine root segment"
+        "cannot determine root segment",
+        "无法确定根段"
       ],
       "meaning": "链接器需要做覆盖分析（overlay analysis），但找不到根段。官方说这通常出现在 C 和汇编混写、或者程序里没有 main 函数的时候。",
       "causes": [
@@ -10502,7 +10634,8 @@
       "title": "单片机链接警告：段没被调用（L16）",
       "patterns": [
         "warning L16",
-        "uncalled segment"
+        "uncalled segment",
+        "段没被调用"
       ],
       "meaning": "程序里有没被用到的段（常见是调试时留下的函数），这个段会被排除在覆盖分析之外。官方还提到：修掉这个未调用警告，往往能顺带解决 L107。",
       "causes": [
@@ -10530,7 +10663,8 @@
       "title": "单片机链接致命错误：读输入文件时 I/O 出错（L210）",
       "patterns": [
         "fatal error L210",
-        "i/o error on input file"
+        "i/o error on input file",
+        "读输入文件 IO 出错"
       ],
       "meaning": "链接器访问输入文件时发生 I/O 错误，具体原因看后面跟的 exception 信息。",
       "causes": [
@@ -10560,7 +10694,8 @@
       "category": "mcu",
       "title": "单片机构建：Target not created（没生成目标文件）",
       "patterns": [
-        "target not created"
+        "target not created",
+        "没生成目标文件"
       ],
       "meaning": "这不是某一条错误，而是构建结束的总结行：前面有错误，编译或链接没通过，所以没生成目标文件。真正的原因要往上翻，看第一条 error。",
       "causes": [
@@ -10588,7 +10723,8 @@
       "patterns": [
         "implicit declaration of function",
         "call to undeclared function",
-        "implicitly declaring library function"
+        "implicitly declaring library function",
+        "函数没声明就用"
       ],
       "meaning": "调用了一个还没声明的函数。C99 之后这是错误而不是警告；不声明就调用，编译器只能瞎猜参数和返回值类型。",
       "causes": [
@@ -10617,7 +10753,8 @@
       "patterns": [
         "undeclared (first use in this function)",
         "use of undeclared identifier",
-        "undeclared here (not in a function)"
+        "undeclared here (not in a function)",
+        "变量名未定义"
       ],
       "meaning": "这个名字在当前作用域里没声明过。编译器只能在这里第一次见到它。",
       "causes": [
@@ -10645,7 +10782,8 @@
       "title": "C：少了分号（expected ';' before）",
       "patterns": [
         "expected ';' before",
-        "expected ';' at end of"
+        "expected ';' at end of",
+        "少了分号"
       ],
       "meaning": "编译器在某个位置期待一个分号，但看到的是别的东西。",
       "causes": [
@@ -10673,7 +10811,8 @@
       "patterns": [
         "expected declaration or statement at end of input",
         "expected '}' at end of",
-        "unexpected end of file"
+        "unexpected end of file",
+        "大括号没配对"
       ],
       "meaning": "编译器一路读到文件末尾，还有大括号没闭合。",
       "causes": [
@@ -10699,7 +10838,8 @@
       "title": "C：函数参数个数不对（too few / too many arguments）",
       "patterns": [
         "too few arguments to function",
-        "too many arguments to function"
+        "too many arguments to function",
+        "函数参数个数不对"
       ],
       "meaning": "调用函数时传的参数个数和函数定义对不上。",
       "causes": [
@@ -10726,7 +10866,8 @@
       "patterns": [
         "incompatible types when assigning",
         "incompatible types when initializing",
-        "incompatible type for argument"
+        "incompatible type for argument",
+        "赋值时类型不兼容"
       ],
       "meaning": "赋值两边类型不兼容。C 允许很多隐式转换，但结构体与指针之间不行。",
       "causes": [
@@ -10753,7 +10894,8 @@
       "title": "C：把整数当指针用（makes pointer from integer without a cast）",
       "patterns": [
         "makes pointer from integer without a cast",
-        "makes integer from pointer without a cast"
+        "makes integer from pointer without a cast",
+        "整数当指针用"
       ],
       "meaning": "赋值时把整数塞进了指针、或把指针塞进了整数，编译器替你做了一次危险的隐式转换。",
       "causes": [
@@ -10781,7 +10923,8 @@
       "title": "C：同一名字的类型前后不一致（conflicting types for）",
       "patterns": [
         "conflicting types for",
-        "conflicting type qualifiers for"
+        "conflicting type qualifiers for",
+        "名字类型前后不一致"
       ],
       "meaning": "同一个名字先后被声明成了不同的类型，编译器不知道该按哪个算。往上找第一次声明的位置。",
       "causes": [
@@ -10809,7 +10952,8 @@
         "storage size of .* isn't known",
         "dereferencing pointer to incomplete type",
         "invalid use of incomplete type",
-        "invalid use of undefined type"
+        "invalid use of undefined type",
+        "用了不完整类型"
       ],
       "meaning": "编译器只看到类型名，没看到完整定义，所以不知道它有多大、有哪些成员。",
       "causes": [
@@ -10835,7 +10979,8 @@
       "category": "c",
       "title": "C：类型名不认识（unknown type name）",
       "patterns": [
-        "unknown type name"
+        "unknown type name",
+        "类型名不认识"
       ],
       "meaning": "编译器不认识这个类型名，多半是没包含定义它的头文件。",
       "causes": [
@@ -10864,7 +11009,8 @@
         "format '%d' expects argument of type",
         "format '%s' expects argument of type",
         "format specifies type",
-        "format '.*' expects argument of type"
+        "format '.*' expects argument of type",
+        "格式符参数类型不匹配"
       ],
       "meaning": "格式字符串里写的类型，和实际传进去的变量类型不一致。",
       "causes": [
@@ -10893,7 +11039,8 @@
       "patterns": [
         "undefined reference to `main'",
         "undefined reference to \"main\"",
-        "undefined symbol main"
+        "undefined symbol main",
+        "找不到 main 函数"
       ],
       "meaning": "链接器在所有目标文件里都没找到 main。程序入口必须有且只有一个 main。",
       "causes": [
@@ -10919,7 +11066,8 @@
       "category": "c",
       "title": "C：链接失败（collect2: error: ld returned 1 exit status）",
       "patterns": [
-        "ld returned 1 exit status"
+        "ld returned 1 exit status",
+        "ld 链接返回错误"
       ],
       "meaning": "这是链接失败的总结行，不是根因。真正的错误在它上面几行（通常是 undefined reference）。",
       "causes": [
@@ -10947,7 +11095,8 @@
       "patterns": [
         "stray '\\3",
         "stray '\\2",
-        "stray '\\1"
+        "stray '\\1",
+        "代码混进非法字符"
       ],
       "meaning": "源文件里有非法字节，最常见的是中文全角标点、全角空格，或者文件开头有 BOM。",
       "causes": [
@@ -10976,7 +11125,8 @@
       "patterns": [
         "lvalue required as left operand",
         "lvalue required as unary",
-        "expression is not assignable"
+        "expression is not assignable",
+        "赋值左边不是可修改值"
       ],
       "meaning": "`=` 左边必须是一个能存值的东西（变量、数组元素、指针解引用），不能是表达式或常量。",
       "causes": [
@@ -11004,7 +11154,8 @@
       "title": "C：对不是数组的东西取下标（subscripted value is neither array nor pointer）",
       "patterns": [
         "subscripted value is neither array nor pointer",
-        "subscripted value is not an array"
+        "subscripted value is not an array",
+        "对非数组取下标"
       ],
       "meaning": "用了 `x[i]`，但 x 既不是数组也不是指针。",
       "causes": [
@@ -11030,7 +11181,8 @@
       "title": "C：运算符两边类型不对（invalid operands to binary）",
       "patterns": [
         "invalid operands to binary",
-        "invalid operands to binary expression"
+        "invalid operands to binary expression",
+        "运算符两边类型不对"
       ],
       "meaning": "这个运算符不能作用在这两种类型上，比如结构体不能直接相加、指针不能直接乘。",
       "causes": [
@@ -11058,7 +11210,8 @@
       "patterns": [
         "unused variable",
         "set but not used",
-        "defined but not used"
+        "defined but not used",
+        "变量声明了没用"
       ],
       "meaning": "声明了变量却从没使用，编译器提醒你可能写漏了。",
       "causes": [
@@ -11085,7 +11238,8 @@
       "title": "C：有返回值的函数没有 return（control reaches end of non-void function）",
       "patterns": [
         "control reaches end of non-void function",
-        "no return statement in function returning"
+        "no return statement in function returning",
+        "函数没有 return"
       ],
       "meaning": "函数声明了要有返回值，但某条执行路径走到结尾却没 return，返回值是随机的。",
       "causes": [
@@ -11111,7 +11265,8 @@
       "title": "C：栈被写坏了（stack smashing detected）",
       "patterns": [
         "stack smashing detected",
-        "stack smashing detected ***"
+        "stack smashing detected ***",
+        "栈被写坏了"
       ],
       "meaning": "函数返回时安检发现栈上的保护值被改了，说明某个局部数组写出界，覆盖了栈。",
       "causes": [
@@ -11140,7 +11295,8 @@
       "patterns": [
         "double free or corruption",
         "free(): double free detected",
-        "double free detected in tcache"
+        "double free detected in tcache",
+        "内存释放了两次"
       ],
       "meaning": "对同一个指针 `free` 了两次，堆管理器的链表被破坏。",
       "causes": [
@@ -11173,7 +11329,8 @@
         "free(): invalid next size",
         "munmap_chunk(): invalid pointer",
         "realloc(): invalid next size",
-        "malloc(): memory corruption"
+        "malloc(): memory corruption",
+        "堆被写坏了"
       ],
       "meaning": "堆管理器的元数据被破坏。典型原因是在已分配内存之外写入了数据，或者释放了不是 malloc 返回的指针。",
       "causes": [
@@ -11204,7 +11361,8 @@
         "heap-buffer-overflow",
         "stack-buffer-overflow",
         "global-buffer-overflow",
-        "AddressSanitizer: SEGV"
+        "AddressSanitizer: SEGV",
+        "堆缓冲区越界"
       ],
       "meaning": "AddressSanitizer 抓到了越界读写，并会直接指出越界的是哪一行、哪个变量、边界多大。",
       "causes": [
@@ -11233,7 +11391,8 @@
       "patterns": [
         "error: #error",
         "#error \"",
-        "#error '"
+        "#error '",
+        "触发了预处理指令"
       ],
       "meaning": "源码里主动写了 `#error`，条件满足时就故意让编译停下。也常见于库的头文件检查平台或配置。",
       "causes": [
@@ -11260,7 +11419,8 @@
       "title": "C：全局数组用变量当长度（variably modified at file scope）",
       "patterns": [
         "variably modified .* at file scope",
-        "variably modified at file scope"
+        "variably modified at file scope",
+        "全局数组变量当长度"
       ],
       "meaning": "全局数组的长度在编译期必须确定，不能用变量。变长数组只能是函数内的局部变量。",
       "causes": [
@@ -11288,7 +11448,8 @@
       "patterns": [
         "AddressSanitizer: SEGV on unknown address",
         "null pointer dereference",
-        "attempt to dereference a null pointer"
+        "attempt to dereference a null pointer",
+        "空指针解引用"
       ],
       "meaning": "程序访问了空指针指向的地址。裸跑时表现为 Segmentation fault，加了 ASan 会明确指出是空指针。",
       "causes": [
@@ -11318,7 +11479,8 @@
         "no matching function for call to",
         "no matching function for call",
         "none of the .* candidates are viable",
-        "no match for 'operator"
+        "no match for 'operator",
+        "找不到匹配的函数"
       ],
       "meaning": "传进去的实参类型和所有重载版本都对不上。编译器把每个候选都列出来了，逐个看差在哪。",
       "causes": [
@@ -11347,7 +11509,8 @@
       "patterns": [
         "call of overloaded .* is ambiguous",
         "ambiguous call to overloaded function",
-        "reference to .* is ambiguous"
+        "reference to .* is ambiguous",
+        "重载有歧义"
       ],
       "meaning": "有多个重载版本都能接受这组实参，编译器无法判断该选哪个。",
       "causes": [
@@ -11374,7 +11537,8 @@
       "title": "C++：调用了纯虚函数（pure virtual method called）",
       "patterns": [
         "pure virtual method called",
-        "pure virtual function call"
+        "pure virtual function call",
+        "调用了纯虚函数"
       ],
       "meaning": "在基类构造/析构期间，或者在对象已被销毁之后，调用了纯虚函数。此时虚表还没建立或已经拆掉。",
       "causes": [
@@ -11402,7 +11566,8 @@
       "title": "C++：链接时找不到虚表（undefined reference to vtable for）",
       "patterns": [
         "undefined reference to `vtable for",
-        "undefined reference to vtable for"
+        "undefined reference to vtable for",
+        "链接找不到虚表"
       ],
       "meaning": "类里有虚函数只声明了没实现，链接器找不到虚表，也就没法构造这个类。",
       "causes": [
@@ -11430,7 +11595,8 @@
       "patterns": [
         "no member named",
         "has no member named",
-        "is not a member of"
+        "is not a member of",
+        "类里没有这个成员"
       ],
       "meaning": "访问的成员在该类型里不存在，通常是名字拼错或类型搞错。",
       "causes": [
@@ -11459,7 +11625,8 @@
       "patterns": [
         "cannot convert .* to",
         "no viable conversion from",
-        "could not convert"
+        "could not convert",
+        "类型不能转换"
       ],
       "meaning": "C++ 比 C 严格得多，这两种类型之间没有可用的转换路径。",
       "causes": [
@@ -11486,7 +11653,8 @@
       "patterns": [
         "no matching constructor for initialization",
         "no matching constructor",
-        "no default constructor exists"
+        "no default constructor exists",
+        "没有匹配构造函数"
       ],
       "meaning": "创建对象时给的参数对不上任何构造函数；或者你的类有自定义构造但没写默认构造，却按默认方式创建了对象。",
       "causes": [
@@ -11514,7 +11682,8 @@
       "patterns": [
         "drops 'const' qualifier",
         "binding reference of type .* to value of type .* drops qualifiers",
-        "discards qualifiers"
+        "discards qualifiers",
+        "const 被丢弃"
       ],
       "meaning": "想把 const 对象（或 const 引用）赋给非 const 引用/指针，等于允许通过新名字修改只读对象，编译器不允许。",
       "causes": [
@@ -11542,7 +11711,8 @@
       "patterns": [
         "terminate called after throwing an instance of",
         "terminate called recursively",
-        "std::terminate"
+        "std::terminate",
+        "异常没被捕获"
       ],
       "meaning": "抛出了异常但没有任何 catch 接住，运行库调用 std::terminate 直接终止程序。",
       "causes": [
@@ -11572,7 +11742,8 @@
       "patterns": [
         "std::bad_alloc",
         "bad_alloc",
-        "Cannot allocate memory"
+        "Cannot allocate memory",
+        "内存分配失败"
       ],
       "meaning": "new 申请内存失败。可能是真的没内存了，也可能是申请了一个大到离谱的尺寸。",
       "causes": [
@@ -11602,7 +11773,8 @@
         "std::out_of_range",
         "vector subscript out of range",
         "string subscript out of range",
-        "what():  vector::_M_range_check"
+        "what():  vector::_M_range_check",
+        "容器越界访问"
       ],
       "meaning": "用 at() 或下标访问了容器里不存在的位置。vector 的 operator[] 不查边界，at() 会查并抛这个异常。",
       "causes": [
@@ -11632,7 +11804,8 @@
       "patterns": [
         "undefined reference to `std::cout'",
         "undefined reference to `std::__cxx11",
-        "undefined reference to 'operator<<'"
+        "undefined reference to 'operator<<'",
+        "链接找不到标准输出"
       ],
       "meaning": "用 C 的编译器（gcc）去链接 C++ 代码了。gcc 不会自动带上 C++ 标准库。",
       "causes": [
@@ -11662,7 +11835,8 @@
       "patterns": [
         "template argument deduction/substitution failed",
         "couldn't deduce template parameter",
-        "deduced conflicting types"
+        "deduced conflicting types",
+        "模板参数推导失败"
       ],
       "meaning": "编译器无法从实参推出模板参数类型，或者推出来的类型互相矛盾。",
       "causes": [
@@ -11689,7 +11863,8 @@
       "title": "C++：静态断言失败（static assertion failed）",
       "patterns": [
         "static assertion failed",
-        "static_assert failed"
+        "static_assert failed",
+        "静态断言失败"
       ],
       "meaning": "编译期断言没通过。这类断言是作者故意加的约束，用来在编译阶段就拦住不合法的类型或尺寸。",
       "causes": [
@@ -11717,7 +11892,8 @@
       "patterns": [
         "missing template arguments",
         "use of class template .* requires template arguments",
-        "is not a template"
+        "is not a template",
+        "模板缺参数"
       ],
       "meaning": "用了类模板但没给模板参数；或者把一个非模板的名字当模板用了。",
       "causes": [
@@ -11745,7 +11921,8 @@
       "patterns": [
         "expected primary-expression before",
         "expected unqualified-id before",
-        "expected expression before"
+        "expected expression before",
+        "表达式不完整"
       ],
       "meaning": "编译器期待一个表达式或标识符，但看到了别的符号。常出现在模板嵌套、宏展开、语法写错的位置。",
       "causes": [
@@ -11773,7 +11950,8 @@
       "title": "MSVC：链接时找不到外部符号（LNK2019）",
       "patterns": [
         "lnk2019",
-        "unresolved external symbol .* referenced in function"
+        "unresolved external symbol .* referenced in function",
+        "找不到外部符号"
       ],
       "meaning": "MSVC 的链接错误：某个符号被引用了，但所有目标文件和库里都找不到它的定义。",
       "causes": [
@@ -11802,7 +11980,8 @@
       "title": "MSVC：符号重复定义（LNK2005 already defined）",
       "patterns": [
         "lnk2005",
-        "already defined in .*\\.obj"
+        "already defined in .*\\.obj",
+        "LNK2005 重复定义"
       ],
       "meaning": "同一个符号在多个 .obj 里都有定义，链接器不知道用哪个。",
       "causes": [
@@ -11831,7 +12010,8 @@
       "patterns": [
         "c4996",
         "this function or variable may be unsafe",
-        "'strcpy': this function"
+        "'strcpy': this function",
+        "用了不安全旧函数"
       ],
       "meaning": "MSVC 认为这个老式 C 函数不安全（不检查缓冲区长度），建议换成带 `_s` 的版本。默认是警告，配了 SDL 检查就是错误。",
       "causes": [
@@ -11859,7 +12039,8 @@
       "title": "MSVC：标识符未声明（C2065）",
       "patterns": [
         "c2065",
-        "undeclared identifier"
+        "undeclared identifier",
+        "标识符未声明"
       ],
       "meaning": "MSVC 版的「名字没定义」：这个标识符在当前作用域里没声明。",
       "causes": [
@@ -11888,7 +12069,8 @@
       "patterns": [
         "abort() has been called",
         "debug assertion failed",
-        "program: .*\\.exe"
+        "program: .*\\.exe",
+        "运行时直接中止"
       ],
       "meaning": "MSVC 运行库检测到严重错误，直接调用 abort 终止。上面通常还有一行真正的原因。",
       "causes": [
@@ -11919,7 +12101,8 @@
         "vector iterators incompatible",
         "iterator not incrementable",
         "iterator not dereferencable",
-        "cannot increment end iterator"
+        "cannot increment end iterator",
+        "迭代器失效"
       ],
       "meaning": "在遍历容器的过程中改动过容器（插入、删除、扩容），原来的迭代器已经失效，还拿它用。",
       "causes": [
@@ -11948,7 +12131,8 @@
       "patterns": [
         "l6218e",
         "undefined symbol .* \\(referred from",
-        "undefined symbol .* referred from"
+        "undefined symbol .* referred from",
+        "符号没找到"
       ],
       "meaning": "链接器在工程里找不到这个符号的定义，只看到了对它的引用。报错会写出「谁引用了它」。",
       "causes": [
@@ -11979,7 +12163,8 @@
       "patterns": [
         "l6200e",
         "symbol .* multiply defined",
-        "multiply defined"
+        "multiply defined",
+        "符号重复定义"
       ],
       "meaning": "同一个符号在多个目标文件里都有定义。链接器不知道该用哪一份，只能报错。",
       "causes": [
@@ -12233,7 +12418,8 @@
       "patterns": [
         "core is locked",
         "core is locked-up",
-        "core locked"
+        "core locked",
+        "内核被锁住"
       ],
       "meaning": "芯片内核处于锁定或异常状态，调试器无法通过常规方式访问它。",
       "causes": [
@@ -12265,7 +12451,8 @@
         "rddi-dap error",
         "rddi",
         "dap error",
-        "swd/jtag communication failure"
+        "swd/jtag communication failure",
+        "调试器连不上"
       ],
       "meaning": "调试器和目标芯片之间的 SWD/JTAG 通信失败，属于链路层错误。",
       "causes": [
@@ -12297,7 +12484,8 @@
       "patterns": [
         "cannot load flash programming algorithm",
         "flash algorithm",
-        "no algorithm found for"
+        "no algorithm found for",
+        "算法加载失败"
       ],
       "meaning": "烧写前要先往芯片 RAM 里加载一段烧写算法，这一步失败了。",
       "causes": [
@@ -12360,7 +12548,8 @@
         "undefined reference to `_exit'",
         "undefined reference to `_close'",
         "_sbrk",
-        "syscall stubs"
+        "syscall stubs",
+        "缺系统调用"
       ],
       "meaning": "裸机工程用 arm-none-eabi-gcc 时，标准库 C 依赖一组系统调用（_write、_sbrk 等），裸机上没有操作系统提供它们。",
       "causes": [
@@ -12393,7 +12582,8 @@
         "region `ram' overflowed",
         "region `flash' overflowed",
         "overflowed by .* bytes",
-        "will not fit in region"
+        "will not fit in region",
+        "区域溢出"
       ],
       "meaning": "链接脚本定义了各存储区域的大小，代码或数据超出了这个范围。报错会写出超了多少字节。",
       "causes": [
@@ -12445,7 +12635,10 @@
         "跑飞",
         "STM32"
       ],
-      "note": "栈溢出通常不报错，表现为「变量莫名被改」「函数返回跳到乱地址」，很难查。"
+      "note": "栈溢出通常不报错，表现为「变量莫名被改」「函数返回跳到乱地址」，很难查。",
+      "aliases": [
+        "栈太小"
+      ]
     },
     {
       "id": "arm-fpu-softfloat",
@@ -12455,7 +12648,8 @@
         "undefined symbol __aeabi_dadd",
         "undefined symbol __aeabi_fadd",
         "selected fpu does not support",
-        "softfp"
+        "softfp",
+        "浮点指令不支持"
       ],
       "meaning": "代码里用了浮点运算，但芯片没有硬件浮点单元，或者编译选项和芯片的浮点能力不匹配，导致找不到软浮点库。",
       "causes": [
@@ -12486,7 +12680,8 @@
         "undefined symbol reset_handler",
         "undefined symbol __main",
         "no section .isr_vector",
-        "startup_.*\\.s"
+        "startup_.*\\.s",
+        "启动文件缺失"
       ],
       "meaning": "工程里缺启动文件，或者启动文件里的复位入口、中断向量没定义好。芯片上电后第一条指令就在这里。",
       "causes": [
@@ -12579,7 +12774,8 @@
       "patterns": [
         "unboundlocalerror",
         "cannot access local variable",
-        "local variable .* referenced before assignment"
+        "local variable .* referenced before assignment",
+        "局部变量没赋值就用"
       ],
       "meaning": "函数里被赋过值的名字会被 Python 当成局部变量，但你在赋值之前就用了它。",
       "causes": [
@@ -12607,7 +12803,8 @@
       "patterns": [
         "invalid literal for int",
         "invalid literal for float",
-        "could not convert string to float"
+        "could not convert string to float",
+        "Python 字符串转数字失败"
       ],
       "meaning": "`int()` / `float()` 收到的字符串不是一个合法数字。常见于读文件或 input 时带着换行、空格、空串。",
       "causes": [
@@ -12638,7 +12835,8 @@
       "patterns": [
         "too many values to unpack",
         "not enough values to unpack",
-        "values to unpack \\(expected"
+        "values to unpack \\(expected",
+        "解包数量不匹配"
       ],
       "meaning": "等号左边的变量个数和右边可迭代对象的元素个数对不上。",
       "causes": [
@@ -12720,7 +12918,10 @@
         "除零",
         "异常"
       ],
-      "note": "求平均值时最常遇到：空列表 sum 是 0，len 也是 0，一除就炸。"
+      "note": "求平均值时最常遇到：空列表 sum 是 0，len 也是 0，一除就炸。",
+      "aliases": [
+        "除以零"
+      ]
     },
     {
       "id": "py-circular-import",
@@ -12729,7 +12930,8 @@
       "patterns": [
         "cannot import name .* from partially initialized module",
         "partially initialized module",
-        "most likely due to a circular import"
+        "most likely due to a circular import",
+        "循环导入"
       ],
       "meaning": "两个模块互相导入，或模块名和标准库重名，导致导入时对方还没初始化完。",
       "causes": [
@@ -12757,7 +12959,8 @@
       "title": "Python：自己写的文件把库覆盖了（AttributeError: module has no attribute）",
       "patterns": [
         "module .* has no attribute",
-        "partially initialized module .* has no attribute"
+        "partially initialized module .* has no attribute",
+        "自写文件覆盖了库"
       ],
       "meaning": "导入的模块里没有这个属性/函数。最常见的原因不是库坏了，而是你的文件名和库重名，导进来的是你自己的文件。",
       "causes": [
@@ -12787,7 +12990,8 @@
       "title": "Python：把 None 当函数调了（'NoneType' object is not callable）",
       "patterns": [
         "nonetype.* object is not callable",
-        "object is not callable"
+        "object is not callable",
+        "把 None 当函数调"
       ],
       "meaning": "括号前面那个东西是 None，不是函数。",
       "causes": [
@@ -12816,7 +13020,8 @@
       "patterns": [
         "takes 0 positional arguments but 1 was given",
         "takes 1 positional argument but 2 were given",
-        "missing 1 required positional argument: 'self'"
+        "missing 1 required positional argument: 'self'",
+        "类方法忘了写 self"
       ],
       "meaning": "通过实例调用方法时，Python 会自动把实例当第一个参数传进去，但方法定义里没留这个位置。",
       "causes": [
@@ -12845,7 +13050,8 @@
       "patterns": [
         "unsupported operand type",
         "can only concatenate str",
-        "cannot concatenate .* and"
+        "cannot concatenate .* and",
+        "类型不匹配做运算"
       ],
       "meaning": "两种类型之间不支持这个运算符。最典型是字符串和数字相加。",
       "causes": [
@@ -12874,7 +13080,8 @@
       "patterns": [
         "permissionerror",
         "errno 13] permission denied",
-        "[errno 13]"
+        "[errno 13]",
+        "没有权限访问文件"
       ],
       "meaning": "文件或目录存在，但当前用户没有读/写/执行权限，或者文件正被别的程序占用。",
       "causes": [
@@ -12905,7 +13112,8 @@
       "patterns": [
         "unicodeencodeerror",
         "gbk.* codec can't encode",
-        "codec can't encode character"
+        "codec can't encode character",
+        "中文编不出来"
       ],
       "meaning": "默认编码编不了这个字符。Windows 上 Python 打开文本文件默认常用 GBK，遇到 GBK 里没有的字符就报错。",
       "causes": [
@@ -12935,7 +13143,8 @@
       "patterns": [
         "dictionary changed size during iteration",
         "set changed size during iteration",
-        "changed size during iteration"
+        "changed size during iteration",
+        "遍历修改字典"
       ],
       "meaning": "正在遍历字典或集合，循环体里又增删了元素，迭代器就失效了。",
       "causes": [
@@ -12963,7 +13172,8 @@
       "title": "Python：对已关闭的文件做操作（I/O operation on closed file）",
       "patterns": [
         "i/o operation on closed file",
-        "valueerror: i/o operation"
+        "valueerror: i/o operation",
+        "文件已关闭"
       ],
       "meaning": "文件对象已经 close 了，还在读或写它。",
       "causes": [
@@ -12992,7 +13202,8 @@
       "patterns": [
         "no module named pip",
         "pip is not recognized",
-        "pip: command not found"
+        "pip: command not found",
+        "pip 本身没了"
       ],
       "meaning": "当前这个 Python 解释器里没有装 pip，或者 pip 不在命令行 PATH 里。",
       "causes": [
@@ -13056,7 +13267,8 @@
         "winerror 10048",
         "address already in use",
         "only one usage of each socket address",
-        "errno 98] address already in use"
+        "errno 98] address already in use",
+        "Python 端口被占用"
       ],
       "meaning": "要监听的端口已经被别的进程占了。常见于上次的程序没退干净，或端口被别的软件占着。",
       "causes": [
@@ -13087,7 +13299,8 @@
       "patterns": [
         "running on http://127.0.0.1",
         "running on http://0.0.0.0",
-        "development server"
+        "development server",
+        "Web 服务起不来"
       ],
       "meaning": "这是服务启动成功的提示，不是错误。但常有人误以为它是报错，或者发现手机/别的电脑访问不了。",
       "causes": [
@@ -13117,7 +13330,8 @@
         "e   modulenotfounderror",
         "error: file or directory not found",
         "conftest.py",
-        "importerror while importing test module"
+        "importerror while importing test module",
+        "测试跑不起来"
       ],
       "meaning": "测试文件导入被测模块失败。通常是运行目录不对，或者包路径没进 sys.path。",
       "causes": [
@@ -13146,7 +13360,8 @@
       "patterns": [
         "mutable default",
         "using a mutable default value",
-        "default value .* is mutable"
+        "default value .* is mutable",
+        "可变默认参数被共用"
       ],
       "meaning": "函数或数据类的默认值用了列表、字典这类可变对象，所有调用共用同一个对象，越用越脏。",
       "causes": [
@@ -13175,7 +13390,8 @@
       "patterns": [
         "f-string: ",
         "f-string expression part cannot include a backslash",
-        "invalid syntax. perhaps you forgot a comma"
+        "invalid syntax. perhaps you forgot a comma",
+        "f-string 写法有误"
       ],
       "meaning": "f-string 里的表达式写法不合法，常见是表达式里用了反斜杠、嵌套引号冲突，或者忘了加逗号。",
       "causes": [
@@ -13231,7 +13447,8 @@
       "title": "Java 编译：类型不兼容（incompatible types）",
       "patterns": [
         "incompatible types",
-        "incompatible types: possible lossy conversion"
+        "incompatible types: possible lossy conversion",
+        "类型不兼容"
       ],
       "meaning": "赋值或传参时，右边的类型不能自动转成左边的类型。Java 是强类型语言，不像脚本语言会自动转。",
       "causes": [
@@ -13285,7 +13502,8 @@
       "title": "Java 编译：文件提前结束了（reached end of file while parsing）",
       "patterns": [
         "reached end of file while parsing",
-        "class, interface, or enum expected"
+        "class, interface, or enum expected",
+        "Java 文件提前结束"
       ],
       "meaning": "编译器一直读到文件末尾都没找到配对的右大括号。",
       "causes": [
@@ -13430,7 +13648,8 @@
       "title": "Java 运行：字符串转数字失败（NumberFormatException）",
       "patterns": [
         "numberformatexception",
-        "for input string:"
+        "for input string:",
+        "字符串转数字失败"
       ],
       "meaning": "`Integer.parseInt()` / `Double.parseDouble()` 收到的字符串不是合法数字。",
       "causes": [
@@ -13458,7 +13677,8 @@
       "title": "Java 运行：遍历集合时修改了它（ConcurrentModificationException）",
       "patterns": [
         "concurrentmodificationexception",
-        "concurrent modification"
+        "concurrent modification",
+        "遍历修改集合"
       ],
       "meaning": "用迭代器遍历集合的过程中，通过集合自身的方法增删了元素，迭代器状态失效。",
       "causes": [
@@ -13518,7 +13738,8 @@
       "title": "Java 运行：类定义找不到（NoClassDefFoundError）",
       "patterns": [
         "noclassdeffounderror",
-        "could not initialize class"
+        "could not initialize class",
+        "类定义找不到"
       ],
       "meaning": "编译时这个类还在，运行时却加载不到。和 ClassNotFoundException 的区别是：它通常在类初始化阶段出问题。",
       "causes": [
@@ -13546,7 +13767,8 @@
       "title": "Java 运行：方法不存在（NoSuchMethodError）",
       "patterns": [
         "nosuchmethoderror",
-        "nosuchmethod"
+        "nosuchmethod",
+        "方法不存在"
       ],
       "meaning": "运行时调用的方法在加载到的那个类版本里不存在。几乎都是依赖版本冲突——编译时用的是新版本，运行时加载的是旧版本。",
       "causes": [
@@ -13575,7 +13797,8 @@
       "patterns": [
         "unsupportedclassversionerror",
         "class file version",
-        "has been compiled by a more recent version"
+        "has been compiled by a more recent version",
+        "类版本不支持"
       ],
       "meaning": "用高版本 JDK 编译出来的 class，拿低版本 JRE 去跑。报错会写明两个版本号。",
       "causes": [
@@ -13638,7 +13861,8 @@
       "title": "Java 运行：字符串下标越界（StringIndexOutOfBoundsException）",
       "patterns": [
         "stringindexoutofboundsexception",
-        "begin 0, end .*, length"
+        "begin 0, end .*, length",
+        "字符串下标越界"
       ],
       "meaning": "对字符串做 substring、charAt 时，下标超出了字符串长度。",
       "causes": [
@@ -13669,7 +13893,8 @@
         "com.mysql.jdbc.driver",
         "org.postgresql.driver",
         "no suitable driver",
-        "no suitable driver found for jdbc"
+        "no suitable driver found for jdbc",
+        "数据库驱动没找到"
       ],
       "meaning": "代码里按类名加载数据库驱动，但运行时找不到这个类，说明驱动 jar 没在 classpath 里。",
       "causes": [
@@ -13700,7 +13925,8 @@
       "patterns": [
         "access denied for user",
         "communications link failure",
-        "public key retrieval is not allowed"
+        "public key retrieval is not allowed",
+        "Java 数据库拒绝连接"
       ],
       "meaning": "数据库连上了，但认证失败，或连接被拒绝。",
       "causes": [
@@ -13731,7 +13957,8 @@
       "title": "Java：运行时报未解决的编译问题（Unresolved compilation problem）",
       "patterns": [
         "unresolved compilation problem",
-        "java.lang.error: unresolved compilation"
+        "java.lang.error: unresolved compilation",
+        "运行时编译问题未解决"
       ],
       "meaning": "代码有编译错误，但 IDE 还是把它跑起来了，运行到这个位置就抛错。这不是真正的运行时异常，而是编译没通过。",
       "causes": [
@@ -13759,7 +13986,8 @@
       "patterns": [
         "bad interpreter",
         "/bin/bash^m",
-        "/usr/bin/env: ‘bash"
+        "/usr/bin/env: ‘bash",
+        "脚本换行符混入"
       ],
       "meaning": "脚本第一行里的解释器路径后面多了一个回车符，系统按这个名字去找解释器自然找不到。根源是文件在 Windows 上编辑过，换行符是 CRLF。",
       "causes": [
@@ -13789,7 +14017,8 @@
       "patterns": [
         "permission denied.*\\.sh",
         "\\./.*: permission denied",
-        "cannot execute: required file not found"
+        "cannot execute: required file not found",
+        "脚本没有执行权限"
       ],
       "meaning": "文件没有可执行权限，或者没有声明用哪个解释器。",
       "causes": [
@@ -13821,7 +14050,8 @@
         "out of memory: kill process",
         "oom-killer",
         "oom killer",
-        "exited with signal 9"
+        "exited with signal 9",
+        "进程被系统杀掉"
       ],
       "meaning": "内存不够了，内核的 OOM killer 挑了最占内存的进程杀掉。程序往往没有任何报错就消失了。",
       "causes": [
@@ -13851,7 +14081,8 @@
       "patterns": [
         "no space left on device",
         "cannot create .* no space",
-        "disk quota exceeded"
+        "disk quota exceeded",
+        "磁盘空间满了"
       ],
       "meaning": "写不进去了。可能是磁盘空间满，也可能是 inode 用完了——后者 `df -h` 看着还有空间。",
       "causes": [
@@ -13881,7 +14112,8 @@
       "title": "Linux：参数列表过长（Argument list too long）",
       "patterns": [
         "argument list too long",
-        "argument list too long.*rm"
+        "argument list too long.*rm",
+        "参数列表过长"
       ],
       "meaning": "命令行一次传的参数总长度超过了内核限制（通常约 2MB）。常见于 `rm *` 删除海量文件。",
       "causes": [
@@ -13910,7 +14142,8 @@
       "patterns": [
         "read-only file system",
         "cannot touch.*read-only",
-        "is read-only"
+        "is read-only",
+        "文件系统只读"
       ],
       "meaning": "分区被挂成了只读，任何写操作都会被拒绝。",
       "causes": [
@@ -13940,7 +14173,8 @@
       "patterns": [
         "device or resource busy",
         "target is busy",
-        "umount: .* busy"
+        "umount: .* busy",
+        "设备或资源忙"
       ],
       "meaning": "要卸载的分区或要删除的资源还在被使用。最常见的原因就是你自己 `cd` 进了那个目录还没出来。",
       "causes": [
@@ -13968,7 +14202,8 @@
       "title": "Linux：可执行文件正被使用（Text file busy）",
       "patterns": [
         "text file busy",
-        "etxtbsy"
+        "etxtbsy",
+        "可执行文件正被使用"
       ],
       "meaning": "想写入或覆盖一个正在运行的二进制文件，内核不允许。",
       "causes": [
@@ -13997,7 +14232,8 @@
       "patterns": [
         "exec format error",
         "cannot execute binary file",
-        "wrong architecture"
+        "wrong architecture",
+        "无法执行二进制文件"
       ],
       "meaning": "这个文件的格式和当前机器架构不匹配，或者根本不是可执行文件。",
       "causes": [
@@ -14026,7 +14262,8 @@
       "patterns": [
         "error while loading shared libraries",
         "cannot open shared object file",
-        "lib.*\\.so.* cannot open"
+        "lib.*\\.so.* cannot open",
+        "找不到共享库"
       ],
       "meaning": "程序依赖的动态库在系统里找不到。报错会写出缺的是哪个 .so。",
       "causes": [
@@ -14056,7 +14293,8 @@
       "patterns": [
         "glibc_2\\.",
         "version `glibc",
-        "glibcxx_3\\."
+        "glibcxx_3\\.",
+        "glibc 版本不够"
       ],
       "meaning": "程序是在更新的系统上编译的，依赖了高版本的 C 运行库，当前系统版本太低。",
       "causes": [
@@ -14086,7 +14324,8 @@
         "is not in the sudoers file",
         "not in sudoers",
         "sudo: command not found",
-        "user .* may not run sudo"
+        "user .* may not run sudo",
+        "sudo 用不了"
       ],
       "meaning": "当前用户没有 sudo 权限，或者系统里根本没装 sudo。",
       "causes": [
@@ -14116,7 +14355,8 @@
       "patterns": [
         "no targets specified and no makefile found",
         "no rule to make target",
-        "makefile: no such file"
+        "makefile: no such file",
+        "make 找不到 Makefile"
       ],
       "meaning": "make 在当然目录找不到 Makefile，或者 Makefile 里没有默认目标。",
       "causes": [
@@ -14147,7 +14387,8 @@
       "patterns": [
         "no acceptable c compiler found",
         "c compiler cannot create executables",
-        "configure: error: .*compiler"
+        "configure: error: .*compiler",
+        "没有可用 C 编译器"
       ],
       "meaning": "configure 脚本想编译一个测试程序来验证工具链，但找不到可用的 C 编译器，或者编译器跑不起来。",
       "causes": [
@@ -14175,7 +14416,8 @@
       "title": "Linux：权限被拒的三种常见真实原因",
       "patterns": [
         "cannot open.*for writing: permission",
-        "chmod: changing permissions"
+        "chmod: changing permissions",
+        "权限被拒真实原因"
       ],
       "meaning": "除了文件权限位，还有几种情况会以权限被拒的形式出现，容易查错方向。",
       "causes": [
@@ -14205,7 +14447,8 @@
       "title": "Shell：感叹号报错（event not found）",
       "patterns": [
         "event not found",
-        "!: event not found"
+        "!: event not found",
+        "感叹号历史展开报错"
       ],
       "meaning": "bash 把感叹号当成了历史命令展开的语法，去历史记录里找对应的命令，找不到就报错。",
       "causes": [
@@ -14234,7 +14477,8 @@
       "patterns": [
         "crontab: installing new crontab",
         "no crontab for",
-        "cron.service"
+        "cron.service",
+        "定时任务不执行"
       ],
       "meaning": "定时任务写了但没按预期执行。原因通常是服务没起、路径不对，或者 cron 的环境变量和登录 shell 完全不同。",
       "causes": [
@@ -14266,7 +14510,8 @@
         "ssh: connect to host .* port 22",
         "connection refused.*22",
         "connection timed out.*22",
-        "no route to host"
+        "no route to host",
+        "SSH 连不上"
       ],
       "meaning": "连不到目标机器的 SSH 端口。refused 是有机器应答但端口没开，timed out 是根本没应答。",
       "causes": [
@@ -14296,7 +14541,8 @@
       "category": "sql",
       "title": "SQL：语法错误（syntax error near）",
       "patterns": [
-        "syntax error at or near"
+        "syntax error at or near",
+        "SQL 语法错误"
       ],
       "meaning": "SQL 语句在报错指出的位置附近写错了。数据库会把出错的片段贴出来，这是最有用的线索。",
       "causes": [
@@ -14326,7 +14572,8 @@
       "patterns": [
         "table .* doesn't exist",
         "table .* does not exist",
-        "unknown table"
+        "unknown table",
+        "数据表不存在"
       ],
       "meaning": "当前数据库里没有这张表。要么没切到正确的库，要么表名拼错、大小写不符。",
       "causes": [
@@ -14355,7 +14602,8 @@
         "unknown column .* in 'field list'",
         "unknown column .* in 'where clause'",
         "unknown column .* in 'order clause'",
-        "column .* does not exist"
+        "column .* does not exist",
+        "字段列不存在"
       ],
       "meaning": "语句里引用的列名在表中不存在。多表查询时还可能是列名有歧义，需要加表名前缀。",
       "causes": [
@@ -14383,7 +14631,8 @@
       "patterns": [
         "column count doesn't match value count",
         "number of columns .* does not match",
-        "values lists must all be the same length"
+        "values lists must all be the same length",
+        "插入列数不匹配"
       ],
       "meaning": "INSERT 语句里写的列有几个，VALUES 里的值就得有几个，一一对应。",
       "causes": [
@@ -14411,7 +14660,8 @@
       "patterns": [
         "duplicate entry .* for key",
         "duplicate key value violates unique constraint",
-        "unique constraint failed"
+        "unique constraint failed",
+        "主键唯一键冲突"
       ],
       "meaning": "要插入的值在唯一索引上已经存在了。要么先查再插，要么改成冲突时更新的写法。",
       "causes": [
@@ -14441,7 +14691,8 @@
         "a foreign key constraint fails",
         "cannot add or update a child row",
         "cannot delete or update a parent row",
-        "foreign key constraint"
+        "foreign key constraint",
+        "外键约束失败"
       ],
       "meaning": "操作违反了外键约束：要么引用了不存在的父记录，要么删除的父记录还被别的表引用着。",
       "causes": [
@@ -14470,7 +14721,8 @@
       "patterns": [
         "isn't in group by clause",
         "is not in group by clause",
-        "which is not functionally dependent on columns in group by"
+        "which is not functionally dependent on columns in group by",
+        "GROUP BY 分组报错"
       ],
       "meaning": "开了严格分组校验：SELECT 里的列必须出现在 GROUP BY 里，或者被聚合函数包着。",
       "causes": [
@@ -14499,7 +14751,8 @@
       "patterns": [
         "subquery returns more than 1 row",
         "more than one row returned by a subquery",
-        "single-row subquery returns more than one row"
+        "single-row subquery returns more than one row",
+        "子查询返回多行"
       ],
       "meaning": "用了 `=` 这类只接受单值的比较，但子查询返回了好几行。",
       "causes": [
@@ -14528,7 +14781,8 @@
       "patterns": [
         "data too long for column",
         "value too long for type",
-        "string or binary data would be truncated"
+        "string or binary data would be truncated",
+        "数据超长被截断"
       ],
       "meaning": "要写入的字符串长度超过了列定义的长度。非严格模式下它不报错而是静默截断，数据丢了更难查。",
       "causes": [
@@ -14556,7 +14810,8 @@
       "patterns": [
         "incorrect string value",
         "for column .* at row",
-        "invalid byte sequence for encoding"
+        "invalid byte sequence for encoding",
+        "字符集不支持"
       ],
       "meaning": "要写入的字符在当前列的字符集里表示不了。最常见是往 utf8 列里写 emoji，或往 latin1 列里写中文。",
       "causes": [
@@ -14587,7 +14842,8 @@
         "lock wait timeout exceeded",
         "could not obtain lock",
         "deadlock found when trying to get lock",
-        "deadlock detected"
+        "deadlock detected",
+        "锁等待超时"
       ],
       "meaning": "这条语句要拿的锁被别人占着，等到超时也没等到。死锁则是两个事务各占一把锁、互相等对方释放。",
       "causes": [
@@ -14617,7 +14873,8 @@
       "title": "SQL：拒绝访问（Access denied for user）",
       "patterns": [
         "access denied for user",
-        "password authentication failed for user"
+        "password authentication failed for user",
+        "数据库拒绝访问"
       ],
       "meaning": "账号密码不对，或这个账号没有从当前主机连接的权限。",
       "causes": [
@@ -14649,7 +14906,8 @@
         "incorrect datetime value",
         "incorrect date value",
         "invalid input syntax for type timestamp",
-        "date/time field value out of range"
+        "date/time field value out of range",
+        "日期时间格式不合法"
       ],
       "meaning": "写进去的字符串不是合法的日期时间，或者超出了该类型的取值范围。",
       "causes": [
@@ -14680,7 +14938,8 @@
       "patterns": [
         "out of range value for column",
         "numeric field overflow",
-        "value out of range"
+        "value out of range",
+        "数值超出字段范围"
       ],
       "meaning": "要存的数字超过了字段类型能表示的范围。无符号字段存负数、或 INT 装不下大数时会报。",
       "causes": [
@@ -14709,7 +14968,8 @@
       "patterns": [
         "specified key was too long",
         "index row size .* exceeds",
-        "key length"
+        "key length",
+        "索引键太长"
       ],
       "meaning": "给某个字段建索引，但这个字段的长度超过了索引允许的最大字节数。",
       "causes": [
@@ -14738,7 +14998,8 @@
       "patterns": [
         "secure-file-priv",
         "the mysql server is running with the",
-        "loading local data is disabled"
+        "loading local data is disabled",
+        "导入导出被安全拦住"
       ],
       "meaning": "数据库的安全配置限制了从哪个目录读写文件，你指定的路径不在允许范围内。",
       "causes": [
@@ -14767,7 +15028,8 @@
       "patterns": [
         "too many connections",
         "remaining connection slots are reserved",
-        "max_connections"
+        "max_connections",
+        "连接数打满"
       ],
       "meaning": "同时连到数据库的连接数达到了上限，新连接被拒绝。",
       "causes": [
@@ -14797,7 +15059,8 @@
       "patterns": [
         "you can't specify target table",
         "table .* is specified twice",
-        "cannot update table .* and select from same table"
+        "cannot update table .* and select from same table",
+        "更新又查同一张表"
       ],
       "meaning": "在 UPDATE 或 DELETE 的子查询里又引用了正在被改的那张表，数据库不允许。",
       "causes": [
@@ -14826,7 +15089,8 @@
       "patterns": [
         "truncated incorrect",
         "incorrect integer value",
-        "incorrect double value"
+        "incorrect double value",
+        "隐式转换截断值"
       ],
       "meaning": "往数值字段里塞了非数字内容，数据库尝试隐式转换后截断或清零。",
       "causes": [
@@ -14856,7 +15120,8 @@
         "referenceerror",
         "Uncaught ReferenceError",
         "ReferenceError: .* is not defined",
-        "ReferenceError: Cannot access"
+        "ReferenceError: Cannot access",
+        "变量没声明"
       ],
       "meaning": "用了一个当前作用域里不存在的名字。和 TypeError 的区别是：这个名字根本不存在，而不是存在但用错了。",
       "causes": [
@@ -14886,7 +15151,8 @@
       "title": "JS：给常量重新赋值（Assignment to constant variable）",
       "patterns": [
         "assignment to constant variable",
-        "typeerror: assignment to constant"
+        "typeerror: assignment to constant",
+        "给常量重新赋值"
       ],
       "meaning": "对 const 声明的变量做了重新赋值。",
       "causes": [
@@ -14913,7 +15179,8 @@
       "patterns": [
         "unexpected token '<'",
         "unexpected token <",
-        "unexpected token: '<'"
+        "unexpected token: '<'",
+        "解析到 HTML"
       ],
       "meaning": "浏览器想按 JS 解析，却拿到了 HTML。典型是请求了一个不存在的路径，服务器返回了 404 页面。",
       "causes": [
@@ -14943,7 +15210,8 @@
       "patterns": [
         "unexpected end of json input",
         "unexpected token .* in json at position",
-        "json.parse: unexpected"
+        "json.parse: unexpected",
+        "JSON 解析意外结束"
       ],
       "meaning": "`JSON.parse()` 拿到的字符串不是合法 JSON，或者干脆是空的。",
       "causes": [
@@ -14972,7 +15240,8 @@
       "title": "JS：调用栈溢出（Maximum call stack size exceeded）",
       "patterns": [
         "maximum call stack size exceeded",
-        "rangeerror: maximum call stack"
+        "rangeerror: maximum call stack",
+        "调用栈溢出"
       ],
       "meaning": "函数调用层数太深，栈满了。绝大多数是递归没有正确终止。",
       "causes": [
@@ -15002,7 +15271,8 @@
       "patterns": [
         "uncaught (in promise)",
         "unhandledpromiserejection",
-        "unhandled promise rejection"
+        "unhandled promise rejection",
+        "Promise 异常没人接"
       ],
       "meaning": "异步函数里抛了错，但没有 catch 接住。错误不会中断程序，只是悄悄打出来。",
       "causes": [
@@ -15029,7 +15299,8 @@
       "category": "frontend",
       "title": "JS：出现了非法字符（Invalid or unexpected token）",
       "patterns": [
-        "invalid or unexpected token"
+        "invalid or unexpected token",
+        "出现非法字符"
       ],
       "meaning": "源码里有当前语法不认识的字符，或者引号、括号不配对。",
       "causes": [
@@ -15058,7 +15329,8 @@
       "patterns": [
         "cannot convert undefined or null to object",
         "object.keys called on non-object",
-        "cannot convert undefined"
+        "cannot convert undefined",
+        "把 null 当对象用"
       ],
       "meaning": "对一个 null 或 undefined 做了需要对象的操作，比如取键、展开、`Object.assign`。",
       "causes": [
@@ -15088,7 +15360,8 @@
         "cannot use import statement outside a module",
         "require is not defined",
         "err_require_esm",
-        "cannot use import statement outside"
+        "cannot use import statement outside",
+        "模块语法用错地方"
       ],
       "meaning": "在 CommonJS 环境里用了 ESM 的 import，或反过来在 ESM 里用了 require。",
       "causes": [
@@ -15119,7 +15392,8 @@
       "patterns": [
         "await is only valid in async functions",
         "await is only valid in async",
-        "top-level await"
+        "top-level await",
+        "await 用在非 async 函数"
       ],
       "meaning": "await 只能写在 async 函数内部（或在支持顶层 await 的模块里）。",
       "causes": [
@@ -15149,7 +15423,8 @@
         "document is not defined",
         "window is not defined",
         "navigator is not defined",
-        "localstorage is not defined"
+        "localstorage is not defined",
+        "服务端跑到浏览器代码"
       ],
       "meaning": "Node 环境里没有 document、window 这些浏览器对象。常见于服务端渲染时把浏览器代码也执行了。",
       "causes": [
@@ -15178,7 +15453,8 @@
       "title": "JS：数组长度非法（Invalid array length）",
       "patterns": [
         "invalid array length",
-        "rangeerror: invalid array"
+        "rangeerror: invalid array",
+        "数组长度非法"
       ],
       "meaning": "给数组设了一个不合法的长度：负数、小数，或超出上限。",
       "causes": [
@@ -15206,7 +15482,8 @@
       "title": "JS：重复声明（Identifier has already been declared）",
       "patterns": [
         "identifier .* has already been declared",
-        "cannot redeclare block-scoped variable"
+        "cannot redeclare block-scoped variable",
+        "标识符已被声明"
       ],
       "meaning": "同一个作用域里用 let 或 const 声明了两次同名变量。",
       "causes": [
@@ -15233,7 +15510,8 @@
       "title": "JS：解构了空值（Cannot destructure property）",
       "patterns": [
         "cannot destructure property",
-        "cannot destructure property .* of"
+        "cannot destructure property .* of",
+        "解构了空值"
       ],
       "meaning": "从 undefined 或 null 上解构属性。",
       "causes": [
@@ -15261,7 +15539,8 @@
       "patterns": [
         "cannot assign to read only property",
         "cannot add property .* object is not extensible",
-        "object is not extensible"
+        "object is not extensible",
+        "给只读属性赋值"
       ],
       "meaning": "这个属性被定义成只读，或者对象被冻结了，不能再改。",
       "causes": [
@@ -15290,7 +15569,8 @@
       "patterns": [
         "missing ) after argument list",
         "missing ) after condition",
-        "unexpected end of input"
+        "unexpected end of input",
+        "括号参数列表不完整"
       ],
       "meaning": "函数调用的括号没闭合，或者参数之间的逗号、引号出了问题。",
       "causes": [
@@ -15317,7 +15597,8 @@
       "title": "React：列表元素缺少 key（Each child in a list should have a unique key）",
       "patterns": [
         "Each child in a list should have a unique",
-        "unique key prop"
+        "unique key prop",
+        "列表元素缺少 key"
       ],
       "meaning": "列表渲染时每个子元素要有稳定的 key，React 靠它判断哪一项变了、哪一项该复用。",
       "causes": [
@@ -15546,7 +15827,8 @@
       "title": "C#：调用了已过时的成员（CS0618）",
       "patterns": [
         "cs0618",
-        "is obsolete"
+        "is obsolete",
+        "过时的方法"
       ],
       "meaning": "用了标了 Obsolete 的成员，编译给警告。多数情况仍然能跑。",
       "causes": [
@@ -15629,7 +15911,8 @@
       "title": "C#：遍历时修改了集合（Collection was modified）",
       "patterns": [
         "collection was modified",
-        "enumeration operation may not execute"
+        "enumeration operation may not execute",
+        "遍历改了集合"
       ],
       "meaning": "foreach 遍历集合的过程中增删了元素，枚举器失效。",
       "causes": [
@@ -15749,7 +16032,8 @@
       "patterns": [
         "unable to load the service index",
         "nuget.*restore failed",
-        "the local source .* doesn't exist"
+        "the local source .* doesn't exist",
+        "还原失败"
       ],
       "meaning": "还原 NuGet 包时连不上包源，或本地包源配置有问题。",
       "causes": [
@@ -16024,7 +16308,8 @@
       "patterns": [
         "expected all tensors to be on the same device",
         "tensors to be on the same device",
-        "input type .* and weight type .* should be the same"
+        "input type .* and weight type .* should be the same",
+        "张量不在同一设备"
       ],
       "meaning": "参与运算的张量有的在 CPU、有的在 GPU，运算要求它们在同一设备上。",
       "causes": [
@@ -16055,7 +16340,8 @@
         "mat1 and mat2 shapes cannot be multiplied",
         "shapes cannot be multiplied",
         "size mismatch for",
-        "shape .* is invalid for input of size"
+        "shape .* is invalid for input of size",
+        "矩阵维度对不上"
       ],
       "meaning": "做矩阵乘法或加载权重时形状不匹配。矩阵乘法要求前一个的列数等于后一个的行数。",
       "causes": [
@@ -16087,7 +16373,8 @@
         "torch not compiled with cuda enabled",
         "cuda is not available",
         "no cuda gpus are available",
-        "assertionerror: torch not compiled"
+        "assertionerror: torch not compiled",
+        "装了 CPU 版却要用 GPU"
       ],
       "meaning": "当前装的这个版本不带 CUDA 支持，或者机器上没有可用的 GPU。",
       "causes": [
@@ -16116,7 +16403,8 @@
       "patterns": [
         "trying to backward through the graph a second time",
         "backward through the graph a second time",
-        "gradient .* freed"
+        "gradient .* freed",
+        "重复反向传播"
       ],
       "meaning": "同一张计算图被反向了两次。第一次反向时中间结果已经被释放了。",
       "causes": [
@@ -16145,7 +16433,8 @@
       "patterns": [
         "dataloader worker",
         "killed by signal",
-        "worker exited unexpectedly"
+        "worker exited unexpectedly",
+        "数据加载进程被杀"
       ],
       "meaning": "DataLoader 起的子进程崩了。常见原因是内存不够，或者数据集代码在子进程里出错。",
       "causes": [
@@ -16176,7 +16465,8 @@
         "expected dtype",
         "found dtype",
         "long but found float",
-        "float but found long"
+        "float but found long",
+        "PyTorch 数据类型不对"
       ],
       "meaning": "传进去的张量数据类型和该层要求的不一致。分类任务的标签要求是整型，特征要求是浮点。",
       "causes": [
@@ -16207,7 +16497,8 @@
         "input and target batch size",
         "batch size mismatch",
         "expected input batch_size",
-        "target batch size"
+        "target batch size",
+        "输入和标签数量不一致"
       ],
       "meaning": "模型输出的样本数和标签的样本数对不上，算损失时维度不匹配。",
       "causes": [
@@ -16235,7 +16526,8 @@
       "title": "深度学习：多元素张量不能直接转布尔（Boolean value of Tensor is ambiguous）",
       "patterns": [
         "boolean value of tensor with more than one value is ambiguous",
-        "bool value of tensor"
+        "bool value of tensor",
+        "多元素张量不能转布尔"
       ],
       "meaning": "把多元素张量放进了 if 或 and/or 里，Python 不知道怎么把它转成一个布尔值。",
       "causes": [
@@ -16265,7 +16557,8 @@
         "num_samples should be a positive integer",
         "num_samples",
         "size of the dataset is 0",
-        "dataset is empty"
+        "dataset is empty",
+        "样本数为 0 或非法"
       ],
       "meaning": "数据集长度是 0，或者子集划分算出了 0 或负数。",
       "causes": [
@@ -16326,7 +16619,8 @@
       "patterns": [
         "Found input variables with inconsistent numbers of samples",
         "inconsistent numbers of samples",
-        "X and y have incompatible shapes"
+        "X and y have incompatible shapes",
+        "特征与标签样本数不一致"
       ],
       "meaning": "传给模型的特征 X 和标签 y 行数不一样。sklearn 要求两者样本数严格对齐，差一个都跑不了。",
       "causes": [
@@ -18515,7 +18809,8 @@
       "patterns": [
         "make: *** [.*] Error",
         "make[.*]: *** [.*] Error",
-        "recipe for target .* failed"
+        "recipe for target .* failed",
+        "构建目标失败"
       ],
       "meaning": "make 本身跑通了，是它调用的那条编译/链接命令返回了非零退出码。make 只负责转述，真正的原因在这行**上面**的报错里。",
       "causes": [
@@ -18589,7 +18884,8 @@
       "patterns": [
         "gcc: error: .*: No such file or directory",
         "cc1: error: .*: No such file",
-        "g++: error: .*: No such file or directory"
+        "g++: error: .*: No such file or directory",
+        "源文件找不到"
       ],
       "meaning": "编译器找不到你让它编译的那个源文件。路径写错、文件名拼错、或者构建脚本里的工作目录不对，都会报这个。",
       "causes": [
@@ -18625,7 +18921,8 @@
       "patterns": [
         "ISO C++ forbids declaration of .* with no type",
         "-Wreturn-type",
-        "ISO C++ forbids declaration"
+        "ISO C++ forbids declaration",
+        "声明缺返回类型"
       ],
       "meaning": "函数声明或定义前面没写返回类型。老 C 允许省略（默认 int），C++ 不允许，编译器直接报错或给出 -Wreturn-type 警告。",
       "causes": [
@@ -18658,7 +18955,8 @@
       "patterns": [
         "Microsoft Visual C++ 14.0 or greater is required",
         "Microsoft Visual C++ 14.0 is required",
-        "error: Microsoft Visual C++"
+        "error: Microsoft Visual C++",
+        "缺 MSVC 编译工具"
       ],
       "meaning": "pip 要装的包没有对应你 Python 版本的预编译 wheel，只能在本地从源码编译，而 Windows 上编译 C 扩展需要 MSVC 工具链。",
       "causes": [
@@ -18693,7 +18991,8 @@
       "patterns": [
         "fatal error in launcher",
         "Unable to create process using",
-        "pip: fatal error in launcher"
+        "pip: fatal error in launcher",
+        "pip 启动器损坏"
       ],
       "meaning": "pip 的启动器（pip.exe）里写死了当初安装时的 Python 路径，现在那个路径不存在或换了，导致它找不到解释器。",
       "causes": [
@@ -18728,7 +19027,8 @@
         "Your local changes to the following files would be overwritten by merge",
         "would be overwritten by merge",
         "would be overwritten by checkout",
-        "Please commit your changes or stash them before you merge"
+        "Please commit your changes or stash them before you merge",
+        "本地修改会被覆盖"
       ],
       "meaning": "你要拉取/合并的改动和你工作区里还没提交的改动改的是同一批文件，git 不敢替你决定留哪份，于是整个操作中止。",
       "causes": [
@@ -18762,7 +19062,8 @@
       "patterns": [
         "conflict: unable to remove repository reference",
         "unable to remove repository reference",
-        "Error response from daemon: conflict"
+        "Error response from daemon: conflict",
+        "删除镜像被拒"
       ],
       "meaning": "镜像正被某个容器（哪怕是已经停止的）引用着，Docker 不允许删，因为删了容器就找不到镜像了。",
       "causes": [
@@ -18795,7 +19096,8 @@
       "patterns": [
         "is already in use by container",
         "container name .* is already in use",
-        "The container name"
+        "The container name",
+        "容器名已被占用"
       ],
       "meaning": "你想用的容器名已经被另一个容器占了。Docker 的容器名全局唯一，包括已经停止的容器也算。",
       "causes": [
@@ -18829,7 +19131,8 @@
         "failed to solve: process",
         "did not complete successfully: exit code",
         "executor failed running",
-        "ERROR: failed to solve"
+        "ERROR: failed to solve",
+        "构建步骤失败"
       ],
       "meaning": "docker build 里某一层的 RUN 命令返回了非零退出码，整次构建中止。Dockerfile 本身没问题，是那层命令跑挂了。",
       "causes": [
@@ -18899,7 +19202,8 @@
         "Kernel panic - not syncing",
         "Kernel panic",
         "Attempted to kill init",
-        "not syncing: VFS"
+        "not syncing: VFS",
+        "内核崩溃"
       ],
       "meaning": "内核遇到了它自己无法恢复的严重错误，整台机器停止工作。这是系统级故障，不是某个程序的问题。",
       "causes": [
@@ -19386,7 +19690,8 @@
       "title": "pandas：链式赋值警告（SettingWithCopyWarning）",
       "patterns": [
         "SettingWithCopyWarning",
-        "A value is trying to be set on a copy of a slice"
+        "A value is trying to be set on a copy of a slice",
+        "pandas 链式赋值警告"
       ],
       "meaning": "你对一个切片赋值，pandas 不确定你改的是原表还是副本。这不是错误，但赋值可能根本没生效——这是最坑的地方。",
       "causes": [
@@ -19456,7 +19761,8 @@
       "patterns": [
         "The port 8888 is already in use",
         "jupyter.*port .* is already in use",
-        "Address already in use.*8888"
+        "Address already in use.*8888",
+        "Jupyter 端口被占用"
       ],
       "meaning": "默认端口 8888 上已经有别的 Jupyter 实例（或别的程序）在跑，新的起不来。",
       "causes": [
@@ -19491,7 +19797,8 @@
         "Could not find cuda drivers",
         "failed call to cuInit: CUDA_ERROR_NO_DEVICE",
         "tensorflow/stream_executor/cuda",
-        "Cannot dlopen some GPU libraries"
+        "Cannot dlopen some GPU libraries",
+        "TensorFlow GPU 不可用"
       ],
       "meaning": "TensorFlow 启动时找不到能用的 GPU，于是退回 CPU。常见于装成了 tensorflow 而不是 tensorflow-gpu，或 CUDA/cuDNN 版本对不上。",
       "causes": [
@@ -19525,7 +19832,8 @@
       "patterns": [
         "Input 0 of layer .* is incompatible with the layer",
         "expected shape=.*, found shape=",
-        "ValueError: Input 0 is incompatible"
+        "ValueError: Input 0 is incompatible",
+        "Keras 输入形状不匹配"
       ],
       "meaning": "喂给模型的数据形状和第一层声明的 input_shape 对不上。多数是漏了 batch 维度，或者通道顺序反了。",
       "causes": [
@@ -19562,7 +19870,8 @@
         "OSError: .* is not a valid model identifier",
         "Couldn't reach .* on the Hub",
         "couldn't connect to 'https://huggingface.co'",
-        "curl: (28) Failed to connect to huggingface.co"
+        "curl: (28) Failed to connect to huggingface.co",
+        "模型或分词器下载失败"
       ],
       "meaning": "transformers 要加载的模型名拼错了，或者连不上 HuggingFace Hub 下载不下来。国内网络环境下后者极常见。",
       "causes": [
@@ -19598,7 +19907,8 @@
         "Rate limit reached for requests",
         "You exceeded your current quota",
         "insufficient_quota",
-        "Request too large for .* on tokens per min"
+        "Request too large for .* on tokens per min",
+        "大模型 API 限流或被拒"
       ],
       "meaning": "调用大模型 API 时被服务端限流或额度用尽。分两种：请求太快（RPM/TPM 超限），或账户余额/配额没了。",
       "causes": [
@@ -19634,7 +19944,8 @@
         "This model's maximum context length is",
         "context_length_exceeded",
         "maximum context length",
-        "reduce the length of the messages"
+        "reduce the length of the messages",
+        "大模型 API 输入超长"
       ],
       "meaning": "发过去的 token 数超过了模型上下文窗口。system prompt + 历史对话 + 本次输入，加起来超了。",
       "causes": [
@@ -19668,7 +19979,8 @@
       "patterns": [
         "AssertionError: assert d == self.d",
         "AssertionError: .*k == self.d",
-        "faiss.*dimension"
+        "faiss.*dimension",
+        "FAISS 向量维度对不上"
       ],
       "meaning": "往索引里加向量或查询时，向量维度与建索引时声明的维度不一致。换了 embedding 模型却复用旧索引是最常见的原因。",
       "causes": [
@@ -19701,7 +20013,8 @@
       "patterns": [
         "Collection .* does not exist",
         "chromadb.errors.InvalidCollectionException",
-        "NotFoundError: Collection"
+        "NotFoundError: Collection",
+        "Chroma 集合不存在"
       ],
       "meaning": "要查的 collection 在当前持久化目录里没有。要么名字写错，要么换了工作目录，要么之前根本没 persist。",
       "causes": [
@@ -19735,7 +20048,8 @@
         "cv2.error: OpenCV.*The function is not implemented",
         "Rebuild the library with Windows, GTK+ 2.x",
         "cannot open display:",
-        "cv2.error: .*gui"
+        "cv2.error: .*gui",
+        "无界面环境调 imshow"
       ],
       "meaning": "cv2.imshow 需要有图形界面。在服务器、Docker、SSH 无 X11 转发的环境里调它就会崩。",
       "causes": [
@@ -19770,7 +20084,8 @@
       "patterns": [
         "NotFittedError: This .* instance is not fitted yet",
         "NotFittedError",
-        "Call 'fit' with appropriate arguments before using this estimator"
+        "Call 'fit' with appropriate arguments before using this estimator",
+        "模型还没训练就预测"
       ],
       "meaning": "调 predict / transform 之前没调 fit，模型里还没有任何参数。",
       "causes": [
@@ -19804,7 +20119,8 @@
       "patterns": [
         "Found unknown categories",
         "unknown categories in column",
-        "y contains previously unseen labels"
+        "y contains previously unseen labels",
+        "预测遇到没见过的类别"
       ],
       "meaning": "编码器（OneHotEncoder / LabelEncoder）在训练时没见过这个类别值，预测时遇到了就没法编码。",
       "causes": [
@@ -19839,7 +20155,8 @@
         "Missing key(s) in state_dict",
         "Unexpected key(s) in state_dict",
         "Error(s) in loading state_dict for",
-        "size mismatch for .*: copying a param"
+        "size mismatch for .*: copying a param",
+        "加载权重时键对不上"
       ],
       "meaning": "checkpoint 里的参数名和当前模型结构对不上。多半是模型定义改了，或者保存时多包了一层。",
       "causes": [
@@ -19873,7 +20190,8 @@
       "patterns": [
         "With n_samples=.*, test_size=.* is invalid",
         "The resulting train set will be empty",
-        "Found array with 0 sample(s)"
+        "Found array with 0 sample(s)",
+        "样本太少分不了"
       ],
       "meaning": "样本数太少，按比例切分后某一侧变成空集。数据读进来是空的，或者筛选条件太严。",
       "causes": [
@@ -20356,7 +20674,8 @@
         "NotWritablePrimary",
         "no primary found in replica set",
         "MongoServerError: not primary",
-        "ReplicaSetNoPrimary"
+        "ReplicaSetNoPrimary",
+        "副本集没有主节点"
       ],
       "meaning": "副本集里没有节点被选成 primary，写操作无法进行。选举需要多数派存活。",
       "causes": [
@@ -20389,7 +20708,8 @@
       "patterns": [
         "E11000 duplicate key error",
         "duplicate key error collection",
-        "MongoServerError: E11000"
+        "MongoServerError: E11000",
+        "唯一索引冲突"
       ],
       "meaning": "插入的文档在某个唯一索引上和已有文档撞了。注意不只是 _id，任何 unique 索引都会。",
       "causes": [
@@ -20774,7 +21094,8 @@
       "patterns": [
         "ERR_HTTP_HEADERS_SENT",
         "Cannot set headers after they are sent",
-        "headers after they are sent to the client"
+        "headers after they are sent to the client",
+        "响应发出还改写头"
       ],
       "meaning": "一次请求里调用了两次 res.send / res.json / res.end，第二次想改头时响应已经发走了。",
       "causes": [
@@ -20835,7 +21156,8 @@
       "patterns": [
         "only works in a Client Component",
         "You're importing a component that needs",
-        "add the \"use client\" directive"
+        "add the \"use client\" directive",
+        "服务端组件用客户端钩子"
       ],
       "meaning": "App Router 下组件默认在服务端渲染，useState/useEffect 这些只能在客户端组件里用。",
       "causes": [
@@ -20930,7 +21252,8 @@
         "Unable to create .*index.lock",
         "File exists.*index.lock",
         "Another git process seems to be running",
-        "index.lock': File exists"
+        "index.lock': File exists",
+        "index.lock 锁住"
       ],
       "meaning": "Git 想给索引加锁，但 .git/index.lock 这个锁文件已经在那儿了，说明有另一个 Git 进程正在写，或者上次异常退出没清掉。",
       "causes": [
@@ -20962,7 +21285,8 @@
         "error: could not apply",
         "Resolve all conflicts manually",
         "rebase in progress",
-        "Cannot rebase: You have unstaged changes"
+        "Cannot rebase: You have unstaged changes",
+        "rebase 未完成"
       ],
       "meaning": "rebase 在逐个重放提交时撞上冲突，停在中途等你解决；在解决完之前不能做别的操作。",
       "causes": [
@@ -20995,7 +21319,8 @@
         "bad object",
         "object file .* is empty",
         "fatal: .* does not point to a valid object",
-        "git fsck"
+        "git fsck",
+        "对象损坏"
       ],
       "meaning": "仓库里的对象文件读不出来或内容对不上，通常是磁盘写坏、传输截断或强制中断导致。",
       "causes": [
@@ -21028,7 +21353,8 @@
         "Please tell me who you are",
         "unable to auto-detect email address",
         "Run.*git config --global user.email",
-        "fatal: empty ident name"
+        "fatal: empty ident name",
+        "没配置用户名邮箱"
       ],
       "meaning": "Git 每次提交都要记录作者信息，但 user.name / user.email 一个都没配。",
       "causes": [
@@ -21062,7 +21388,8 @@
         "Please make sure you have the correct access rights",
         "Submodule .* registered for path",
         "not a git repository: .*/.git/modules",
-        "git submodule update --init"
+        "git submodule update --init",
+        "子模块没初始化"
       ],
       "meaning": "主仓库只记录了子模块指向哪个提交，子模块的内容要单独拉，克隆时没拉就得到空目录。",
       "causes": [
@@ -21095,7 +21422,8 @@
         "remote rejected",
         "protected branch",
         "You are not allowed to push code to protected branches",
-        "push declined due to repository rule violations"
+        "push declined due to repository rule violations",
+        "推送被钩子拒绝"
       ],
       "meaning": "推送到了服务端，但服务端的规则把这次推送挡了回来，跟你的网络和本地仓库都没关系。",
       "causes": [
@@ -21130,7 +21458,8 @@
         "COPY failed",
         "no such file or directory.*COPY",
         "failed to compute cache key",
-        "failed to solve: failed to compute cache key"
+        "failed to solve: failed to compute cache key",
+        "COPY 文件不在上下文"
       ],
       "meaning": "Dockerfile 里的 COPY/ADD 要在发送给守护进程的构建上下文里找文件，找不到就构建失败。",
       "causes": [
@@ -21162,7 +21491,8 @@
         "docker: Error response from daemon.*permission denied",
         "error while creating mount source path",
         "permission denied.*bind mount",
-        "Permission denied.*volume"
+        "Permission denied.*volume",
+        "挂载目录权限不足"
       ],
       "meaning": "容器里的进程以某个用户身份写挂载进来的宿主机目录，但没有对应权限。",
       "causes": [
@@ -21195,7 +21525,8 @@
         "failed to register layer",
         "failed to extract layer",
         "Error processing tar file.*no space left",
-        "no space left on device.*var/lib/docker"
+        "no space left on device.*var/lib/docker",
+        "镜像层写不进去"
       ],
       "meaning": "拉取或构建时要把镜像层解到 /var/lib/docker，所在分区满了就写不进去。",
       "causes": [
@@ -21231,7 +21562,8 @@
         "WARNING: The requested image's platform",
         "image platform .* does not match",
         "cannot be used on this platform",
-        "operating system"
+        "operating system",
+        "镜像架构对不上"
       ],
       "meaning": "拉下来的镜像 CPU 架构和当前机器不一致，跑起来直接报格式错误。",
       "causes": [
@@ -22000,7 +22332,8 @@
         "Permission denied.*ttyUSB",
         "Permission denied.*ttyACM",
         "dialout group",
-        "brltty"
+        "brltty",
+        "串口没权限"
       ],
       "meaning": "Linux 下串口设备属于 dialout 组，当前用户不在这个组里就打不开。",
       "causes": [
@@ -23204,7 +23537,10 @@
         "驱动",
         "停止代码"
       ],
-      "note": "停止代码是定位方向的钥匙，通用做法是先安全模式排除新驱动。"
+      "note": "停止代码是定位方向的钥匙，通用做法是先安全模式排除新驱动。",
+      "aliases": [
+        "蓝屏"
+      ]
     },
     {
       "id": "win-driver-missing",
@@ -23215,7 +23551,8 @@
         "This device is not working",
         "Code 28",
         "Code 43",
-        "unknown device"
+        "unknown device",
+        "驱动装不上"
       ],
       "meaning": "设备管理器里带感叹号，驱动缺失、损坏或系统识别不了硬件。",
       "causes": [
@@ -23249,7 +23586,8 @@
         "access to the registry key",
         "Cannot create key",
         "registry editing has been disabled",
-        "Registry Editor"
+        "Registry Editor",
+        "注册表打不开"
       ],
       "meaning": "双击 .reg 导入失败，或编辑器提示无权访问某个注册表项。",
       "causes": [
@@ -23753,7 +24091,8 @@
         "no such service",
         "docker-compose config",
         "Compose file",
-        "service .* depends on"
+        "service .* depends on",
+        "Compose 文件语法错"
       ],
       "meaning": "docker-compose.yml 解析失败，或引用了不存在的服务名。",
       "causes": [
@@ -23817,7 +24156,8 @@
       "patterns": [
         "unterminated comment",
         "unclosed comment",
-        "comment not terminated"
+        "comment not terminated",
+        "注释没闭合"
       ],
       "meaning": "/* 块注释只开了头，结尾的 */ 漏掉了，编译器一直读到文件末尾都没找到结束符。",
       "causes": [
@@ -23846,7 +24186,8 @@
       "patterns": [
         "Floating point exception",
         "floating point exception (core dumped)",
-        "Division by zero"
+        "Division by zero",
+        "整数除零崩溃"
       ],
       "meaning": "运行时做了除以零的整数运算，内核发 SIGFPE 信号直接终止程序并可能 core dump。",
       "causes": [
@@ -23876,7 +24217,8 @@
       "patterns": [
         "request for member",
         "not a structure or union",
-        "member of pointer"
+        "member of pointer",
+        "结构体成员访问用错"
       ],
       "meaning": "用点号 . 访问了指针指向的结构体，或对非结构体用了成员运算符。",
       "causes": [
@@ -23907,7 +24249,8 @@
         "unterminated string literal",
         "EOL while scanning string literal",
         "was never closed",
-        "unmatched"
+        "unmatched",
+        "引号括号没配对"
       ],
       "meaning": "字符串的引号没成对，或左括号没闭合，解析器读到行尾/文件尾都没找到结束符。",
       "causes": [
@@ -23959,7 +24302,10 @@
         "编译",
         "书写错误"
       ],
-      "note": "Java 每条语句必须以分号结尾，报错行不一定就是漏分号的那行，顺着上一句查。"
+      "note": "Java 每条语句必须以分号结尾，报错行不一定就是漏分号的那行，顺着上一句查。",
+      "aliases": [
+        "缺分号"
+      ]
     },
     {
       "id": "encoding-mojibake",
@@ -24010,7 +24356,8 @@
       "patterns": [
         "Assertion failed:",
         "Assertion failed (",
-        "Assertion .* failed"
+        "Assertion .* failed",
+        "运行时断言失败"
       ],
       "meaning": "程序内部断言条件不成立，运行时被中断；通常是对函数返回值、指针或边界条件的检查没通过。",
       "causes": [
@@ -24041,7 +24388,8 @@
         "bash: .*: No such file or directory",
         "zsh: .*: No such file or directory",
         "cat: .*: No such file or directory",
-        "ls: .*: No such file or directory"
+        "ls: .*: No such file or directory",
+        "找不到文件路径"
       ],
       "meaning": "命令要打开、执行或读取的文件/目录路径不存在，可能是路径写错、文件没生成或当前目录不对。",
       "causes": [
@@ -24070,7 +24418,8 @@
       "category": "linux",
       "title": "把目录当成文件操作（Is a directory）",
       "patterns": [
-        "Is a directory"
+        "Is a directory",
+        "把目录当成文件"
       ],
       "meaning": "程序或命令试图按文件方式打开一个目录，例如把目录路径传给了需要文件的命令。",
       "causes": [
@@ -24127,7 +24476,8 @@
       "title": "Python：导入的名字不存在（cannot import name）",
       "patterns": [
         "cannot import name",
-        "ImportError: cannot import name"
+        "ImportError: cannot import name",
+        "导入的名字不存在"
       ],
       "meaning": "模块里没有要导入的这个名字：可能是名字拼错、类/函数没在模块里导出，或包结构写错。",
       "causes": [
@@ -24155,7 +24505,8 @@
       "category": "php",
       "title": "PHP：访问了对象上不存在的属性（Undefined property）",
       "patterns": [
-        "Undefined property"
+        "Undefined property",
+        "对象属性不存在"
       ],
       "meaning": "代码读取或赋值了一个对象上不存在的属性，常见于属性名拼写错、对象类型变了，或数组被当成对象用。",
       "causes": [
@@ -24183,7 +24534,8 @@
       "title": "Go：database/sql 扫描类型不匹配（Scan error）",
       "patterns": [
         "sql: Scan error on column index",
-        "converting NULL to"
+        "converting NULL to",
+        "扫描类型不匹配"
       ],
       "meaning": "查询结果行扫描到 Go 变量时类型对不上，或数据库字段是 NULL 而目标变量不是可空类型。",
       "causes": [
@@ -24212,7 +24564,8 @@
       "title": "Go：查询结果为空（sql.ErrNoRows）",
       "patterns": [
         "sql: no rows in result set",
-        "sql.ErrNoRows"
+        "sql.ErrNoRows",
+        "查询结果为空"
       ],
       "meaning": "查询执行成功，但一行都没返回；这通常不是错误，需要在代码里单独处理「查不到」的情况。",
       "causes": [
@@ -24239,7 +24592,8 @@
       "patterns": [
         "driver: bad connection",
         "invalid connection",
-        "connection is bad"
+        "connection is bad",
+        "连接已失效"
       ],
       "meaning": "从连接池拿到的连接已经断开或失效，用它执行语句就报错；多见于空闲连接被服务端关闭后未探活。",
       "causes": [
@@ -24268,7 +24622,8 @@
       "title": "SQL：非空约束违反（cannot be null）",
       "patterns": [
         "cannot be null",
-        "NOT NULL constraint"
+        "NOT NULL constraint",
+        "非空约束违反"
       ],
       "meaning": "插入或更新时给一个声明了 NOT NULL 的列传了 NULL，数据库拒绝写入。",
       "causes": [
@@ -24298,7 +24653,8 @@
       "patterns": [
         "connection pool exhausted",
         "timed out waiting for connection",
-        "pool exhausted"
+        "pool exhausted",
+        "连接池耗尽"
       ],
       "meaning": "并发请求多于连接池容量，新请求等不到可用连接而超时；常见于连接没释放或池配置过小。",
       "causes": [
@@ -24326,7 +24682,8 @@
       "category": "frontend",
       "title": "JavaScript：语法意外标识符/标记（Unexpected identifier）",
       "patterns": [
-        "SyntaxError: Unexpected identifier"
+        "SyntaxError: Unexpected identifier",
+        "语法意外标识符"
       ],
       "meaning": "解析 JS 代码时碰到了不该出现的标识符，通常是上一行少了括号/逗号/分号，或拼接、模板字符串写错。",
       "causes": [
@@ -24354,7 +24711,8 @@
       "title": "Node：路径类型不对（EISDIR 目录当文件 / ENOTDIR）",
       "patterns": [
         "EISDIR",
-        "ENOTDIR"
+        "ENOTDIR",
+        "路径类型不对"
       ],
       "meaning": "文件操作时路径指向的类型不对：把目录当成文件读写，或路径中某一段本应是目录却成了文件。",
       "causes": [
@@ -24412,7 +24770,8 @@
       "title": "Python：断言不成立（AssertionError）",
       "patterns": [
         "AssertionError",
-        "E   assert"
+        "E   assert",
+        "断言不成立"
       ],
       "meaning": "assert 条件判断为假，抛出 AssertionError；常见于测试里期望值与实际值不符，或代码里的前置条件校验没通过。",
       "causes": [
@@ -24440,7 +24799,8 @@
       "title": "Go：测试用例失败（FAIL / --- FAIL:）",
       "patterns": [
         "--- FAIL:",
-        "main_test.go"
+        "main_test.go",
+        "测试用例失败"
       ],
       "meaning": "go test 跑完后有用例失败，输出里带 FAIL 标记和测试函数名；具体失败原因在后面的 t.Error/ t.Fatal 信息里。",
       "causes": [
@@ -24527,7 +24887,8 @@
       "title": "Shell 脚本：shebang 解释器找不到（env: No such file）",
       "patterns": [
         "/usr/bin/env:",
-        "env: '.*': No such file"
+        "env: '.*': No such file",
+        "shebang 解释器找不到"
       ],
       "meaning": "脚本第一行 shebang 指定的解释器（如 python/node）在 PATH 里找不到，脚本无法启动。",
       "causes": [
@@ -24556,7 +24917,8 @@
       "title": "C#：强制类型转换失败（InvalidCastException）",
       "patterns": [
         "InvalidCastException",
-        "Unable to cast object of type"
+        "Unable to cast object of type",
+        "类型转换失败"
       ],
       "meaning": "把一个对象强制转换成它实际并不是的类型，运行时抛出；常见于拆箱、接口转换或数据绑定拿到的类型与预期不符。",
       "causes": [
@@ -24727,7 +25089,8 @@
       "title": "Shell：管道下游已关闭（Broken pipe）",
       "patterns": [
         "Broken pipe",
-        "write EPIPE"
+        "write EPIPE",
+        "管道下游已关闭"
       ],
       "meaning": "往管道写数据时读端已经退出，写入方收到 SIGPIPE；常见于 head/less 提前结束，或服务端关闭了连接。",
       "causes": [
@@ -24784,7 +25147,8 @@
       "title": "pandas：拿一整列做真假判断（truth value of a Series is ambiguous）",
       "patterns": [
         "truth value of a Series is ambiguous",
-        "The truth value of a DataFrame is ambiguous"
+        "The truth value of a DataFrame is ambiguous",
+        "拿一整列做真假判断"
       ],
       "meaning": "你把一整列（Series）塞进 if 或 and/or 里当条件用了。一列有成千上万个值，程序不知道该看哪一个，于是拒绝判断。",
       "causes": [
@@ -24817,7 +25181,8 @@
       "patterns": [
         "'DataFrame' object has no attribute 'append'",
         "DataFrame object has no attribute append",
-        "'Series' object has no attribute 'append'"
+        "'Series' object has no attribute 'append'",
+        "append 方法被删"
       ],
       "meaning": "pandas 2.0 起把 DataFrame.append 和 Series.append 彻底删除了。网上老教程还在教 append，照抄就报这个错。",
       "causes": [
@@ -24850,7 +25215,8 @@
       "patterns": [
         "Length of values",
         "ValueError: Length mismatch",
-        "Length of values does not match length of index"
+        "Length of values does not match length of index",
+        "赋值长度和行数对不上"
       ],
       "meaning": "你给某一列赋值时，给的列表长度和表格行数不一样。pandas 要求两边严格等长，多一个少一个都不行。",
       "causes": [
@@ -24884,7 +25250,8 @@
         "Reindexing only valid with uniquely valued Index objects",
         "cannot reindex on an axis with duplicate labels",
         "DuplicateLabelError",
-        "Index has duplicates"
+        "Index has duplicates",
+        "索引有重复值"
       ],
       "meaning": "表里的行标签（索引）有重复，pandas 不知道该把新数据对到哪一行，所以拒绝重排。常见于拼接、去重、透视之后。",
       "causes": [
@@ -24916,7 +25283,8 @@
       "title": "NumPy：下标层数给多了（too many indices for array）",
       "patterns": [
         "too many indices for array",
-        "IndexError: too many indices"
+        "IndexError: too many indices",
+        "下标层数给多了"
       ],
       "meaning": "你用 arr[i, j] 取二维，但数组其实是一维的。NumPy 只允许维数以内的下标个数。",
       "causes": [
@@ -24949,7 +25317,8 @@
       "title": "NumPy：axis 写超了（axis N is out of bounds for array of dimension M）",
       "patterns": [
         "axis .* is out of bounds for array of dimension",
-        "AxisError: axis"
+        "AxisError: axis",
+        "axis 写超了"
       ],
       "meaning": "你让 NumPy 沿第 N 个方向算，但数组只有 M 维。二维数组只有 axis=0 和 axis=1，写 axis=2 就越界了。",
       "causes": [
@@ -24983,7 +25352,8 @@
         "Failed to load resource",
         "the server responded with a status of 404",
         "the server responded with a status of 403",
-        "Failed to load resource: net::ERR"
+        "Failed to load resource: net::ERR",
+        "资源加载失败"
       ],
       "meaning": "页面去要一个文件，服务器说没有（404）或不让看（403）。页面本身可能还能显示，但样式、图片、脚本会缺一块。",
       "causes": [
@@ -25021,7 +25391,8 @@
         "net::ERR_CONNECTION_REFUSED",
         "net::ERR_NAME_NOT_RESOLVED",
         "net::ERR_ADDRESS_UNREACHABLE",
-        "net::ERR_CONNECTION_TIMED_OUT"
+        "net::ERR_CONNECTION_TIMED_OUT",
+        "连不上域名解析不了"
       ],
       "meaning": "浏览器这一侧连不上目标。ERR_CONNECTION_REFUSED 是对方端口没开，ERR_NAME_NOT_RESOLVED 是域名查不到 IP。",
       "causes": [
@@ -25584,7 +25955,8 @@
       "title": "Jupyter：输出太多被判超限（IOPub data rate exceeded）",
       "patterns": [
         "IOPub data rate exceeded",
-        "The notebook server will temporarily stop sending output"
+        "The notebook server will temporarily stop sending output",
+        "输出太多被判超限"
       ],
       "meaning": "一个单元格一次吐出的内容超过了笔记本的推送上限（默认约 1MB/秒），服务端主动把输出掐了。多半是打印了大表或超长列表。",
       "causes": [
@@ -25619,7 +25991,8 @@
         "Aw, Snap",
         "STATUS_BREAKPOINT",
         "STATUS_ACCESS_VIOLATION",
-        "Something went wrong while displaying this webpage"
+        "Something went wrong while displaying this webpage",
+        "页面崩了"
       ],
       "meaning": "渲染这个页面的进程崩了，不是网络问题也不是服务器问题，是浏览器这一侧把标签页进程杀掉了。",
       "causes": [
@@ -25655,7 +26028,8 @@
       "patterns": [
         "IsADirectoryError",
         "[Errno 21] Is a directory",
-        "Errno 21"
+        "Errno 21",
+        "把文件夹当文件打开"
       ],
       "meaning": "open() 拿到的是一个目录路径，不是文件。目录不能用 open 读内容，得先指定里面的具体文件。",
       "causes": [
@@ -25689,7 +26063,8 @@
       "patterns": [
         "EOFError: EOF when reading a line",
         "EOF when reading a line",
-        "EOFError"
+        "EOFError",
+        "输入读到头了"
       ],
       "meaning": "程序在等输入，但输入流已经结束，一行都读不到。Python 的 input() 遇到文件末尾不返回空串，而是直接抛这个异常。",
       "causes": [
@@ -25721,7 +26096,8 @@
       "title": "Python：数学函数参数超出定义域（math domain error）",
       "patterns": [
         "math domain error",
-        "ValueError: math domain error"
+        "ValueError: math domain error",
+        "数学函数超出定义域"
       ],
       "meaning": "传给 math 模块函数的参数不在它的定义域内。最常见的是对负数开平方、对 0 或负数取对数。",
       "causes": [
@@ -25754,7 +26130,8 @@
       "patterns": [
         "OSError: [Errno 22] Invalid argument",
         "Errno 22",
-        "[Errno 22]"
+        "[Errno 22]",
+        "打开文件参数非法"
       ],
       "meaning": "系统调用收到了它无法接受的参数。在 Windows 上最常见的是文件名里混进了不允许的字符，或者路径长得超过了系统限制。",
       "causes": [
@@ -25786,7 +26163,8 @@
       "title": "Python：相对导入在脚本里跑不通（attempted relative import）",
       "patterns": [
         "attempted relative import with no known parent package",
-        "attempted relative import"
+        "attempted relative import",
+        "相对导入"
       ],
       "meaning": "代码里用了 from . import xxx 这种相对导入，但当前文件是被当脚本直接运行的，Python 判断不出它属于哪个包。",
       "causes": [
@@ -25817,7 +26195,8 @@
       "title": "Python：return 写在了函数外面（'return' outside function）",
       "patterns": [
         "'return' outside function",
-        "return outside function"
+        "return outside function",
+        "return 写在函数外"
       ],
       "meaning": "return 必须出现在 def 定义的函数体内部。写在模块顶层或者类体里都会触发这个语法错误。",
       "causes": [
@@ -25849,7 +26228,8 @@
       "patterns": [
         "truth value of an array with more than one element is ambiguous",
         "The truth value of an array",
-        "Use a.any() or a.all()"
+        "Use a.any() or a.all()",
+        "数组拿去当条件判断"
       ],
       "meaning": "numpy 数组参与 if、and、or 时，Python 要求得到一个明确的真假值，但数组里有很多元素，没法压成一个 True/False。",
       "causes": [
@@ -25881,7 +26261,8 @@
       "title": "Python：整数太大转不成浮点数（OverflowError）",
       "patterns": [
         "int too large to convert to float",
-        "OverflowError: int too large"
+        "OverflowError: int too large",
+        "整数太大转不成浮点"
       ],
       "meaning": "Python 的整数可以任意大，但浮点数有上限（约 1.8e308）。把超大整数转成 float 时就会溢出。",
       "causes": [
@@ -25915,7 +26296,8 @@
         "SyntaxError: invalid character",
         "invalid character '，'",
         "invalid character '：'",
-        "invalid non-printable character"
+        "invalid non-printable character",
+        "全角标点"
       ],
       "meaning": "Python 3 的源码只认英文半角标点。中文输入法下打出来的逗号、冒号、括号、引号都是全角字符，解析器不认识，直接算语法错误。",
       "causes": [
@@ -25947,7 +26329,8 @@
       "title": "C：for 循环里声明变量不被允许（C99 模式问题）",
       "patterns": [
         "'for' loop initial declarations are only allowed",
-        "for loop initial declarations are only allowed in C99 or C11 mode"
+        "for loop initial declarations are only allowed in C99 or C11 mode",
+        "for 循环里声明变量"
       ],
       "meaning": "写的是 for (int i = 0; ...)，这种在循环头里声明变量的写法是 C99 才有的特性。当前编译器按更老的 C89/C90 标准在编译。",
       "causes": [
@@ -25979,7 +26362,8 @@
       "title": "C：对非指针用了 -> 取成员（invalid type argument of '->'）",
       "patterns": [
         "invalid type argument of '->'",
-        "invalid type argument of '->' (have"
+        "invalid type argument of '->' (have",
+        "非指针用了箭头"
       ],
       "meaning": "箭头运算符只能用在指针上。你对一个普通结构体变量写了 ->，编译器发现左边根本不是指针。",
       "causes": [
@@ -26010,7 +26394,8 @@
       "title": "C：数组下标不是整数（array subscript is not an integer）",
       "patterns": [
         "array subscript is not an integer",
-        "subscripted value is not an integer"
+        "subscripted value is not an integer",
+        "数组下标不是整数"
       ],
       "meaning": "a[i] 里的 i 必须是整数类型，你传进去的是浮点数或者指针。",
       "causes": [
@@ -26041,7 +26426,8 @@
       "title": "C：这里该出现标识符或左括号（expected identifier or '('）",
       "patterns": [
         "expected identifier or '(' before",
-        "expected identifier before numeric constant"
+        "expected identifier before numeric constant",
+        "该出现标识符或左括号"
       ],
       "meaning": "编译器在这个位置期待一个变量名、函数名或者左括号，结果遇到了别的东西。绝大多数情况是函数定义写坏了。",
       "causes": [
@@ -26072,7 +26458,8 @@
       "title": "C：同一个名字被声明成不同类型的东西（redeclared as different kind）",
       "patterns": [
         "redeclared as different kind of symbol",
-        "as different kind of symbol"
+        "as different kind of symbol",
+        "同名声明成不同东西"
       ],
       "meaning": "这个名字之前已经当过变量、函数或者类型了，现在你又把它当作另一种东西来用。",
       "causes": [
@@ -26103,7 +26490,8 @@
       "title": "C：用变量当长度的数组不能初始化（variable-sized object）",
       "patterns": [
         "variable-sized object may not be initialized",
-        "variable length array may not be initialized"
+        "variable length array may not be initialized",
+        "变长数组不能初始化"
       ],
       "meaning": "int a[n] = {0}; 这种写法不合法。长度要运行时才知道的数组（变长数组）不能用初始化列表赋值。",
       "causes": [
@@ -26134,7 +26522,8 @@
       "patterns": [
         "case label not within a switch statement",
         "case label not within a switch",
-        "default label not within a switch statement"
+        "default label not within a switch statement",
+        "case 写在 switch 外"
       ],
       "meaning": "case 和 default 标签只能出现在 switch 语句的语句块内部。",
       "causes": [
@@ -26165,7 +26554,8 @@
       "title": "C：声明位置出现了不该有的东西（expected declaration specifiers）",
       "patterns": [
         "expected declaration specifiers or '.*' before",
-        "expected declaration specifiers"
+        "expected declaration specifiers",
+        "声明位置出现杂物"
       ],
       "meaning": "编译器在期待一个类型说明符（int、char、struct 之类），结果遇到了别的符号。通常是在函数外写了语句，或者声明本身写坏了。",
       "causes": [
@@ -26197,7 +26587,8 @@
       "patterns": [
         "java.lang.ArithmeticException: / by zero",
         "ArithmeticException: / by zero",
-        "ArithmeticException"
+        "ArithmeticException",
+        "Java 整数除以零"
       ],
       "meaning": "整数除法或取模时分母是 0，Java 抛 ArithmeticException。注意浮点除零不抛异常，得到的是 Infinity 或 NaN。",
       "causes": [
@@ -26228,7 +26619,8 @@
       "title": "Java：Scanner 读到的类型不对（InputMismatchException）",
       "patterns": [
         "java.util.InputMismatchException",
-        "InputMismatchException"
+        "InputMismatchException",
+        "读到的类型不对"
       ],
       "meaning": "调用 nextInt() 之类的方法时，下一个输入不是能解析成该类型的值。Scanner 会先检查，检查不过就抛这个，而且不会把那一段输入消费掉。",
       "causes": [
@@ -26260,7 +26652,8 @@
       "patterns": [
         "java.util.NoSuchElementException",
         "NoSuchElementException: No line found",
-        "NoSuchElementException"
+        "NoSuchElementException",
+        "没有下一个元素"
       ],
       "meaning": "调用了 next()、nextInt() 或 nextLine()，但输入流里已经没有下一个元素了。迭代器的 next() 在无元素时也抛这个。",
       "causes": [
@@ -26292,7 +26685,8 @@
       "patterns": [
         "might not have been initialized",
         "variable x might not have been initialized",
-        "not have been initialized"
+        "not have been initialized",
+        "变量没初始化"
       ],
       "meaning": "Java 要求局部变量在使用前必须被明确赋过值。编译器分析所有分支后，发现存在一条路径绕过了赋值。",
       "causes": [
@@ -26356,7 +26750,8 @@
       "title": "Java：@Override 标注的方法在父类里找不到（does not override）",
       "patterns": [
         "does not override or implement a method from a supertype",
-        "method does not override or implement a method"
+        "method does not override or implement a method",
+        "重写方法找不到"
       ],
       "meaning": "给方法加了 @Override 注解，但父类或接口里没有签名完全一样的方法，编译器认为你标错了地方。",
       "causes": [
@@ -26387,7 +26782,8 @@
       "title": "Java：这个集合不支持该操作（UnsupportedOperationException）",
       "patterns": [
         "java.lang.UnsupportedOperationException",
-        "UnsupportedOperationException"
+        "UnsupportedOperationException",
+        "集合不支持该操作"
       ],
       "meaning": "调用的方法在运行时这个对象上不允许执行。最常见的是往 Arrays.asList() 返回的固定长度列表里增删元素。",
       "causes": [
@@ -26418,7 +26814,8 @@
       "title": "Java：表达式开头非法（illegal start of expression）",
       "patterns": [
         "illegal start of expression",
-        "error: not a statement"
+        "error: not a statement",
+        "表达式开头非法"
       ],
       "meaning": "编译器在期待一个合法表达式的地方，遇到了不能作为表达式开头的东西。绝大多数情况是括号、分号或大括号错位。",
       "causes": [
@@ -26449,7 +26846,8 @@
       "title": "Java：这里该是类或接口定义（class, interface, enum expected）",
       "patterns": [
         "class, interface, enum, or record expected",
-        "class, interface, or enum expected"
+        "class, interface, or enum expected",
+        "这里该是类或接口"
       ],
       "meaning": "Java 文件的最外层只能放类、接口、枚举、record 的定义。出现语句或者多余的大括号就报这个。",
       "causes": [
@@ -26480,7 +26878,8 @@
       "title": "Java：方法参数值不合法（IllegalArgumentException）",
       "patterns": [
         "java.lang.IllegalArgumentException",
-        "IllegalArgumentException"
+        "IllegalArgumentException",
+        "Java 参数值不合法"
       ],
       "meaning": "参数类型没错，但值不在方法允许的范围内。比如给 Thread.sleep 传负数、给 nextInt(n) 传 0。",
       "causes": [
@@ -26510,7 +26909,8 @@
       "title": "Java：这里该有个名字（<identifier> expected）",
       "patterns": [
         "<identifier> expected",
-        "identifier expected"
+        "identifier expected",
+        "这里该有个名字"
       ],
       "meaning": "编译器期待一个标识符（变量名、方法名、类名），结果没找到。通常是语句写在了方法外面，或者变量声明缺了名字。",
       "causes": [
@@ -26542,7 +26942,8 @@
       "patterns": [
         "Main method not found in class",
         "please define the main method as",
-        "main method not found"
+        "main method not found",
+        "找不到 main 方法"
       ],
       "meaning": "运行的类里没有符合签名的 main 方法。JVM 只认 public static void main(String[] args) 这一种写法。",
       "causes": [
@@ -26574,7 +26975,8 @@
       "patterns": [
         "array required, but .* found",
         "array required, but String found",
-        "array required, but int found"
+        "array required, but int found",
+        "非数组当数组用"
       ],
       "meaning": "你用 x[i] 这种下标语法访问，但 x 的类型不是数组。Java 的 String 不能用方括号取字符。",
       "causes": [
@@ -26605,7 +27007,8 @@
       "title": "Java：运算符两边类型不支持（bad operand types）",
       "patterns": [
         "bad operand types for binary operator",
-        "bad operand types for binary operator '.*'"
+        "bad operand types for binary operator '.*'",
+        "运算符两边类型不支持"
       ],
       "meaning": "Java 的 + 只能用于数值相加或字符串拼接。两边类型既不都是数值、也没有一边是 String 时，编译就报这个。",
       "causes": [
@@ -26638,7 +27041,8 @@
         "divide by zero encountered in",
         "invalid value encountered in",
         "RuntimeWarning: divide by zero",
-        "RuntimeWarning: invalid value"
+        "RuntimeWarning: invalid value",
+        "除零或无效运算警告"
       ],
       "meaning": "数组运算遇到除零、对负数开根号或取对数，结果变成 inf 或 NaN。这是警告不是异常，程序会继续跑，但后面的数值可能已经全是 NaN。",
       "causes": [
@@ -26670,7 +27074,8 @@
       "title": "NumPy：矩阵不可逆（Singular matrix）",
       "patterns": [
         "LinAlgError: Singular matrix",
-        "Singular matrix"
+        "Singular matrix",
+        "矩阵不可逆"
       ],
       "meaning": "求逆矩阵或解线性方程组时，矩阵是奇异的（行列式为 0），不存在逆矩阵。",
       "causes": [
@@ -26701,7 +27106,8 @@
       "title": "NumPy：矩阵运算要求方阵（must be square）",
       "patterns": [
         "Last 2 dimensions of the array must be square",
-        "must be square"
+        "must be square",
+        "矩阵运算要求方阵"
       ],
       "meaning": "求逆、特征值、行列式这类操作只接受方阵（行数等于列数），传进去的是矩形矩阵。",
       "causes": [
@@ -26732,7 +27138,8 @@
       "title": "sklearn：特征和样本标签长度不一致（X and y must have same first dimension）",
       "patterns": [
         "X and y must have same first dimension",
-        "Found input variables with inconsistent numbers of samples"
+        "Found input variables with inconsistent numbers of samples",
+        "特征和标签长度不一致"
       ],
       "meaning": "训练集 X 的样本数和标签 y 的条数对不上，模型没法把每行特征对应到标签。",
       "causes": [
@@ -26764,7 +27171,8 @@
       "title": "sklearn：传成了一维数组（Expected 2D array）",
       "patterns": [
         "Expected 2D array, got 1D array instead",
-        "Reshape your data either using array.reshape"
+        "Reshape your data either using array.reshape",
+        "传成了一维数组"
       ],
       "meaning": "模型要求传入二维特征矩阵（样本 × 特征），给的是一维向量。常见于只有一列特征或单个样本预测。",
       "causes": [
@@ -26797,7 +27205,8 @@
         "ConvergenceWarning",
         "Solver terminated early",
         "did not converge",
-        "Maximum number of iterations"
+        "Maximum number of iterations",
+        "模型没收敛"
       ],
       "meaning": "迭代求解在达到收敛条件前就到了最大迭代次数，模型结果可能不可靠。这是警告，不是报错。",
       "causes": [
@@ -26828,7 +27237,8 @@
       "title": "pandas：不能用属性方式新增列（new attribute name）",
       "patterns": [
         "Pandas doesn't allow columns to be created via a new attribute name",
-        "doesn't allow columns to be created via"
+        "doesn't allow columns to be created via",
+        "不能用属性方式新增列"
       ],
       "meaning": "想通过 df.新列 = 值 这种写法加列，pandas 不允许。DataFrame 的列只能用方括号赋值。",
       "causes": [
@@ -26858,7 +27268,8 @@
       "title": "Python：字符串里的反斜杠转义不认识（invalid escape sequence）",
       "patterns": [
         "SyntaxWarning: invalid escape sequence",
-        "invalid escape sequence"
+        "invalid escape sequence",
+        "反斜杠转义不认识"
       ],
       "meaning": "普通字符串里写了 \\d、\\x 这类 Python 不认识的转义序列，Python 把它原样保留并发警告。正则和路径字符串最常踩。",
       "causes": [
@@ -26889,7 +27300,8 @@
       "title": "Python：格式化字符串里的格式符不认识（unsupported format character）",
       "patterns": [
         "unsupported format character",
-        "ValueError: unsupported format character"
+        "ValueError: unsupported format character",
+        "格式符不认识"
       ],
       "meaning": "用 % 格式化时，% 后面跟了一个不是合法格式符的字符。最常见是文本里本来就有一个裸百分号。",
       "causes": [
@@ -26919,7 +27331,8 @@
       "title": "sklearn：输入数据含 NaN 或无穷值（Input contains NaN）",
       "patterns": [
         "Input contains NaN, infinity or a value too large",
-        "contains NaN, infinity"
+        "contains NaN, infinity",
+        "输入含 NaN 或无穷值"
       ],
       "meaning": "模型不接受缺失值或 inf，在拟合/预测前数据里还有空值或无穷大。",
       "causes": [
@@ -26951,7 +27364,8 @@
       "title": "pandas：合并时列名重名又没给后缀（columns overlap）",
       "patterns": [
         "columns overlap but no suffix specified",
-        "columns overlap but no suffix"
+        "columns overlap but no suffix",
+        "合并时列名重名"
       ],
       "meaning": "merge/concat 后两张表有同名列，pandas 不知道该在重名列后面加什么后缀，拒绝自动改名。",
       "causes": [
@@ -26982,7 +27396,8 @@
       "title": "Java：数组里存了不兼容类型（ArrayStoreException）",
       "patterns": [
         "java.lang.ArrayStoreException",
-        "ArrayStoreException"
+        "ArrayStoreException",
+        "数组存了不兼容类型"
       ],
       "meaning": "往一个元素类型固定的数组里塞了另一种类型的对象。编译期检查不到，运行时抛这个。",
       "causes": [
@@ -27012,7 +27427,8 @@
       "title": "Java：对象当前状态不允许这个操作（IllegalStateException）",
       "patterns": [
         "java.lang.IllegalStateException",
-        "IllegalStateException"
+        "IllegalStateException",
+        "对象状态不允许操作"
       ],
       "meaning": "方法被调用时，对象处在它不允许的状态。比如已经关闭的资源再操作、迭代器已经失效还在删除。",
       "causes": [
@@ -27043,7 +27459,8 @@
       "title": "Java：数组长度传了负数（NegativeArraySizeException）",
       "patterns": [
         "NegativeArraySizeException",
-        "java.lang.NegativeArraySizeException"
+        "java.lang.NegativeArraySizeException",
+        "数组长度传了负数"
       ],
       "meaning": "new 数组时长度表达式算出来是负数，Java 不允许负长度数组。",
       "causes": [
@@ -27072,7 +27489,8 @@
       "title": "Java：反射调用包装了被调方法的异常（InvocationTargetException）",
       "patterns": [
         "java.lang.reflect.InvocationTargetException",
-        "InvocationTargetException"
+        "InvocationTargetException",
+        "反射调用包装异常"
       ],
       "meaning": "通过反射 Method.invoke 调用的方法自己抛了异常，反射机制把它包进了 InvocationTargetException。真正的错误在 cause 里。",
       "causes": [
@@ -27102,7 +27520,8 @@
       "title": "Java：反射实例化对象失败（InstantiationException）",
       "patterns": [
         "java.lang.InstantiationException",
-        "InstantiationException"
+        "InstantiationException",
+        "反射实例化对象失败"
       ],
       "meaning": "Class.newInstance 或反射构造对象时，这个类没法被实例化：是抽象类、接口、没有无参构造，或者构造器不可见。",
       "causes": [
@@ -27132,7 +27551,8 @@
       "title": "Java：没有权限调用成员（IllegalAccessException）",
       "patterns": [
         "java.lang.IllegalAccessException",
-        "IllegalAccessException"
+        "IllegalAccessException",
+        "没有权限调用成员"
       ],
       "meaning": "反射访问了 private/包私有/protected 的字段、方法或构造器，当前类没有访问权限。",
       "causes": [
@@ -27163,7 +27583,8 @@
       "title": "Java：流已经关闭还在读写（Stream closed）",
       "patterns": [
         "java.io.IOException: Stream closed",
-        "Stream closed"
+        "Stream closed",
+        "流已关闭还在读写"
       ],
       "meaning": "Reader/Writer/InputStream 被 close 之后，又对它调用了 read/write。",
       "causes": [
@@ -27194,7 +27615,8 @@
       "title": "Java：读到流末尾还在继续读（EOFException）",
       "patterns": [
         "java.io.EOFException",
-        "EOFException"
+        "EOFException",
+        "读到流末尾继续读"
       ],
       "meaning": "按数据块读（readObject、readInt、readFully）时，流已经结束，没有更多数据可读。和读到 -1 的普通读不一样。",
       "causes": [
@@ -27225,7 +27647,8 @@
       "title": "Java：文件或目录不存在（NoSuchFileException）",
       "patterns": [
         "java.nio.file.NoSuchFileException",
-        "NoSuchFileException"
+        "NoSuchFileException",
+        "文件目录不存在"
       ],
       "meaning": "NIO.2 文件操作（Files.readAllLines、Files.copy 等）找不到目标文件或目录。是 FileNotFoundException 的 NIO 版本。",
       "causes": [
@@ -27256,7 +27679,8 @@
       "title": "Java：对象没实现序列化（NotSerializableException）",
       "patterns": [
         "java.io.NotSerializableException",
-        "NotSerializableException"
+        "NotSerializableException",
+        "对象没实现序列化"
       ],
       "meaning": "要写入序列化流或通过网络传输的对象，它（或它持有的成员）没有实现 Serializable 接口。",
       "causes": [
@@ -27287,7 +27711,8 @@
       "title": "Java：找不到资源包或资源键（MissingResourceException）",
       "patterns": [
         "java.util.MissingResourceException",
-        "MissingResourceException"
+        "MissingResourceException",
+        "找不到资源包或键"
       ],
       "meaning": "读国际化资源文件（ResourceBundle / properties）时，资源包不存在，或者包里找不到这个键。",
       "causes": [
@@ -27319,7 +27744,8 @@
       "patterns": [
         "java.io.InvalidClassException",
         "InvalidClassException",
-        "local class incompatible"
+        "local class incompatible",
+        "序列化类版本不兼容"
       ],
       "meaning": "反序列化时，流里记录的类版本和本地类对不上：结构改过、serialVersionUID 不一致，或类根本不存在。",
       "causes": [
@@ -27349,7 +27775,8 @@
       "title": "Java：文件找不到（FileNotFoundException）",
       "patterns": [
         "java.io.FileNotFoundException.*",
-        "FileNotFoundException"
+        "FileNotFoundException",
+        "Java 文件找不到"
       ],
       "meaning": "老的 IO 流（FileInputStream/FileReader/FileOutputStream）打开文件时目标不存在，或路径是目录、没有写权限。",
       "causes": [
@@ -27379,7 +27806,8 @@
       "title": "Java：网络读超时（SocketTimeoutException: Read timed out）",
       "patterns": [
         "java.net.SocketTimeoutException.*",
-        "SocketTimeoutException"
+        "SocketTimeoutException",
+        "网络读超时"
       ],
       "meaning": "连接已经建立，但在设定时间内没等到对端响应数据。是读超时，不是连不上。",
       "causes": [
@@ -27410,7 +27838,8 @@
       "title": "Java：集合/列表下标越界（IndexOutOfBoundsException）",
       "patterns": [
         "java.lang.IndexOutOfBoundsException.*",
-        "IndexOutOfBoundsException: Index"
+        "IndexOutOfBoundsException: Index",
+        "Java 集合下标越界"
       ],
       "meaning": "按下标访问 List、字符串或数组时，下标超出了实际长度。List 抛这个，数组抛 ArrayIndexOutOfBoundsException。",
       "causes": [
@@ -27442,7 +27871,8 @@
       "patterns": [
         "return type defaults to",
         "implicit int",
-        "default return type"
+        "default return type",
+        "函数默认返回 int"
       ],
       "meaning": "老 C 标准允许不写返回类型、默认 int。现代编译器（C99 起）把它当警告或错误。",
       "causes": [
@@ -27472,7 +27902,8 @@
       "category": "c",
       "title": "C：少了右括号（expected ')' before）",
       "patterns": [
-        "expected ')' before"
+        "expected ')' before",
+        "少了右括号"
       ],
       "meaning": "编译器期待一个右括号，结果先遇到了分号或别的符号。通常是函数调用或声明的左括号没配平。",
       "causes": [
@@ -27502,7 +27933,8 @@
       "title": "C：结构体先在参数列表里出现（declared inside parameter list）",
       "patterns": [
         "declared inside parameter list",
-        "struct Node' declared inside parameter list"
+        "struct Node' declared inside parameter list",
+        "结构体先在参数列表出现"
       ],
       "meaning": "函数参数里用了某个 struct 指针，但这个结构体类型还没定义过，编译器在参数列表里第一次见到它。",
       "causes": [
@@ -27531,7 +27963,8 @@
       "category": "c",
       "title": "C：比较了不同类型的指针（distinct pointer types lacks a cast）",
       "patterns": [
-        "comparison of distinct pointer types lacks a cast"
+        "comparison of distinct pointer types lacks a cast",
+        "比较不同类型指针"
       ],
       "meaning": "拿两种不同类型的指针做比较或赋值，编译器怀疑类型对不上，要求显式转换。",
       "causes": [
@@ -27562,7 +27995,8 @@
       "title": "C：丢掉了 const 限定符（discards const qualifier）",
       "patterns": [
         "assignment discards 'const' qualifier",
-        "discards 'const' qualifier"
+        "discards 'const' qualifier",
+        "丢掉 const 限定符"
       ],
       "meaning": "把指向 const 数据的指针赋给了非 const 指针，等于绕过只读保护去写。编译器报警。",
       "causes": [
@@ -27594,7 +28028,8 @@
       "patterns": [
         "incompatible pointer types passing",
         "incompatible pointer types",
-        "from incompatible pointer type"
+        "from incompatible pointer type",
+        "传参指针类型不匹配"
       ],
       "meaning": "传给函数的实参指针类型，和形参要求的类型对不上。比如 int* 传给 char* 参数。",
       "causes": [
@@ -27623,7 +28058,8 @@
       "category": "cpp",
       "title": "C++：表达式位置出现了类型/关键字（expected unqualified-id）",
       "patterns": [
-        "expected unqualified-id"
+        "expected unqualified-id",
+        "位置出现类型关键字"
       ],
       "meaning": "编译器期待一个名字（变量、函数、类），结果遇到了类型名、关键字或符号。常见于缺少模板参数、分号错位、using 冲突。",
       "causes": [
@@ -27654,7 +28090,8 @@
       "patterns": [
         "unused result of scanf",
         "unused result of",
-        "result of scanf"
+        "result of scanf",
+        "没检查返回值"
       ],
       "meaning": "scanf 等函数的返回值没被使用。scanf 返回成功读入的项数，不检查就无法判断输入是否合法。",
       "causes": [
@@ -27684,7 +28121,8 @@
       "title": "C：嵌套函数是 GCC 扩展（nested functions）",
       "patterns": [
         "nested functions are a GCC extension",
-        "nested function"
+        "nested function",
+        "嵌套函数是扩展"
       ],
       "meaning": "在一个函数内部又定义了另一个函数。标准 C 不允许，这是 GCC 独有的扩展，别的编译器（MSVC、Clang 默认）不认。",
       "causes": [
@@ -27713,7 +28151,8 @@
       "category": "go",
       "title": "Go：函数末尾缺 return（missing return）",
       "patterns": [
-        "missing return at end of function"
+        "missing return at end of function",
+        "函数末尾缺 return"
       ],
       "meaning": "函数声明了返回值类型，但编译器分析所有分支后，走到函数末尾没有返回语句。",
       "causes": [
@@ -28224,7 +28663,8 @@
       "title": "Express：传给 app.use 的不是中间件函数",
       "patterns": [
         "app.use() requires a middleware function",
-        "requires a middleware function"
+        "requires a middleware function",
+        "传入不是中间件函数"
       ],
       "meaning": "app.use() 期望接收一个中间件函数，传进去的却是 undefined、字符串或其他类型，Express 初始化就报错。",
       "causes": [
@@ -28254,7 +28694,8 @@
       "title": "Mongoose：文档保存校验失败（validation failed / Path required）",
       "patterns": [
         "Path `.*` is required",
-        "validation failed: "
+        "validation failed: ",
+        "文档保存校验失败"
       ],
       "meaning": "按 Schema 保存文档时，必填字段缺失或字段类型、取值范围没通过 Mongoose 校验。",
       "causes": [
@@ -28285,7 +28726,8 @@
       "title": "React：把函数当成了渲染内容（Functions are not valid as a React child）",
       "patterns": [
         "Functions are not valid as a React child",
-        "not valid as a React child"
+        "not valid as a React child",
+        "函数当成渲染内容"
       ],
       "meaning": "组件返回或塞进 JSX 的是一个函数本身，而不是调用后得到的元素/文本，React 不知道怎么渲染这个函数。",
       "causes": [
@@ -28314,7 +28756,8 @@
       "category": "frontend",
       "title": "Vue：组件库全局对象未导入就使用",
       "patterns": [
-        "ElementPlus is not defined"
+        "ElementPlus is not defined",
+        "组件库全局对象未导入"
       ],
       "meaning": "脚本里直接引用了组件库的全局对象，但既没导入也没在挂载时注册，浏览器/构建环境找不到这个全局变量。",
       "causes": [
@@ -28660,7 +29103,8 @@
       "title": "MongoDB：单文档超出 BSON 大小上限（BSONDocumentTooLarge）",
       "patterns": [
         "BSONDocumentTooLarge",
-        "document exceeds maximum BSON size"
+        "document exceeds maximum BSON size",
+        "文档超出 BSON 上限"
       ],
       "meaning": "单个文档超过 MongoDB 的 BSON 大小上限（默认 16MB），写入被拒绝。",
       "causes": [
@@ -28689,7 +29133,8 @@
       "patterns": [
         "ns not found",
         "namespace not found",
-        "collection does not exist"
+        "collection does not exist",
+        "Mongo 集合找不到"
       ],
       "meaning": "要访问的集合（命名空间）在数据库里不存在，查询或删除拿不到数据。",
       "causes": [
@@ -28717,7 +29162,8 @@
       "title": "MongoDB：连接串解析失败（MongoParseError / Invalid connection string）",
       "patterns": [
         "MongoParseError",
-        "Invalid connection string"
+        "Invalid connection string",
+        "连接串解析失败"
       ],
       "meaning": "连接串（URI）格式不对，驱动在解析阶段就失败，根本没连上数据库。",
       "causes": [
@@ -28745,7 +29191,8 @@
       "title": "MongoDB：同名索引定义冲突（IndexOptionsConflict）",
       "patterns": [
         "IndexOptionsConflict",
-        "index with the same name already exists"
+        "index with the same name already exists",
+        "同名索引定义冲突"
       ],
       "meaning": "想建的索引和已有索引同名，但字段或选项不一致，建索引失败。",
       "causes": [
@@ -28772,7 +29219,8 @@
       "title": "MongoDB：写关注未满足（WriteConcernError）",
       "patterns": [
         "WriteConcernError",
-        "majority write concern unable to replicate"
+        "majority write concern unable to replicate",
+        "写关注未满足"
       ],
       "meaning": "写操作没能按要求复制到足够数量的副本节点，写关注没有满足。",
       "causes": [
@@ -28801,7 +29249,8 @@
       "title": "MongoDB：值类型不匹配无法编码（MongoTypeMismatchError）",
       "patterns": [
         "MongoTypeMismatchError",
-        "cannot encode value"
+        "cannot encode value",
+        "Mongo 值类型不匹配"
       ],
       "meaning": "待写入或查询的值类型和字段期望的类型不匹配，驱动无法编码或解码。",
       "causes": [
@@ -29540,7 +29989,8 @@
       "patterns": [
         "is not listed in Cargo.toml",
         "not listed in Cargo.toml",
-        "did not find a crate named"
+        "did not find a crate named",
+        "crate 没在清单声明"
       ],
       "meaning": "代码里引用了某个 crate，但 Cargo.toml 的依赖列表里没有它，编译器找不到这个包。",
       "causes": [
@@ -29569,7 +30019,8 @@
       "patterns": [
         "error: failed to fetch",
         "failed to fetch `https://",
-        "failed to download the crate"
+        "failed to download the crate",
+        "拉取依赖仓库失败"
       ],
       "meaning": "Cargo 从 crates.io 或远程仓库拉取依赖清单/源码失败，通常是网络、地址或认证问题。",
       "causes": [
@@ -29598,7 +30049,8 @@
       "patterns": [
         "depends on version `",
         "but version `",
-        "does not match the required version"
+        "does not match the required version",
+        "依赖版本解析不符"
       ],
       "meaning": "某个依赖要求的版本范围与 Cargo 实际选中的版本对不上，依赖约束无法同时满足。",
       "causes": [
@@ -29627,7 +30079,8 @@
       "patterns": [
         "dependency resolver does not currently take into account",
         "ResolutionImpossible",
-        "incompatible versions of the same package"
+        "incompatible versions of the same package",
+        "pip 依赖解析冲突"
       ],
       "meaning": "pip 依赖解析发现包之间的版本约束互相冲突，现有约束下装不出一套同时满足的版本。",
       "causes": [
@@ -29656,7 +30109,8 @@
       "patterns": [
         "No CMAKE_CXX_COMPILER could be found",
         "No CMAKE_C_COMPILER could be found",
-        "could not find any working compiler"
+        "could not find any working compiler",
+        "找不到编译器"
       ],
       "meaning": "CMake 找不到可用的 C 或 C++ 编译器，无法生成构建文件，通常是没装编译器或工具链没配进环境。",
       "causes": [
@@ -29686,7 +30140,8 @@
       "patterns": [
         "make: *** missing separator",
         "missing separator. Stop.",
-        "recipe commences before first target"
+        "recipe commences before first target",
+        "分隔符错误"
       ],
       "meaning": "Makefile 规则行缩进不符合要求：命令行必须用制表符（Tab）开头，用空格或位置写错就会报分隔符错误。",
       "causes": [
@@ -30059,7 +30514,8 @@
       "title": "Python：对象不能直接转 JSON（is not JSON serializable）",
       "patterns": [
         "is not JSON serializable",
-        "Object of type .* is not JSON serializable"
+        "Object of type .* is not JSON serializable",
+        "不能转 JSON"
       ],
       "meaning": "json.dumps 只认识 dict/list/str/int/float/bool/None 这些内置类型。你塞了 datetime、Decimal、set、numpy 类型或自定义对象，序列化器不知道该怎么把它写成 JSON 文本。",
       "causes": [
@@ -30092,7 +30548,8 @@
       "patterns": [
         "'int' object is not iterable",
         "'NoneType' object is not iterable",
-        "object is not iterable"
+        "object is not iterable",
+        "不能遍历"
       ],
       "meaning": "for 循环、解包、list()、sum() 这类操作要求对象可迭代，而你给的是 int、float 或 None 这种单个值。",
       "causes": [
@@ -30121,7 +30578,8 @@
       "category": "python",
       "title": "Python：把字符串当成字典下标（string indices must be integers）",
       "patterns": [
-        "string indices must be integers"
+        "string indices must be integers",
+        "字符串当成字典下标"
       ],
       "meaning": "你对一个字符串用了 obj[\"key\"]。这几乎总是因为本该是 dict 的变量实际是 JSON 字符串，还没 json.loads。",
       "causes": [
@@ -30152,7 +30610,8 @@
       "patterns": [
         "cannot be called from a running event loop",
         "This event loop is already running",
-        "asyncio.run() cannot be called"
+        "asyncio.run() cannot be called",
+        "事件循环里又开循环"
       ],
       "meaning": "当前线程已经有一个 asyncio 事件循环在跑（Jupyter、FastAPI、async 函数内部都算），你又调了 asyncio.run()，而它要求自己创建并独占一个循环。",
       "causes": [
@@ -30181,7 +30640,8 @@
       "category": "python",
       "title": "Python：制表符和空格混用（TabError）",
       "patterns": [
-        "inconsistent use of tabs and spaces"
+        "inconsistent use of tabs and spaces",
+        "Tab 空格混用"
       ],
       "meaning": "同一个代码块里既有 Tab 又有空格缩进，Python 3 直接拒绝编译。肉眼看上去常常是对齐的，因为编辑器把 Tab 显示成了 4 个空格。",
       "causes": [
@@ -30211,7 +30671,8 @@
       "title": "Python：源码不是 UTF-8 又没声明编码（Non-UTF-8 code starting with）",
       "patterns": [
         "Non-UTF-8 code starting with",
-        "but no encoding declared"
+        "but no encoding declared",
+        "源码不是 UTF-8"
       ],
       "meaning": "源文件里存了 GBK 编码的中文，Python 3 默认按 UTF-8 读源码，读到非法字节就报这个。文件头没有编码声明，解释器不会自动换编码。",
       "causes": [
@@ -30241,7 +30702,8 @@
       "category": "python",
       "title": "Python：子线程里操作 tkinter 界面（main thread is not in main loop）",
       "patterns": [
-        "main thread is not in main loop"
+        "main thread is not in main loop",
+        "子线程操作界面"
       ],
       "meaning": "tkinter 的控件只能在主线程操作。你在子线程里调了控件方法或弹窗，Tk 检测到调用线程不对就抛这个。",
       "causes": [
@@ -30270,7 +30732,8 @@
       "category": "python",
       "title": "Python：数字前面带 0（leading zeros in decimal integer literals）",
       "patterns": [
-        "leading zeros in decimal integer literals"
+        "leading zeros in decimal integer literals",
+        "数字前面带 0"
       ],
       "meaning": "你写了 0123 这种字面量。Python 3 里十进制整数不允许前导零（怕和八进制混淆），0123 直接是语法错误，八进制要写 0o123。",
       "causes": [
@@ -30300,7 +30763,8 @@
       "title": "Python：把模块当函数调了（'module' object is not callable）",
       "patterns": [
         "'module' object is not callable",
-        "module object is not callable"
+        "module object is not callable",
+        "把模块当函数调"
       ],
       "meaning": "你写了 xxx()，但 xxx 是一个模块，不是函数。典型是 import datetime 之后调 datetime()，而 datetime 是模块，真正的类在 datetime.datetime。",
       "causes": [
@@ -30331,7 +30795,8 @@
       "patterns": [
         "unhashable type: 'list'",
         "unhashable type: 'dict'",
-        "unhashable type:"
+        "unhashable type:",
+        "不可哈希"
       ],
       "meaning": "dict 的键和 set 的元素必须是可哈希的不可变对象。你放了 list、dict 或 set 进去。",
       "causes": [
@@ -30360,7 +30825,8 @@
       "category": "java",
       "title": "Java：静态初始化块抛异常（ExceptionInInitializerError）",
       "patterns": [
-        "ExceptionInInitializerError"
+        "ExceptionInInitializerError",
+        "静态初始化块抛异常"
       ],
       "meaning": "类加载时执行 static 初始化块或静态字段赋值，里面抛了异常，JVM 把它包成 ExceptionInInitializerError。第一次用到这个类就炸，之后再用往往会变成 NoClassDefFoundError。",
       "causes": [
@@ -30389,7 +30855,8 @@
       "category": "java",
       "title": "Java：JavaFX 运行时缺失（JavaFX runtime components are missing）",
       "patterns": [
-        "JavaFX runtime components are missing"
+        "JavaFX runtime components are missing",
+        "JavaFX 运行时缺失"
       ],
       "meaning": "JDK 11 之后 JavaFX 从 JDK 里拆出去了。直接 java Main 启动带界面的程序，找不到 JavaFX 运行时就会报这个。",
       "causes": [
@@ -30419,7 +30886,8 @@
       "title": "Java：线程开太多，系统开不出新线程（unable to create native thread）",
       "patterns": [
         "unable to create native thread",
-        "unable to create new native thread"
+        "unable to create new native thread",
+        "开不出新线程"
       ],
       "meaning": "不是堆内存不够，而是操作系统层面的线程数到上限了。JVM 每开一个线程都要向系统申请栈空间和线程句柄。",
       "causes": [
@@ -30449,7 +30917,8 @@
       "title": "Java：模块系统不让反射访问（InaccessibleObjectException）",
       "patterns": [
         "InaccessibleObjectException",
-        "Unable to make .* accessible"
+        "Unable to make .* accessible",
+        "模块系统不让反射"
       ],
       "meaning": "Java 9+ 的模块系统默认封装了 JDK 内部包。反射（Jackson、Hibernate、老框架）想访问 java.base 里的私有成员，被模块边界拦住。",
       "causes": [
@@ -30478,7 +30947,8 @@
       "category": "java",
       "title": "Java：日期字符串解析失败（DateTimeParseException）",
       "patterns": [
-        "DateTimeParseException"
+        "DateTimeParseException",
+        "Java 日期解析失败"
       ],
       "meaning": "传入的日期文本和格式化模板对不上。常见是模板符号用错（mm 是分钟不是月份），或数据里带多余空格、时区。",
       "causes": [
@@ -30507,7 +30977,8 @@
       "category": "java",
       "title": "Java：比较器违反契约（Comparison method violates its general contract）",
       "patterns": [
-        "Comparison method violates its general contract"
+        "Comparison method violates its general contract",
+        "比较器违反契约"
       ],
       "meaning": "Comparator 不满足传递性或对称性，TimSort 在归并时检测到矛盾就抛这个。典型是减法写法溢出，或相等时返回了不一致的值。",
       "causes": [
@@ -30537,7 +31008,8 @@
       "title": "C：有符号和无符号比较（comparison of integer expressions of different signedness）",
       "patterns": [
         "comparison of integer expressions of different signedness",
-        "comparison between signed and unsigned"
+        "comparison between signed and unsigned",
+        "有符号无符号比较"
       ],
       "meaning": "你把 int 和 size_t/unsigned 比较。C 会把 int 隐式转成 unsigned，负数就变成巨大正数，判断结果可能整个反过来。",
       "causes": [
@@ -30571,7 +31043,8 @@
         "undefined reference to pthread_create",
         "undefined reference to .*sem_",
         "undefined reference to `sem_",
-        "undefined reference to 'sem_"
+        "undefined reference to 'sem_",
+        "链接找不到线程函数"
       ],
       "meaning": "代码包含了 pthread.h，编译能过，链接时找不到 pthread 的实现。Linux 上 pthread 在单独的库里，必须显式链接。",
       "causes": [
@@ -30600,7 +31073,8 @@
       "category": "c",
       "title": "C：把 void 函数当有返回值的用（invalid use of void expression）",
       "patterns": [
-        "invalid use of void expression"
+        "invalid use of void expression",
+        "把 void 函数当有返回值"
       ],
       "meaning": "你对一个返回 void 的函数取了值，比如 int x = f(); 或 printf(\"%d\", f());，而 f 声明为 void。",
       "causes": [
@@ -30628,7 +31102,8 @@
       "category": "java",
       "title": "Java：内存溢出（OutOfMemoryError）",
       "patterns": [
-        "OutOfMemoryError"
+        "OutOfMemoryError",
+        "Java 内存溢出"
       ],
       "meaning": "JVM 报告内存不够了。具体往哪调要先看冒号后面写的是哪一种：Java heap space 是堆，Metaspace 是元空间，unable to create native thread 是线程栈，Direct buffer memory 是堆外内存。只看到一行 OutOfMemoryError 时，先翻日志里第一次出现的位置，那里通常带着完整后缀和当时的堆栈。",
       "causes": [
@@ -30657,7 +31132,8 @@
       "title": "Python：内存不足（MemoryError）",
       "patterns": [
         "Unable to allocate",
-        "_ArrayMemoryError"
+        "_ArrayMemoryError",
+        "Python 内存不足"
       ],
       "meaning": "进程向系统要内存失败了。Python 层面看到的多半是 numpy/pandas 在申请大数组，或者列表、字典已经涨到机器扛不住。",
       "causes": [
@@ -30689,7 +31165,8 @@
       "patterns": [
         "cc1plus: out of memory",
         "cc1: out of memory",
-        "internal compiler error: Killed"
+        "internal compiler error: Killed",
+        "编译器内存不足"
       ],
       "meaning": "不是你的程序运行崩了，是 gcc/g++ 在编译这一步把内存吃光了。常见于超大源文件、重度模板展开、开高优化等级，或者容器内存限制太小。",
       "causes": [
@@ -30721,7 +31198,8 @@
       "title": "Python：range 要整数，你给了个小数（float object cannot be interpreted as an integer）",
       "patterns": [
         "'float' object cannot be interpreted as an integer",
-        "float object cannot be interpreted as an integer"
+        "float object cannot be interpreted as an integer",
+        "range 要整数给了小数"
       ],
       "meaning": "range()、下标、切片这些位置只收整数，可你算出来的是小数。C 里 n/2 是整除，Python 3 的 / 永远返回小数，照抄 C 的写法就会撞上这条。",
       "causes": [
@@ -30752,7 +31230,8 @@
       "title": "Python：往空列表里按下标赋值（list assignment index out of range）",
       "patterns": [
         "list assignment index out of range",
-        "IndexError: list assignment index out of range"
+        "IndexError: list assignment index out of range",
+        "空列表按下标赋值"
       ],
       "meaning": "列表只有那个位置已经有元素时才能改。往空列表写 lst[0] = x，等于给一个还不存在的格子赋值。",
       "causes": [
@@ -30784,7 +31263,8 @@
       "patterns": [
         "xlrd.biffh.XLRDError: Excel xlsx file; not supported",
         "Excel xlsx file; not supported",
-        "xlrd.biffh.XLRDError"
+        "xlrd.biffh.XLRDError",
+        "读不了 xlsx 文件"
       ],
       "meaning": "pandas 从 1.2 起读 .xlsx 走的是 openpyxl，xlrd 2.x 只认 2003 那种老 .xls。老教程让你装 xlrd，装完照样报这条。",
       "causes": [
@@ -30820,7 +31300,8 @@
       "title": "pandas：缺 Excel 读写引擎（Missing optional dependency）",
       "patterns": [
         "Missing optional dependency 'openpyxl'",
-        "Missing optional dependency 'xlrd'"
+        "Missing optional dependency 'xlrd'",
+        "缺 Excel 读写引擎"
       ],
       "meaning": "pandas 自己不解析 Excel：读 .xlsx 要 openpyxl，写 .xlsx 也要 openpyxl，读老 .xls 才要 xlrd。环境里一个都没有，它就把这条丢给你。",
       "causes": [
@@ -30855,7 +31336,8 @@
       "title": "pandas：iloc 行号超出范围（single positional indexer is out-of-bounds）",
       "patterns": [
         "single positional indexer is out-of-bounds",
-        "IndexError: single positional indexer"
+        "IndexError: single positional indexer",
+        "iloc 行号超范围"
       ],
       "meaning": "iloc 是按第几行取数，从 0 开始数。表里没有那么多行，或者你 dropna 之后行号变了，就会越界。按索引标签取要用 loc。",
       "causes": [
@@ -30887,7 +31369,8 @@
       "title": "pip：找不到 requirements.txt（Could not open requirements file）",
       "patterns": [
         "Could not open requirements file",
-        "ERROR: Could not open requirements file"
+        "ERROR: Could not open requirements file",
+        "找不到 requirements.txt"
       ],
       "meaning": "pip 是按你敲命令时所在的目录找文件的，不是你项目所在的位置。文件在，但你在别的目录运行，它就报找不到。",
       "causes": [
@@ -30922,7 +31405,8 @@
       "patterns": [
         "Python was not found; run without arguments to install from the Microsoft Store",
         "Python was not found",
-        "python3 was not found; run without arguments"
+        "python3 was not found; run without arguments",
+        "弹出应用商店"
       ],
       "meaning": "Windows 自带一个名为 python 的“应用执行别名”占位符，会把你导向商店。出现它就说明真正的 Python 没进 PATH。",
       "causes": [
@@ -30957,7 +31441,8 @@
       "title": "java -jar：打不开 jar（Unable to access jarfile / Invalid or corrupt jarfile）",
       "patterns": [
         "Unable to access jarfile",
-        "Invalid or corrupt jarfile"
+        "Invalid or corrupt jarfile",
+        "打不开 jar"
       ],
       "meaning": "java 打不开你给的那个 jar：要么路径不对（相对路径按当前目录算），要么文件没生成完整，要么拷贝过程中坏了。",
       "causes": [
@@ -30993,7 +31478,8 @@
       "patterns": [
         "no main manifest attribute",
         "Failed to load Main-Class manifest attribute",
-        "no main manifest attribute, in"
+        "no main manifest attribute, in",
+        "jar 没写主类"
       ],
       "meaning": "jar 的清单文件里没有 Main-Class，java 不知道该从哪个类开始跑。用 jar 命令打包时没加 e 参数就会这样。",
       "causes": [
@@ -31029,7 +31515,8 @@
       "patterns": [
         "exit code -1073741819",
         "-1073741819",
-        "0xC0000005"
+        "0xC0000005",
+        "程序一跑就崩"
       ],
       "meaning": "这是 Windows 版的“段错误”：程序去读写了一块不该碰的内存。初学阶段最常见的是 scanf 忘了写 &、指针没初始化、数组下标越界。",
       "causes": [
@@ -31066,7 +31553,8 @@
         "undefined reference to `sqrt'",
         "undefined reference to 'sqrt'",
         "undefined reference to `pow'",
-        "undefined reference to `sin'"
+        "undefined reference to `sin'",
+        "数学库链接失败"
       ],
       "meaning": "数学函数在单独的库里，编译时要在命令最后加 -lm 把它链进来。少了这一步，编译器认识 sqrt 的声明，链接器却找不到它的实现。",
       "causes": [
@@ -31135,7 +31623,8 @@
       "patterns": [
         "No module named 'ipykernel_launcher'",
         "No module named ipykernel_launcher",
-        "ipykernel_launcher.py"
+        "ipykernel_launcher.py",
+        "内核起不来找不到启动器"
       ],
       "meaning": "Notebook 启动内核时，用的那个 Python 里没装 ipykernel。常见于换了虚拟环境，或者拿系统 Python 打开了给别的环境建的 notebook。",
       "causes": [
@@ -31171,7 +31660,8 @@
       "patterns": [
         "' is used uninitialized",
         "may be used uninitialized",
-        "is used uninitialized in this function"
+        "is used uninitialized in this function",
+        "变量没赋初值"
       ],
       "meaning": "局部变量不会自动清 0，它拿到的是栈上残留的随机值。你后面所有计算都建立在这个随机数上，结果可能每次运行都不一样。",
       "causes": [
@@ -31201,7 +31691,8 @@
       "title": "C：内存已经释放还在用（AddressSanitizer: heap-use-after-free）",
       "patterns": [
         "heap-use-after-free",
-        "AddressSanitizer: heap-use-after-free"
+        "AddressSanitizer: heap-use-after-free",
+        "内存释放还在用"
       ],
       "meaning": "free 之后那块内存已经还给系统了，指针却还指着它。再读或再写，就是访问一块不属于你的内存；中间如果又被 malloc 分配出去，就会改坏别人的数据。",
       "causes": [
@@ -31237,7 +31728,8 @@
         "basic_string::substr",
         "basic_string::at",
         "basic_string::erase",
-        "__pos (which is"
+        "__pos (which is",
+        "位置超出字符串长度"
       ],
       "meaning": "substr(pos, len) 的第一位是起始下标，必须不超过字符串长度；at(i) 的下标必须小于长度。传超了，标准库就直接抛 out_of_range。",
       "causes": [
@@ -31305,7 +31797,8 @@
       "title": "前端：请求接口 404（GET ... 404 Not Found）",
       "patterns": [
         "404 (Not Found)",
-        "GET .* 404"
+        "GET .* 404",
+        "请求接口 404"
       ],
       "meaning": "浏览器把请求发出去了，但服务端说这个路径上没有东西。404 不是网络问题，是路径或路由没对上。",
       "causes": [
@@ -31338,7 +31831,8 @@
       "patterns": [
         "DLL load failed while importing _multiarray_umath",
         "DLL load failed while importing numpy",
-        "ImportError: DLL load failed while importing _multiarray"
+        "ImportError: DLL load failed while importing _multiarray",
+        "import numpy 报 DLL"
       ],
       "meaning": "numpy 的 C 扩展加载不起来，说明装的那份二进制和当前 Python 对不上，或者依赖的运行库缺了。不是代码写错。",
       "causes": [
@@ -31380,7 +31874,8 @@
         "error: '.*' was not declared in this scope",
         "'vector' was not declared in this scope",
         "'string' was not declared in this scope",
-        "'cout' was not declared in this scope"
+        "'cout' was not declared in this scope",
+        "名字没声明"
       ],
       "meaning": "编译器在这个位置不认识这个名字。C++ 里最常见的不是拼错，而是忘了 include 对应的头文件，或者忘了写 std:: 前缀。",
       "causes": [
@@ -31413,7 +31908,8 @@
       "patterns": [
         "module 'numpy' has no attribute 'float'",
         "module 'numpy' has no attribute 'int'",
-        "np.float was a deprecated alias"
+        "np.float was a deprecated alias",
+        "np.float 被删了"
       ],
       "meaning": "NumPy 1.24 起把 np.float、np.int、np.bool 这些内置类型的别名删了，因为它们和 Python 自己的 float/int 不是一回事，容易让人误以为能直接用。",
       "causes": [
@@ -31448,7 +31944,8 @@
       "patterns": [
         "invalid conversion from '.*' to '.*'",
         "invalid conversion from 'int' to 'int*'",
-        "cannot convert '.*' to '.*' in initialization"
+        "cannot convert '.*' to '.*' in initialization",
+        "类型不能隐式转换"
       ],
       "meaning": "C++ 的类型检查比 C 严：整数不会自动当指针用，字符串字面量也不能直接塞给 char*。C 里能过的写法挪到 C++ 就报这条。",
       "causes": [
@@ -31481,7 +31978,8 @@
         "0xCCCCCCCC",
         "0xCDCDCDCD",
         "0xFEEEFEEE",
-        "0xDDDDDDDD"
+        "0xDDDDDDDD",
+        "调试器填的标记值"
       ],
       "meaning": "这几个不是随机数，是调试器给「还没初始化的内存」填的固定标记。看到它们等于调试器直接告诉你：这块内存你从来没赋过值。",
       "causes": [
@@ -31513,7 +32011,8 @@
       "patterns": [
         "shm_open: No such file or directory",
         "sem_open: No such file or directory",
-        "mq_open: No such file or directory"
+        "mq_open: No such file or directory",
+        "共享内存信号量打不开"
       ],
       "meaning": "POSIX 的共享内存、信号量、消息队列在内核里各有一个名字，不是磁盘上的文件。创建的一方还没跑，或者名字写法不对，open 就找不到。",
       "causes": [
@@ -31550,7 +32049,8 @@
       "patterns": [
         "msgsnd: Message too long",
         "Message too long",
-        "msgsnd"
+        "msgsnd",
+        "消息队列发不出去"
       ],
       "meaning": "System V 消息队列对单条消息有长度上限（默认 8192 字节），消息体超了就直接拒收。另一个常见错是 msgsz 传成了整个结构体大小。",
       "causes": [
@@ -31810,7 +32310,8 @@
       "patterns": [
         "MissingFormatArgumentException",
         "Format specifier '%s'",
-        "Format specifier"
+        "Format specifier",
+        "format 占位符参数不够"
       ],
       "meaning": "格式串里的占位符比实际参数多，format 找不到对应的值可填。",
       "causes": [
@@ -31840,7 +32341,8 @@
       "title": "Node：ERR_OSSL_EVP_UNSUPPORTED（Node 17+ 跑老 webpack）",
       "patterns": [
         "ERR_OSSL_EVP_UNSUPPORTED",
-        "digital envelope routines::unsupported"
+        "digital envelope routines::unsupported",
+        "OpenSSL 不支持"
       ],
       "meaning": "Node 17 起默认用 OpenSSL 3，老版本 webpack 依赖的 md4 哈希被禁用，构建一开始就崩。",
       "causes": [
@@ -31874,7 +32376,8 @@
       "patterns": [
         "threads can only be started once",
         "cannot schedule new futures after shutdown",
-        "RuntimeError: cannot schedule new futures"
+        "RuntimeError: cannot schedule new futures",
+        "线程用完还想再用"
       ],
       "meaning": "Thread 对象只能 start 一次；线程池 shutdown 之后就不能再 submit。要再跑就新建一个对象。",
       "causes": [
@@ -31904,7 +32407,8 @@
       "title": "pandas：.ix 已经被删了（DataFrame object has no attribute 'ix'）",
       "patterns": [
         "object has no attribute 'ix'",
-        "DataFrame.ix"
+        "DataFrame.ix",
+        ".ix 已经被删"
       ],
       "meaning": ".ix 在 pandas 1.0 就删了。它当年既支持按标签又支持按位置，行为不明确，所以被拆成了 loc 和 iloc。",
       "causes": [
@@ -31933,7 +32437,8 @@
       "title": "Python：内存分配失败（OSError: [Errno 12] Cannot allocate memory）",
       "patterns": [
         "[Errno 12] Cannot allocate memory",
-        "OSError: [Errno 12]"
+        "OSError: [Errno 12]",
+        "Python 内存分配失败"
       ],
       "meaning": "进程向系统要内存被拒。可能是真不够，也可能是容器或 ulimit 限制，或者你一次读了太大的文件。",
       "causes": [
@@ -31967,7 +32472,8 @@
       "title": "pandas：某列混了多种类型（DtypeWarning: Columns have mixed types）",
       "patterns": [
         "Columns (.*) have mixed types",
-        "DtypeWarning"
+        "DtypeWarning",
+        "某列混了多种类型"
       ],
       "meaning": "同一列里既有数字又有字符串，pandas 只能整列按 object 存。常见原因是缺失值被写成了「无」「-」或者带千分位逗号。",
       "causes": [
@@ -32030,7 +32536,8 @@
       "patterns": [
         "undefined reference to `yywrap'",
         "undefined reference to 'yywrap'",
-        "undefined reference to \"yywrap\""
+        "undefined reference to \"yywrap\"",
+        "链接找不到 yywrap"
       ],
       "meaning": "flex 生成的扫描器读到文件尾会调用 yywrap() 问“还有没有下一个输入文件”。老版本靠 libfl 提供它，新环境经常没链接上。",
       "causes": [
@@ -32062,7 +32569,8 @@
       "patterns": [
         "array subscript .* is above array bounds",
         "array subscript .* is below array bounds",
-        "\\[-Warray-bounds\\]"
+        "\\[-Warray-bounds\\]",
+        "数组下标越界"
       ],
       "meaning": "编译器在编译期就算出下标超出数组长度，说明循环边界或常量下标写错了。这种越界能提前抓到，比运行时段错误好查。",
       "causes": [
@@ -32092,7 +32600,8 @@
       "title": "C：栈溢出（AddressSanitizer: stack-overflow）",
       "patterns": [
         "AddressSanitizer: stack-overflow",
-        "stack-overflow on address"
+        "stack-overflow on address",
+        "栈缓冲区溢出"
       ],
       "meaning": "栈空间被递归或超大局部数组耗尽，ASan 在真正踩坏内存之前先报出来。",
       "causes": [
@@ -32208,7 +32717,8 @@
       "patterns": [
         "CUDA initialization: The NVIDIA driver on your system is too old",
         "driver on your system is too old",
-        "CUDA driver version is insufficient for CUDA runtime version"
+        "CUDA driver version is insufficient for CUDA runtime version",
+        "显卡驱动太旧"
       ],
       "meaning": "装的 torch 自带 CUDA 运行时，比本机 NVIDIA 驱动支持的版本新，初始化 CUDA 时被拒。",
       "causes": [
@@ -32239,7 +32749,8 @@
       "patterns": [
         "The superclass .*javax.servlet.http.HttpServlet.* was not found",
         "HttpServlet.*was not found on the Java Build Path",
-        "javax.servlet.http.HttpServlet.*cannot be resolved"
+        "javax.servlet.http.HttpServlet.*cannot be resolved",
+        "找不到 HttpServlet"
       ],
       "meaning": "代码里 extends HttpServlet，但编译时 classpath 里没有 servlet-api。Eclipse 老项目最常见。",
       "causes": [
@@ -32371,7 +32882,8 @@
       "patterns": [
         "requests.exceptions.ProxyError",
         "Unable to connect to proxy",
-        "ProxyError"
+        "ProxyError",
+        "requests 代理连不上"
       ],
       "meaning": "requests 走了系统或环境变量里的代理，但代理端口没人监听，或者拒绝连接。",
       "causes": [
@@ -32404,7 +32916,8 @@
         "Bad file descriptor",
         "OSError: \\[Errno 9\\]",
         "select: Bad file descriptor",
-        "epoll_wait: Invalid argument"
+        "epoll_wait: Invalid argument",
+        "文件描述符无效"
       ],
       "meaning": "拿一个已经关闭或没打开的 fd 去读写、select。常见于 socket 关了还在用、文件出了 with 块还继续操作。",
       "causes": [
@@ -32438,7 +32951,8 @@
       "patterns": [
         "Unexpected token 'export'",
         "Cannot use import statement outside a module",
-        "ERR_REQUIRE_ESM"
+        "ERR_REQUIRE_ESM",
+        "CommonJS 用了 export"
       ],
       "meaning": "文件被当成 CommonJS 解析，里面却写了 ESM 的 import/export。",
       "causes": [
@@ -32472,7 +32986,8 @@
       "patterns": [
         "Expected a JavaScript module script but the server responded with a MIME type of \"text/html\"",
         "Failed to load module script",
-        "MIME type of \"text/html\""
+        "MIME type of \"text/html\"",
+        "模块脚本被当 HTML"
       ],
       "meaning": "浏览器按 <script type=\"module\"> 去取文件，服务器却回了 index.html（通常 404 被前端路由兜底），MIME 不对就拒绝执行。",
       "causes": [
@@ -32509,7 +33024,8 @@
         "CERTIFICATE_VERIFY_FAILED",
         "certificate verify failed",
         "SSLCertVerificationError",
-        "unable to get local issuer certificate"
+        "unable to get local issuer certificate",
+        "requests SSL 证书校验失败"
       ],
       "meaning": "requests 校验服务器证书失败。常见于公司代理、自签证书、证书链不全，或本机证书库太旧。",
       "causes": [
@@ -32543,7 +33059,8 @@
       "title": "单片机链接：同一个符号被定义了多次（L104）",
       "patterns": [
         "error L104",
-        "multiple public definitions"
+        "multiple public definitions",
+        "单片机符号多重定义"
       ],
       "meaning": "链接器发现同一个全局符号（变量或函数）在不止一个模块里都有定义，于是判定重复定义。头文件里直接写了定义、又被多个 .c 包含，是最常见的原因。",
       "causes": [
@@ -32576,7 +33093,8 @@
       "title": "ARM 编译：标识符没定义（error #20）",
       "patterns": [
         "error: #20",
-        "identifier .* is undefined"
+        "identifier .* is undefined",
+        "标识符没定义"
       ],
       "meaning": "编译器在当前作用域里找不到这个标识符：要么没包含声明它的头文件，要么名字拼错或大小写不对，要么变量根本没声明。",
       "causes": [
@@ -32609,7 +33127,8 @@
       "title": "ARM 编译：括号不配对（error #18）",
       "patterns": [
         "error: #18",
-        "expected a \")\""
+        "expected a \")\"",
+        "括号不配对"
       ],
       "meaning": "语法错误：编译器期望一个右括号却没找到，通常是这一行或上一行的括号没配平。",
       "causes": [
@@ -32641,7 +33160,8 @@
       "title": "ARM 编译：这段代码永远执行不到（warning #111-D）",
       "patterns": [
         "warning: #111-d",
-        "statement is unreachable"
+        "statement is unreachable",
+        "代码执行不到"
       ],
       "meaning": "编译器发现这条语句在逻辑上永远不会被执行：它前面有 return、break、continue 或无条件跳转，或者所在的条件恒为假。",
       "causes": [
