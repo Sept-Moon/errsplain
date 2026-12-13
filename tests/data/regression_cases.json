@@ -9308,6 +9308,27 @@
       "expect": [
         "python-pygame-video"
       ]
+    },
+    {
+      "name": "MySQL 死锁",
+      "error": "Deadlock found when trying to get lock; try restarting transaction",
+      "expect": [
+        "sql-deadlock"
+      ]
+    },
+    {
+      "name": "PostgreSQL 死锁",
+      "error": "ERROR:  deadlock detected\nDETAIL:  Process 21322 waits for ShareLock on transaction 5501; blocked by process 21320.",
+      "expect": [
+        "sql-deadlock"
+      ]
+    },
+    {
+      "name": "SQL 锁等待超时",
+      "error": "Lock wait timeout exceeded; try restarting transaction",
+      "expect": [
+        "sql-lock-wait-timeout"
+      ]
     }
   ]
 }

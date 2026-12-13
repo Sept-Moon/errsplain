@@ -396,6 +396,27 @@ class TestTagCoverageBonus(unittest.TestCase):
         self.assertLessEqual(结果[0].score, 0.55 + 1e-9, "长查询不该拿到标签覆盖补偿")
 
 
+class TestGapFill(unittest.TestCase):
+    """这三条曾经完全命中不了，专门守一守。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def _top(self, text):
+        r = match(text, self.entries, top_k=1, threshold=0.45)
+        return r[0].entry.id if r else None
+
+    def test_hmr_not_working(self):
+        self.assertEqual(self._top("热更新不生效"), "frontend-hmr-not-working")
+
+    def test_timezone_wrong(self):
+        self.assertEqual(self._top("时区不对"), "general-timezone-wrong")
+
+    def test_mysql_deadlock_chinese(self):
+        self.assertEqual(self._top("MySQL 死锁"), "sql-deadlock")
+
+
 class TestShortAliases(unittest.TestCase):
     """2~3 字的口语说法走别名。
 

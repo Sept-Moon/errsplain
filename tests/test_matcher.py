@@ -181,3 +181,31 @@ class TestAnchoredPattern(unittest.TestCase):
         )
         self.assertTrue(results)
         self.assertEqual(results[0].entry.id, "mysql-connection-refused")
+
+
+class TestDeadlockRouting(unittest.TestCase):
+    """「死锁」要按上下文分流，不能一律丢给同一条。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def test_bare_deadlock_goes_to_general(self):
+        self.assertEqual(match("死锁", self.entries)[0].entry.id, "general-deadlock")
+
+    def test_go_context_wins(self):
+        self.assertEqual(match("Go 死锁", self.entries)[0].entry.id, "go-deadlock")
+
+    def test_mysql_context_wins(self):
+        self.assertEqual(match("MySQL 死锁", self.entries)[0].entry.id, "sql-deadlock")
+
+    def test_mysql_native_error(self):
+        r = match(
+            "Deadlock found when trying to get lock; try restarting transaction",
+            self.entries,
+        )
+        self.assertEqual(r[0].entry.id, "sql-deadlock")
+
+    def test_lock_wait_timeout_not_deadlock(self):
+        r = match("Lock wait timeout exceeded; try restarting transaction", self.entries)
+        self.assertEqual(r[0].entry.id, "sql-lock-wait-timeout")

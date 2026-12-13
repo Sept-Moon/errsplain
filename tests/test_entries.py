@@ -12,6 +12,31 @@ from errsplain.matcher import match
 from errsplain.models import normalize, validate_entry
 
 
+class TestAnchoredPatternValidation(unittest.TestCase):
+    """锚定 pattern（`^` 开头）的长度校验：短词合法，空锚定非法。"""
+
+    @staticmethod
+    def _entry(pattern):
+        return {
+            "id": "anchor-probe",
+            "category": "general",
+            "title": "探针",
+            "patterns": [pattern],
+            "meaning": "解释",
+        }
+
+    def test_anchored_short_pattern_is_valid(self):
+        """锚定只做整句比较，两字短语（如「死锁」）也应通过。"""
+        self.assertEqual(validate_entry(self._entry("^死锁")), [])
+
+    def test_short_pattern_still_rejected(self):
+        """不带锚定的短词仍要拒绝，否则会当子串到处误命中。"""
+        self.assertTrue(validate_entry(self._entry("死锁")))
+
+    def test_bare_anchor_is_rejected(self):
+        self.assertTrue(validate_entry(self._entry("^")))
+
+
 class TestDatasetQuality(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

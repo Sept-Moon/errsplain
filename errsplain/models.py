@@ -320,8 +320,17 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
             errors.append(f"{key} 的元素必须是字符串")
         elif key == "patterns" and not all(item.strip() for item in items):
             errors.append("patterns 中不能有空字符串")
-        elif key == "patterns" and any(len(normalize(p)) < 4 for p in items):
+        elif key == "patterns" and any(
+            # 锚定 pattern（`^` 开头）只做整句比较，不会当子串到处误命中，
+            # 所以不适用「≥4 字符」这条下限——像「死锁」这种两字短语，
+            # 整句锚定恰恰是最精确的写法。只要求去掉 `^` 后非空。
+            not p.startswith("^") and len(normalize(p)) < 4 for p in items
+        ):
             errors.append("patterns 归一化后长度不能短于 4 个字符")
+        elif key == "patterns" and any(
+            p.startswith("^") and len(normalize(p).lstrip("^")) < 2 for p in items
+        ):
+            errors.append("锚定 pattern（^ 开头）去掉 ^ 后不能短于 2 个字符")
 
     if "aliases" in raw:
         items = raw["aliases"]

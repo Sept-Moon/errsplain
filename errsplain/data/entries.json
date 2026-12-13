@@ -921,7 +921,8 @@
       "patterns": [
         "all goroutines are asleep - deadlock",
         "fatal error: all goroutines are asleep",
-        "协程都在睡死锁"
+        "协程都在睡死锁",
+        "go 死锁"
       ],
       "meaning": "程序里所有 goroutine 都在等待（通常是等 channel 收发），没有任何一个能继续推进。Go 运行时检测到后主动崩溃并报错。",
       "causes": [
@@ -15028,8 +15029,6 @@
       "patterns": [
         "lock wait timeout exceeded",
         "could not obtain lock",
-        "deadlock found when trying to get lock",
-        "deadlock detected",
         "锁等待超时"
       ],
       "meaning": "这条语句要拿的锁被别人占着，等到超时也没等到。死锁则是两个事务各占一把锁、互相等对方释放。",
@@ -34364,6 +34363,156 @@
         "排查"
       ],
       "note": "先查占用者再动手，别一上来就重启机器——别人正在跑的服务也会一起没。"
+    },
+    {
+      "id": "general-deadlock",
+      "category": "general",
+      "title": "死锁：先分清是数据库锁还是线程锁",
+      "patterns": [
+        "^死锁",
+        "^死锁了",
+        "^遇到死锁",
+        "线程死锁",
+        "发生死锁",
+        "出现死锁",
+        "程序死锁",
+        "java 死锁"
+      ],
+      "meaning": "两个（或更多）执行者互相等着对方手里的锁，谁都不肯先放，于是永远卡住。排查方向取决于发生在哪一层：数据库锁看事务，线程锁看调用栈。",
+      "causes": [
+        "数据库：两个事务按相反顺序更新同两张表，各自握着对方要的行锁",
+        "数据库：事务里做了外部调用或等待，锁被长时间持有",
+        "线程：两把锁交叉获取（A 持锁 1 等锁 2，B 持锁 2 等锁 1）",
+        "线程：持锁期间调用了会阻塞的方法，或锁顺序不一致"
+      ],
+      "fixes": [
+        "MySQL 看最近一次死锁：SHOW ENGINE INNODB STATUS，找 LATEST DETECTED DEADLOCK 那一段",
+        "PostgreSQL 查谁在等谁：SELECT * FROM pg_locks l JOIN pg_stat_activity a ON l.pid = a.pid",
+        "Java 抓线程栈：jstack <pid>，搜 BLOCKED 和 waiting to lock，看两个线程是不是互等",
+        "统一加锁顺序、缩小锁范围、把外部调用挪到事务外面"
+      ],
+      "tags": [
+        "死锁",
+        "deadlock",
+        "锁",
+        "事务",
+        "并发",
+        "BLOCKED"
+      ],
+      "note": "数据库死锁多数靠重试能过，但根因是加锁顺序不一致，只重试等于把问题拖到下次。"
+    },
+    {
+      "id": "frontend-hmr-not-working",
+      "category": "frontend",
+      "title": "前端：热更新不生效，改了代码页面没反应",
+      "patterns": [
+        "热更新不生效",
+        "热更新没生效",
+        "热更新失效",
+        "热更新没反应",
+        "改了代码页面没变化",
+        "改代码浏览器不刷新",
+        "HMR 不生效"
+      ],
+      "meaning": "文件保存了，但开发服务器没收到变化通知、或者收到了却没把新模块推给浏览器。多半卡在「文件监听」这一环，而不是 HMR 本身坏了。",
+      "causes": [
+        "项目在 WSL、Docker、虚拟机或网络盘里，宿主机的文件变化传不进容器",
+        "编辑器用了「原子保存」（先写临时文件再改名），监听器抓不到",
+        "Vite/Webpack 的缓存目录（node_modules/.vite、.next）残留旧产物",
+        "组件没被 HMR 边界接住，只能整页刷新，看起来像没生效",
+        "改了的是被单独打包的配置文件，本来就需要重启"
+      ],
+      "fixes": [
+        "先看终端：保存后有没有 hmr update / page reload 的日志，没有就是监听没触发",
+        "Vite 开轮询：server.watch.usePolling = true（WSL、Docker、虚拟机基本都要开）",
+        "把项目挪到本地磁盘，别放在 /mnt、网络盘或容器内挂载目录",
+        "删缓存重启：rm -rf node_modules/.vite（Webpack 删 .cache）后重新 dev",
+        "确认改的文件在入口依赖链里，且组件有 export"
+      ],
+      "tags": [
+        "热更新",
+        "HMR",
+        "vite",
+        "webpack",
+        "dev server",
+        "watch"
+      ],
+      "note": "跨容器/虚拟机开发时，usePolling 是关键；它靠定时扫盘，比 inotify 慢但跨文件系统可靠。"
+    },
+    {
+      "id": "general-timezone-wrong",
+      "category": "general",
+      "title": "时区不对：时间差了几小时或差一天",
+      "patterns": [
+        "时区不对",
+        "时区错了",
+        "时区有问题",
+        "时间差了 8 小时",
+        "时间差 8 小时",
+        "时间差八小时",
+        "日期差一天",
+        "显示的时间不对"
+      ],
+      "meaning": "同一个时刻在不同环节按不同时区解释，就差出来几小时。时区有四个来源：操作系统、数据库服务器、数据库连接、语言/框架的默认值；只要有一处不是 UTC 或没声明，就会错。",
+      "causes": [
+        "数据库存的是 UTC，读出来直接当本地时间显示",
+        "连接串没声明时区，驱动按服务器默认解释（MySQL 常见 serverTimezone）",
+        "容器里没设 TZ，默认 UTC",
+        "用 datetime.now() 而不是带时区的 now(UTC)，再存库",
+        "前端 Date 解析不带时区后缀的字符串，按浏览器本地时区算"
+      ],
+      "fixes": [
+        "统一口径：库里存 UTC，展示层再转本地时区",
+        "MySQL 连接串加 serverTimezone=Asia/Shanghai（或统一用 UTC）",
+        "Python 用 zoneinfo：datetime.now(timezone.utc)，展示时 astimezone()",
+        "容器加环境变量 TZ=Asia/Shanghai，Linux 用 timedatectl 核对系统时区",
+        "前后端传时间一律带时区后缀（ISO 8601，如 2025-01-01T00:00:00+08:00）"
+      ],
+      "tags": [
+        "时区",
+        "timezone",
+        "UTC",
+        "8 小时",
+        "时间",
+        "TZ"
+      ],
+      "note": "差 8 小时几乎都是 UTC 和东八区混用；差一天还要考虑跨日期的边界和夏令时。"
+    },
+    {
+      "id": "sql-deadlock",
+      "category": "sql",
+      "title": "数据库：检测到死锁（Deadlock found / deadlock detected）",
+      "patterns": [
+        "deadlock found when trying to get lock",
+        "Deadlock found when trying to get lock; try restarting transaction",
+        "deadlock detected",
+        "mysql 死锁",
+        "postgresql 死锁",
+        "pg 死锁",
+        "数据库死锁"
+      ],
+      "meaning": "两个事务各自锁住对方要用的行，互相等待，数据库检测到这个环后主动挑一个事务回滚。谁的语句先撞上，谁就收到这条报错。",
+      "causes": [
+        "两个事务按相反顺序更新同两张表（A 先改 t1 再改 t2，B 反过来）",
+        "事务里混了 SELECT ... FOR UPDATE 和普通 UPDATE，锁范围不一致",
+        "批量更新没排序，两次跑的顺序不同",
+        "事务太长，把外部 IO、HTTP 调用也包在里面"
+      ],
+      "fixes": [
+        "MySQL 看最近死锁详情：SHOW ENGINE INNODB STATUS，找 LATEST DETECTED DEADLOCK",
+        "PostgreSQL 看等待链：SELECT * FROM pg_locks l JOIN pg_stat_activity a ON l.pid = a.pid WHERE NOT l.granted",
+        "统一所有事务的加锁顺序（按主键或固定字段排序后再批量更新）",
+        "缩小事务范围，事务里只留数据库操作；被回滚的事务做有限次重试"
+      ],
+      "tags": [
+        "死锁",
+        "deadlock",
+        "事务",
+        "mysql",
+        "postgresql",
+        "锁"
+      ],
+      "note": "重试只能绕过，不能解决；根因是加锁顺序不一致，调顺序才是根治。"
     }
   ]
 }
