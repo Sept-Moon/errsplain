@@ -28,8 +28,9 @@ class TestDatasetQuality(unittest.TestCase):
         """每条词条至少有一个 pattern 能命中自己（进 top 3）。"""
         bad = []
         for e in self.entries:
+            # 锚定 pattern 以 `^` 开头，`^` 只是标记不是内容，比对时要去掉
             hit = any(
-                any(m.entry.id == e.id for m in match(pat, self.entries, top_k=3))
+                any(m.entry.id == e.id for m in match(pat.lstrip("^"), self.entries, top_k=3))
                 for pat in e.patterns
             )
             if not hit:

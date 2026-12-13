@@ -2367,7 +2367,9 @@
         "ECONNREFUSED",
         "Connection refused",
         "connect to redis",
-        "redis 连不上"
+        "redis 连不上",
+        "缓存连不上",
+        "redis 起不来"
       ],
       "meaning": "客户端连不上 Redis 服务——服务没起、地址端口不对、或者 bind 配置限制了来源。",
       "causes": [
@@ -2525,7 +2527,9 @@
         "502 Bad Gateway",
         "connect() failed",
         "no live upstreams",
-        "Nginx 502 网关错误"
+        "Nginx 502 网关错误",
+        "网关报 502",
+        "502 网关错误"
       ],
       "meaning": "Nginx 作为反向代理，把请求转发给后端应用时失败了——后端没起、挂了、或者地址配错。",
       "causes": [
@@ -4127,10 +4131,7 @@
         "通常每个套接字地址",
         "WSAEADDRINUSE",
         "10048",
-        "address already in use:bind",
-        "端口被占用",
-        "端口已被占用",
-        "端口已被使用"
+        "address already in use:bind"
       ],
       "meaning": "你想绑定的端口已经被别的进程占了，服务启动失败。",
       "causes": [
@@ -4160,7 +4161,9 @@
       "patterns": [
         "being used by another process",
         "另一个程序正在使用此文件",
-        "The process cannot access the file"
+        "The process cannot access the file",
+        "两个进程抢着写",
+        "抢着写同一个文件"
       ],
       "meaning": "文件正被另一个进程打开，导致删除、移动、覆盖失败。Windows 对文件锁比 Linux 严格得多。",
       "causes": [
@@ -4713,7 +4716,9 @@
         "CMakeCache.txt",
         "CMake Warning at",
         "find_package",
-        "CMake 配置失败"
+        "CMake 配置失败",
+        "cmake 找不到包",
+        "cmake 找不到依赖"
       ],
       "meaning": "CMake 在配置阶段报错——找不到依赖、编译器或配置写错，还没到真正编译。",
       "causes": [
@@ -4876,7 +4881,7 @@
         "Unable to find package",
         "NU1102",
         "NU1301",
-        "找不到包"
+        "nuget 找不到包"
       ],
       "meaning": "NuGet 在配置的源里找不到这个包，或版本不存在。",
       "causes": [
@@ -9583,7 +9588,8 @@
         "certificate is not yet valid",
         "SSL certificate verify failed",
         "Expired",
-        "SSL 证书已过期"
+        "SSL 证书已过期",
+        "证书过期"
       ],
       "meaning": "TLS 证书过期或系统时间不对导致校验失败。",
       "causes": [
@@ -10071,7 +10077,8 @@
         "connect: connection refused",
         "连接被拒绝",
         "拒绝连接",
-        "无法建立连接"
+        "无法建立连接",
+        "^数据库连不上"
       ],
       "meaning": "目标地址端口上没有任何程序在监听，或连接被主动拒绝。这是网络层通用错误。",
       "causes": [
@@ -10953,7 +10960,11 @@
       "patterns": [
         "expected ';' before",
         "expected ';' at end of",
-        "少了分号"
+        "少了分号",
+        "少写分号",
+        "漏写分号",
+        "没写分号",
+        "忘记写分号"
       ],
       "meaning": "编译器在某个位置期待一个分号，但看到的是别的东西。",
       "causes": [
@@ -14685,7 +14696,9 @@
         "connection refused.*22",
         "connection timed out.*22",
         "no route to host",
-        "SSH 连不上"
+        "SSH 连不上",
+        "虚拟机连不上",
+        "连不上虚拟机"
       ],
       "meaning": "连不到目标机器的 SSH 端口。refused 是有机器应答但端口没开，timed out 是根本没应答。",
       "causes": [
@@ -22711,7 +22724,10 @@
         "exceed max size",
         "代码包大小超过限制",
         "分包大小超过限制",
-        "main package size"
+        "main package size",
+        "包体积超了",
+        "包体积超限",
+        "代码包太大"
       ],
       "meaning": "小程序主包或单个分包超过了平台规定的大小上限，传不上去。",
       "causes": [
@@ -25966,7 +25982,9 @@
         "Unexpected end of archive",
         "The archive is either in unknown format or damaged",
         "CRC failed",
-        "压缩文件已损坏"
+        "压缩文件已损坏",
+        "压缩包打不开",
+        "解压打不开"
       ],
       "meaning": "压缩包的尾部数据没到，或者内部校验对不上。最常见的原因是下载没下完，文件大小比原本小一截。",
       "causes": [
@@ -33826,7 +33844,9 @@
       "patterns": [
         "程序崩溃",
         "程序闪退",
-        "运行就崩"
+        "运行就崩",
+        "双击闪退",
+        "打开就闪退"
       ],
       "meaning": "程序跑起来就崩：段错误、空指针、数组越界、栈溢出，或者依赖的动态库没找到。崩溃时终端里通常会留下一行关键信息。",
       "causes": [
@@ -34067,7 +34087,10 @@
         "fatal: Authentication failed for",
         "Support for password authentication was removed",
         "remote: HTTP Basic: Access denied",
-        "Authentication failed for 'https://github.com"
+        "Authentication failed for 'https://github.com",
+        "推送要密码",
+        "要输入密码",
+        "需要输入密码"
       ],
       "meaning": "网络是通的，仓库也找到了，卡在身份验证这一步：Git 提供的凭据不被接受。",
       "causes": [
@@ -34242,6 +34265,105 @@
         "游戏"
       ],
       "note": "pygame.display.set_mode() 必须在任何绘制之前调用。"
+    },
+    {
+      "id": "frontend-blank-page",
+      "category": "frontend",
+      "title": "前端：页面白屏（JS 崩了或资源没加载）",
+      "patterns": [
+        "页面白屏",
+        "打开页面白屏",
+        "白屏打不开",
+        "页面一片空白"
+      ],
+      "meaning": "浏览器把 HTML 打开了，但页面没渲染出来。多数是 JS 执行到一半抛错、打包产物 404，或路由/挂载点没找到。",
+      "causes": [
+        "控制台里有红色报错，某个模块加载失败导致整页脚本中断",
+        "打包后的 js/css 路径不对（部署在子路径下没配 base / publicPath）",
+        "接口 401/500，首屏数据拿不到且没做兜底",
+        "把根组件挂到了不存在的 DOM 节点（index.html 的 id 对不上）"
+      ],
+      "fixes": [
+        "按 F12 打开控制台，先看第一条红色报错，那才是根因",
+        "切到 Network 面板，看 js/css 是否 404，路径前缀有没有错",
+        "本地 build 后 preview 一遍，排除只在开发服务器下正常的情况",
+        "临时把根组件渲染成一行文字，确认挂载点和路由没问题"
+      ],
+      "tags": [
+        "前端",
+        "白屏",
+        "blank",
+        "页面空白",
+        "JS"
+      ],
+      "note": "白屏几乎总能从控制台第一条报错顺着找到原因，别从样式开始猜。"
+    },
+    {
+      "id": "net-http-413-too-large",
+      "category": "network",
+      "title": "HTTP 413：上传的文件太大，被服务端挡了",
+      "patterns": [
+        "413 Request Entity Too Large",
+        "Request Entity Too Large",
+        "Payload Too Large",
+        "上传文件太大",
+        "文件太大上传不了"
+      ],
+      "meaning": "请求体超过了服务端（或中间那层网关）允许的上限，请求还没到业务代码就被拒了。",
+      "causes": [
+        "Nginx 的 client_max_body_size 默认只有 1MB",
+        "后端框架自己也有一层体积限制（Spring、Express、Django 都有）",
+        "网关/云厂商的 WAF 有独立的请求体上限",
+        "前端把文件整块塞进一个请求，没有分片"
+      ],
+      "fixes": [
+        "Nginx：在 server 或 location 里加 client_max_body_size 50m; 然后 reload",
+        "Spring Boot：spring.servlet.multipart.max-file-size / max-request-size",
+        "Express：express.json({ limit: '50mb' })，multer 里也设 limits",
+        "大文件改成分片上传或直传对象存储，别走应用服务器"
+      ],
+      "tags": [
+        "413",
+        "上传",
+        "文件太大",
+        "nginx",
+        "HTTP",
+        "请求体"
+      ],
+      "note": "调大限制前先确认业务真需要这么大的文件，否则等于把内存风险留给服务器。"
+    },
+    {
+      "id": "general-port-in-use",
+      "category": "general",
+      "title": "端口被占用（只说结果，没说是哪个程序）",
+      "patterns": [
+        "^端口被占用",
+        "^端口已被占用",
+        "^端口被使用",
+        "^端口冲突"
+      ],
+      "meaning": "已经有个程序占这个端口在监听了，你再绑一次就失败。先用一条命令问清楚是谁占的，再决定换端口还是停掉它。",
+      "causes": [
+        "之前启的服务没退干净，进程还挂在后台",
+        "同一个项目的两个实例同时跑（开发服务器 + 打包后的预览）",
+        "Docker 容器把宿主端口映射走了",
+        "别的软件（数据库、代理、远程桌面）本来就占着这个端口"
+      ],
+      "fixes": [
+        "Windows 查：netstat -ano | findstr :8080，拿到 PID 后 taskkill /PID <pid> /F",
+        "macOS / Linux 查：lsof -i :8080 或 ss -ltnp | grep 8080",
+        "Docker 里查：docker ps 看端口映射，docker stop <容器> 释放",
+        "最省事的办法：把服务端口改成一个没被占的（如 8081）"
+      ],
+      "tags": [
+        "端口",
+        "占用",
+        "EADDRINUSE",
+        "netstat",
+        "lsof",
+        "排查"
+      ],
+      "note": "先查占用者再动手，别一上来就重启机器——别人正在跑的服务也会一起没。"
     }
   ]
 }

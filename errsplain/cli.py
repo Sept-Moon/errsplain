@@ -200,7 +200,7 @@ def _render_a(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     if show_meta:
         bits = [e.category]
         if e.patterns:
-            bits.append(truncate(e.patterns[0], max(16, W - 32)))
+            bits.append(truncate(e.headline_pattern(), max(16, W - 32)))
         bits.append(_meta_dots(m))
         lines.append(p.paint("  " + "   ".join(b for b in bits if b), p.dim))
     lines.append("")
@@ -270,7 +270,7 @@ def _render_b(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     lines.append(pad + _columns(p.paint(_head_title(m, index), p.bold + p.bright), meta, inner))
     if show_meta and e.patterns:
         tail = p.paint("   " + _meta_dots(m), p.muted)
-        lines.append(pad + p.paint(truncate(e.patterns[0], inner - 8), p.muted) + tail)
+        lines.append(pad + p.paint(truncate(e.headline_pattern(), inner - 8), p.muted) + tail)
 
     def block(label: str, color: str, text: str) -> list[str]:
         head = pad + _chip(label, p, color) + "  "
@@ -338,7 +338,7 @@ def _render_c(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
         head += "  " + p.badge(e.category) + " " + p.paint(_meta_dots(m), p.dim)
     lines.append(head)
     if show_meta and e.patterns:
-        lines.append(p.paint("  " + truncate(e.patterns[0], W - 8), p.dim))
+        lines.append(p.paint("  " + truncate(e.headline_pattern(), W - 8), p.dim))
     lines.append("")
     lines += _text_block("▸ 意思", e.meaning, p, p.bold + p.blue, W)
     if full and e.causes:
@@ -379,7 +379,7 @@ def _render_d(m: Match, p: Palette, *, index, full: bool, show_meta: bool) -> st
     if show_meta:
         bits = [e.category]
         if e.patterns:
-            bits.append(truncate(e.patterns[0], max(16, inner - 26)))
+            bits.append(truncate(e.headline_pattern(), max(16, inner - 26)))
         bits.append(_meta_dots(m))
         lines.append(p.paint("  " + " · ".join(b for b in bits if b), p.dim))
     lines.append("")

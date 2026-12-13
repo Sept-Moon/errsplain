@@ -246,6 +246,14 @@ class Entry:
             return self.commands
         return extract_commands(self.fixes)
 
+    def headline_pattern(self) -> str:
+        """展示用的主要 pattern：去掉锚定标记 `^`。
+
+        `^` 是给匹配器看的语法，不是报错原文的一部分，渲染时不能带给用户。
+        """
+        head = self.patterns[0] if self.patterns else ""
+        return head[1:] if head.startswith("^") else head
+
     def searchable_text(self) -> str:
         """把所有可匹配文本拼成一个归一化字符串。"""
         parts = [

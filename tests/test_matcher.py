@@ -154,3 +154,30 @@ class TestEntryValidation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAnchoredPattern(unittest.TestCase):
+    """整句锚定（`^` 开头）：只有整句就是这条说法才算命中。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def test_bare_phrase_goes_to_general(self):
+        results = match("端口被占用", self.entries)
+        self.assertTrue(results)
+        self.assertEqual(results[0].entry.id, "general-port-in-use")
+
+    def test_context_still_wins_over_anchor(self):
+        """带上下文的说法不该被通用条接管。"""
+        results = match("Spring 端口被占用", self.entries)
+        self.assertTrue(results)
+        self.assertEqual(results[0].entry.id, "spring-port-in-use")
+
+    def test_english_error_not_stolen(self):
+        results = match(
+            "ERROR 2003 (HY000): Can't connect to MySQL server on 'localhost' (10061)",
+            self.entries,
+        )
+        self.assertTrue(results)
+        self.assertEqual(results[0].entry.id, "mysql-connection-refused")

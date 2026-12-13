@@ -75,6 +75,14 @@ _SPEC_MAX_BONUS = 0.10
 _CONTEXT_BONUS = 0.06
 _CONTEXT_REASON = "贴合当前目录的技术栈"
 
+# 锚定 pattern 的前缀：`^端口被占用` 表示「整句就是这五个字」才命中，
+# 而不是「句子里出现过这五个字」。用来收「只说结果、没说平台」的说法——
+# 裸的『端口被占用』该给跨平台排查思路，不能因为某条 Windows 词条写了这几个字
+# 就把 Windows 的命令塞给所有人；而『Spring 端口被占用』这种带上下文的句子
+# 仍然交给 Spring 那条。子串匹配做不到这个区分，只能整句锚定。
+_ANCHOR = "^"
+_ANCHOR_BONUS = 0.06
+
 
 @dataclass
 class Match:
@@ -175,7 +183,15 @@ def _norm_aliases(entry: Entry) -> tuple[str, ...]:
 
 @lru_cache(maxsize=4096)
 def _clean_patterns(entry: Entry) -> tuple[str, ...]:
-    return tuple(pn for pn in (normalize(_strip_noise(p)) for p in entry.patterns) if pn)
+    # 锚定 pattern（`^` 开头，见 `_ANCHOR`）只做整句比较，不参与模糊比对：
+    # 拿「端口被占用」这类短语去和别的词条做序列比对，会凭空造出一堆相似分。
+    return tuple(
+        pn
+        for pn in (
+            normalize(_strip_noise(p)) for p in entry.patterns if not p.startswith(_ANCHOR)
+        )
+        if pn
+    )
 
 
 @lru_cache(maxsize=4096)
@@ -227,7 +243,15 @@ def _score_entry(
     #    和专用词条的整行 pattern，两者原文分相同，但后者才解释得干净。
     best_pattern = 0.0
     best_len = 0
+    anchored = False
     for pn in patterns:
+        # 锚定 pattern：只有整句等于它才算命中（见 `_ANCHOR`）
+        if pn.startswith(_ANCHOR):
+            if query_norm == pn[len(_ANCHOR):]:
+                best_pattern = 1.0
+                best_len = max(best_len, len(pn) - len(_ANCHOR))
+                anchored = True
+            continue
         if pn in query_norm:
             best_pattern = 1.0
             best_len = max(best_len, len(pn))
@@ -248,6 +272,12 @@ def _score_entry(
         if best_pattern == 1.0 and best_len > _SPEC_MIN_LEN:
             span = min(best_len, _SPEC_FULL_LEN) - _SPEC_MIN_LEN
             score += _SPEC_MAX_BONUS * span / (_SPEC_FULL_LEN - _SPEC_MIN_LEN)
+        # 整句锚定比「句子里出现过」更硬：这句话就是冲着这条词条写的。
+        # 给一档小分，压过中文标签撞出来的零星重合（0.02~0.05），
+        # 又不足以撼动真正的长 pattern。
+        if anchored:
+            score += _ANCHOR_BONUS
+            reasons.append("整句就是这条说法")
 
     # 1b) 口语别名命中。和原文命中同分，但只认「查询几乎就是这条别名」的情况，
     #     长查询留给 pattern 与标签（规则见 `_ALIAS_SLACK` 上方的注释）。

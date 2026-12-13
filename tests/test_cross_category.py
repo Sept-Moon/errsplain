@@ -105,7 +105,7 @@ class TestChineseErrors(unittest.TestCase):
             ("连接被拒绝", "general"),
             ("磁盘空间不足", "general"),
             ("证书已过期", "general"),
-            ("端口被占用", "windows"),
+            ("端口被占用", "general"),
         ]
         for text, expect in cases:
             with self.subTest(text=text):

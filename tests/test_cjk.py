@@ -58,6 +58,7 @@ class TestChineseQuery(unittest.TestCase):
         self.assertIn(
             self._top("端口被占用"),
             {
+                "general-port-in-use",
                 "win-port-in-use",
                 "docker-port-in-use",
                 "nginx-address-in-use",
@@ -72,7 +73,13 @@ class TestChineseQuery(unittest.TestCase):
         """带端口的说法（"端口 8080 被占用"）也要命中，数字不能把中文切断。"""
         self.assertIn(
             self._top("端口 8080 被占用"),
-            {"win-port-in-use", "spring-port-in-use", "apache-address-in-use"},
+            {
+                "win-port-in-use",
+                "spring-port-in-use",
+                "apache-address-in-use",
+                "py-port-in-use",
+                "npm-eaddrinuse",
+            },
         )
 
     def test_gpu_oom(self):
@@ -321,6 +328,7 @@ class TestColloquialRound4(unittest.TestCase):
             "general-memory-not-enough",
             "npm-install-failed-zh",
             "general-serial-port-open-failed",
+            "general-port-in-use",
         }
         英文原文 = (
             "error: 'x' undeclared here (not in a function)",
