@@ -9245,6 +9245,69 @@
       "expect": [
         "selenium-stale-element"
       ]
+    },
+    {
+      "name": "Python 裸 MemoryError",
+      "error": "MemoryError",
+      "expect": [
+        "py-memory-error"
+      ]
+    },
+    {
+      "name": "Python 主动退出",
+      "error": "SystemExit: 1",
+      "expect": [
+        "python-system-exit"
+      ]
+    },
+    {
+      "name": "subprocess 非零退出码",
+      "error": "subprocess.CalledProcessError: Command '['make']' returned non-zero exit status 2.",
+      "expect": [
+        "python-called-process-error"
+      ]
+    },
+    {
+      "name": "Git 认证失败（HTTPS）",
+      "error": "remote: Support for password authentication was removed on August 13, 2021.\nfatal: Authentication failed for 'https://github.com/xxx/yyy.git/'",
+      "expect": [
+        "git-auth-failed"
+      ]
+    },
+    {
+      "name": "Oracle 语句未正常结束",
+      "error": "ORA-00933: SQL command not properly ended",
+      "expect": [
+        "oracle-ora-00933"
+      ]
+    },
+    {
+      "name": "PostgreSQL 角色不存在",
+      "error": "psql: error: FATAL:  role \"postgres\" does not exist",
+      "expect": [
+        "pg-role-not-exist"
+      ]
+    },
+    {
+      "name": "Verilog 左侧不能是 net",
+      "error": "Verilog HDL error at top.v(12): object \"clk\" on left-hand side cannot be a net",
+      "expect": [
+        "verilog-lhs-net"
+      ]
+    },
+    {
+      "name": "LaTeX 紧急中止",
+      "error": "! Emergency stop.\n<*> main.tex",
+      "expect": [
+        "latex-emergency-stop"
+      ]
+    },
+    {
+      "name": "pygame 视频系统未初始化",
+      "error": "pygame.error: video system not initialized",
+      "expect": [
+        "python-pygame-video"
+      ]
     }
   ]
 }

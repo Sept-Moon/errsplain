@@ -15598,7 +15598,9 @@
         "window is not defined",
         "navigator is not defined",
         "localstorage is not defined",
-        "服务端跑到浏览器代码"
+        "服务端跑到浏览器代码",
+        "Can't find variable: document",
+        "Can't find variable: window"
       ],
       "meaning": "Node 环境里没有 document、window 这些浏览器对象。常见于服务端渲染时把浏览器代码也执行了。",
       "causes": [
@@ -31560,7 +31562,8 @@
       "patterns": [
         "Unable to allocate",
         "_ArrayMemoryError",
-        "Python 内存不足"
+        "Python 内存不足",
+        "MemoryError: Unable to allocate"
       ],
       "meaning": "进程向系统要内存失败了。Python 层面看到的多半是 numpy/pandas 在申请大数组，或者列表、字典已经涨到机器扛不住。",
       "causes": [
@@ -31583,7 +31586,10 @@
         "pandas",
         "oom"
       ],
-      "note": "MemoryError 经常是形状算错申请了天文数字的内存，先打印 shape 和 dtype 再谈加内存。"
+      "note": "MemoryError 经常是形状算错申请了天文数字的内存，先打印 shape 和 dtype 再谈加内存。",
+      "aliases": [
+        "MemoryError"
+      ]
     },
     {
       "id": "gcc-compiler-oom",
@@ -33989,6 +33995,253 @@
         "嵌入式"
       ],
       "note": "「被占用」和「没权限」在报错里写法不同：Access is denied / the port is busy 是占用，Permission denied 是权限。"
+    },
+    {
+      "id": "python-system-exit",
+      "category": "python",
+      "title": "Python：程序主动退出（SystemExit），不是崩溃",
+      "patterns": [
+        "SystemExit: 1",
+        "SystemExit: 2",
+        "SystemExit: 0",
+        "an exception has occurred, use %tb to see the full traceback"
+      ],
+      "meaning": "脚本自己调用了 sys.exit() 或抛出 SystemExit。这是「我要走了」，不是「我挂了」——它不产生真正的调用栈。",
+      "causes": [
+        "代码里显式写了 sys.exit(1) 表示失败退出",
+        "argparse 参数校验不通过，自动以退出码 2 结束",
+        "在函数里把 return 误写成 exit()",
+        "IDE 的控制台把退出码包装成异常显示出来"
+      ],
+      "fixes": [
+        "先看退出码：0 是正常结束，非 0 是脚本自己判定的失败",
+        "在代码里搜 sys.exit 和 exit(，确认那处是不是你想要的",
+        "要真正的出错位置，往上翻第一个 Traceback 开头的段落",
+        "确实需要栈信息时改用 raise，而不是 sys.exit"
+      ],
+      "tags": [
+        "python",
+        "SystemExit",
+        "sys.exit",
+        "退出码",
+        "IDE"
+      ],
+      "note": "IDE 里看到 SystemExit: 1 先别慌，它多数时候说明你的脚本按预期退出了。"
+    },
+    {
+      "id": "python-called-process-error",
+      "category": "python",
+      "title": "Python：调用的外部命令失败了（CalledProcessError）",
+      "patterns": [
+        "CalledProcessError: Command",
+        "returned non-zero exit status",
+        "CalledProcessError: returncode"
+      ],
+      "meaning": "你用 subprocess 调的那个外部命令自己失败了，返回了非 0 退出码，Python 把它包装成异常抛给你。",
+      "causes": [
+        "被调命令本身就报错了（编译失败、测试不过、脚本退非 0）",
+        "命令名拼错或不在 PATH 里",
+        "引号、路径写法在 Windows 和 Linux 上不通用",
+        "命令需要在特定工作目录下运行，而当前目录不对"
+      ],
+      "fixes": [
+        "把同一条命令复制到终端手动跑一遍，看它自己的报错",
+        "加 capture_output=True, text=True，把 stdout/stderr 打出来",
+        "用 cwd= 指定工作目录，或 shell=False 传列表参数避免引号问题",
+        "允许失败时用 check=False，自己判断 returncode"
+      ],
+      "tags": [
+        "python",
+        "subprocess",
+        "CalledProcessError",
+        "exit status",
+        "子进程"
+      ],
+      "note": "真正的错误在被调命令的 stderr 里，这个异常只告诉你「它失败了」。"
+    },
+    {
+      "id": "git-auth-failed",
+      "category": "git",
+      "title": "Git：认证失败——账号密码或令牌不对",
+      "patterns": [
+        "fatal: Authentication failed for",
+        "Support for password authentication was removed",
+        "remote: HTTP Basic: Access denied",
+        "Authentication failed for 'https://github.com"
+      ],
+      "meaning": "网络是通的，仓库也找到了，卡在身份验证这一步：Git 提供的凭据不被接受。",
+      "causes": [
+        "账号或密码输错（尤其是复制粘贴带了空格）",
+        "GitHub 已彻底停用密码推送，必须用 PAT 或个人 SSH 密钥",
+        "令牌过期、被撤销或没有 repo 权限",
+        "系统凭据管理器里还存着旧的密码"
+      ],
+      "fixes": [
+        "改用 SSH：ssh-keygen -t ed25519 生成密钥，把公钥加到 GitHub 的 SSH keys",
+        "继续用 HTTPS 就把 PAT 当密码填，权限至少勾 repo",
+        "清掉旧凭据：Windows 在凭据管理器删 github.com，macOS 用 git credential-osxkeychain erase",
+        "确认远端是 git@github.com:用户名/仓库.git，而不是 https 地址"
+      ],
+      "tags": [
+        "git",
+        "认证",
+        "authentication",
+        "token",
+        "ssh",
+        "推送"
+      ],
+      "note": "看到这个错基本就是「还在用密码」——GitHub 的密码认证已经停了。"
+    },
+    {
+      "id": "oracle-ora-00933",
+      "category": "oracle",
+      "title": "Oracle：SQL 语句没正常结束（ORA-00933）",
+      "patterns": [
+        "ORA-00933",
+        "SQL command not properly ended"
+      ],
+      "meaning": "Oracle 把语句读到了不该出现的东西，或者少了该有的部分。最常见的成因是把 MySQL 的写法直接搬了过来。",
+      "causes": [
+        "用了 LIMIT n，Oracle 不认这个子句",
+        "表名、列名外面套了反引号（MySQL 风格）",
+        "UPDATE 里写了 JOIN 式的多表更新",
+        "在 JDBC / 驱动里执行时语句末尾多了分号"
+      ],
+      "fixes": [
+        "分页改成 FETCH FIRST 10 ROWS ONLY 或 ROWNUM <= 10",
+        "去掉反引号，Oracle 用双引号且只在需要区分大小写时用",
+        "多表更新改成 MERGE 或带子查询的 UPDATE",
+        "把整条语句贴进 SQL Developer / SQL*Plus，它会指到具体位置"
+      ],
+      "tags": [
+        "oracle",
+        "sql",
+        "ORA-00933",
+        "语法",
+        "分页"
+      ],
+      "note": "这个错误码只说「没正常结束」，不给位置，必须用工具看具体在哪。"
+    },
+    {
+      "id": "pg-role-not-exist",
+      "category": "postgresql",
+      "title": "PostgreSQL：没有这个角色（用户不存在）",
+      "patterns": [
+        "role \"postgres\" does not exist",
+        "FATAL: role .* does not exist",
+        "role .* does not exist"
+      ],
+      "meaning": "连接参数里的用户名，在这个 PostgreSQL 实例里不存在。库是连上了的，只是没有这个角色。",
+      "causes": [
+        "用默认 postgres 去连一个没有 postgres 角色的实例（Homebrew 初始化时用的是系统用户名）",
+        "连错了实例或端口，连到另一个库上",
+        "角色被删掉或改名了"
+      ],
+      "fixes": [
+        "换成你的系统用户名连：psql -U $(whoami) postgres",
+        "进去后 \\du 看现有角色列表",
+        "需要的话建一个：CREATE ROLE postgres LOGIN SUPERUSER;",
+        "连接串里显式写对用户名，别依赖默认值"
+      ],
+      "tags": [
+        "postgresql",
+        "psql",
+        "role",
+        "角色",
+        "认证",
+        "数据库"
+      ],
+      "note": "macOS 用 Homebrew 装的 PostgreSQL，默认超级用户是你的 Mac 用户名，不是 postgres。"
+    },
+    {
+      "id": "verilog-lhs-net",
+      "category": "verilog",
+      "title": "Verilog：给 wire 赋值了（左侧不能是 net）",
+      "patterns": [
+        "left-hand side cannot be a net",
+        "on left-hand side cannot be a net",
+        "cannot be assigned a value in an always block"
+      ],
+      "meaning": "你在 always / initial 块里给一个 wire 类型的信号赋值了。过程赋值只能写 reg（或 SystemVerilog 的 logic）。",
+      "causes": [
+        "端口声明成 wire，却在 always 里给它赋值",
+        "老代码里把 reg 改成了 wire",
+        "SystemVerilog 项目里仍用 wire 声明过程赋值的信号"
+      ],
+      "fixes": [
+        "把该信号声明成 reg（Verilog-2001）或 logic（SystemVerilog）",
+        "输出端口也要跟着改：output reg q 或 output logic q",
+        "组合逻辑用 always @(*) 且把所有分支写全，避免锁存器"
+      ],
+      "tags": [
+        "verilog",
+        "wire",
+        "reg",
+        "net",
+        "always",
+        "FPGA"
+      ],
+      "note": "wire 只能被 assign 或模块输出驱动，不能出现在 always 的左边。"
+    },
+    {
+      "id": "latex-emergency-stop",
+      "category": "latex",
+      "title": "LaTeX：编译被紧急中止（Emergency stop）",
+      "patterns": [
+        "Emergency stop",
+        "! Emergency stop",
+        "Fatal error occurred, no output PDF file produced"
+      ],
+      "meaning": "LaTeX 撞上了无法恢复的错误，直接停下，没有产出 PDF。中止的位置通常不是错误的位置。",
+      "causes": [
+        "环境或花括号没闭合，后面整段都错位",
+        "用了没定义的命令或没引入的宏包",
+        "两个宏包冲突",
+        "图片、子文件的路径写错"
+      ],
+      "fixes": [
+        "在日志里往前找第一条以 ! 开头的错误，那才是根因",
+        "核对 \\begin 与 \\end、花括号是否成对",
+        "把最近改的那段注释掉，二分定位",
+        "Overleaf 里打开 Logs and output files 看完整日志，别只看最后一行"
+      ],
+      "tags": [
+        "latex",
+        "报错",
+        "编译",
+        "Emergency stop",
+        "Overleaf"
+      ],
+      "note": "中止点是连锁反应的结果，根因永远在它前面。"
+    },
+    {
+      "id": "python-pygame-video",
+      "category": "python",
+      "title": "pygame：显示/视频系统没初始化",
+      "patterns": [
+        "video system not initialized",
+        "pygame.error: video system not initialized",
+        "No available video device"
+      ],
+      "meaning": "在用 pygame 的显示、字体或事件功能之前，显示子系统没起来；也可能当前环境根本没有可用的显示设备。",
+      "causes": [
+        "忘了调用 pygame.init()，或没调 pygame.display.set_mode()",
+        "在无显示器的服务器、SSH 会话里跑",
+        "WSL、远程桌面下 SDL 驱动选错"
+      ],
+      "fixes": [
+        "开头加 pygame.init()，画任何东西之前先 set_mode",
+        "无头环境设 SDL_VIDEODRIVER=dummy 再跑",
+        "WSL 下装 X 服务器或用 WSLg，远程桌面下别用 --headless"
+      ],
+      "tags": [
+        "python",
+        "pygame",
+        "SDL",
+        "显示",
+        "游戏"
+      ],
+      "note": "pygame.display.set_mode() 必须在任何绘制之前调用。"
     }
   ]
 }
