@@ -1,15 +1,93 @@
-# errsplain
+<div align="center">
 
-**把天书般的报错翻译成人话。**
+<img src="docs/banner.gif" alt="errsplain" width="100%" />
+
+<p>
+  <a href="https://github.com/Sept-Moon/errsplain/actions/workflows/test.yml">
+    <img src="https://github.com/Sept-Moon/errsplain/actions/workflows/test.yml/badge.svg" alt="CI" />
+  </a>
+  &nbsp;|&nbsp;
+  <a href="https://github.com/Sept-Moon/errsplain">
+    <img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sept-Moon/errsplain/stargazers">
+    <img src="https://img.shields.io/github/stars/Sept-Moon/errsplain?style=for-the-badge&logo=github" alt="Stars" />
+  </a>
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="MIT License" />
+  </a>
+  <img src="https://img.shields.io/badge/版本-v0.1.9-0077B6?style=for-the-badge" alt="版本 v0.1.9" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sept-Moon/errsplain/network/members">
+    <img src="https://img.shields.io/github/forks/Sept-Moon/errsplain?style=for-the-badge&logo=github&color=orange" alt="Forks" />
+  </a>
+  <a href="https://github.com/Sept-Moon/errsplain/issues">
+    <img src="https://img.shields.io/github/issues/Sept-Moon/errsplain?style=for-the-badge&color=F48D73" alt="Issues" />
+  </a>
+  <a href="https://github.com/Sept-Moon/errsplain/graphs/contributors">
+    <img src="https://img.shields.io/github/contributors/Sept-Moon/errsplain?style=for-the-badge&color=2088FF" alt="Contributors" />
+  </a>
+  <a href="https://github.com/Sept-Moon/errsplain/commits/main">
+    <img src="https://img.shields.io/github/last-commit/Sept-Moon/errsplain?style=for-the-badge&color=blueviolet" alt="Last Commit" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />&nbsp;
+  <img src="https://img.shields.io/badge/PySide6-202355?style=for-the-badge&logo=qt&logoColor=white" alt="PySide6" />&nbsp;
+  <img src="https://img.shields.io/badge/依赖-纯标准库-2A9D8F?style=for-the-badge" alt="纯标准库" />&nbsp;
+  <img src="https://img.shields.io/badge/运行-纯离线-6C757D?style=for-the-badge" alt="纯离线" />&nbsp;
+  <img src="https://img.shields.io/badge/界面-CLI%20%2F%20桌面端-8257E5?style=for-the-badge" alt="CLI / 桌面端" />
+</p>
+
 **不止告诉你「大概是什么问题」，还去你机器上查「现在到底是什么状态」。**
 
-**命令行 + IDE 剪贴板（VS Code / Visual Studio / PyCharm / IDEA / Rider 等，Windows）** · 纯离线 · 零第三方依赖 · 中英双语 · 可扩展词库
+纯离线 · 零第三方运行时依赖 · 中英双语 · 命令行管道 / 剪贴板 / 常驻监听 · 另有 Windows 图形桌面端 · 可扩展词库
 
-终端里用管道直读；在 VS Code、Visual Studio、PyCharm、IDEA、Rider 等 IDE 里复制报错，也能用 `errsplain watch` / `errsplain clip` 翻译（Windows）。
+<sub>Translate cryptic error messages into plain language — offline, zero-dependency, CLI & desktop.</sub>
+
+<p align="center">
+  <a href="https://github.com/Sept-Moon/errsplain/issues">反馈 Issue</a> ·
+  <a href="CONTRIBUTING.md">参与贡献</a> ·
+  <a href="https://github.com/Sept-Moon/errsplain/releases">Releases</a> ·
+  <a href="https://github.com/Sept-Moon/errsplain">GitHub 主页</a>
+</p>
+
+> 纯离线、不上传报错：除诊断里可选的 DNS / 证书有效期检查外不发起网络请求，不需要账号或 API Key。
+
+</div>
 
 ![报错翻译主界面（深色）](docs/screenshot-translate.png)
 
+## ✨ 亮点
+
+| 能力 | 说明 |
+| --- | --- |
+| 🔌 **纯离线** | 不联网、不上传报错、不需要账号或 API Key，内网、飞机上、涉密环境都能用 |
+| 🩺 **现场诊断** | 只读检查模块、端口、路径、命令、环境变量、域名等，给出可复制的修复命令 |
+| 🌐 **中英双语** | 记不住英文原文也能查，中文双字组比对，不依赖分词库 |
+| 📚 **1063 词条** | 覆盖 154 个分类，1319 条真实报错回归用例守护 |
+| 🖥️ **双端形态** | 命令行管道 / 剪贴板 / 常驻监听，另有 Windows 图形桌面端 |
+| 🧩 **可扩展** | 支持私有词条覆盖内置，词库欢迎 PR 补充 |
+
+## 📸 界面一览
+
+报错翻译主界面：贴入或粘贴报错，给出中文解释、原因和可复制的修复命令（浅色主题，另有深色一套）。
+
 ![报错翻译主界面（浅色）](docs/screenshot-translate-light.png)
+
+截图翻译：框选屏幕上的报错，OCR 识别纠错后直接给出结论。
+
+![截图翻译页面](docs/screenshot-capture.png)
+
+历史：最近翻译过的记录可按关键词搜索，点一条重新打开。
+
+![历史记录页面](docs/screenshot-history.png)
 
 犯错不可怕，看不懂报错才可怕。`errsplain` 让一段 `fatal: refusing to merge unrelated histories` 变成：
 
@@ -593,6 +671,22 @@ CI 会在 Linux / Windows / macOS × Python 3.9 / 3.11 / 3.13 上跑测试和词
 - [x] 修复命令一键复制：命令行单独成块，桌面版每条命令一个复制按钮
 - [ ] 本地向量检索（仍然离线），提升模糊匹配能力
 
+## 常见问题
+
+**errsplain 会联网吗？** 工具本身纯离线：除诊断里可选的 DNS / 证书有效期检查外，不发起网络请求；报错内容不上传、不经过第三方，不需要账号或 API Key。
+
+**我的报错会被上传吗？** 不会。匹配和处理全部在本机完成，剪贴板、历史记录也只存在本地。
+
+**支持哪些操作系统？** 命令行与匹配引擎跨平台（Python 3.9+）；`clip` / `watch` 剪贴板监听和图形桌面端目前仅 Windows，macOS / Linux 可用管道 `命令 2>&1 | errsplain`。
+
+**怎么补充私有报错？** 在 `~/.errsplain/entries.json` 放一份同格式词条，启动时自动加载，同 id 覆盖内置；详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+**识别不出来怎么办？** 一条没命中时会列出最接近的候选并标注「仅供参考」；补上完整报错原文再试，或按 [CONTRIBUTING.md](CONTRIBUTING.md) 提词条。
+
 ## 许可
 
 MIT —— 随便用，随便改。
+
+## 商标与关联说明
+
+本项目与各编译器、IDE、运行时及操作系统厂商无隶属、代理或合作关系。文档与界面中出现的工具名、报错代码、工程格式名称（如 `.uvproj`、`.csproj`、`package.json`）仅用于说明兼容性与定位报错，相关商标与产品名称归各自权利人所有；本项目未使用任何厂商的 Logo、商标字体或官方素材。

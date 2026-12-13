@@ -41,7 +41,7 @@ _SENTENCE_AHEAD = re.compile(f"[{_CJK_RANGE}<（）、，。；：！？,.;:!?]"
 # 前面紧挨着字母/数字/路径分隔符的不算（`my-python`、`/usr/bin/python` 里的那个）。
 _PROSE_COMMAND = re.compile(
     r"(?<![\w./\\-])("
-    + "|".join(sorted(_COMMAND_HEADS, key=len, reverse=True))
+    + "|".join(re.escape(h) for h in sorted(_COMMAND_HEADS, key=len, reverse=True))
     + r")((?:[ \t]+[^\s"
     + _CJK_RANGE
     + r"，。；：、（）【】“”‘’]+){1,8})"

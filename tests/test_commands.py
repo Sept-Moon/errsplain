@@ -105,6 +105,18 @@ class TestProseCommands(unittest.TestCase):
             with self.subTest(文本=文本):
                 self.assertEqual(extract_commands([文本]), ())
 
+    def test_含加号的编译器命令也抽(self):
+        # g++ / clang++ 命令头里的 + 是字面字符；拼进正则时必须转义，
+        # 否则在 Python 3.9 的正则引擎里会被当成重复量词（multiple repeat）。
+        self.assertEqual(
+            extract_commands(["编译：g++ main.cpp -o main 运行"]),
+            ("g++ main.cpp -o main",),
+        )
+        self.assertEqual(
+            extract_commands(["编译：clang++ app.cpp -std=c++17"]),
+            ("clang++ app.cpp -std=c++17",),
+        )
+
     def test_赋值语句不是命令(self):
         self.assertEqual(extract_commands(["用 df = df.reset_index(drop=True) 去重"]), ())
 
