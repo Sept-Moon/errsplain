@@ -39,7 +39,7 @@ classifiers = [
 Homepage = "https://github.com/Sept-Moon/errsplain"
 Repository = "https://github.com/Sept-Moon/errsplain"
 Issues = "https://github.com/Sept-Moon/errsplain/issues"
-Changelog = "https://github.com/Sept-Moon/errsplain/releases"
+Changelog = "https://github.com/Sept-Moon/errsplain/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # 本项目的测试全部基于标准库 unittest，无需额外依赖：

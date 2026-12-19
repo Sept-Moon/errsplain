@@ -54,6 +54,7 @@
 <p align="center">
   <a href="https://github.com/Sept-Moon/errsplain/issues">反馈 Issue</a> ·
   <a href="CONTRIBUTING.md">参与贡献</a> ·
+  <a href="CHANGELOG.md">更新日志</a> ·
   <a href="https://github.com/Sept-Moon/errsplain/releases">Releases</a> ·
   <a href="https://github.com/Sept-Moon/errsplain">GitHub 主页</a>
 </p>
