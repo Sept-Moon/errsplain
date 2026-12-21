@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QAction, QFont
+from PySide6.QtGui import QAction, QFont, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -187,13 +187,20 @@ class MainWindow(QWidget):
 
         品牌行 = QHBoxLayout()
         品牌行.setSpacing(10)
-        标志 = QLabel("E")
+        标志 = QLabel()
         标志.setFixedSize(32, 32)
         标志.setAlignment(Qt.AlignCenter)
-        标志.setStyleSheet(
-            f"background:{theme.ACCENT}; color:#FFFFFF; border-radius:8px; "
-            f"font-size:16px; font-weight:700;"
-        )
+        品牌图 = QPixmap(str(Path(__file__).resolve().parents[2] / "docs" / "logo.png"))
+        if not 品牌图.isNull():
+            标志.setPixmap(
+                品牌图.scaled(32, 32, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            )
+        else:
+            标志.setText("E")
+            标志.setStyleSheet(
+                f"background:{theme.ACCENT}; color:#FFFFFF; border-radius:8px; "
+                f"font-size:16px; font-weight:700;"
+            )
         品牌文字 = QVBoxLayout()
         品牌文字.setSpacing(2)
         品牌名 = label(APP_NAME, size=16, color="TEXT", bold=600)
