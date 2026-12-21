@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import difflib
 import io
-import json
 import math
 import os
 import re
@@ -15,12 +13,16 @@ from collections.abc import Sequence
 from typing import cast
 
 from . import __version__
-from .clipboard import ClipboardError, get_text
 from .context import detect_stack
 from .database import DatasetError, categories, load_entries_with_overrides
 from .layout import NBSP, disp_width, protect_code, strip_note_prefix, truncate, wrap
 from .matcher import Match, match, pick_best_line, suggest
-from .textio import read_report_file
+
+
+def get_text(*args, **kwargs):
+    """延迟加载剪贴板模块：只有真的要读剪贴板时才 import 它，省启动开销。"""
+    from .clipboard import get_text as _get_text
+    return _get_text(*args, **kwargs)
 
 
 class Palette:
@@ -527,6 +529,7 @@ def _read_query(args: argparse.Namespace) -> str:
     if args.clip:
         parts.append(get_text())
     if args.file:
+        from .textio import read_report_file
         parts.append(read_report_file(args.file))
     if args.stdin:
         parts.append(sys.stdin.read())
@@ -539,8 +542,11 @@ def _read_query(args: argparse.Namespace) -> str:
         return sys.stdin.read().strip()
     try:
         return get_text().strip()
-    except ClipboardError:
-        return ""
+    except Exception as exc:
+        from .clipboard import ClipboardError
+        if isinstance(exc, ClipboardError):
+            return ""
+        raise
 
 
 def _positive_int(value: str) -> int:
@@ -765,6 +771,7 @@ def main(argv: list[str] | None = None) -> int:
         已知分类 = {e.category for e in entries}
         if category not in 已知分类:
             print(p.paint(f"没有 {category!r} 这个分类。", p.red), file=sys.stderr)
+            import difflib
             相近 = difflib.get_close_matches(category, sorted(已知分类), n=3, cutoff=0.5)
             if 相近:
                 print("  相近的分类：" + " / ".join(相近), file=sys.stderr)
@@ -774,6 +781,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.list:
         列出的 = [e for e in entries if not category or e.category == category]
         if args.json:
+            import json
             _force_json_utf8()
             print(json.dumps([_to_dict(Match(e, 1.0, ())) for e in 列出的], ensure_ascii=False, indent=2))
             return 0
@@ -790,11 +798,14 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         query = _read_query(args)
-    except ClipboardError as exc:
-        print(p.paint(f"剪贴板错误：{exc}", p.red), file=sys.stderr)
-        return 2
     except OSError as exc:
         print(p.paint(f"读取报错文件失败：{exc}", p.red), file=sys.stderr)
+        return 2
+    except Exception as exc:
+        from .clipboard import ClipboardError
+        if not isinstance(exc, ClipboardError):
+            raise
+        print(p.paint(f"剪贴板错误：{exc}", p.red), file=sys.stderr)
         return 2
     if not query:
         # 不管 stdin 是不是终端，都别静默退出：用户看到空白只会以为程序坏了
@@ -851,6 +862,7 @@ def main(argv: list[str] | None = None) -> int:
         results = results[:1]
 
     if args.json:
+        import json
         _force_json_utf8()
         payload: list[dict[str, object]] | dict[str, object] = [_to_dict(m) for m in results]
         if args.diagnose:

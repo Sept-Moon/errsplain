@@ -19,7 +19,9 @@
   <a href="./LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="MIT License" />
   </a>
-  <img src="https://img.shields.io/badge/版本-v0.1.12-0077B6?style=for-the-badge" alt="版本 v0.1.12" />
+  <a href="https://github.com/Sept-Moon/errsplain/releases">
+    <img src="https://img.shields.io/github/v/release/Sept-Moon/errsplain?style=for-the-badge&label=版本&color=0077B6" alt="版本" />
+  </a>
 </p>
 
 <p align="center">
