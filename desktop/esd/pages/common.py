@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import ctypes
+from pathlib import Path
 
 from PySide6.QtCore import QObject, QThread, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
@@ -48,7 +49,12 @@ def apply_title_bar(widget: QWidget, dark: bool) -> None:
 
 
 def app_icon() -> QIcon:
-    """代码画一个图标，不依赖外部图片文件。"""
+    """优先使用 docs/logo.png；文件缺失或无法加载时，退回代码画的简化图标。"""
+    logo = Path(__file__).resolve().parents[3] / "docs" / "logo.png"
+    if logo.is_file():
+        icon = QIcon(str(logo))
+        if not icon.isNull():
+            return icon
     pixmap = QPixmap(64, 64)
     pixmap.fill(Qt.transparent)
     painter = QPainter(pixmap)
