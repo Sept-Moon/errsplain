@@ -20,6 +20,7 @@ except ImportError:  # 旧版共存时只是没有弱候选，不能让整个界
     suggest = None
 
 from . import ocrfix
+from .resources import resource_path
 
 
 class EngineError(RuntimeError):
@@ -53,9 +54,7 @@ def _repo_builtin() -> Path | None:
     不这样做的话，改完词库必须重新安装一遍才能在界面上看到，改一条就要装一次。
     路径不存在（例如打包分发、单独拷走 desktop 目录）时返回 None，走默认查找。
     """
-    candidate = (
-        Path(__file__).resolve().parents[2] / "errsplain" / "data" / "entries.json"
-    )
+    candidate = resource_path("errsplain", "data", "entries.json")
     return candidate if candidate.is_file() else None
 
 

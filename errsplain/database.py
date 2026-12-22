@@ -36,7 +36,10 @@ def _load_file(path: Path, *, required: bool) -> list[dict]:
 
 
 def load_entries_with_overrides(
-    *, builtin: Path | None = None, include_user: bool = True
+    *,
+    builtin: Path | None = None,
+    include_user: bool = True,
+    validate_builtin: bool = True,
 ) -> tuple[list[Entry], list[str]]:
     """加载内置词条 + 用户词条。
 
@@ -45,28 +48,41 @@ def load_entries_with_overrides(
 
     同一个文件内部的重复 id 是数据错误，必须在合并前报告；否则先去重再
     校验会让重复 id 静默覆盖，CLI 与测试都看不到问题。
+
+    `validate_builtin=False` 跳过内置词条的逐条字段校验（用户词条始终校验）：
+    内置词库由 CI 的 `--validate` 和测试守住，日常调用没必要每次花十几毫秒
+    重跑一遍；构造 Entry 失败仍会转成 DatasetError，不会裸抛异常。
     """
-    sources = [("内置词库", _load_file(builtin or _DEFAULT_DATA, required=True))]
+    sources = [
+        ("内置词库", _load_file(builtin or _DEFAULT_DATA, required=True), validate_builtin)
+    ]
     if include_user:
-        sources.append(("用户词库", _load_file(_USER_DATA, required=False)))
+        sources.append(("用户词库", _load_file(_USER_DATA, required=False), True))
 
     problems: list[str] = []
     by_id: dict[str, Entry] = {}
     overrides: list[str] = []
-    for source, raw_entries in sources:
+    for source, raw_entries, need_validate in sources:
         source_ids: set[str] = set()
         for i, raw in enumerate(raw_entries):
             if not isinstance(raw, dict):
                 problems.append(f"{source}第 {i + 1} 条不是对象")
                 continue
-            errs = validate_entry(raw)
-            if errs:
+            if need_validate:
+                errs = validate_entry(raw)
+                if errs:
+                    problems.append(
+                        f"{source}第 {i + 1} 条 ({raw.get('id', '?')}): "
+                        + "; ".join(errs)
+                    )
+                    continue
+            try:
+                entry = Entry.from_dict(raw)
+            except (KeyError, TypeError, ValueError) as exc:
                 problems.append(
-                    f"{source}第 {i + 1} 条 ({raw.get('id', '?')}): "
-                    + "; ".join(errs)
+                    f"{source}第 {i + 1} 条 ({raw.get('id', '?')}): 词条格式错误: {exc}"
                 )
                 continue
-            entry = Entry.from_dict(raw)
             if entry.id in source_ids:
                 problems.append(f"{source}第 {i + 1} 条 ({entry.id}): id 重复")
                 continue

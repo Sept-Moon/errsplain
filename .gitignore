@@ -12,5 +12,6 @@ env/
 coverage.xml
 htmlcov/
 *.log
+*.spec
 .DS_Store
 .preview/

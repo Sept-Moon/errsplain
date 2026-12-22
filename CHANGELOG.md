@@ -2,6 +2,17 @@
 
 本项目的所有重要变更都记录在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 改进
+
+- 去掉 `dataclasses` 依赖：`Entry` / `Match` 改用 `NamedTuple`，CLI 启动更快
+- 匹配引擎：pattern 预处理（紧凑写法 / 通配正则一次算好），模糊比对前加字符重合上界预筛，单次匹配约 18.6ms → 13ms
+- 词库加载：日常运行跳过内置词条的重复字段校验（用户词条仍校验，`--validate` 仍全量校验）；`validate_entry` 归一化只做一次
+- 桌面端新增 PyInstaller 单文件打包（`desktop/build_exe.py`），资源路径兼容冻结运行（`esd/resources.py`）
+- README「收录的报错」长表移至 `docs/entries.md`
+- CI 新增 coverage job，覆盖率报告写入 Step Summary
+
 ## [0.1.12] - 2026-12-13
 
 ### 新增

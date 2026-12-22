@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from . import capture, engine, hotkey, ocr, selection, theme
+from .resources import resource_path
 from .pages.capture_page import CapturePage
 from .pages.common import (
     APP_NAME,
@@ -190,7 +191,7 @@ class MainWindow(QWidget):
         标志 = QLabel()
         标志.setFixedSize(32, 32)
         标志.setAlignment(Qt.AlignCenter)
-        品牌图 = QPixmap(str(Path(__file__).resolve().parents[2] / "docs" / "logo.png"))
+        品牌图 = QPixmap(str(resource_path("docs", "logo.png")))
         if not 品牌图.isNull():
             标志.setPixmap(
                 品牌图.scaled(32, 32, Qt.KeepAspectRatio, Qt.SmoothTransformation)

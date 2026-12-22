@@ -6,13 +6,13 @@
 from __future__ import annotations
 
 import ctypes
-from pathlib import Path
 
 from PySide6.QtCore import QObject, QThread, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from .. import theme
+from ..resources import resource_path
 from ..widgets import label
 from errsplain import __version__ as errsplain_version
 
@@ -50,7 +50,7 @@ def apply_title_bar(widget: QWidget, dark: bool) -> None:
 
 def app_icon() -> QIcon:
     """优先使用 docs/logo.png；文件缺失或无法加载时，退回代码画的简化图标。"""
-    logo = Path(__file__).resolve().parents[3] / "docs" / "logo.png"
+    logo = resource_path("docs", "logo.png")
     if logo.is_file():
         icon = QIcon(str(logo))
         if not icon.isNull():

@@ -739,7 +739,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        entries, overrides = load_entries_with_overrides()
+        entries, overrides = load_entries_with_overrides(validate_builtin=args.validate)
     except DatasetError as exc:
         print(p.paint(f"词库错误: {exc}", p.red), file=sys.stderr)
         return 2

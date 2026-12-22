@@ -11,9 +11,9 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from functools import lru_cache
+from typing import NamedTuple
 
 from .models import Entry, normalize
 
@@ -84,8 +84,7 @@ _ANCHOR = "^"
 _ANCHOR_BONUS = 0.06
 
 
-@dataclass
-class Match:
+class Match(NamedTuple):
     """一次匹配结果。"""
 
     entry: Entry
@@ -164,8 +163,23 @@ def _pattern_regex(pn: str) -> re.Pattern[str] | None:
 
 
 @lru_cache(maxsize=4096)
-def _norm_patterns(entry: Entry) -> tuple[str, ...]:
-    return tuple(pn for pn in (normalize(p) for p in entry.patterns) if pn)
+def _patterns_index(
+    entry: Entry,
+) -> tuple[tuple[str, str, str, re.Pattern[str] | None, bool], ...]:
+    """把词条的所有 pattern 预处理一次，匹配时不再重复归一化/查 lru_cache。
+
+    每项是 (归一化文本, 锚定比较目标, 去空格紧凑版, 通配正则或 None, 是否锚定)。
+    """
+    out: list[tuple[str, str, str, re.Pattern[str] | None, bool]] = []
+    for raw in entry.patterns:
+        pn = normalize(raw)
+        if not pn:
+            continue
+        if pn.startswith(_ANCHOR):
+            out.append((pn, pn[len(_ANCHOR):], "", None, True))
+        else:
+            out.append((pn, "", pn.replace(" ", ""), _pattern_regex(pn), False))
+    return tuple(out)
 
 
 # 口语别名（entry.aliases）：2~3 个字的中文说法，短于 pattern 的长度下限
@@ -235,8 +249,6 @@ def _score_entry(
     reasons: list[str] = []
     score = 0.0
 
-    patterns = _norm_patterns(entry)
-
     # 1) 原文片段精确命中 —— 最强的信号
     #    这里不 break，要把命中的最长 pattern 长度一并记下来给同分排序用：
     #    一行 `undefined reference to `_sbrk'` 同时命中通用词条的前缀 pattern
@@ -244,24 +256,23 @@ def _score_entry(
     best_pattern = 0.0
     best_len = 0
     anchored = False
-    for pn in patterns:
+    for pn, target, compact, rx, is_anchor in _patterns_index(entry):
         # 锚定 pattern：只有整句等于它才算命中（见 `_ANCHOR`）
-        if pn.startswith(_ANCHOR):
-            if query_norm == pn[len(_ANCHOR):]:
+        if is_anchor:
+            if query_norm == target:
                 best_pattern = 1.0
-                best_len = max(best_len, len(pn) - len(_ANCHOR))
+                best_len = max(best_len, len(target))
                 anchored = True
             continue
         if pn in query_norm:
             best_pattern = 1.0
             best_len = max(best_len, len(pn))
             continue
-        if pn.replace(" ", "") in query_compact:
+        if compact in query_compact:
             best_pattern = max(best_pattern, 0.92)
             best_len = max(best_len, len(pn))
             continue
         # 带 .* 通配的 pattern（如 "Swap file .* already exists"）
-        rx = _pattern_regex(pn)
         if rx is not None and rx.search(query_norm):
             best_pattern = max(best_pattern, 0.95)
             best_len = max(best_len, len(pn))
@@ -365,6 +376,12 @@ def _score_entry(
                 if max(ratio_ub, local_ub * 0.95) < 0.55:
                     continue
                 fuzzy_matcher.set_seq1(pn)
+                # 字符多重集重合上界（quick_ratio）比长度上界更紧：公共字符总数
+                # 记为 T，则 ratio ≤ qr、最长公共块 ≤ T，两者都够不到 0.55 就跳过。
+                qr = fuzzy_matcher.quick_ratio()
+                common = qr * (plen + qlen) / 2.0
+                if max(qr, (common / plen) * 0.95) < 0.55:
+                    continue
                 # ratio() 与 find_longest_match() 各自都要跑一遍匹配，
                 # 而 get_matching_blocks() 一次就能同时得出两者：
                 # ratio = 2*matches/(la+lb)，最长块就是 find_longest_match 的结果。
@@ -466,8 +483,7 @@ def match(
             continue
         if boost_categories and entry.category in boost_categories:
             # 上下文加分只在这里加：门槛判定已经过了，不会改变「算不算命中」。
-            m = replace(
-                m,
+            m = m._replace(
                 score=min(1.0, m.score + _CONTEXT_BONUS),
                 reasons=m.reasons + (_CONTEXT_REASON,),
                 context=True,
@@ -591,7 +607,7 @@ def suggest(
 
 def clear_cache() -> None:
     """清空词条缓存（词库热重载/测试时用）。"""
-    _norm_patterns.cache_clear()
+    _patterns_index.cache_clear()
     _norm_aliases.cache_clear()
     _clean_patterns.cache_clear()
     _entry_tokens.cache_clear()

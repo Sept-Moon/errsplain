@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any, NamedTuple
 
 # 反引号里的片段：`pip install xxx`
 _CODE_SPAN = re.compile(r"`([^`\n]+)`")
@@ -188,8 +188,7 @@ def _tail_is_enough(cmd: str) -> bool:
     return True
 
 
-@dataclass(frozen=True)
-class Entry:
+class Entry(NamedTuple):
     """一条报错词条。
 
     id:       唯一标识，小写字母/数字/连字符
@@ -205,6 +204,9 @@ class Entry:
     aliases:  可选，2~3 个字的中文口语说法（"段错误""死循环"）。这类短语短于
               pattern 的长度下限、不能当 pattern 用，但学生就是这么打的；
               只在查询几乎就是这条别名时才算命中（见 matcher 的别名规则）
+
+    用 NamedTuple 而不是 dataclass：后者会拉起 inspect / ast / dis 一整条
+    导入链（实测 ~16ms），只为两个数据类不值得。
     """
 
     id: str
@@ -212,12 +214,12 @@ class Entry:
     title: str
     patterns: tuple[str, ...]
     meaning: str
-    causes: tuple[str, ...] = field(default_factory=tuple)
-    fixes: tuple[str, ...] = field(default_factory=tuple)
-    tags: tuple[str, ...] = field(default_factory=tuple)
+    causes: tuple[str, ...] = ()
+    fixes: tuple[str, ...] = ()
+    tags: tuple[str, ...] = ()
     note: str = ""
-    commands: tuple[str, ...] = field(default_factory=tuple)
-    aliases: tuple[str, ...] = field(default_factory=tuple)
+    commands: tuple[str, ...] = ()
+    aliases: tuple[str, ...] = ()
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> "Entry":
@@ -307,30 +309,50 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
         elif not all(isinstance(item, str) and item.strip() for item in items):
             errors.append("commands 的元素必须是非空字符串")
 
-    for key in ("patterns", "causes", "fixes", "tags"):
+    if "patterns" in raw:
+        items = raw["patterns"]
+        if not isinstance(items, list):
+            errors.append("patterns 必须是数组")
+        elif not all(isinstance(item, str) for item in items):
+            errors.append("patterns 的元素必须是字符串")
+        elif not items:
+            errors.append("patterns 必须是非空数组")
+        else:
+            # 只归一化一次：原先三个 any/all 会反复调用 normalize（正则替换，挺贵）。
+            空串 = False
+            非锚定太短 = False
+            锚定太短 = False
+            for item in items:
+                if not item.strip():
+                    空串 = True
+                    break
+                归一 = normalize(item)
+                if item.startswith("^"):
+                    # 锚定 pattern（`^` 开头）只做整句比较，不会当子串到处误命中，
+                    # 所以不适用「≥4 字符」这条下限——像「死锁」这种两字短语，
+                    # 整句锚定恰恰是最精确的写法。只要求去掉 `^` 后非空。
+                    if len(归一.lstrip("^")) < 2:
+                        锚定太短 = True
+                        break
+                elif len(归一) < 4:
+                    非锚定太短 = True
+                    break
+            if 空串:
+                errors.append("patterns 中不能有空字符串")
+            elif 非锚定太短:
+                errors.append("patterns 归一化后长度不能短于 4 个字符")
+            elif 锚定太短:
+                errors.append("锚定 pattern（^ 开头）去掉 ^ 后不能短于 2 个字符")
+
+    for key in ("causes", "fixes", "tags"):
         if key not in raw:
             continue
         items = raw[key]
         if not isinstance(items, list):
             errors.append(f"{key} 必须是数组")
             continue
-        if key == "patterns" and not items:
-            errors.append("patterns 必须是非空数组")
         if not all(isinstance(item, str) for item in items):
             errors.append(f"{key} 的元素必须是字符串")
-        elif key == "patterns" and not all(item.strip() for item in items):
-            errors.append("patterns 中不能有空字符串")
-        elif key == "patterns" and any(
-            # 锚定 pattern（`^` 开头）只做整句比较，不会当子串到处误命中，
-            # 所以不适用「≥4 字符」这条下限——像「死锁」这种两字短语，
-            # 整句锚定恰恰是最精确的写法。只要求去掉 `^` 后非空。
-            not p.startswith("^") and len(normalize(p)) < 4 for p in items
-        ):
-            errors.append("patterns 归一化后长度不能短于 4 个字符")
-        elif key == "patterns" and any(
-            p.startswith("^") and len(normalize(p).lstrip("^")) < 2 for p in items
-        ):
-            errors.append("锚定 pattern（^ 开头）去掉 ^ 后不能短于 2 个字符")
 
     if "aliases" in raw:
         items = raw["aliases"]
