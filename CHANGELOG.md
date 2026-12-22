@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 词库 1078 → 1097（+19 条学生高频报错）：Git 首次推送 / 克隆 6 条、MySQL 2 条、pandas 数据分析 2 条、npm / 前端 2 条、嵌入式与 FPGA 7 条（Keil C51 WARNING L15 / ERROR C249、STC-ISP 检测目标单片机、ST-Link、Arduino avrdude、Vivado Synth 8-439、Quartus Error 10170）
+- 继续扩词库 1097 → 1121（+24 条）：Git RPC failed / early EOF / MERGE_HEAD / 嵌套仓库 / bad config line 5 条，Python 与 pandas 6 条（缺冒号、意外 EOF、标量 DataFrame、找不到工作表、pip SSL 证书失败、画图无数值列），Java 构造方法 1 条、C/C++ const 2 条、前端 3 条（非法选择器、React 对象 child、Axios 状态码）、浏览器网络 2 条、Verilog 多驱动与锁存器 2 条、CubeIDE 调试启动、Keil L250 2KB 限制、Ubuntu apt 锁各 1 条
+- 第三批扩词库 1121 → 1145（+24 条）：Keil A1163E / L6235E / ST-Link 固件升级 3 条，Python 与 pandas 6 条（默认参数顺序、小写关键字、字面量赋值、列名长度不匹配、DataFrame 构造、concat 空列表），Java lambda effectively final 与受检异常 2 条，C/C++ 4 条，前端 5 条（ESM import、裸模块名、file:// 资源、React 18 createRoot、React Router 上下文），Ubuntu apt 找不到包、SQL 重复列名、Vivado Place 30-574、Quartus 输出恒定电平各 1 条
+- 第一批 1000 条扩充（200 条，1145 → 1345）：新增 C/C++ MSVC / GCC 诊断、Java / Go / Rust / Node 高频异常、Python 与 pandas 数据清洗、curl 退出码、前端 React / Vue / Vite / Webpack / 浏览器报错、MySQL、Git、Linux、Docker / Kubernetes、Windows 错误码、ESP32 / Arduino、Verilog / FPGA、C#、Kotlin / Swift / Dart / Ruby，以及 PowerShell、Android、iOS、Nginx、MongoDB、CMake、LaTeX、Spark、Hive、Unity 等分类；新增 `tests/test_batch_entries4.py` 覆盖 200 条新词条的字段完整性与带噪声 top1 回归
+- 第二批 1000 条扩充（200 条，1345 → 1545）：新增构建工具 CMake / Ninja / Autotools、Docker Compose / K8s / Terraform / Ansible、AWS / GCP、PostgreSQL / MySQL / SQLite / Redis / Elasticsearch / Kafka、Android / iOS、Excel / VBA / MATLAB / LaTeX / R / Julia、Haskell / Erlang / Elixir / Perl / Pascal / Fortran、Node 与 Webpack / gyp / 证书网络、React / Vue / Next.js、Selenium / pytest / VS Code 等 200 条；新增 `tests/test_batch_entries5.py` 覆盖字段完整性与带噪声 top1 回归
+- 第三批 1000 条扩充（200 条，1545 → 1745）：新增 C/C++ 编译与链接工具（GCC、MSVC、ld、Makefile、gdb、valgrind）、Rust / Go / Zig、嵌入式与单片机（STM32 HAL、Keil、ESP-IDF、FreeRTOS、STC51）、Verilog / VHDL / FPGA（Vivado、Quartus、Icarus）、Linux 命令与 Bash、Windows / CMD / PowerShell / WSL、SSH / scp / curl 与 HTTP 4xx、Git、Docker、证书 / 编码 / 压缩归档等 200 条；新增 `tests/test_batch_entries6.py` 覆盖字段完整性与带噪声 top1 回归
+- 第四批 1000 条扩充（200 条，1745 → 1945）：新增 Python 标准库与 argparse / 虚拟环境、NumPy / pandas / matplotlib / scikit-learn / PyTorch / CUDA、Django / Flask、Java 异常与 JDBC、Spring / MyBatis、MySQL / PostgreSQL / SQLite / Oracle / SQL Server、MongoDB / Redis / Elasticsearch / Kafka / RabbitMQ、C# 与 Ruby 等 200 条；新增 `tests/test_batch_entries7.py` 覆盖字段完整性与带噪声 top1 回归
+- 第五批 1000 条扩充（200 条，1945 → 2145）：新增 JavaScript / TypeScript、Node 与 Vite / Webpack / Rollup / ESLint、React / Vue / Next.js / Angular、微信小程序 / uni-app / 鸿蒙、Android / iOS / Flutter、Unity / Godot / Unreal、pytest / Jest / Selenium / Playwright / Cypress、GitHub Actions / Jenkins、Excel / Word / VBA / LaTeX / MATLAB / R / Markdown，以及数据结构与 OJ 运行期报错等 200 条；新增 `tests/test_batch_entries8.py` 覆盖字段完整性与带噪声 top1 回归。1000 条扩充计划全部完成（词库 1145 → 2145，172 个分类）
+- 桌面端界面改版：移除三张指标大卡改为一行轻量信息条，输入框自适应高度，结果卡加分段小标题与终端命令条，命令按平台过滤；结果卡拆到 `result_card.py`，翻译页与截图页共用 `ResultList`
+
 ### 改进
 
 - 去掉 `dataclasses` 依赖：`Entry` / `Match` 改用 `NamedTuple`，CLI 启动更快
