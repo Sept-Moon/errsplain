@@ -26,7 +26,7 @@ class SettingsPage(QWidget):
         layout.setContentsMargins(28, 24, 28, 24)
         layout.setSpacing(16)
 
-        page_header(layout, "设置")
+        page_header(layout, "设置", "外观、词库与全局热键")
 
         self._hotkey_dot: QLabel | None = None
         self._hotkey_badge: QLabel | None = None

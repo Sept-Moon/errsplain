@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from .. import engine, theme
+from ..result_card import plain_text
 from ..widgets import inline_html, label, tag
 from .common import 透明
 
@@ -29,18 +30,6 @@ def _shorten(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     return text[:limit].rstrip("，,、 ") + "…"
-
-
-def _plain(match) -> str:
-    e = match.entry
-    lines = [e.title, "", f"含义：{e.meaning}"]
-    if e.causes:
-        lines += ["", "原因："] + [f"· {c}" for c in e.causes]
-    if e.fixes:
-        lines += ["", "修复："] + [f"{i}. {f}" for i, f in enumerate(e.fixes, start=1)]
-    if e.note:
-        lines += ["", f"注意：{e.note}"]
-    return "\n".join(lines)
 
 
 class FloatingCard(QWidget):
@@ -202,6 +191,6 @@ class FloatingCard(QWidget):
     def mousePressEvent(self, event) -> None:  # noqa: N802
         # 点一下就把结果留在剪贴板里，然后收起
         if self._analysis is not None and self._analysis.best is not None:
-            QApplication.clipboard().setText(_plain(self._analysis.best))
+            QApplication.clipboard().setText(plain_text(self._analysis.best.entry))
         self._stop()
         self.close()

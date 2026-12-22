@@ -18,14 +18,16 @@ try:
 except Exception:
     theme = None
 
-# widgets 顶层依赖 PySide6；CI 默认不装桌面依赖，缺环境时整组跳过。
+# widgets / result_card 顶层依赖 PySide6；CI 默认不装桌面依赖，缺环境时整组跳过。
 if importlib.util.find_spec("PySide6") is not None:
     try:
-        from esd import widgets
+        from esd import result_card, widgets
     except Exception:
         widgets = None
+        result_card = None
 else:
     widgets = None
+    result_card = None
 
 
 @unittest.skipUnless(theme is not None, "缺少主题模块")
@@ -118,22 +120,22 @@ class TestInlineHtml(unittest.TestCase):
         self.assertIn("<br>", out)
 
 
-@unittest.skipUnless(widgets is not None, "缺少部件模块（PySide6）")
+@unittest.skipUnless(result_card is not None, "缺少结果卡模块（PySide6）")
 class TestConfidenceKind(unittest.TestCase):
     def test_high(self):
-        self.assertEqual(widgets._confidence_kind("高"), "ok")
+        self.assertEqual(result_card._confidence_kind("高"), "ok")
 
     def test_medium(self):
-        self.assertEqual(widgets._confidence_kind("中"), "warn")
+        self.assertEqual(result_card._confidence_kind("中"), "warn")
 
     def test_low(self):
-        self.assertEqual(widgets._confidence_kind("低"), "danger")
+        self.assertEqual(result_card._confidence_kind("低"), "danger")
 
     def test_unknown_falls_back(self):
-        self.assertEqual(widgets._confidence_kind("未知"), "accent")
+        self.assertEqual(result_card._confidence_kind("未知"), "accent")
 
 
-@unittest.skipUnless(widgets is not None, "缺少部件模块（PySide6）")
+@unittest.skipUnless(result_card is not None, "缺少结果卡模块（PySide6）")
 class TestPlainText(unittest.TestCase):
     def _entry(self, **kw):
         默认 = {
@@ -152,7 +154,7 @@ class TestPlainText(unittest.TestCase):
             fixes=["装依赖", "激活环境"],
             note="别用 sudo",
         )
-        out = widgets._plain_text(e)
+        out = result_card._plain_text(e)
         self.assertIn("找不到模块", out)
         self.assertIn("含义：模块没装上", out)
         self.assertIn("原因：", out)
@@ -163,11 +165,68 @@ class TestPlainText(unittest.TestCase):
         self.assertIn("注意：别用 sudo", out)
 
     def test_minimal_no_optional_sections(self):
-        out = widgets._plain_text(self._entry())
+        out = result_card._plain_text(self._entry())
         self.assertNotIn("原因：", out)
         self.assertNotIn("修复：", out)
         self.assertNotIn("注意：", out)
         self.assertIn("含义：模块没装上", out)
+
+    def test_commands_follow_platform(self):
+        e = self._entry(
+            commands=["where python", "which python", "python -m pip install requests"]
+        )
+        win = result_card._plain_text(e, is_windows=True)
+        self.assertIn("命令：", win)
+        self.assertIn("where python", win)
+        self.assertNotIn("which python", win)
+        posix = result_card._plain_text(e, is_windows=False)
+        self.assertIn("which python", posix)
+        self.assertNotIn("where python", posix)
+
+
+@unittest.skipUnless(result_card is not None, "缺少结果卡模块（PySide6）")
+class TestCommandPlatform(unittest.TestCase):
+    def test_windows_filters_posix_commands(self):
+        cmds = ["where python", "which python", "python -m pip install requests"]
+        shown = [c for c, _ in result_card.commands_for_platform(cmds, is_windows=True)]
+        self.assertIn("where python", shown)
+        self.assertNotIn("which python", shown)
+        self.assertIn("python -m pip install requests", shown)
+
+    def test_posix_filters_windows_commands(self):
+        cmds = ["where python", "which python", "netstat -ano | findstr :5000"]
+        shown = [c for c, _ in result_card.commands_for_platform(cmds, is_windows=False)]
+        self.assertEqual(shown, ["which python"])
+
+    def test_tags_only_platform_specific(self):
+        tagged = result_card.commands_for_platform(
+            ["where python", "pip install requests"], is_windows=True
+        )
+        self.assertEqual(tagged[0], ("where python", "Windows"))
+        self.assertEqual(tagged[1], ("pip install requests", ""))
+
+    def test_keeps_all_when_filter_empties(self):
+        shown = result_card.commands_for_platform(["which python"], is_windows=True)
+        self.assertEqual([c for c, _ in shown], ["which python"])
+
+    def test_extra_platform_patterns(self):
+        cases = {
+            "ipconfig /flushdns": "Windows",
+            "set NODE_OPTIONS=--openssl-legacy-provider": "Windows",
+            "echo %HTTPS_PROXY%": "Windows",
+            "xcode-select --install": "macOS / Linux",
+            "mkdir ~/.npm-global && npm config set prefix '~/.npm-global'": "macOS / Linux",
+            "netstat -tlnp": "macOS / Linux",
+            "echo $HTTPS_PROXY": "macOS / Linux",
+        }
+        for cmd, expected in cases.items():
+            is_win = expected == "Windows"
+            tagged = result_card.commands_for_platform([cmd], is_windows=is_win)
+            self.assertEqual(tagged, [(cmd, expected)], cmd)
+
+    def test_cross_platform_service_not_misclassified(self):
+        tagged = result_card.commands_for_platform(["docker service ls"], is_windows=True)
+        self.assertEqual(tagged, [("docker service ls", "")])
 
 
 if __name__ == "__main__":

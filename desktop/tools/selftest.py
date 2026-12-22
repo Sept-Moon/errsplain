@@ -91,11 +91,26 @@ Error: listen EADDRINUSE: address already in use :::8080
     for _ in range(8):
         app.processEvents()
     check("四页齐全", w.stack.count() == 4, str(w.stack.count()))
+
+    inp = w.translate_page.input
+    inp.setPlainText("ModuleNotFoundError: No module named 'requests'")
+    for _ in range(4):
+        app.processEvents()
+    check("单行输入框不超高", inp.height() < 100, f"{inp.height()}px")
+    inp.setPlainText("\n".join(["line"] * 60))
+    for _ in range(4):
+        app.processEvents()
+    check("长日志输入框封顶", inp.height() == inp._max_height, f"{inp.height()}px")
+    inp.setPlainText("ModuleNotFoundError: No module named 'requests'")
+    for _ in range(4):
+        app.processEvents()
+
     w.translate_page.show_analysis(a)
     for _ in range(4):
         app.processEvents()
-    check("结果卡渲染", w.translate_page.results.count() >= 2)
-    首卡 = w.translate_page.results.itemAt(0).widget()
+    cards = w.translate_page.result_list.cards()
+    check("结果卡渲染", len(cards) >= 2, str(len(cards)))
+    首卡 = cards[0]
     check("结果卡默认精简", hasattr(首卡, "_toggle_btn") and not 首卡._expanded)
     展开前 = 首卡._可折叠[0][0].text()
     首卡._toggle()
@@ -118,7 +133,7 @@ Error: listen EADDRINUSE: address already in use :::8080
         app.processEvents()
     check("切到浅色", _theme.mode() == "light")
     check("切后四页仍在", w.stack.count() == 4)
-    check("切后结果还在", w.translate_page.results.count() >= 2)
+    check("切后结果还在", len(w.translate_page.result_list.cards()) >= 2)
     w.set_theme(原模式, persist=False)
     for _ in range(4):
         app.processEvents()

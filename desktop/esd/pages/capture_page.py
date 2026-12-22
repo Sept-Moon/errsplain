@@ -9,13 +9,13 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
 
 from .. import engine, ocr, theme
-from ..widgets import ResultCard, card, dot, keycap, label, primary_button, tag
+from ..result_card import ResultList
+from ..widgets import card, dot, keycap, label, primary_button, tag
 from .common import 透明, clear_layout, page_header
 
 
@@ -30,7 +30,7 @@ class CapturePage(QWidget):
         layout.setContentsMargins(28, 24, 28, 24)
         layout.setSpacing(16)
 
-        page_header(layout, "截图翻译")
+        page_header(layout, "截图翻译", "框选屏幕上的报错，离线识别并翻译")
 
         # ---- 操作卡：主按钮 + 键帽 + 引擎状态条
         操作卡, 操作布局 = card()
@@ -88,17 +88,9 @@ class CapturePage(QWidget):
         self.ocr_card.hide()
         layout.addWidget(self.ocr_card)
 
-        # ---- 结果区
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        host = QWidget()
-        self.results = QVBoxLayout(host)
-        self.results.setContentsMargins(0, 4, 8, 4)
-        self.results.setSpacing(12)
-        self.results.addStretch(1)
-        self.scroll.setWidget(host)
-        layout.addWidget(self.scroll, 1)
+        # ---- 结果区（和翻译页共用 ResultList）
+        self.result_list = ResultList()
+        layout.addWidget(self.result_list, 1)
 
         self.set_ocr_state(ocr.available(), self._engine_name())
 
@@ -149,12 +141,4 @@ class CapturePage(QWidget):
     def show_captured(self, analysis: engine.Analysis, recognized: str, millis: int) -> None:
         self.last_payload = (analysis, recognized, millis)
         self._render_ocr()
-
-        while self.results.count() > 1:
-            item = self.results.takeAt(0)
-            widget = item.widget()
-            if widget is not None:
-                widget.deleteLater()
-
-        for i, match in enumerate(analysis.matches or analysis.weak):
-            self.results.insertWidget(i, ResultCard(match, rank=i))
+        self.result_list.show_analysis(analysis, show_placeholder=False)

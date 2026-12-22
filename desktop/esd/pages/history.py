@@ -36,7 +36,7 @@ class HistoryPage(QWidget):
         layout.setContentsMargins(28, 24, 28, 24)
         layout.setSpacing(16)
 
-        page_header(layout, "历史")
+        page_header(layout, "历史", "最近翻译过的 30 条记录")
 
         self._items: list[dict] = []
 

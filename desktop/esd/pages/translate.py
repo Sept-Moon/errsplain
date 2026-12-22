@@ -1,24 +1,25 @@
-"""报错翻译页：贴文本 → 指标行 + 结果列表。"""
+"""报错翻译页：贴文本 → 一行轻量信息条 + 结果列表。"""
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
-    QPlainTextEdit,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
 
 from .. import engine
+from ..result_card import ResultList
 from ..widgets import (
-    MetricCard,
-    ResultCard,
+    AutoTextEdit,
     card,
     ghost_button,
+    keycap,
+    label,
+    link_button,
     primary_button,
 )
 from .common import page_header
@@ -32,16 +33,28 @@ class TranslatePage(QWidget):
         self.last_analysis: engine.Analysis | None = None
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(28, 24, 28, 24)
-        layout.setSpacing(16)
+        layout.setContentsMargins(28, 22, 28, 22)
+        layout.setSpacing(12)
 
-        page_header(layout, "报错翻译")
+        page_header(layout, "报错翻译", "离线 · 把报错翻译成人话")
 
         # ---- 输入卡
-        输入卡, 输入布局 = card()
-        self.input = QPlainTextEdit()
-        self.input.setFixedHeight(132)
-        self.input.setPlaceholderText("ModuleNotFoundError: No module named 'requests'")
+        输入卡, 输入布局 = card(margins=(18, 14, 18, 14), spacing=10)
+
+        字段行 = QHBoxLayout()
+        字段行.setSpacing(8)
+        字段行.addWidget(label("报错原文", size=12, color="TEXT_DIM"))
+        字段行.addStretch(1)
+        self.btn_clear = link_button("清空")
+        self.btn_clear.setToolTip("清空输入和结果")
+        self.btn_clear.clicked.connect(self._clear)
+        字段行.addWidget(self.btn_clear)
+        输入布局.addLayout(字段行)
+
+        self.input = AutoTextEdit()
+        self.input.setPlaceholderText(
+            "把报错原文贴到这里，比如 ModuleNotFoundError: No module named 'requests'"
+        )
         输入布局.addWidget(self.input)
 
         行 = QHBoxLayout()
@@ -53,50 +66,31 @@ class TranslatePage(QWidget):
         self.btn_paste = ghost_button("粘贴剪贴板")
         self.btn_paste.clicked.connect(self._paste)
         行.addWidget(self.btn_paste)
-        self.btn_clear = ghost_button("清空")
-        self.btn_clear.clicked.connect(self._clear)
-        行.addWidget(self.btn_clear)
         行.addStretch(1)
+        行.addWidget(keycap("Ctrl"))
+        行.addWidget(keycap("Enter"))
+        行.addWidget(label("触发分析", size=12, color="TEXT_DIM"))
         输入布局.addLayout(行)
         layout.addWidget(输入卡)
 
-        # ---- 指标行：有结果才出现。三张卡不等宽，避免「等宽同类卡」的模板感。
-        self.metrics = QWidget()
-        指标布局 = QHBoxLayout(self.metrics)
-        指标布局.setContentsMargins(0, 0, 0, 0)
-        指标布局.setSpacing(12)
-        self.metric_hits = MetricCard("命中词条", "0")
-        self.metric_millis = MetricCard("匹配耗时", "0 ms")
-        self.metric_score = MetricCard("置信度", "—")
-        指标布局.addWidget(self.metric_hits, 2)
-        指标布局.addWidget(self.metric_millis, 1)
-        指标布局.addWidget(self.metric_score, 1)
-        self.metrics.hide()
-        layout.addWidget(self.metrics)
+        # ---- 一行轻量信息条：命中数 / 首选置信度 / 耗时（替代原来的三张大数字卡）
+        self.meta = label("", size=12, color="TEXT_DIM", wrap=True)
+        self.meta.hide()
+        layout.addWidget(self.meta)
 
-        # ---- 结果区
-        self.scroll = QScrollArea()
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.results_host = QWidget()
-        self.results = QVBoxLayout(self.results_host)
-        self.results.setContentsMargins(0, 4, 8, 4)
-        self.results.setSpacing(12)
-        self.results.addStretch(1)
-        self.scroll.setWidget(self.results_host)
-        layout.addWidget(self.scroll, 1)
+        # ---- 结果区（和截图页共用 ResultList）
+        self.result_list = ResultList(
+            empty_hint=(
+                "这段文字和词库里的条目都不太沾边，换一段更完整的报错原文再试试"
+                "（带上错误类型和提示语）。"
+            )
+        )
+        layout.addWidget(self.result_list, 1)
 
         shortcut = QShortcut(QKeySequence("Ctrl+Return"), self.input)
         shortcut.activated.connect(self._submit)
 
     # ------------------------------------------------------------------
-    def _clear_results(self) -> None:
-        while self.results.count() > 1:
-            item = self.results.takeAt(0)
-            widget = item.widget()
-            if widget is not None:
-                widget.deleteLater()
-
     def _submit(self) -> None:
         text = self.input.toPlainText().strip()
         if not text:
@@ -112,28 +106,30 @@ class TranslatePage(QWidget):
 
     def _clear(self) -> None:
         self.input.clear()
-        self._clear_results()
-        self.metrics.hide()
+        self.result_list.clear()
+        self.meta.hide()
         self.last_analysis = None
 
     def show_analysis(self, analysis: engine.Analysis) -> None:
         self.last_analysis = analysis
-        self._clear_results()
 
         best = analysis.best
-        self.metric_hits.update_values(str(len(analysis.matches)))
-        self.metric_millis.update_values(f"{analysis.millis} ms")
-        # 指标卡给档位（高/中/低）并附对应百分比；分数明细在各结果卡顶部
+        weak = not analysis.matches and bool(analysis.weak)
         if best is not None:
-            百分比 = round(best.score * 100)
-            self.metric_score.update_values(f"{best.confidence}（{百分比}%）")
+            self.meta.setText(
+                f"找到 {len(analysis.matches)} 条解释 · 首选置信度 "
+                f"{best.confidence} · {round(best.score * 100)}% · {analysis.millis} ms"
+            )
+        elif weak:
+            self.meta.setText(
+                f"没认出来，下面是 {len(analysis.weak)} 条最接近的（仅供参考）"
+                f" · {analysis.millis} ms"
+            )
         else:
-            self.metric_score.update_values("—")
-        self.metrics.show()
+            self.meta.setText(f"没认出来 · {analysis.millis} ms")
+        self.meta.show()
 
-        for i, match in enumerate(analysis.matches or analysis.weak):
-            self.results.insertWidget(i, ResultCard(match, rank=i))
-        self.scroll.verticalScrollBar().setValue(0)
+        self.result_list.show_analysis(analysis)
 
     def load(self, analysis: engine.Analysis) -> None:
         self.input.setPlainText(analysis.query)

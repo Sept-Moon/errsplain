@@ -41,10 +41,11 @@ from .pages.common import (
     apply_title_bar,
     app_icon,
 )
-from .pages.floating import FloatingCard, _plain
+from .pages.floating import FloatingCard
 from .pages.history import HistoryPage
 from .pages.settings import SettingsPage
 from .pages.translate import TranslatePage
+from .result_card import plain_text
 from .widgets import inline_html, label, make_icon
 
 HISTORY_FILE = Path.home() / ".errsplain" / "desktop_history.json"
@@ -400,7 +401,7 @@ class MainWindow(QWidget):
             return
         self._remember(analysis)
         if analysis.best is not None:
-            QApplication.clipboard().setText(_plain(analysis.best))
+            QApplication.clipboard().setText(plain_text(analysis.best.entry))
         self._show_floating(analysis)
 
     def _show_floating(self, analysis: engine.Analysis) -> None:

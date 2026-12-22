@@ -6,10 +6,11 @@
 from __future__ import annotations
 
 import ctypes
+from functools import lru_cache
 
 from PySide6.QtCore import QObject, QThread, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import QVBoxLayout, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from .. import theme
 from ..resources import resource_path
@@ -70,9 +71,42 @@ def app_icon() -> QIcon:
     return QIcon(pixmap)
 
 
-def page_header(layout: QVBoxLayout, title: str) -> None:
-    """页头：只留大标题。说明小字和状态徽章都去掉了，界面越干净越好读。"""
-    layout.addWidget(label(title, size=22, color="TEXT", bold=700))
+@lru_cache(maxsize=8)
+def _header_logo(size: int) -> QPixmap | None:
+    """页头 logo 只读盘、缩放一次；切主题重建四个页面时复用同一张 pixmap。"""
+    图 = QPixmap(str(resource_path("docs", "logo.png")))
+    if 图.isNull():
+        return None
+    return 图.scaled(size, size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+
+
+def page_header(layout: QVBoxLayout, title: str, subtitle: str = "") -> None:
+    """页头：logo 小标 + 大标题 + 一句弱副标题，不额外增加一行高度。"""
+    行 = QHBoxLayout()
+    行.setSpacing(10)
+
+    标志 = QLabel()
+    标志.setFixedSize(30, 30)
+    标志.setAlignment(Qt.AlignCenter)
+    品牌图 = _header_logo(30)
+    if 品牌图 is not None:
+        标志.setPixmap(品牌图)
+    else:
+        标志.setText("e")
+        标志.setStyleSheet(
+            f"background:{theme.ACCENT}; color:#FFFFFF; border:none; border-radius:8px; "
+            f"font-family:{theme.MONO_FONT}; font-size:18px; font-weight:700;"
+        )
+    行.addWidget(标志)
+
+    文字 = QVBoxLayout()
+    文字.setSpacing(1)
+    文字.addWidget(label(title, size=22, color="TEXT", bold=700))
+    if subtitle:
+        文字.addWidget(label(subtitle, size=12, color="TEXT_DIM"))
+    行.addLayout(文字)
+    行.addStretch(1)
+    layout.addLayout(行)
 
 
 def clear_layout(layout) -> None:
