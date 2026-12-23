@@ -110,7 +110,13 @@ Error: listen EADDRINUSE: address already in use :::8080
         app.processEvents()
     cards = w.translate_page.result_list.cards()
     check("结果卡渲染", len(cards) >= 2, str(len(cards)))
+    期望置信 = f"{a.best.confidence} · {round(a.best.confidence_score * 100)}%"
+    check("顶部置信度使用校准映射", 期望置信 in w.translate_page.meta.text(),
+          w.translate_page.meta.text())
+    from PySide6.QtWidgets import QLabel
     首卡 = cards[0]
+    check("结果卡置信度使用校准映射",
+          any(期望置信 in lbl.text() for lbl in 首卡.findChildren(QLabel)), 期望置信)
     check("结果卡默认精简", hasattr(首卡, "_toggle_btn") and not 首卡._expanded)
     展开前 = 首卡._可折叠[0][0].text()
     首卡._toggle()

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "要创建的 Release tag，例如 v0.1.12（须与 pyproject.toml 版本一致）"
+        description: "要创建的 Release tag，例如 v0.1.13（须与 pyproject.toml 版本一致）"
         required: true
-        default: "v0.1.12"
+        default: "v0.1.13"
 
 permissions:
   contents: write
@@ -46,7 +46,7 @@ jobs:
           version = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
           tag = os.environ["TAG"]
           if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
-              raise SystemExit(f"tag 必须形如 v0.1.12，实际：{tag}")
+              raise SystemExit(f"tag 必须形如 v0.1.13，实际：{tag}")
           if tag != f"v{version}":
               raise SystemExit(f"tag {tag} 与 pyproject.toml 版本 v{version} 不一致")
           print(f"版本一致：{tag}")

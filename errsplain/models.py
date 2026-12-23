@@ -90,11 +90,31 @@ _FILE_EXT = frozenset(
 )
 
 
+# 尖括号占位：<包名>、<版本号>、URL 里的 <token>
+_ANGLE_PLACEHOLDER = re.compile(r"<[^<>\s]*>")
+
+
+def _has_placeholder(cmd: str) -> bool:
+    """命令里是否带中文占位、尖括号占位或 xxx 这类跑不通的占位符。
+
+    刻意只拦真正的占位符：`package>=1.2`、`"xlrd<2"` 里的比较符号是合法参数，
+    不能因为出现 < 或 > 就误杀。
+    """
+    if any("\u4e00" <= ch <= "\u9fff" for ch in cmd):
+        return True
+    if _ANGLE_PLACEHOLDER.search(cmd):
+        return True
+    return any(
+        t in _PLACEHOLDER_WORDS or "xxx" in t.lower() for t in cmd.split()
+    )
+
+
 def extract_commands(fixes: Sequence[str]) -> tuple[str, ...]:
     """从「修法」句子里抽出可以直接执行的命令（保序、去重）。
 
     两条来源：
-    1. 反引号里的片段——作者已经标好了，原样收（允许带 `<包名>` 这类占位符）。
+    1. 反引号里的片段——作者已经标好了，通常原样收；但带中文占位
+       （`pip install 包名`）、尖括号占位（`<包名>`）或 xxx 的照样拒收。
     2. 正文里的裸命令——「查看占用：df -h 看磁盘」这种没加反引号的。
 
     宁可少给也不给一条跑不通的：正文里的命令如果被中文占位符顶掉了尾巴
@@ -105,6 +125,8 @@ def extract_commands(fixes: Sequence[str]) -> tuple[str, ...]:
         for match in _CODE_SPAN.finditer(line):
             cmd = match.group(1).strip()
             if not cmd or len(cmd) > 200:
+                continue
+            if _has_placeholder(cmd):
                 continue
             parts = cmd.split()
             if len(parts) < 2:
@@ -125,7 +147,7 @@ def extract_commands(fixes: Sequence[str]) -> tuple[str, ...]:
                 cmd = cmd.rstrip(".,;:").strip()
             if len(cmd.split()) < 2 or len(cmd) > 200:
                 continue
-            if not _looks_runnable(cmd):
+            if _has_placeholder(cmd) or not _looks_runnable(cmd):
                 continue
             tail = plain[match.end() :].lstrip()
             if tail and _SENTENCE_AHEAD.match(tail[0]) and not _tail_is_enough(cmd):

@@ -512,6 +512,7 @@ def _to_dict(m: Match) -> dict:
         "category": e.category,
         "title": e.title,
         "confidence": m.confidence,
+        "confidence_score": round(m.confidence_score, 3),
         "score": round(m.score, 3),
         "reasons": list(m.reasons),
         "meaning": e.meaning,

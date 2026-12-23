@@ -118,7 +118,7 @@ class TranslatePage(QWidget):
         if best is not None:
             self.meta.setText(
                 f"找到 {len(analysis.matches)} 条解释 · 首选置信度 "
-                f"{best.confidence} · {round(best.score * 100)}% · {analysis.millis} ms"
+                f"{best.confidence} · {round(best.confidence_score * 100)}% · {analysis.millis} ms"
             )
         elif weak:
             self.meta.setText(

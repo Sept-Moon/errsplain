@@ -197,7 +197,7 @@ class ResultCard(QFrame):
         top.addWidget(dot(_confidence_color(match.confidence)))
         top.addWidget(
             label(
-                f"{match.confidence} · {round(match.score * 100)}%",
+                f"{match.confidence} · {round(match.confidence_score * 100)}%",
                 size=12,
                 color="TEXT_DIM",
                 mono=True,

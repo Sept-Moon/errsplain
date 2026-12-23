@@ -84,6 +84,41 @@ _ANCHOR = "^"
 _ANCHOR_BONUS = 0.06
 
 
+# 置信度展示映射（与排序/门槛使用的原始 score 解耦）：
+# 原始 score 里原文精确命中会同时叠加模糊相似与关键词分，导致 12 字以内的短
+# pattern（甚至错误码/口语别名）也大面积越过 0.75；反过来，长 pattern 的纯原文
+# 精确命中原始分最高只有 0.62 + 0.10 = 0.72，卡在高置信度线下方。
+# 因此置信度只按「是否存在原文精确命中 + pattern 具体度」给出：
+#   - 原文精确命中且 pattern_len > _SPEC_MIN_LEN（12 字）：视为长而具体，进入高置信度；
+#     13 字给 0.78 起步，40 字及以上 0.96 封顶；
+#   - 短 pattern 精确命中、口语别名命中：中置信度，0.56（别名/零长度）~0.74（12 字）；
+#   - 非精确（关键词/标签/模糊）候选：沿用原始 score，但封顶 0.74，保留低/中分档。
+# 该映射只影响 confidence / confidence_score 的展示，不参与匹配、门槛、排序和 miss guard。
+_CONFIDENCE_HIGH = 0.75
+_CONFIDENCE_MID = 0.45
+_CONFIDENCE_MEDIUM_CAP = 0.74
+_CONFIDENCE_SHORT_BASE = 0.56
+_CONFIDENCE_SHORT_SPAN = 0.18
+_CONFIDENCE_SPEC_FLOOR = 0.78
+_CONFIDENCE_SPEC_SPAN = 0.18
+
+
+def _calibrated_confidence_score(score: float, exact: bool, pattern_len: int) -> float:
+    """把原始排序分换算为置信度展示分，规则见上方常量注释。"""
+    if exact and pattern_len > _SPEC_MIN_LEN:
+        span = (min(pattern_len, _SPEC_FULL_LEN) - _SPEC_MIN_LEN) / (
+            _SPEC_FULL_LEN - _SPEC_MIN_LEN
+        )
+        return min(1.0, _CONFIDENCE_SPEC_FLOOR + _CONFIDENCE_SPEC_SPAN * span)
+    if exact:
+        span = min(pattern_len, _SPEC_MIN_LEN) / _SPEC_MIN_LEN
+        return min(
+            _CONFIDENCE_MEDIUM_CAP,
+            _CONFIDENCE_SHORT_BASE + _CONFIDENCE_SHORT_SPAN * span,
+        )
+    return min(max(score, 0.0), _CONFIDENCE_MEDIUM_CAP)
+
+
 class Match(NamedTuple):
     """一次匹配结果。"""
 
@@ -106,10 +141,16 @@ class Match(NamedTuple):
     context: bool = False
 
     @property
+    def confidence_score(self) -> float:
+        """置信度展示分（0~1）；排序仍用原始 ``score``。"""
+        return _calibrated_confidence_score(self.score, self.exact, self.pattern_len)
+
+    @property
     def confidence(self) -> str:
-        if self.score >= 0.75:
+        conf = self.confidence_score
+        if conf >= _CONFIDENCE_HIGH:
             return "高"
-        if self.score >= 0.45:
+        if conf >= _CONFIDENCE_MID:
             return "中"
         return "低"
 

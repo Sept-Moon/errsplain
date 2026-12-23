@@ -128,6 +128,33 @@ class TestProseCommands(unittest.TestCase):
         self.assertEqual(extract_commands(["看盘：df -h 看磁盘"]), ("df -h",))
         self.assertEqual(extract_commands(["连库：psql -h 主机名"]), ())
 
+    def test_反引号里的中文占位不抽(self):
+        # 反引号片段以前原样收，结果把 `pip install 包名` 这种跑不通的占位当命令给出
+        for 文本 in (
+            "装包：`pip install 包名`",
+            "装指定版本：`pip install <包名>==<版本号>`",
+            "装插件：`npm install -D eslint-plugin-xxx`",
+            "改远端：`git remote set-url origin <仓库地址>`",
+            "克隆：`git clone <仓库地址> 新文件夹名`",
+            "看脚本：`dos2unix 脚本.sh`",
+        ):
+            with self.subTest(文本=文本):
+                self.assertEqual(extract_commands([文本]), ())
+
+    def test_合法比较参数与尾斜杠不被误杀(self):
+        self.assertEqual(
+            extract_commands(["装旧版：`pip install \"xlrd<2\"`"]),
+            ('pip install "xlrd<2"',),
+        )
+        self.assertEqual(
+            extract_commands(["装依赖：`conda install 'pkg>=1.2'`"]),
+            ("conda install 'pkg>=1.2'",),
+        )
+        self.assertEqual(
+            extract_commands(["重挂根目录：`mount -o remount,rw /`"]),
+            ("mount -o remount,rw /",),
+        )
+
 
 class TestEntryCommands(unittest.TestCase):
     def test_显式_commands_优先(self):
@@ -209,6 +236,37 @@ class TestBuiltinDataset(unittest.TestCase):
             )
         ]
         self.assertEqual(坏, [], f"这些命令的尾巴是残缺的，复制出去跑不通: {坏}")
+
+    def test_命令里没有中文占位或尖括号占位(self):
+        import re
+
+        坏 = [
+            (e.id, c)
+            for e in self.by_id.values()
+            for c in e.runnable_commands()
+            if re.search(r"[\u4e00-\u9fff]", c)
+            or re.search(r"<[^<>\s]*>", c)
+            or "xxx" in c.lower()
+        ]
+        self.assertEqual(坏, [], f"命令里还有占位符，复制出去跑不通: {坏}")
+
+    def test_显式_commands_都是具体示例(self):
+        self.assertEqual(
+            self.by_id["mysql-no-database-selected"].runnable_commands(),
+            ("SHOW DATABASES", "USE demo"),
+        )
+        self.assertEqual(
+            self.by_id["mysql-field-no-default"].runnable_commands(),
+            ("DESC users",),
+        )
+        self.assertEqual(
+            self.by_id["sql-duplicate-column"].runnable_commands(),
+            ("SHOW COLUMNS FROM users",),
+        )
+        self.assertIn(
+            "git remote set-url origin https://github.com/user/repo.git",
+            self.by_id["git-remote-origin-exists"].runnable_commands(),
+        )
 
 
 class TestCliRender(unittest.TestCase):

@@ -54,6 +54,16 @@ CASES: tuple[tuple[str, str, str], ...] = (
         "数据库迁移脚本执行 DROP 语句失败",
         "iptables-blocked",
     ),
+    (
+        "Jest 全部通过的汇总不是测试失败",
+        "Test Suites: 3 passed, 3 total",
+        "jest-test-failed",
+    ),
+    (
+        "unittest 全部通过的输出不是断言失败",
+        "Ran 496 tests in 159.421s\n\nOK",
+        "unittest-assertion-error",
+    ),
 )
 
 # 完全无关的文本不该凑出任何结果。

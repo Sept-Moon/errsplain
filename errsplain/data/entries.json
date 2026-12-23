@@ -102,7 +102,6 @@
       "category": "git",
       "title": "SSH 密钥认证失败，Git 无法证明你是谁",
       "patterns": [
-        "Permission denied (publickey)",
         "git@github.com: Permission denied",
         "SSH 密钥认证失败"
       ],
@@ -205,7 +204,6 @@
       "category": "npm",
       "title": "权限不足：npm 无法写入文件或目录",
       "patterns": [
-        "EACCES: permission denied",
         "npm ERR! code EACCES",
         "npm 权限不足无法写入"
       ],
@@ -271,7 +269,6 @@
       "category": "node",
       "title": "连接被拒绝（ECONNREFUSED）",
       "patterns": [
-        "ECONNREFUSED",
         "connect ECONNREFUSED",
         "Node 连接被拒"
       ],
@@ -430,7 +427,6 @@
       "title": "端口已被占用（port is already allocated）",
       "patterns": [
         "port is already allocated",
-        "address already in use",
         "failed to bind to",
         "Docker 端口被占用"
       ],
@@ -460,7 +456,6 @@
       "category": "linux",
       "title": "权限不足（Permission denied）",
       "patterns": [
-        "Permission denied",
         "bash: ./script.sh: Permission denied",
         "bash 权限被拒"
       ],
@@ -539,7 +534,7 @@
         "检查运行时 classpath 是否包含该依赖：java -cp ...",
         "核对类的全限定名（包名 + 类名）拼写",
         "Maven：mvn clean install 重新拉依赖；Gradle：gradle clean build",
-        "检查依赖 scope，provided  scope 的依赖在运行时不会带上",
+        "检查依赖 scope，provided scope 的依赖在运行时不会带上",
         "看堆栈里有没有 Caused by，真正的根因常在更下面"
       ],
       "tags": [
@@ -632,7 +627,6 @@
       "patterns": [
         "SSL certificate problem",
         "unable to verify the first certificate",
-        "CERTIFICATE_VERIFY_FAILED",
         "self signed certificate",
         "证书验证失败",
         "证书已过期",
@@ -658,8 +652,7 @@
         "tls",
         "certificate",
         "https",
-        "证书",
-        "https"
+        "证书"
       ],
       "note": "关闭验证只是临时排障手段，不是解决方案。"
     },
@@ -674,20 +667,23 @@
         "磁盘已满",
         "空间不足",
         "设备上没有空间",
-        "磁盘满了"
+        "磁盘满了",
+        "enospc: no space left on device"
       ],
-      "meaning": "磁盘写满了，程序无法再写入任何数据。注意有时是 inode 用尽而非字节用尽——df -h 看着还有空间也会报这个。",
+      "meaning": "磁盘写满了，程序无法再写入任何数据（Node / npm 会报 ENOSPC: no space left on device）。注意有时是 inode 用尽而非字节用尽——df -h 看着还有空间也会报这个。",
       "causes": [
         "日志、构建产物、缓存文件堆积",
         "Docker 镜像/容器占了大量空间",
-        "inode 耗尽（大量小文件）"
+        "inode 耗尽（大量小文件）",
+        "npm 缓存 / node_modules 体积过大或磁盘剩余空间为 0"
       ],
       "fixes": [
         "查看占用：df -h 看磁盘，df -i 看 inode",
         "找出大文件：du -sh /* 逐层定位，或 ncdu 交互式查看",
         "清理：删旧日志、npm/pip 缓存、构建产物（如 node_modules、target、dist）",
         "Docker：docker system prune -a 清理无用镜像和容器",
-        "inode 耗尽：删除大量小文件所在的目录"
+        "inode 耗尽：删除大量小文件所在的目录",
+        "增大磁盘或把缓存目录（npm/pip cache）迁到大盘"
       ],
       "tags": [
         "disk",
@@ -695,9 +691,11 @@
         "enospc",
         "磁盘",
         "空间",
-        "写满"
+        "写满",
+        "node",
+        "npm"
       ],
-      "note": "`df -h` 还有空间却写不进去，多半是 inode 用完了，用 `df -i` 确认。"
+      "note": "`df -h` 还有空间却写不进去，多半是 inode 用完了，用 `df -i` 确认；no space left 不一定是磁盘总满，对 Node / npm 同样成立。"
     },
     {
       "id": "python-keyboardinterrupt",
@@ -763,9 +761,9 @@
       "category": "go",
       "title": "Go：类型不匹配，不能把 A 当 B 用",
       "patterns": [
-        "cannot use",
-        "cannot use as",
-        "cannot use value of type",
+        "cannot use .* as .* value",
+        "cannot use .* as .* in",
+        "cannot use .* (variable of type",
         "Go 类型不兼容"
       ],
       "meaning": "Go 是强静态类型语言，不同类型之间不会隐式转换。你把一个类型的值放到了期望另一个类型的地方。",
@@ -1242,19 +1240,22 @@
       "patterns": [
         "concurrent map writes",
         "fatal error: concurrent map",
-        "并发写 map"
+        "并发写 map",
+        "fatal error: concurrent map writes"
       ],
-      "meaning": "多个 goroutine 同时写同一个 map，而 map 不是并发安全的。Go 运行时检测到后会直接 fatal，防止数据损坏。",
+      "meaning": "多个 goroutine 同时写同一个 map，Go 的 map 不是并发安全的，运行时会直接报致命错误，防止数据损坏。",
       "causes": [
-        "多个 goroutine 同时往一个普通 map 写",
+        "多个 goroutine 同时往一个普通 map 写（如 HTTP handler 并发访问全局 map）",
         "一个写的同时另一个在遍历",
-        "共享的 map 没加锁"
+        "共享的 map 没加锁",
+        "多个 goroutine 各自写同一个 map 却以为 map 并发安全"
       ],
       "fixes": [
         "用 sync.Map 替代普通 map",
         "用 sync.Mutex/RWMutex 保护读写：mu.Lock(); m[k]=v; mu.Unlock()",
         "每个 goroutine 用自己的局部 map，最后合并",
-        "只读共享可以，但读写并存必须同步"
+        "只读共享可以，但读写并存必须同步",
+        "缩小临界区，读多写少可以用 RWMutex，写操作只锁必要部分"
       ],
       "tags": [
         "go",
@@ -1262,9 +1263,10 @@
         "map",
         "concurrent",
         "并发",
-        "锁"
+        "锁",
+        "goroutine"
       ],
-      "note": "这个错误是直接崩溃不是 panic 可恢复，必须用锁或 sync.Map。"
+      "note": "这个错误是直接崩溃不是 panic 可恢复（fatal error 不能 recover），必须用锁或 sync.Map 从设计上避免并发写。"
     },
     {
       "id": "ts-cannot-find-name",
@@ -2220,7 +2222,6 @@
       "title": "PostgreSQL：连不上数据库服务器",
       "patterns": [
         "could not connect to server",
-        "connection refused",
         "could not translate host name",
         "psql: error: connection to server",
         "port 5432 failed",
@@ -2294,7 +2295,6 @@
       "category": "mysql",
       "title": "MySQL：访问被拒绝（Access denied for user）",
       "patterns": [
-        "Access denied for user",
         "using password",
         "ERROR 1045 (28000)",
         "MySQL 访问被拒绝"
@@ -2365,8 +2365,6 @@
       "category": "redis",
       "title": "Redis：连接被拒绝",
       "patterns": [
-        "ECONNREFUSED",
-        "Connection refused",
         "connect to redis",
         "redis 连不上",
         "缓存连不上",
@@ -2462,7 +2460,6 @@
       "patterns": [
         "bind() to",
         "failed (98: Address already in use)",
-        "Address already in use",
         "Nginx 端口被占用"
       ],
       "meaning": "Nginx 想监听某个端口，但那个端口已经被别的进程占用了——可能是另一个 nginx 实例或其他服务。",
@@ -2525,7 +2522,6 @@
       "category": "nginx",
       "title": "Nginx：502 Bad Gateway",
       "patterns": [
-        "502 Bad Gateway",
         "connect() failed",
         "no live upstreams",
         "Nginx 502 网关错误",
@@ -2629,9 +2625,7 @@
       "title": "Kubernetes：Pod 一直 Pending（无法调度）",
       "patterns": [
         "FailedScheduling",
-        "0/1 nodes are available",
-        "Insufficient",
-        "nodes are available",
+        "0/.* nodes are available",
         "pod is pending",
         "Insufficient cpu",
         "Insufficient memory",
@@ -2739,10 +2733,10 @@
       "title": "Kubernetes：x509 证书错误 / kubectl 认证失败",
       "patterns": [
         "x509: certificate signed by unknown authority",
-        "Unauthorized",
-        "certificate has expired",
+        "must be logged in to the server (unauthorized)",
         "client certificate",
-        "x509 证书错误认证失败"
+        "x509 证书错误认证失败",
+        "kubectl 认证失败"
       ],
       "meaning": "kubectl 或集群组件在 TLS 握手时证书验证失败——证书过期、CA 不匹配，或 kubeconfig 里的凭证失效/错误。",
       "causes": [
@@ -2837,7 +2831,6 @@
       "title": "端口已被占用（EADDRINUSE）",
       "patterns": [
         "EADDRINUSE",
-        "address already in use",
         "listen EADDRINUSE",
         "npm 端口被占用"
       ],
@@ -2962,33 +2955,40 @@
     {
       "id": "python-none-subscript",
       "category": "python",
-      "title": "Python：对 None 取下标（'NoneType' is not subscriptable）",
+      "title": "Python：对 None 取下标 / 不支持下标（is not subscriptable）",
       "patterns": [
         "is not subscriptable",
-        "NoneType",
-        "not iterable",
-        "对 None 取下标"
+        "对 None 取下标",
+        "'nonetype' object is not subscriptable",
+        "nonetype object is not subscriptable"
       ],
-      "meaning": "你试图对 None 用 [] 取值或遍历，但 None 不支持这些操作。说明某个本该是列表/字典的东西变成了 None。",
+      "meaning": "对一个不支持下标的变量用了 x[0] / x['key'] 取值（最常见是 None，也可能是 int 等其他不可下标类型）。通常是函数某分支没返回数据、接口没查到结果或变量被重新赋成了 None。",
       "causes": [
         "函数在特定分支返回了 None 但你没检查",
         "字典 get 找不到键时默认返回 None",
-        "链式调用中某一步返回 None"
+        "链式调用中某一步返回 None",
+        "函数有的分支没有 return，默认返回 None",
+        "接口查询没取到结果返回 None",
+        "列表 / 字典变量在中途被覆盖成了 None",
+        "对一个不支持下标的对象（如 int、模块等）用了 [] 取值"
       ],
       "fixes": [
-        "往回找是哪一步返回了 None",
-        "给 get 提供默认值：d.get('k', [])",
+        "先在取值前判断：if data is not None",
+        "给 get / 调用提供默认值：d.get('k', []) 或 data = get_data() or []",
+        "检查函数所有分支是否都有返回值",
         "访问前判空：if x is not None",
-        "检查函数所有分支是否都返回了预期类型"
+        "核对报错行左边的对象类型，确认它是否支持下标"
       ],
       "tags": [
         "python",
         "none",
         "subscript",
         "下标",
-        "遍历"
+        "遍历",
+        "typeerror",
+        "subscriptable"
       ],
-      "note": "说明这个变量是 None 而不是你以为的列表或字典，往上找它为什么没拿到值。"
+      "note": "这个变量是 None（或其它不支持下标的对象），先看报错行左边的变量为什么没拿到值，再往上找它为什么是 None。"
     },
     {
       "id": "docker-entrypoint-not-found",
@@ -2996,7 +2996,6 @@
       "title": "Docker：容器启动报可执行文件找不到",
       "patterns": [
         "executable file not found",
-        "exec format error",
         "executable file not found in $PATH",
         "OCI runtime exec failed",
         "可执行文件找不到"
@@ -3031,7 +3030,6 @@
         "syntax error near unexpected token",
         "syntax error: unexpected end of file",
         "unexpected EOF while looking for matching",
-        "bad interpreter",
         "Shell 语法错误"
       ],
       "meaning": "Shell 解析命令时遇到不符合语法的内容——括号、引号没配对，或者管道/分号后面缺了命令。",
@@ -3103,9 +3101,7 @@
       "title": "Gradle：构建失败（What went wrong / Build failed）",
       "patterns": [
         "What went wrong:",
-        "Execution failed for task",
         "Build failed with an exception",
-        "Could not resolve all dependencies",
         "FAILURE: Build failed",
         "Gradle 构建失败"
       ],
@@ -3156,8 +3152,11 @@
         "公司网络可能要用内部 DNS 或配 VPN"
       ],
       "tags": [
-        "curl (6) 是 DNS 阶段失败，此时还没开始 TCP 连接。",
-        "host 解析正常但仍失败：用 curl --resolve 域名:端口:IP 强制指定 IP 绕过 DNS。"
+        "curl",
+        "curl (6)",
+        "DNS",
+        "域名解析",
+        "网络"
       ],
       "note": "域名解析不了，先 `ping` 或 `nslookup` 确认 DNS，再看是不是代理配置干扰。"
     },
@@ -3167,8 +3166,6 @@
       "title": "curl：连接被拒绝（Failed to connect / curl (7)）",
       "patterns": [
         "curl: (7)",
-        "Failed to connect to",
-        "Connection refused",
         "curl 连接被拒绝"
       ],
       "meaning": "域名解析成功了，但目标端口上没有任何程序在监听，或连接被主动拒绝。",
@@ -3200,7 +3197,6 @@
       "patterns": [
         "curl: (28)",
         "Operation timed out",
-        "Connection timed out",
         "Peer connection reset",
         "curl 操作超时"
       ],
@@ -3265,9 +3261,6 @@
       "title": "curl：证书验证失败（curl (60) / SSL certificate problem）",
       "patterns": [
         "curl: (60)",
-        "SSL certificate problem",
-        "unable to get local issuer certificate",
-        "self signed certificate",
         "curl 证书验证失败"
       ],
       "meaning": "服务器证书没通过校验——可能是自签名证书、过期，或你本机缺少根证书，curl 拒绝信任它。",
@@ -3365,7 +3358,6 @@
       "title": "curl：连接被重置（curl (56) / Connection reset by peer）",
       "patterns": [
         "curl: (56)",
-        "Connection reset by peer",
         "Recv failure: Connection reset",
         "curl 连接被重置"
       ],
@@ -3428,7 +3420,6 @@
       "title": "wget：连接超时（Connection timed out）",
       "patterns": [
         "wget: unable to connect",
-        "Connection timed out",
         "connect: Connection timed out",
         "wget 连接超时"
       ],
@@ -3456,7 +3447,7 @@
     {
       "id": "net-wget-403-forbidden",
       "category": "network",
-      "title": "wget：HTTP 403 Forbidden",
+      "title": "wget：下载被 HTTP 403 Forbidden 拒绝",
       "patterns": [
         "ERROR 403: Forbidden",
         "403: Forbidden",
@@ -3491,7 +3482,6 @@
       "patterns": [
         "ssh: connect to host",
         "port 22: Connection refused",
-        "Connection refused",
         "ssh 连接被拒绝"
       ],
       "meaning": "客户端连不上 SSH 服务：目标主机的 22 端口没人监听，或连接被拒绝。",
@@ -3584,9 +3574,8 @@
       "category": "network",
       "title": "ssh：连接超时（Connection timed out）",
       "patterns": [
-        "ssh: connect to host",
-        "Connection timed out",
-        "ssh: connect to host port",
+        "port 22: connection timed out",
+        "ssh: connect to host .* timed out",
         "ssh 连接超时"
       ],
       "meaning": "SSH 客户端一直等不到响应。和 Connection refused 不同，超时通常意味着包被防火墙悄悄丢了，而不是端口主动拒绝。",
@@ -3768,7 +3757,7 @@
     {
       "id": "net-http-403-forbidden",
       "category": "network",
-      "title": "HTTP 403 Forbidden",
+      "title": "HTTP 403 通用：服务器拒绝访问（任意客户端，不限 wget）",
       "patterns": [
         "403 Forbidden",
         "HTTP 403",
@@ -3933,8 +3922,6 @@
       "title": "git clone/push 网络失败（Could not resolve host / Failed to connect / SSL problem）",
       "patterns": [
         "fatal: unable to access",
-        "Could not resolve host",
-        "Failed to connect to",
         "SSL certificate problem: unable to get local issuer certificate",
         "git 克隆网络失败"
       ],
@@ -4058,37 +4045,6 @@
         "找不到"
       ],
       "note": "PowerShell 默认不搜索当前目录，必须写 ./。"
-    },
-    {
-      "id": "win-execution-policy",
-      "category": "windows",
-      "title": "PowerShell：执行策略禁止运行脚本（running scripts is disabled）",
-      "patterns": [
-        "running scripts is disabled on this system",
-        "因为在此系统上禁止运行脚本",
-        "cannot be loaded because running scripts is disabled",
-        "UnauthorizedAccess"
-      ],
-      "meaning": "PowerShell 默认安全策略禁止运行 .ps1 脚本，导致 npm、pnpm、yarn 这类命令的 .ps1 包装脚本跑不起来。",
-      "causes": [
-        "执行策略是 Restricted（默认）",
-        "npm 等工具的 .ps1 脚本被拦",
-        "策略被组策略锁定"
-      ],
-      "fixes": [
-        "当前用户放开：Set-ExecutionPolicy -Scope CurrentUser RemoteSigned",
-        "临时只用一次：powershell -ExecutionPolicy Bypass -File 脚本.ps1",
-        "查看当前策略：Get-ExecutionPolicy -List",
-        "公司组策略锁定需联系管理员"
-      ],
-      "tags": [
-        "Windows",
-        "PowerShell",
-        "执行策略",
-        "脚本",
-        "禁止"
-      ],
-      "note": "RemoteSigned 是兼顾安全和可用的常用选择，别直接设 Unrestricted。"
     },
     {
       "id": "win-access-denied",
@@ -4228,7 +4184,6 @@
         "The program can't start because",
         "The code execution cannot proceed because",
         "is missing from your computer",
-        "找不到指定的模块",
         "DLL load failed"
       ],
       "meaning": "程序启动时找不到它依赖的动态链接库，直接无法运行。",
@@ -4359,7 +4314,6 @@
       "patterns": [
         "Could not install packages due to an OSError",
         "Consider using the --user option",
-        "Permission denied",
         "pip 安装权限不足"
       ],
       "meaning": "pip 想把包装到当前用户无写权限的目录（系统 Python 的 site-packages）。",
@@ -4456,7 +4410,6 @@
       "category": "python",
       "title": "Django：数据库缺少表 / 有未应用的迁移（no such table / unapplied migrations）",
       "patterns": [
-        "no such table",
         "You have unapplied migrations",
         "relation does not exist",
         "table.*doesn't exist",
@@ -4582,34 +4535,41 @@
     {
       "id": "fe-vite-resolve-import",
       "category": "frontend",
-      "title": "Vite：无法解析导入（Failed to resolve import）",
+      "title": "Vite / Rollup：无法解析导入（Failed to resolve import）",
       "patterns": [
         "Failed to resolve import",
         "[vite] Internal server error",
         "vite:import-analysis",
-        "无法解析导入"
+        "无法解析导入",
+        "Rollup failed to resolve import",
+        "failed to resolve import \""
       ],
-      "meaning": "Vite 找不到你 import 的模块——路径写错、没装依赖，或别名没配。",
+      "meaning": "Vite 开发服务器或 Rollup 生产打包找不到你 import 的模块——路径写错、没装依赖，或别名没配；Rollup 的报错常见于构建阶段。",
       "causes": [
-        "导入路径写错或大小写不对",
+        "导入路径写错、大小写不对或文件不存在",
         "依赖没安装",
-        "路径别名（@/）没在 vite.config 配",
-        "导入的是 CommonJS 包但用错写法"
+        "路径别名（@/）没在 vite.config 里配",
+        "导入的是 CommonJS 包但用错写法",
+        "rollup 配置里 alias 没配或文件扩展名缺失"
       ],
       "fixes": [
         "核对导入路径和实际文件位置",
         "装依赖：npm install 包名",
         "在 vite.config.js 里配 resolve.alias",
-        "检查文件扩展名（Vite 有时不自动补 .js/.ts）"
+        "检查文件扩展名（Vite 有时不自动补 .js/.ts）",
+        "检查 rollup 配置里的 alias",
+        "核对文件扩展名是否完整"
       ],
       "tags": [
         "前端",
         "Vite",
         "导入",
         "路径",
-        "别名"
+        "别名",
+        "Rollup",
+        "模块解析"
       ],
-      "note": "路径别名要在 vite 配置和 tsconfig 里同时配，只配一边就会报这个。"
+      "note": "路径别名要在 vite 配置和 tsconfig 里同时配，只配一边就会报这个；该报错多出现在生产构建，dev 模式可能掩盖掉。"
     },
     {
       "id": "fe-webpack-module-not-found",
@@ -5302,9 +5262,9 @@
       "category": "system",
       "title": "系统：进程被 OOM 杀死（Killed / Out of memory）",
       "patterns": [
-        "Out of memory: Killed process",
         "Killed",
-        "oom-kill",
+        "^oom-kill",
+        "oom-kill:",
         "系统进程被 OOM 杀死"
       ],
       "meaning": "系统内存耗尽，内核的 OOM killer 主动杀掉了占内存最多的进程。程序往往没有报错就直接消失。",
@@ -5334,9 +5294,8 @@
       "category": "system",
       "title": "系统：磁盘 inode 耗尽（No space left on device 但 df 显示有空间）",
       "patterns": [
-        "No space left on device",
-        "cannot create",
         "No space left",
+        "inode 已满",
         "系统磁盘 inode 耗尽"
       ],
       "meaning": "磁盘还有空间却报「没空间」——多半是 inode 用完了（大量小文件把索引节点耗光）。",
@@ -5365,7 +5324,6 @@
       "category": "package",
       "title": "apt/dpkg：包处理出错（dpkg: error processing package / Sub-process returned an error）",
       "patterns": [
-        "dpkg: error processing package",
         "Sub-process /usr/bin/dpkg returned an error code",
         "E: Sub-process",
         "dpkg was interrupted",
@@ -5755,7 +5713,7 @@
       "title": "Jest：测试未通过（Tests: N failed / expect received）",
       "patterns": [
         "expect(received)",
-        "Test Suites:",
+        "Test Suites: .* failed",
         "Test suite failed to run",
         "● .*›",
         "at Object.<anonymous>",
@@ -5860,7 +5818,6 @@
       "patterns": [
         "SyntaxError: invalid syntax",
         "SyntaxError: unexpected EOF",
-        "SyntaxError: expected",
         "TabError",
         "语法错误"
       ],
@@ -5893,7 +5850,6 @@
       "title": "Python：类型错误（TypeError: unsupported operand / not callable / takes N arguments）",
       "patterns": [
         "TypeError:",
-        "unsupported operand type",
         "is not callable",
         "takes .* positional argument",
         "can only concatenate",
@@ -6094,9 +6050,9 @@
       "category": "android",
       "title": "Android：构建内存不足（OutOfMemoryError: Java heap space / GC overhead）",
       "patterns": [
+        "Expiring Daemon because JVM heap space is exhausted",
         "OutOfMemoryError: Java heap space.*gradle",
-        "gradle.*OutOfMemoryError",
-        "Expiring Daemon because JVM heap space is exhausted"
+        "gradle.*OutOfMemoryError"
       ],
       "meaning": "Gradle 构建时 JVM 堆内存不够，编译大项目或多模块时很常见。",
       "causes": [
@@ -6195,7 +6151,6 @@
         "Unable to resolve module",
         "Metro Bundler",
         "error: bundling failed",
-        "Cannot find module",
         "has not been registered"
       ],
       "meaning": "Metro 打包器找不到模块，或入口组件没正确注册。",
@@ -6225,7 +6180,6 @@
       "category": "mobile",
       "title": "React Native：Android 构建失败（Task :app:... FAILED）",
       "patterns": [
-        "FAILURE: Build failed",
         "ReactNative",
         "Could not determine the dependencies of task"
       ],
@@ -6388,7 +6342,8 @@
       "category": "aws",
       "title": "AWS：权限不足（AccessDenied / not authorized to perform）",
       "patterns": [
-        "AccessDenied",
+        "(AccessDenied)",
+        "AccessDenied:",
         "is not authorized to perform:",
         "User is not authorized",
         "no identity-based policy allows",
@@ -6454,7 +6409,6 @@
         "UNREACHABLE!",
         "Failed to connect to the host via ssh",
         "ssh connection failed",
-        "Host key verification failed",
         "Ansible 主机不可达"
       ],
       "meaning": "Ansible 通过 SSH 连不上目标主机，任务直接标记 UNREACHABLE。",
@@ -6547,9 +6501,7 @@
       "category": "docker",
       "title": "Docker Compose：端口冲突（Bind for 0.0.0.0:PORT failed: port is already allocated）",
       "patterns": [
-        "port is already allocated",
         "Bind for 0.0.0.0",
-        "address already in use",
         "driver failed programming external connectivity",
         "Compose 端口冲突"
       ],
@@ -7188,7 +7140,6 @@
       "category": "mariadb",
       "title": "MariaDB：访问被拒绝（Access denied for user）",
       "patterns": [
-        "Access denied for user",
         "ERROR 1045",
         "using password: YES",
         "MariaDB 访问被拒绝"
@@ -7512,7 +7463,7 @@
       "patterns": [
         "org.apache.catalina.LifecycleException",
         "Failed to start component",
-        "Context \\[.*\\] startup failed",
+        "Context [.*] startup failed",
         "Tomcat 组件启动失败"
       ],
       "meaning": "某个 Web 应用或连接器初始化时报错，Tomcat 整体起不来。真实原因在这一行的上面。",
@@ -7540,7 +7491,7 @@
     {
       "id": "iis-500-19",
       "category": "iis",
-      "title": "IIS：HTTP 错误 500.19（配置错误 / 无法读取配置文件）",
+      "title": "IIS：HTTP 错误 500.19（web.config 配置错误）",
       "patterns": [
         "HTTP Error 500.19",
         "500.19",
@@ -7575,7 +7526,6 @@
       "category": "iis",
       "title": "IIS：应用程序池频繁崩溃（503 Service Unavailable / app pool stopped）",
       "patterns": [
-        "503 Service Unavailable",
         "Application pool",
         "app pool",
         "was automatically disabled",
@@ -7704,7 +7654,7 @@
       "title": "Swift：找不到类型/成员（Cannot find type / has no member）",
       "patterns": [
         "Cannot find type",
-        "cannot find '",
+        "cannot find '.*' in scope",
         "has no member",
         "Value of type",
         "Swift 找不到类型成员"
@@ -7806,7 +7756,7 @@
       "patterns": [
         "type mismatch; found",
         "type mismatch;",
-        "found   :",
+        "found :",
         "Scala 类型不匹配"
       ],
       "meaning": "Scala 编译器发现表达式类型和期望类型不符。",
@@ -7934,7 +7884,6 @@
       "patterns": [
         "module '.*' not found",
         "no field package.preload",
-        "module not found",
         "Lua 模块找不到"
       ],
       "meaning": "Lua 的 require 在 package.path/cpath 里找不到模块。",
@@ -8354,7 +8303,6 @@
       "title": "Rails：缺少 gem（Could not find gem / Bundler::GemNotFound）",
       "patterns": [
         "Bundler::GemNotFound",
-        "Could not find gem",
         "run `bundle install`",
         "You have requested:",
         "Rails 缺少 gem"
@@ -8683,7 +8631,7 @@
       "patterns": [
         "must be of type",
         "Argument #.* must be of type",
-        "PHP Fatal error:  Uncaught TypeError",
+        "PHP Fatal error: Uncaught TypeError",
         "PHP 类型不匹配"
       ],
       "meaning": "传进去的类型和声明的类型不符，PHP 7 之后会直接抛异常。",
@@ -8937,7 +8885,6 @@
         "Module not found: Can't resolve",
         "Failed to compile",
         "next build",
-        "You're importing a component that needs",
         "Next 模块找不到构建失败"
       ],
       "meaning": "Next.js 构建时找不到模块，或在 Server Component 里用了客户端专属 API。",
@@ -9294,8 +9241,7 @@
       "title": "mypy：类型检查报错（error: Incompatible types / has no attribute）",
       "patterns": [
         "Incompatible types in assignment",
-        "has no attribute",
-        "Missing return statement",
+        "has no attribute \"",
         "mypy 类型检查报错"
       ],
       "meaning": "mypy 静态类型检查发现类型不匹配或属性不存在。",
@@ -9356,8 +9302,8 @@
       "category": "version",
       "title": "pyenv：版本未安装（version X is not installed）",
       "patterns": [
-        "version .* is not installed",
         "pyenv: python: command not found",
+        "version .* is not installed",
         "pyenv global",
         "No such file or directory: python",
         "pyenv 版本未安装"
@@ -9420,7 +9366,7 @@
       "title": "SELinux：被拒绝访问（Permission denied 但权限看着没问题）",
       "patterns": [
         "SELinux is preventing",
-        "avc:  denied",
+        "avc: denied",
         "setenforce",
         "Permission denied (13)",
         "SELinux 拒绝访问"
@@ -9487,8 +9433,6 @@
         "mount.nfs",
         "access denied by server",
         "Stale file handle",
-        "No route to host",
-        "Connection refused",
         "NFS 挂载失败"
       ],
       "meaning": "NFS 挂载被拒或连接失败——导出配置、权限或网络问题。",
@@ -9588,7 +9532,6 @@
         "certificate has expired",
         "certificate is not yet valid",
         "SSL certificate verify failed",
-        "Expired",
         "SSL 证书已过期",
         "证书过期"
       ],
@@ -9885,7 +9828,6 @@
       "patterns": [
         "Filename too long",
         "unable to create file",
-        "path too long",
         "文件名过长"
       ],
       "meaning": "Windows 的 260 字符路径限制导致 git checkout/clone 失败。",
@@ -9913,9 +9855,9 @@
       "category": "encoding",
       "title": "编码：BOM 导致解析失败（Unexpected character '' / BOM）",
       "patterns": [
+        "Unexpected UTF-8 BOM",
         "Unexpected character",
-        "invalid character",
-        "\\ufeff",
+        "JSON 带 BOM",
         "编码 BOM 导致解析失败"
       ],
       "meaning": "文件带了 UTF-8 BOM（不可见字符），导致 JSON/脚本/配置解析失败。",
@@ -10437,7 +10379,8 @@
       ],
       "fixes": [
         "在字符串中间加续行符 `\\` 拆成多行",
-        "或者改成数组、分段拼接"
+        "或者改成数组、分段拼接",
+        "把超长字符串移到片外或 ROM 数组里，按需分段引用"
       ],
       "tags": [
         "C102",
@@ -10465,7 +10408,8 @@
       ],
       "fixes": [
         "看报错行的上一行结尾有没有 `;`",
-        "补上后重新编译，后面那一串报错通常会一起消失"
+        "补上后重新编译，后面那一串报错通常会一起消失",
+        "打开编译输出里第一条 error 所在行检查，别从最后一条倒着改"
       ],
       "tags": [
         "C129",
@@ -10557,7 +10501,8 @@
       ],
       "fixes": [
         "在调用之前写上原型，例如 `void delay_ms(unsigned int ms);`",
-        "跨文件的函数在头文件里声明，再 `#include` 那个头文件"
+        "跨文件的函数在头文件里声明，再 `#include` 那个头文件",
+        "开启编译器的强原型检查（C99/C11 模式），让漏声明更早暴露"
       ],
       "tags": [
         "C206",
@@ -10613,7 +10558,8 @@
       ],
       "fixes": [
         "删掉其中一份定义",
-        "头文件里只放声明，函数体放到 .c 文件里"
+        "头文件里只放声明，函数体放到 .c 文件里",
+        "用编辑器的符号查找（Go to Definition）确认同名函数只定义一处"
       ],
       "tags": [
         "C237",
@@ -10823,7 +10769,8 @@
       ],
       "fixes": [
         "在程序里调用这个函数",
-        "或者用 `#if 0 ... #endif` 把不用的函数包起来"
+        "或者用 `#if 0 ... #endif` 把不用的函数包起来",
+        "确认该函数是否只在调试时使用，不需要就删掉函数定义本身"
       ],
       "tags": [
         "L16",
@@ -10883,7 +10830,8 @@
       ],
       "fixes": [
         "往上翻输出窗口，找到第一条 error 先解决",
-        "只盯着最后这行没有用"
+        "只盯着最后这行没有用",
+        "清理后重新 Build（Rebuild all），确保所有源文件都被加入工程并参与编译"
       ],
       "tags": [
         "Target not created",
@@ -11004,7 +10952,8 @@
       ],
       "fixes": [
         "用编辑器的括号匹配功能逐个检查",
-        "从报错行往上找最近一个没闭合的 `{`"
+        "从报错行往上找最近一个没闭合的 `{`",
+        "开启编辑器的括号着色/配对高亮，保存前跑一次 clang-format 或 -fsyntax-only 检查"
       ],
       "tags": [
         "C",
@@ -11031,7 +10980,8 @@
       ],
       "fixes": [
         "对照函数定义数一遍参数",
-        "确认调用的原型和定义是同一个版本"
+        "确认调用的原型和定义是同一个版本",
+        "打开 `-Wall` 编译选项，让参数个数不匹配在编译期就暴露出来"
       ],
       "tags": [
         "C",
@@ -11116,7 +11066,8 @@
       ],
       "fixes": [
         "让声明和定义完全一致（返回类型、参数类型都要对上）",
-        "改完后重新编译，注意最上面那条才是根因"
+        "改完后重新编译，注意最上面那条才是根因",
+        "检查头文件是否有 include guard，避免同一头文件被重复展开造成重复声明"
       ],
       "tags": [
         "C",
@@ -11259,7 +11210,8 @@
       ],
       "fixes": [
         "往上翻，找到第一条 `undefined reference` 或 `multiple definition`",
-        "缺库时在编译命令末尾补 `-l库名`"
+        "缺库时在编译命令末尾补 `-l库名`",
+        "执行 `gcc -v` 或给链接器加 `--verbose`，确认库搜索路径与链接顺序正确"
       ],
       "tags": [
         "C",
@@ -11347,7 +11299,8 @@
       ],
       "fixes": [
         "把变量声明成数组或指针",
-        "核对变量名是否用错"
+        "核对变量名是否用错",
+        "按编译器提示核对下标对象的声明类型，数组和指针不要混用"
       ],
       "tags": [
         "C",
@@ -11431,7 +11384,8 @@
       ],
       "fixes": [
         "给每个分支补 return",
-        "函数末尾补一个兜底的 return"
+        "函数末尾补一个兜底的 return",
+        "打开 `-Wreturn-type`（GCC/Clang 的 `-Wall` 已包含），把这类问题当编译错误处理"
       ],
       "tags": [
         "C",
@@ -11612,7 +11566,8 @@
       ],
       "fixes": [
         "用 `#define` 或 `enum` 定义长度常量",
-        "需要运行时确定大小就改用 `malloc`"
+        "需要运行时确定大小就改用 `malloc`",
+        "把数组声明移到函数内部，或把长度改为编译期常量后再定义数组"
       ],
       "tags": [
         "C",
@@ -11924,7 +11879,6 @@
       "patterns": [
         "std::bad_alloc",
         "bad_alloc",
-        "Cannot allocate memory",
         "内存分配失败"
       ],
       "meaning": "new 申请内存失败。可能是真的没内存了，也可能是申请了一个大到离谱的尺寸。",
@@ -11955,7 +11909,7 @@
         "std::out_of_range",
         "vector subscript out of range",
         "string subscript out of range",
-        "what():  vector::_M_range_check",
+        "what(): vector::_M_range_check",
         "容器越界访问"
       ],
       "meaning": "用 at() 或下标访问了容器里不存在的位置。vector 的 operator[] 不查边界，at() 会查并抛这个异常。",
@@ -12162,7 +12116,7 @@
       "title": "MSVC：符号重复定义（LNK2005 already defined）",
       "patterns": [
         "lnk2005",
-        "already defined in .*\\.obj",
+        "already defined in .*.obj",
         "LNK2005 重复定义"
       ],
       "meaning": "同一个符号在多个 .obj 里都有定义，链接器不知道用哪个。",
@@ -12221,7 +12175,7 @@
       "title": "MSVC：标识符未声明（C2065）",
       "patterns": [
         "c2065",
-        "undeclared identifier",
+        "': undeclared identifier",
         "标识符未声明"
       ],
       "meaning": "MSVC 版的「名字没定义」：这个标识符在当前作用域里没声明。",
@@ -12251,7 +12205,7 @@
       "patterns": [
         "abort() has been called",
         "debug assertion failed",
-        "program: .*\\.exe",
+        "program: .*.exe",
         "运行时直接中止"
       ],
       "meaning": "MSVC 运行库检测到严重错误，直接调用 abort 终止。上面通常还有一行真正的原因。",
@@ -12312,7 +12266,7 @@
       "title": "ARM 链接：找不到符号（L6218E）",
       "patterns": [
         "l6218e",
-        "undefined symbol .* \\(referred from",
+        "undefined symbol .* (referred from",
         "undefined symbol .* referred from",
         "符号没找到"
       ],
@@ -12415,7 +12369,8 @@
       ],
       "fixes": [
         "先按 L6406E 找出占地方最大的变量",
-        "核对分散加载文件里各区域的地址与长度"
+        "核对分散加载文件里各区域的地址与长度",
+        "如果用了 `--split_sections` 或分散加载文件，逐项检查每个执行区是否配了足够长度"
       ],
       "tags": [
         "ARM",
@@ -12445,7 +12400,8 @@
       ],
       "fixes": [
         "自己补上这几个空实现：`int _ttywrch(int ch){ return ch; }`、`void _sys_exit(int x){ (void)x; while(1); }`",
-        "或者改用精简库（勾选 Use MicroLIB）省掉这套依赖"
+        "或者改用精简库（勾选 Use MicroLIB）省掉这套依赖",
+        "按链接器报错里点名的符号逐个补齐空实现，直到不再报 L6915E"
       ],
       "tags": [
         "ARM",
@@ -12753,7 +12709,6 @@
         "GCC",
         "newlib",
         "syscalls",
-        "arm",
         "ld",
         "链接",
         "裸机"
@@ -12799,8 +12754,7 @@
       "title": "单片机：栈太小导致跑飞（Stack_Size 不足）",
       "patterns": [
         "stack_size",
-        "stack size",
-        "stack overflow detected"
+        "stack size"
       ],
       "meaning": "启动文件里定义的栈空间不够用。函数里局部数组一大、中断嵌套一深，栈就压穿了相邻的内存。",
       "causes": [
@@ -12866,7 +12820,7 @@
         "undefined symbol reset_handler",
         "undefined symbol __main",
         "no section .isr_vector",
-        "startup_.*\\.s",
+        "startup_.*.s",
         "启动文件缺失"
       ],
       "meaning": "工程里缺启动文件，或者启动文件里的复位入口、中断向量没定义好。芯片上电后第一条指令就在这里。",
@@ -13021,7 +12975,7 @@
       "patterns": [
         "too many values to unpack",
         "not enough values to unpack",
-        "values to unpack \\(expected",
+        "values to unpack (expected",
         "解包数量不匹配"
       ],
       "meaning": "等号左边的变量个数和右边可迭代对象的元素个数对不上。",
@@ -13053,7 +13007,6 @@
         "list index out of range",
         "string index out of range",
         "tuple index out of range",
-        "数组越界",
         "下标越界"
       ],
       "meaning": "访问的下标超出了序列的实际长度。Python 下标从 0 开始，长度 3 的列表合法下标是 0、1、2。",
@@ -13451,8 +13404,6 @@
       "title": "Python：端口被占用（WinError 10048 / Address already in use）",
       "patterns": [
         "winerror 10048",
-        "address already in use",
-        "only one usage of each socket address",
         "errno 98] address already in use",
         "Python 端口被占用"
       ],
@@ -13485,7 +13436,7 @@
       "patterns": [
         "running on http://127.0.0.1",
         "running on http://0.0.0.0",
-        "development server",
+        "starting development server at http://",
         "Web 服务起不来"
       ],
       "meaning": "这是服务启动成功的提示，不是错误。但常有人误以为它是报错，或者发现手机/别的电脑访问不了。",
@@ -13513,7 +13464,7 @@
       "category": "python",
       "title": "Python：测试跑不起来（pytest 找不到模块 / ImportError）",
       "patterns": [
-        "e   modulenotfounderror",
+        "e modulenotfounderror",
         "error: file or directory not found",
         "conftest.py",
         "importerror while importing test module",
@@ -13574,7 +13525,7 @@
       "category": "python",
       "title": "Python：f-string 写法有误（SyntaxError: f-string）",
       "patterns": [
-        "f-string: ",
+        "f-string:",
         "f-string expression part cannot include a backslash",
         "invalid syntax. perhaps you forgot a comma",
         "f-string 写法有误"
@@ -13688,7 +13639,6 @@
       "title": "Java 编译：文件提前结束了（reached end of file while parsing）",
       "patterns": [
         "reached end of file while parsing",
-        "class, interface, or enum expected",
         "Java 文件提前结束"
       ],
       "meaning": "编译器一直读到文件末尾都没找到配对的右大括号。",
@@ -13805,8 +13755,7 @@
       "patterns": [
         "arrayindexoutofboundsexception",
         "index .* out of bounds for length",
-        "数组越界",
-        "下标越界"
+        "数组越界"
       ],
       "meaning": "访问的数组下标超出了范围。长度 5 的数组合法下标是 0 到 4。",
       "causes": [
@@ -13893,7 +13842,7 @@
       "title": "Java 运行：栈溢出（StackOverflowError）",
       "patterns": [
         "stackoverflowerror",
-        "stack overflow"
+        "^stack overflow"
       ],
       "meaning": "调用栈太深，几乎都是递归没有正确终止。报错会打印一长串重复的调用帧，看重复的那几层就知道是谁在自我调用。",
       "causes": [
@@ -14012,8 +13961,7 @@
       "title": "Java：找不到或无法加载主类（Could not find or load main class）",
       "patterns": [
         "could not find or load main class",
-        "找不到或无法加载主类",
-        "no main manifest attribute"
+        "找不到或无法加载主类"
       ],
       "meaning": "java 命令找不到你指定的那个类。要么类名写错，要么 classpath 里根本没有编译好的 class 文件。",
       "causes": [
@@ -14109,7 +14057,6 @@
       "category": "java",
       "title": "Java：数据库拒绝连接（Access denied for user）",
       "patterns": [
-        "access denied for user",
         "communications link failure",
         "public key retrieval is not allowed",
         "Java 数据库拒绝连接"
@@ -14173,7 +14120,8 @@
         "bad interpreter",
         "/bin/bash^m",
         "/usr/bin/env: ‘bash",
-        "脚本换行符混入"
+        "脚本换行符混入",
+        "cannot execute: required file not found"
       ],
       "meaning": "脚本第一行里的解释器路径后面多了一个回车符，系统按这个名字去找解释器自然找不到。根源是文件在 Windows 上编辑过，换行符是 CRLF。",
       "causes": [
@@ -14199,11 +14147,11 @@
     {
       "id": "linux-script-not-executable",
       "category": "linux",
-      "title": "Shell：脚本执行不了（没有执行权限 / 没有 shebang）",
+      "title": "Linux：脚本执行不了（没有执行权限）",
       "patterns": [
-        "permission denied.*\\.sh",
-        "\\./.*: permission denied",
-        "cannot execute: required file not found",
+        "bash: ./run.sh: permission denied",
+        "bash: .*: permission denied",
+        "permission denied.*.sh",
         "脚本没有执行权限"
       ],
       "meaning": "文件没有可执行权限，或者没有声明用哪个解释器。",
@@ -14219,10 +14167,8 @@
         "确认所在分区没有 noexec 挂载选项"
       ],
       "tags": [
-        "Linux",
         "脚本",
         "权限",
-        "chmod",
         "执行"
       ],
       "note": "`./脚本.sh` 需要执行权限，`bash 脚本.sh` 不需要，这是最快的区分办法。"
@@ -14265,7 +14211,6 @@
       "category": "linux",
       "title": "Linux：磁盘或 inode 满了（No space left on device）",
       "patterns": [
-        "no space left on device",
         "cannot create .* no space",
         "disk quota exceeded",
         "磁盘空间满了"
@@ -14448,7 +14393,7 @@
       "patterns": [
         "error while loading shared libraries",
         "cannot open shared object file",
-        "lib.*\\.so.* cannot open",
+        "lib.*.so.* cannot open",
         "找不到共享库"
       ],
       "meaning": "程序依赖的动态库在系统里找不到。报错会写出缺的是哪个 .so。",
@@ -14477,9 +14422,9 @@
       "category": "linux",
       "title": "Linux：glibc 版本不够（GLIBC_2.xx not found）",
       "patterns": [
-        "glibc_2\\.",
+        "glibc_2.",
         "version `glibc",
-        "glibcxx_3\\.",
+        "glibcxx_3.",
         "glibc 版本不够"
       ],
       "meaning": "程序是在更新的系统上编译的，依赖了高版本的 C 运行库，当前系统版本太低。",
@@ -14540,7 +14485,6 @@
       "title": "Linux：make 找不到 Makefile（No targets specified）",
       "patterns": [
         "no targets specified and no makefile found",
-        "no rule to make target",
         "makefile: no such file",
         "make 找不到 Makefile"
       ],
@@ -14693,11 +14637,10 @@
       "category": "linux",
       "title": "Linux：SSH 连不上（Connection refused / timed out）",
       "patterns": [
+        "SSH 连不上",
         "ssh: connect to host .* port 22",
         "connection refused.*22",
         "connection timed out.*22",
-        "no route to host",
-        "SSH 连不上",
         "虚拟机连不上",
         "连不上虚拟机"
       ],
@@ -14787,11 +14730,11 @@
       "category": "sql",
       "title": "SQL：列不存在（Unknown column in field list）",
       "patterns": [
+        "字段列不存在",
         "unknown column .* in 'field list'",
         "unknown column .* in 'where clause'",
         "unknown column .* in 'order clause'",
-        "column .* does not exist",
-        "字段列不存在"
+        "column .* does not exist"
       ],
       "meaning": "语句里引用的列名在表中不存在。多表查询时还可能是列名有歧义，需要加表名前缀。",
       "causes": [
@@ -14847,7 +14790,6 @@
       "title": "SQL：主键或唯一键冲突（Duplicate entry）",
       "patterns": [
         "duplicate entry .* for key",
-        "duplicate key value violates unique constraint",
         "unique constraint failed",
         "主键唯一键冲突"
       ],
@@ -15348,7 +15290,8 @@
       ],
       "fixes": [
         "需要改就用 let",
-        "只想改对象内部字段的话，const 是允许的（改的是属性，不是绑定）"
+        "只想改对象内部字段的话，const 是允许的（改的是属性，不是绑定）",
+        "在循环或需要反复赋值的位置声明成 `let`，`const` 只留给真正不变的值"
       ],
       "tags": [
         "JavaScript",
@@ -15681,7 +15624,8 @@
       ],
       "fixes": [
         "删除重复声明，或改名",
-        "导入同名时用 `as` 起别名"
+        "导入同名时用 `as` 起别名",
+        "检查同一作用域内 `let`/`const`/`var` 与函数参数、catch 参数是否同名"
       ],
       "tags": [
         "JavaScript",
@@ -16026,7 +15970,8 @@
       ],
       "fixes": [
         "换成推荐的替代 API",
-        "暂时不想改可以抑制警告（不推荐长期这样）"
+        "暂时不想改可以抑制警告（不推荐长期这样）",
+        "在项目属性里把 CS0618 设为不按错误处理，或局部 `#pragma warning disable 0618` 临时绕过"
       ],
       "tags": [
         "C#",
@@ -16408,7 +16353,7 @@
       "patterns": [
         "compilation error",
         "编译错误",
-        "compile error"
+        "^compile error"
       ],
       "meaning": "代码没编译通过，判题系统直接把编译器的报错返回给你。",
       "causes": [
@@ -16775,7 +16720,6 @@
       "patterns": [
         "winerror 126",
         "the specified module could not be found",
-        "找不到指定的模块",
         "DLL load failed while importing _C"
       ],
       "meaning": "导入深度学习库时，它依赖的某个动态库加载不了。Windows 上很常见。",
@@ -16983,7 +16927,6 @@
       "patterns": [
         "Execution failed for task ':",
         "Execution failed for task",
-        "What went wrong:",
         "Gradle 任务执行失败"
       ],
       "meaning": "某个构建任务挂了。`What went wrong` 后面才是具体原因。",
@@ -17183,31 +17126,40 @@
     {
       "id": "unity-missing-component",
       "category": "unity",
-      "title": "Unity：物体上没有这个组件（GetComponent requires）",
+      "title": "Unity：物体上没有这个组件（GetComponent / MissingComponentException）",
       "patterns": [
         "GetComponent requires that the requested component",
         "AddComponent",
         "component .* is not attached",
-        "Unity 物体上没有这个组件"
+        "Unity 物体上没有这个组件",
+        "MissingComponentException",
+        "There is no .* attached to the .* game object"
       ],
-      "meaning": "对着一个物体 `GetComponent<T>()`，但那个物体上没挂 T 组件。",
+      "meaning": "对着一个物体 GetComponent<T>() 或收到 MissingComponentException：那个物体上没挂 T 组件，或组件挂在子物体上、类型取错；GetComponent 取不到返回 null 时后续访问还会报空引用。",
       "causes": [
+        "物体上没有挂载要找的组件（预制体漏挂）",
         "组件挂在了子物体上，代码却从父物体取",
-        "预制体上漏挂了组件",
-        "先 `GetComponent` 后 `AddComponent` 的顺序错了"
+        "组件类型名写错或取成了父类类型",
+        "先 GetComponent 后 AddComponent 的顺序错了",
+        "在 Awake 之前就取组件，或脚本执行顺序不对"
       ],
       "fixes": [
         "用 `GetComponentInChildren<T>()` 往子物体找",
         "先 `AddComponent<T>()` 再取",
-        "给取到的结果判空"
+        "给取到的结果判空",
+        "在 Inspector 里给物体挂上对应组件",
+        "用 TryGetComponent 判断是否取到再继续",
+        "核对组件类型，必要时在 Awake 里缓存引用"
       ],
       "tags": [
         "unity",
         "组件",
         "GetComponent",
-        "预制体"
+        "预制体",
+        "MissingComponentException",
+        "空引用"
       ],
-      "note": "`GetComponent` 只找当前物体，找子物体要用 `GetComponentInChildren`。"
+      "note": "`GetComponent` 只找当前物体，找子物体要用 `GetComponentInChildren`；找不到时返回 null 而不报错，真正报错的是后面访问成员的那一行。"
     },
     {
       "id": "unity-input-axis",
@@ -17274,7 +17226,6 @@
       "patterns": [
         "HDLCompiler",
         "syntax error near \"",
-        "Syntax error near",
         "Verilog 语法错误"
       ],
       "meaning": "词法或语法层面不合法，编译器在某个 token 附近卡住了。",
@@ -17361,7 +17312,6 @@
       "title": "Verilog：标识符未声明（Undefined variable / undeclared identifier）",
       "patterns": [
         "Undefined variable",
-        "undeclared identifier",
         "is not declared",
         "Verilog 标识符未声明"
       ],
@@ -18394,7 +18344,7 @@
       "title": "VBA：类型不匹配（Run-time error '13': Type mismatch）",
       "patterns": [
         "Run-time error '13'",
-        "Type mismatch",
+        "^type mismatch",
         "VBA 类型不匹配"
       ],
       "meaning": "把一种类型的值赋给了不兼容的变量，或者运算的两边类型不兼容。",
@@ -19788,7 +19738,7 @@
         "dyld: Library not loaded",
         "Library not loaded: @rpath",
         "dyld: Symbol not found",
-        "Referenced from: .*\\.dylib",
+        "Referenced from: .*.dylib",
         "macOS 动态库加载失败"
       ],
       "meaning": "程序启动时要加载的 .dylib 找不到，或者版本不对。macOS 的动态链接器叫 dyld，相当于 Linux 的 ld.so。",
@@ -20646,7 +20596,7 @@
       "category": "gaussdb",
       "title": "GaussDB：连接失败或认证被拒（FATAL: Invalid username/password）",
       "patterns": [
-        "FATAL:  Invalid username/password",
+        "FATAL: Invalid username/password",
         "gaussdb.*authentication failed",
         "GAUSS.*ERROR",
         "gsql: error while loading shared libraries",
@@ -21381,8 +21331,7 @@
         "依赖注入",
         "DI",
         "providers",
-        "模块",
-        "providers"
+        "模块"
       ],
       "note": "报错里那个 index [0] 就是构造函数的第几个参数，照着数就知道缺的是谁。"
     },
@@ -21790,10 +21739,9 @@
       "category": "docker",
       "title": "Docker：挂载目录权限不足（Permission denied）",
       "patterns": [
-        "docker: Error response from daemon.*permission denied",
         "error while creating mount source path",
+        "docker: Error response from daemon.*permission denied",
         "permission denied.*bind mount",
-        "Permission denied.*volume",
         "挂载目录权限不足"
       ],
       "meaning": "容器里的进程以某个用户身份写挂载进来的宿主机目录，但没有对应权限。",
@@ -21898,7 +21846,6 @@
         "Liveness probe failed",
         "Startup probe failed",
         "probe failed.*connection refused",
-        "Back-off restarting failed container",
         "健康检查一直失败"
       ],
       "meaning": "kubelet 按配置去探 Pod，连续失败达到阈值就摘流量或者重启容器。",
@@ -22438,8 +22385,8 @@
       "category": "esp32",
       "title": "ESP32：烧录时连不上芯片（Timed out waiting for packet header）",
       "patterns": [
-        "Failed to connect to ESP32",
         "Timed out waiting for packet header",
+        "Failed to connect to ESP32",
         "Wrong boot mode detected",
         "A fatal error occurred: Failed to connect",
         "Connecting........_____",
@@ -23973,9 +23920,9 @@
       "category": "electron",
       "title": "Electron：主进程入口找不到或启动即退出",
       "patterns": [
+        "main field",
         "Cannot find module .*main",
         "main.js",
-        "main field",
         "Electron failed to install",
         "ELECTRON_RUN_AS_NODE"
       ],
@@ -24008,11 +23955,9 @@
       "title": "Svelte：组件导入解析不到",
       "patterns": [
         ".svelte",
-        "Could not resolve",
         "Svelte: component",
         "self-closing component",
         "unresolved component",
-        "Cannot find '",
         "Svelte 组件导入解析不到"
       ],
       "meaning": "模板里引用的 .svelte 组件路径解析不到，或导入的文件名/扩展名写错。",
@@ -24386,7 +24331,6 @@
       "title": "Office/WPS：文件打不开或已损坏",
       "patterns": [
         "WPS Office",
-        "文件已损坏",
         "打开失败",
         "Word 无法打开",
         "兼容模式",
@@ -24555,7 +24499,6 @@
       "patterns": [
         "Floating point exception",
         "floating point exception (core dumped)",
-        "Division by zero",
         "整数除零崩溃"
       ],
       "meaning": "运行时做了除以零的整数运算，内核发 SIGFPE 信号直接终止程序并可能 core dump。",
@@ -24944,7 +24887,8 @@
       ],
       "fixes": [
         "用 errors.Is(err, sql.ErrNoRows) 单独判断，不要直接当失败抛出去",
-        "核对查询条件与数据是否一致，必要时放宽条件"
+        "核对查询条件与数据是否一致，必要时放宽条件",
+        "区分「查无数据」与「查询出错」：ErrNoRows 时返回空结果或默认值，不要直接 panic"
       ],
       "tags": [
         "Go",
@@ -25141,7 +25085,7 @@
       "title": "Python：断言不成立（AssertionError）",
       "patterns": [
         "AssertionError",
-        "E   assert",
+        "E assert",
         "断言不成立"
       ],
       "meaning": "assert 条件判断为假，抛出 AssertionError；常见于测试里期望值与实际值不符，或代码里的前置条件校验没通过。",
@@ -25229,18 +25173,22 @@
       "title": "iOS/macOS：链接时找不到符号（Undefined symbols）",
       "patterns": [
         "symbol(s) not found for architecture",
-        "Undefined symbols for architecture"
+        "Undefined symbols for architecture",
+        "undefined symbols for architecture arm64"
       ],
-      "meaning": "链接阶段有函数/变量/类找不到实现，常见于漏链接库、头文件与实现不匹配、架构不包含某实现。",
+      "meaning": "链接阶段有函数/变量/类找不到实现，常见于漏链接库、头文件与实现不匹配、架构不包含某实现（如第三方库只有 x86_64 模拟器切片，真机 arm64 缺符号）。",
       "causes": [
         "依赖的静态库/框架没加入链接，或架构（arm64/x86_64）不匹配",
-        "声明了方法却没实现，或实现文件没参与编译",
-        "Objective-C/Swift 混编时模块导出没配置好"
+        "声明了方法却没实现，或新加的 .m / .swift 文件没参与编译 / 没勾选 Target Membership",
+        "Objective-C/Swift 混编时模块导出没配置好",
+        "第三方库只有 x86_64 模拟器切片，真机 arm64 缺符号"
       ],
       "fixes": [
         "按报错里的符号名找到对应实现，确认实现文件在编译目标里",
         "检查相关库/框架是否链接、是否包含当前架构",
-        "核对头文件声明与实现签名是否一致"
+        "核对头文件声明与实现签名是否一致",
+        "检查 Target → Build Phases → Compile Sources 是否包含该文件",
+        "确认第三方库支持 arm64 真机架构"
       ],
       "tags": [
         "iOS",
@@ -25248,9 +25196,11 @@
         "链接",
         "符号",
         "Undefined symbols",
-        "arm64"
+        "arm64",
+        "xcode",
+        "linker"
       ],
-      "note": "区分：单片机/ARM 交叉编译的 undefined symbol 归对应嵌入式条；本条面向 iOS/macOS 链接器。"
+      "note": "区分：单片机/ARM 交叉编译的 undefined symbol 归对应嵌入式条；本条面向 iOS/macOS 链接器。报错会给出缺失符号名，反查它属于哪个文件或库，再查 Target 配置。"
     },
     {
       "id": "linux-shebang-interpreter-not-found",
@@ -25822,7 +25772,6 @@
       ],
       "tags": [
         "Windows",
-        "windows",
         "0xc000007b",
         "DLL",
         "位数",
@@ -25857,7 +25806,6 @@
       ],
       "tags": [
         "Windows",
-        "windows",
         "U盘",
         "磁盘",
         "格式化",
@@ -25892,7 +25840,6 @@
       ],
       "tags": [
         "Windows",
-        "windows",
         "写保护",
         "U盘",
         "只读",
@@ -25926,7 +25873,6 @@
       ],
       "tags": [
         "MySQL",
-        "mysql",
         "caching_sha2",
         "认证",
         "8.0",
@@ -26073,10 +26019,9 @@
       ],
       "tags": [
         "Windows",
-        "windows",
         "安装失败",
         "1603",
-        " installer",
+        "installer",
         "权限",
         "卸载残留"
       ],
@@ -26109,7 +26054,6 @@
       ],
       "tags": [
         "Windows",
-        "windows",
         "安装失败",
         "2503",
         "2502",
@@ -26145,7 +26089,6 @@
       ],
       "tags": [
         "Excel",
-        "excel",
         "公式",
         "#NAME?",
         "函数名",
@@ -26181,7 +26124,6 @@
       ],
       "tags": [
         "Excel",
-        "excel",
         "公式",
         "#N/A",
         "VLOOKUP",
@@ -26216,7 +26158,6 @@
       ],
       "tags": [
         "Windows",
-        "windows",
         "打印机",
         "0x00000709",
         "默认打印机",
@@ -26250,7 +26191,6 @@
       ],
       "tags": [
         "Windows",
-        "windows",
         "打印机",
         "Print Spooler",
         "打印队列",
@@ -26322,7 +26262,6 @@
       ],
       "tags": [
         "MATLAB",
-        "matlab",
         "许可证",
         "License",
         "激活",
@@ -26429,7 +26368,6 @@
       ],
       "tags": [
         "Python",
-        "python",
         "IsADirectoryError",
         "Errno 21",
         "路径",
@@ -26676,8 +26614,6 @@
       "title": "Python：代码里混进了中文全角标点（SyntaxError: invalid character）",
       "patterns": [
         "SyntaxError: invalid character",
-        "invalid character '，'",
-        "invalid character '：'",
         "invalid non-printable character",
         "全角标点"
       ],
@@ -27520,7 +27456,6 @@
       "title": "sklearn：特征和样本标签长度不一致（X and y must have same first dimension）",
       "patterns": [
         "X and y must have same first dimension",
-        "Found input variables with inconsistent numbers of samples",
         "特征和标签长度不一致"
       ],
       "meaning": "训练集 X 的样本数和标签 y 的条数对不上，模型没法把每行特征对应到标签。",
@@ -27710,23 +27645,26 @@
     {
       "id": "sklearn-nan-in-input",
       "category": "ml",
-      "title": "sklearn：输入数据含 NaN 或无穷值（Input contains NaN）",
+      "title": "sklearn：输入数据含 NaN 或无穷值（Input contains NaN / Input X contains NaN）",
       "patterns": [
         "Input contains NaN, infinity or a value too large",
         "contains NaN, infinity",
-        "输入含 NaN 或无穷值"
+        "输入含 NaN 或无穷值",
+        "input x contains nan"
       ],
-      "meaning": "模型不接受缺失值或 inf，在拟合/预测前数据里还有空值或无穷大。",
+      "meaning": "模型不接受缺失值或 inf，在拟合/预测前数据里还有空值或无穷大（新版报错会写 Input X contains NaN）。",
       "causes": [
-        "缺失值没填充",
-        "除零/对数负数产生的 NaN/inf 留在了特征里",
+        "pandas 读表有缺失值且没 fillna / dropna",
+        "除零/对数负数或空列产生的 NaN/inf 留在了特征里",
         "文本列被错误转成数值后变成 NaN",
+        "预处理流水线里没加 Imputer",
         "标准化前有异常大的离群值"
       ],
       "fixes": [
-        "fit 前检查 np.isnan / np.isinf",
-        "缺失值用 fillna 或删除",
-        "inf 替换成有限值",
+        "fit 前检查 df.isna().sum() 与 np.isnan / np.isinf",
+        "缺失值用 SimpleImputer(strategy='mean') / fillna 或删除",
+        "inf 替换成有限值：np.nan_to_num 或过滤",
+        "缺失值处理放进 Pipeline 第一步",
         "离群值先做截断或标准化",
         "把非数值列剔出特征矩阵"
       ],
@@ -27736,9 +27674,11 @@
         "inf",
         "缺失值",
         "数据清洗",
-        "fit"
+        "fit",
+        "ml",
+        "输入"
       ],
-      "note": "这个报错会直接中断训练，比 ConvergenceWarning 硬——先把数据洗干净再调模型。"
+      "note": "这个报错会直接中断训练，比 ConvergenceWarning 硬——先把数据洗干净再调模型；缺失值处理应放进 Pipeline 第一步。"
     },
     {
       "id": "pandas-merge-overlap",
@@ -29092,7 +29032,7 @@
       "title": "Mongoose：文档保存校验失败（validation failed / Path required）",
       "patterns": [
         "Path `.*` is required",
-        "validation failed: ",
+        "validation failed:",
         "文档保存校验失败"
       ],
       "meaning": "按 Schema 保存文档时，必填字段缺失或字段类型、取值范围没通过 Mongoose 校验。",
@@ -30569,33 +30509,41 @@
     },
     {
       "id": "make-missing-separator",
-      "category": "cpp",
-      "title": "Make：分隔符错误（missing separator）",
+      "category": "makefile",
+      "title": "Makefile：缺少分隔符（missing separator）",
       "patterns": [
         "make: *** missing separator",
         "missing separator. Stop.",
         "recipe commences before first target",
-        "分隔符错误"
+        "分隔符错误",
+        "makefile: .*: missing separator",
+        "missing separator"
       ],
-      "meaning": "Makefile 规则行缩进不符合要求：命令行必须用制表符（Tab）开头，用空格或位置写错就会报分隔符错误。",
+      "meaning": "Makefile 规则行缩进不符合要求：命令行必须用制表符（Tab）开头；用空格缩进、冒号或分隔符漏写、命令写在目标规则之前，都会报分隔符错误。",
       "causes": [
         "命令行用空格缩进而不是 Tab",
         "Tab 被编辑器自动展开成空格",
-        "命令写在了目标规则之前"
+        "命令写在了目标规则之前",
+        "冒号或分隔符漏写",
+        "行尾符号或不可见字符错误"
       ],
       "fixes": [
-        "把命令行开头的空格替换为 Tab",
-        "关闭编辑器自动展开 Tab 的设置",
-        "核对规则目标、依赖与命令的先后顺序"
+        "把命令行开头的空格替换为 Tab（recipe 行必须以 Tab 开头）",
+        "关闭编辑器把 Tab 转成空格的设置",
+        "核对规则目标、依赖与命令的先后顺序，命令不能写在规则前",
+        "核对规则行的冒号分隔",
+        "检查行尾与不可见字符"
       ],
       "tags": [
         "make",
         "Makefile",
         "制表符",
         "缩进",
-        "构建"
+        "构建",
+        "分隔符",
+        "Tab"
       ],
-      "note": "报错行会给出 Makefile 行号，重点看那一行的缩进字符。"
+      "note": "报错行会给出 Makefile 行号，重点看那一行的缩进字符；missing separator 十有八九是命令行缩进用了空格，Make 要求 recipe 用 Tab。"
     },
     {
       "id": "poetry-no-solution",
@@ -30995,29 +30943,35 @@
         "'int' object is not iterable",
         "'NoneType' object is not iterable",
         "object is not iterable",
-        "不能遍历"
+        "不能遍历",
+        "nonetype object is not iterable"
       ],
-      "meaning": "for 循环、解包、list()、sum() 这类操作要求对象可迭代，而你给的是 int、float 或 None 这种单个值。",
+      "meaning": "for 循环、解包、list()、sum() 这类操作要求对象可迭代，而你给的是 int、float 或 None 这种单个值；常见于函数忘了 return 或查询结果没取到。",
       "causes": [
         "函数本该返回列表，实际返回了单个数字或 None",
         "遍历前忘了把标量包成列表",
         "变量被同名覆盖（前一处是列表，后一处成了数字）",
-        "把 range 的返回值又当成数字用了"
+        "把 range 的返回值又当成数字用了",
+        "函数忘了 return 或某分支漏了 return，默认返回 None",
+        "数据库查询 / 接口返回 None 却直接遍历"
       ],
       "fixes": [
         "先确认类型：print(type(x))",
         "单个值要遍历就包成 [x]",
         "检查函数每条 return 分支的类型是否一致",
-        "数字循环用 for i in range(n)，不要 for i in n"
+        "数字循环用 for i in range(n)，不要 for i in n",
+        "遍历前判空：if items: for x in items"
       ],
       "tags": [
         "python",
         "TypeError",
         "iterable",
         "遍历",
-        "for"
+        "for",
+        "none",
+        "返回值"
       ],
-      "note": "is not iterable 和 is not subscriptable 容易混：前者是拿去遍历，后者是拿去下标。"
+      "note": "is not iterable 和 is not subscriptable 容易混：前者是拿去遍历，后者是拿去下标。None 一般不是数据本身的问题，而是上游函数没返回你想要的列表。"
     },
     {
       "id": "py-string-indices",
@@ -33025,7 +32979,7 @@
       "patterns": [
         "array subscript .* is above array bounds",
         "array subscript .* is below array bounds",
-        "\\[-Warray-bounds\\]",
+        "[-Warray-bounds]",
         "数组下标越界"
       ],
       "meaning": "编译器在编译期就算出下标超出数组长度，说明循环边界或常量下标写错了。这种越界能提前抓到，比运行时段错误好查。",
@@ -33117,23 +33071,14 @@
     {
       "id": "opengl-env",
       "category": "graphics",
-      "title": "OpenGL：头文件/库没配好（glut.h 缺失、glGenBuffers 未声明）",
+      "title": "OpenGL：头文件缺失或配置不对（glut.h 缺失、glGenBuffers 未声明）",
       "patterns": [
         "GL/glut.h: No such file or directory",
         "glGenBuffers.*was not declared in this scope",
         "failed to open display",
         "GL/glew.h: No such file or directory",
         "fatal error: GL/glut.h.*No such file",
-        "undefined reference to .*glfw",
-        "undefined reference to .*glew",
-        "undefined reference to .*glut",
         "fatal error: GL/glut.h: No such file or directory",
-        "undefined reference to `glfw",
-        "undefined reference to `glew",
-        "undefined reference to `glut",
-        "undefined reference to 'glfw",
-        "undefined reference to 'glew",
-        "undefined reference to 'glut",
         "'glGenBuffers' was not declared in this scope",
         "‘glGenBuffers’ was not declared in this scope",
         "OpenGL 头文件库没配好"
@@ -33153,20 +33098,55 @@
       "tags": [
         "opengl",
         "图形学",
-        "glut",
-        "glew",
-        "glfw",
         "头文件",
-        "链接",
         "x11",
         "display",
         "include",
         "cpp",
         "c++",
         "main.cpp",
-        "glgenbuffers"
+        "glgenbuffers",
+        "glut",
+        "glew"
       ],
       "note": "Windows 自带 opengl32.lib 只到 OpenGL 1.1，现代函数要靠 GLEW/GLAD 取。"
+    },
+    {
+      "id": "opengl-link-missing",
+      "category": "graphics",
+      "title": "OpenGL：链接时找不到 glfw/glew/glut（undefined reference）",
+      "patterns": [
+        "undefined reference to `glfw",
+        "undefined reference to 'glfw",
+        "undefined reference to .*glfw",
+        "undefined reference to `glew",
+        "undefined reference to `glut",
+        "undefined reference to 'glew",
+        "undefined reference to 'glut",
+        "undefined reference to .*glew",
+        "undefined reference to .*glut"
+      ],
+      "meaning": "OpenGL 相关库（GLFW / GLEW / freeglut）没有链接进最终可执行文件，链接器报未定义引用。",
+      "causes": [
+        "编译命令漏了链接库参数（如 -lglfw、-lGLEW、-lglut）",
+        "库放在命令里的顺序不对（目标文件/依赖者应放在库前面）",
+        "只装了运行时库，没装开发包（头文件与 .so 链接库）",
+        "库的路径没通过 -L 指定，或环境变量没有配对"
+      ],
+      "fixes": [
+        "按所用库补链接参数：-lglfw（或 -lglfw3）、-lGLEW -lGL、-lglut -lGLU -lGL",
+        "把 -l 库参数放到源文件/目标文件之后：g++ main.cpp -o app -lglfw -lGL",
+        "Ubuntu 安装开发包：sudo apt install libglfw3-dev libglew-dev freeglut3-dev",
+        "Windows（MinGW）把库所在目录加进 -L，并确认位数一致（32 位库配 32 位编译目标）"
+      ],
+      "tags": [
+        "opengl",
+        "glfw",
+        "glew",
+        "glut",
+        "链接"
+      ],
+      "note": "和「头文件缺失（fatal error: GL/glut.h: No such file）」不同：这条说明头文件找到了，但链接阶段缺库。"
     },
     {
       "id": "torch-cuda-driver-old",
@@ -33175,7 +33155,6 @@
       "patterns": [
         "CUDA initialization: The NVIDIA driver on your system is too old",
         "driver on your system is too old",
-        "CUDA driver version is insufficient for CUDA runtime version",
         "显卡驱动太旧"
       ],
       "meaning": "装的 torch 自带 CUDA 运行时，比本机 NVIDIA 驱动支持的版本新，初始化 CUDA 时被拒。",
@@ -33373,7 +33352,7 @@
       "title": "Python：文件描述符无效（Bad file descriptor / Errno 9）",
       "patterns": [
         "Bad file descriptor",
-        "OSError: \\[Errno 9\\]",
+        "OSError: [Errno 9]",
         "select: Bad file descriptor",
         "epoll_wait: Invalid argument",
         "文件描述符无效"
@@ -33409,8 +33388,6 @@
       "title": "Node：CommonJS 里用了 export（Unexpected token 'export'）",
       "patterns": [
         "Unexpected token 'export'",
-        "Cannot use import statement outside a module",
-        "ERR_REQUIRE_ESM",
         "CommonJS 用了 export"
       ],
       "meaning": "文件被当成 CommonJS 解析，里面却写了 ESM 的 import/export。",
@@ -33480,8 +33457,8 @@
       "title": "requests：SSL 证书校验失败（CERTIFICATE_VERIFY_FAILED）",
       "patterns": [
         "requests.exceptions.SSLError",
-        "CERTIFICATE_VERIFY_FAILED",
         "certificate verify failed",
+        "CERTIFICATE_VERIFY_FAILED",
         "SSLCertVerificationError",
         "unable to get local issuer certificate",
         "requests SSL 证书校验失败"
@@ -34339,7 +34316,8 @@
         "^端口被占用",
         "^端口已被占用",
         "^端口被使用",
-        "^端口冲突"
+        "^端口冲突",
+        "^address already in use"
       ],
       "meaning": "已经有个程序占这个端口在监听了，你再绑一次就失败。先用一条命令问清楚是谁占的，再决定换端口还是停掉它。",
       "causes": [
@@ -34615,7 +34593,7 @@
       "note": "改地址用 set-url，不要反复 remove / add；已经有的远端直接拿来推就行。",
       "commands": [
         "git remote -v",
-        "git remote set-url origin <仓库地址>"
+        "git remote set-url origin https://github.com/user/repo.git"
       ]
     },
     {
@@ -34748,7 +34726,7 @@
       "note": "报错后面常带「at line N」，表示从脚本第 N 行开始没有选中数据库。",
       "commands": [
         "SHOW DATABASES",
-        "USE 数据库名"
+        "USE demo"
       ]
     },
     {
@@ -34783,7 +34761,7 @@
       ],
       "note": "不建议靠关掉 STRICT_TRANS_TABLES 来绕过，那样缺失值会被悄悄写成空串或 0。",
       "commands": [
-        "DESC 表名"
+        "DESC users"
       ]
     },
     {
@@ -36648,7 +36626,7 @@
       ],
       "note": "先把重复执行 SQL 脚本的习惯改掉：加字段前先查 DESC，或者用迁移工具管理表结构。",
       "commands": [
-        "SHOW COLUMNS FROM 表名"
+        "SHOW COLUMNS FROM users"
       ]
     },
     {
@@ -36885,7 +36863,7 @@
     {
       "id": "c-gcc-array-assign",
       "category": "c",
-      "title": "C/C++：不能用赋值给数组整体赋值",
+      "title": "C/C++：数组不能整体赋值（只能初始化或逐元素复制）",
       "patterns": [
         "assignment to expression with array type",
         "array type .* not assignable"
@@ -36898,8 +36876,8 @@
       ],
       "fixes": [
         "定义时初始化：char s[] = \"abc\"",
-        ";需要修改内容用 strcpy / memcpy 或循环：strcpy(s, \"xyz\")",
-        ";需要整体赋值语义就改用 std::string"
+        "需要修改内容用 strcpy / memcpy 或循环：strcpy(s, \"xyz\")",
+        "需要整体赋值语义就改用 std::string"
       ],
       "tags": [
         "gcc",
@@ -37214,12 +37192,12 @@
       "meaning": "Go 把未使用的 import 当成编译错误：用 import 引了包，但代码里没有用到它（或只用到了别名）。",
       "causes": [
         "删代码后留下了没用的 import",
-        "用 import _ \\\"./xxx\\\" 之外的多余引入",
+        "除空白导入（import _）之外残留了没用的 import",
         "格式化或合并文件时重复引入"
       ],
       "fixes": [
         "删掉未使用的 import 行",
-        "暂时只想执行 init 用空白导入 import _ \\\"pkg\\\"",
+        "暂时只想执行 init 用空白导入 import _ \"pkg\"",
         "保存时让 gofmt / IDE 自动整理 import"
       ],
       "tags": [
@@ -37283,33 +37261,6 @@
         "编译错误"
       ],
       "note": "Go 1.22 起可以 range 整数，但老版本仍只支持切片、map、字符串和 channel。"
-    },
-    {
-      "id": "go-concurrent-map-write",
-      "category": "go",
-      "title": "Go：并发读写 map 导致崩溃（concurrent map writes）",
-      "patterns": [
-        "fatal error: concurrent map writes"
-      ],
-      "meaning": "多个 goroutine 同时写同一个 map，Go 的 map 不是并发安全的，运行时会直接报致命错误。",
-      "causes": [
-        "在多个 goroutine 里直接写同一个 map",
-        "一边遍历一边在另一个 goroutine 修改",
-        "HTTP handler 并发访问全局 map"
-      ],
-      "fixes": [
-        "并发写加 sync.Mutex 或使用 sync.Map",
-        "缩小临界区，读多写少可以读写锁",
-        "给每个 goroutine 独立 map，最后合并"
-      ],
-      "tags": [
-        "go",
-        "map",
-        "并发",
-        "goroutine",
-        "panic"
-      ],
-      "note": "fatal error 不能 recover，程序会直接退出，必须从设计上避免并发写。"
     },
     {
       "id": "rust-unresolved-import",
@@ -37775,7 +37726,7 @@
     {
       "id": "py-tuple-indices-str",
       "category": "python",
-      "title": "Python：元组下标用了字符串（tuple indices must be integers or slices, not str）",
+      "title": "Python：元组下标不能用字符串（需整数索引，tuple 不支持 str 键）",
       "patterns": [
         "tuple indices must be integers or slices, not str"
       ],
@@ -37932,33 +37883,6 @@
         "字符串"
       ],
       "note": "index 和 find 最大区别：找不到时 index 抛异常，find 返回 -1。"
-    },
-    {
-      "id": "py-none-not-iterable",
-      "category": "python",
-      "title": "Python：对 None 做遍历（'NoneType' object is not iterable）",
-      "patterns": [
-        "nonetype object is not iterable"
-      ],
-      "meaning": "for 循环或解包的对象是 None，常见于函数忘了写 return 或查询结果没取到。",
-      "causes": [
-        "函数没有 return，默认返回 None",
-        "数据库查询 / 接口返回 None 却直接遍历",
-        "调用函数忘了加括号，或返回分支漏了 return"
-      ],
-      "fixes": [
-        "打印该变量确认是 None",
-        "检查函数是否所有分支都有 return",
-        "遍历前判空：if items: for x in items"
-      ],
-      "tags": [
-        "python",
-        "typeerror",
-        "none",
-        "iterable",
-        "返回值"
-      ],
-      "note": "None 一般不是数据本身的问题，而是上游函数没返回你想要的列表。"
     },
     {
       "id": "py-nonlocal-no-binding",
@@ -38435,7 +38359,7 @@
       "meaning": "在组件 A 的 render 过程中调用了组件 B 的 setState，React 要求状态更新只能在事件或 effect 里触发。",
       "causes": [
         "在 render 函数体里直接调用父组件传下来的 setter",
-        "子组件渲染期间通知父组件更新;"
+        "子组件渲染期间通知父组件更新"
       ],
       "fixes": [
         "把 setState 移到 useEffect 或事件回调中",
@@ -38915,7 +38839,7 @@
       ],
       "meaning": "插入的值长度 / 格式超过列定义：字符串太长、数字超出范围、日期格式不合法，非严格模式下被截断并报警告。",
       "causes": [
-        "VARCHAR 长度不够（如手机号存进了 char(6）",
+        "VARCHAR 长度不够（如手机号存进了 char(6)）",
         "把空字符串写入 INT / DATE 列",
         "字符串带着货币符号或单位写入数值列"
       ],
@@ -39422,7 +39346,7 @@
     },
     {
       "id": "k8s-not-found",
-      "category": "k8s",
+      "category": "kubernetes",
       "title": "kubectl：资源不存在（Error from server (NotFound)）",
       "patterns": [
         "error from server (notfound)"
@@ -39448,7 +39372,7 @@
     },
     {
       "id": "k8s-already-exists",
-      "category": "k8s",
+      "category": "kubernetes",
       "title": "kubectl：资源已存在（Error from server (AlreadyExists)）",
       "patterns": [
         "error from server (alreadyexists)"
@@ -39474,7 +39398,7 @@
     },
     {
       "id": "k8s-localhost-8080",
-      "category": "k8s",
+      "category": "kubernetes",
       "title": "kubectl：连接 localhost:8080 被拒（connection refused）",
       "patterns": [
         "the connection to the server localhost:8080 was refused",
@@ -39501,7 +39425,7 @@
     },
     {
       "id": "k8s-create-container-config-error",
-      "category": "k8s",
+      "category": "kubernetes",
       "title": "Kubernetes：创建容器配置失败（CreateContainerConfigError）",
       "patterns": [
         "createcontainerconfigerror"
@@ -39532,7 +39456,7 @@
       "title": "Windows：应用无法正常启动（0xc0000142）",
       "patterns": [
         "0xc0000142",
-        "application was unable to start correctly"
+        "application was unable to start correctly (0xc0000142"
       ],
       "meaning": "程序初始化 DLL 时失败：常见于运行库损坏、依赖 DLL 缺失、杀毒 / 注入冲突或路径不对。",
       "causes": [
@@ -40066,8 +39990,8 @@
       ],
       "meaning": "C# 编译器在语句或声明末尾期待分号，常见于漏写分号、上一行有未闭合括号或属性 / 字段声明写法不对。",
       "causes": [
-        "语句行末漏了",
-        ";自动属性或字段初始化少了分号",
+        "语句行末漏了分号",
+        "自动属性或字段初始化少了分号",
         "上一行括号没闭合导致下一行被并进来"
       ],
       "fixes": [
@@ -40185,7 +40109,7 @@
       "tags": [
         "csharp",
         "nullable",
-        "nullable object must have a value",
+        "可空类型",
         ".value"
       ],
       "note": "int? 为 null 时 .Value 必抛异常，先判 HasValue 或用 ?? 兜底。"
@@ -40511,7 +40435,7 @@
         "flutter",
         "context",
         "dispose",
-        "inmounted",
+        "mounted",
         "报错"
       ],
       "note": "await 之后 context 可能已经失效，Flutter 新版本会直接提示不要跨异步使用 BuildContext。"
@@ -40660,27 +40584,34 @@
       "patterns": [
         "because running scripts is disabled on this system",
         "execution of scripts is disabled",
-        "禁止运行脚本"
+        "禁止运行脚本",
+        "running scripts is disabled on this system",
+        "因为在此系统上禁止运行脚本",
+        "cannot be loaded because running scripts is disabled"
       ],
-      "meaning": "PowerShell 执行策略默认禁止运行 .ps1 脚本，尝试运行脚本或激活虚拟环境时报错。",
+      "meaning": "PowerShell 执行策略默认禁止运行 .ps1 脚本，尝试运行脚本、激活虚拟环境，或 npm / pnpm / yarn 这类命令的 .ps1 包装脚本时都会报错。",
       "causes": [
         "Windows 默认 ExecutionPolicy 是 Restricted",
-        "运行 python 虚拟环境 Activate.ps1 被拦",
-        "从网络下载的脚本带 Zone.Identifier 被拦截"
+        "运行 python 虚拟环境 Activate.ps1 或 npm / pnpm / yarn 的 .ps1 包装脚本被拦",
+        "从网络下载的脚本带 Zone.Identifier 被拦截",
+        "公司组策略锁定了执行策略"
       ],
       "fixes": [
         "Set-ExecutionPolicy -Scope CurrentUser RemoteSigned",
         "只给当前窗口临时放行：Set-ExecutionPolicy -Scope Process Bypass",
-        "或使用 cmd / bash 运行对应激活脚本"
+        "或使用 cmd / bash 运行对应激活脚本",
+        "临时跑单个脚本：powershell -ExecutionPolicy Bypass -File 脚本.ps1",
+        "查看当前策略：Get-ExecutionPolicy -List"
       ],
       "tags": [
         "powershell",
         "execution policy",
         "策略",
         "脚本",
-        "windows"
+        "windows",
+        "禁止"
       ],
-      "note": "RemoteSigned 只要求网络下载的脚本签名，比 Unrestricted 安全一些。"
+      "note": "RemoteSigned 只要求网络下载的脚本签名，比 Unrestricted 安全一些，是兼顾安全和可用的常用选择；公司组策略锁定需联系管理员。"
     },
     {
       "id": "powershell-invalid-json",
@@ -41124,7 +41055,7 @@
       ],
       "fixes": [
         "看 Build Log 里 PhaseScriptExecution 行上下的真实错误输出",
-        "在 Script 里写全路径或 export PATH",
+        "在 Script 里写全路径（如 /usr/local/bin/node），或先补全 PATH",
         "把 Run Script 的 User Script Sandboxing 关掉或修正权限"
       ],
       "tags": [
@@ -41297,7 +41228,7 @@
     },
     {
       "id": "cmake-no-cmakelists",
-      "category": "package",
+      "category": "cmake",
       "title": "CMake：目录里没有 CMakeLists.txt",
       "patterns": [
         "does not appear to contain cmakelists"
@@ -41323,7 +41254,7 @@
     },
     {
       "id": "pip-could-not-build-wheels",
-      "category": "package",
+      "category": "pip",
       "title": "pip：构建 wheel 失败（Could not build wheels for ...）",
       "patterns": [
         "could not build wheels"
@@ -41575,8 +41506,8 @@
       ],
       "fixes": [
         "改用 443 端口：~/.ssh/config 里 Host github.com 配 Port 443 和 ssh.github.com",
-        "检查代理规则，直连对比;. 看服务器 sshd 日志与连接数限制",
-        "改完后重新运行命令 / 刷新页面确认报错消失；若仍报错，按上面的顺序继续逐项排查。"
+        "检查代理规则，直连对比，并看服务器 sshd 日志与连接数限制",
+        "确认客户端与服务端 sshd 都正常运行，端口 22 未被防火墙/校园网拦截"
       ],
       "tags": [
         "network",
@@ -41892,34 +41823,6 @@
       "note": "NumPy 3.x 起报 inhomogeneous shape；核心都是各行长度不一致，先把数据对齐成矩阵。"
     },
     {
-      "id": "py-none-subscript",
-      "category": "python",
-      "title": "Python：对 None 取下标（'NoneType' object is not subscriptable）",
-      "patterns": [
-        "'nonetype' object is not subscriptable",
-        "nonetype object is not subscriptable"
-      ],
-      "meaning": "对值为 None 的变量做了 x[0] 或 x['key'] 取值，通常是函数某分支没返回数据、接口没查到结果或变量被重新赋成了 None。",
-      "causes": [
-        "函数有的分支没有 return，默认返回 None",
-        "字典 get / 接口查询没取到结果返回 None",
-        "列表 / 字典变量被覆盖成了 None"
-      ],
-      "fixes": [
-        "先在取值前判断：if data is not None",
-        "检查上游函数所有分支是否都有返回值",
-        "给函数调用加默认值：data = get_data() or []"
-      ],
-      "tags": [
-        "python",
-        "typeerror",
-        "none",
-        "下标",
-        "subscriptable"
-      ],
-      "note": "nonetype 和 int 一样不可下标，先看报错行左边这个变量为什么是 None 再改。"
-    },
-    {
       "id": "pandas-all-arrays-same-length",
       "category": "pandas",
       "title": "pandas：构造 DataFrame 时各列长度不一致（All arrays must be of the same length）",
@@ -42196,7 +42099,7 @@
     },
     {
       "id": "cmake-no-build-program",
-      "category": "package",
+      "category": "cmake",
       "title": "CMake：找不到构建程序（CMake was unable to find a build program）",
       "patterns": [
         "cmake was unable to find a build program"
@@ -42223,7 +42126,7 @@
     },
     {
       "id": "cmake-cache-dir-mismatch",
-      "category": "package",
+      "category": "cmake",
       "title": "CMake：CMakeCache 目录不一致（CMakeCache.txt directory is different）",
       "patterns": [
         "cmakecache.txt directory"
@@ -42249,7 +42152,7 @@
     },
     {
       "id": "ninja-missing-rule",
-      "category": "package",
+      "category": "ninja",
       "title": "Ninja：缺少生成目标所需的规则（missing and no known rule to make it）",
       "patterns": [
         "missing and no known rule to make it"
@@ -42275,7 +42178,7 @@
     },
     {
       "id": "autotools-cxx-cannot-create",
-      "category": "package",
+      "category": "autotools",
       "title": "autotools：C++ 编译器无法生成可执行文件",
       "patterns": [
         "configure: error: c++ compiler cannot create executables"
@@ -42657,7 +42560,7 @@
       "patterns": [
         "bind source path does not exist"
       ],
-      "meaning": "docker run -v / -v compose 指定的宿主机 bind 路径在主机上不存在，Docker 拒绝创建挂载。",
+      "meaning": "docker run -v 或 compose 文件中指定的宿主机 bind 路径在主机上不存在，Docker 拒绝创建挂载。",
       "causes": [
         "Windows / Docker Desktop 挂载了 D:\\xxx 但路径写错",
         "相对路径解析到错误目录",
@@ -42868,7 +42771,7 @@
     },
     {
       "id": "graphql-cannot-query-field",
-      "category": "network",
+      "category": "frontend",
       "title": "GraphQL：查询了类型上不存在的字段（Cannot query field）",
       "patterns": [
         "cannot query field",
@@ -42896,7 +42799,7 @@
     },
     {
       "id": "yarn-package-not-found",
-      "category": "package",
+      "category": "yarn",
       "title": "Yarn：npm 源里找不到包（Couldn't find package）",
       "patterns": [
         "couldn't find package .* on the \"npm\" registry"
@@ -42973,34 +42876,7 @@
         "启动失败",
         "内存"
       ],
-      "note": "报错只给一句话时用 java -XshowSettings 或去掉鼠标垫参数逐项排查。"
-    },
-    {
-      "id": "sklearn-input-nan",
-      "category": "ml",
-      "title": "scikit-learn：输入数据包含 NaN（Input X contains NaN）",
-      "patterns": [
-        "input x contains nan"
-      ],
-      "meaning": "把带缺失值的特征矩阵直接传给 sklearn 模型，而该模型不支持 NaN。",
-      "causes": [
-        "pandas 读表有缺失值且没 fillna / dropna",
-        "某一列全空或除零产生 inf",
-        "预处理流水线里没加 Imputer"
-      ],
-      "fixes": [
-        "用 SimpleImputer 填充：SimpleImputer(strategy='mean') / median / most_frequent",
-        "训练前检查 df.isna().sum() 并处理缺失行",
-        "特征工程里处理 inf：np.nan_to_num 或过滤"
-      ],
-      "tags": [
-        "sklearn",
-        "ml",
-        "nan",
-        "缺失值",
-        "数据清洗"
-      ],
-      "note": "scikit-learn 大多数传统模型不接受 NaN，缺失值处理应放进 Pipeline 第一步。"
+      "note": "报错只给一句话时用 java -XshowSettings 或去掉多余的自定义参数逐项排查。"
     },
     {
       "id": "tf-resource-exhausted",
@@ -43341,7 +43217,7 @@
         "Workbooks.Open 路径不存在或文件已被占用"
       ],
       "fixes": [
-        "Debug.Print 打印工作表名、路径和参数;用工作表索引或先检查存在性",
+        "Debug.Print 打印工作表名、路径和参数，再用工作表索引或先检查存在性",
         "去掉 Protect / 先 Unprotect，确认文件可访问",
         "尽量用显式变量代替 Select / ActiveSheet"
       ],
@@ -43512,7 +43388,7 @@
         "c",
         "struct",
         "重定义",
-        "投文件"
+        "头文件"
       ],
       "note": "头文件重复包含是结构体重定义最常见的原因。"
     },
@@ -43923,33 +43799,6 @@
       "note": "报错下面通常会写 verify the boot mode configuration and check the serial port configuration。"
     },
     {
-      "id": "ios-undefined-symbols-arm64",
-      "category": "ios",
-      "title": "iOS：链接时报未定义符号（Undefined symbols for architecture arm64）",
-      "patterns": [
-        "undefined symbols for architecture arm64"
-      ],
-      "meaning": "Linker 找不到某个函数 / 类 / 库的实现：源文件没加到 target、framework 没链接或仅支持模拟器的库打真机。",
-      "causes": [
-        "新加的 .m / .swift 文件没勾选到当前 Target Membership",
-        "用了第三方库但没在 Linked Frameworks 中链接",
-        "库只有 x86_64 模拟器切片，真机 arm64 缺符号"
-      ],
-      "fixes": [
-        "检查 Target → Build Phases → Compile Sources 是否包含该文件",
-        "链接对应 framework / library，确认 Build Settings 路径",
-        "确认第三方库支持 arm64 真机架构"
-      ],
-      "tags": [
-        "ios",
-        "xcode",
-        "linker",
-        "arm64",
-        "链接"
-      ],
-      "note": "报错会给出缺失符号名，反查它属于哪个文件或库，再查 Target 配置。"
-    },
-    {
       "id": "fpga-quartus-top-undefined",
       "category": "fpga",
       "title": "Quartus：顶层设计实体未定义（Top-level design entity is undefined）",
@@ -43983,16 +43832,16 @@
       "patterns": [
         "can't infer register"
       ],
-      "meaning": "时序 always / process 里某些分支没有保持寄存器值，或异步复位 / 时钟写法不规范，综合器无法映射到触发器。",
+      "meaning": "时序 process 里某些分支没有保持信号值，或异步复位 / 时钟写法不规范，综合器无法把该信号映射到触发器。",
       "causes": [
-        "if / case 分支缺 else 导致寄存器没有保持赋值",
-        "在时钟边沿块里写了阻塞赋值（Verilog）或信号赋值不规范",
+        "if / case 分支缺 else 导致信号没有保持赋值",
+        "process 里信号赋值不规范（时钟边沿外的赋值或敏感列表写错）",
         "多个时钟边沿混用或异步复位分支不完整"
       ],
       "fixes": [
-        "补全所有分支或改用时序模板默认保持原值",
-        "时钟块内只用非阻塞 <=（Verilog）或规范 process",
-        "对比综合模板重写 always @(posedge clk or negedge rst_n)"
+        "补全所有分支，或在时序 process 开头先给信号默认赋值",
+        "时钟进程内只用信号赋值 <=，并核对敏感列表写法",
+        "对比 Quartus 提供的 VHDL 时序模板重写 process (clk, rst_n)"
       ],
       "tags": [
         "fpga",
@@ -44396,8 +44245,8 @@
       ],
       "fixes": [
         "FILTER 加第三参数默认值：FILTER(range, cond, \"无数据\")",
-        "用 IFERROR 包裹；;检查 LAMBDA / 区域引用是否有效",
-        "改完后重新运行命令 / 刷新页面确认报错消失；仍报错就按上面的顺序逐项排查。"
+        "用 IFERROR 包裹，并检查 LAMBDA / 区域引用是否有效",
+        "确认 Excel 版本支持动态数组函数（Microsoft 365 / Excel 2021+）"
       ],
       "tags": [
         "excel",
@@ -44909,9 +44758,9 @@
         "除零产生 NaN 没判断"
       ],
       "fixes": [
-        "判断前用 is.na(x) 处理；;加条件保护：if (!is.na(x) && x > 0)",
+        "判断前用 is.na(x) 处理，加条件保护：if (!is.na(x) && x > 0)",
         "读取数据时 na.strings 设置正确，别把 'NA' 当字符串",
-        "改完后重新运行命令 / 刷新页面确认报错消失；仍报错就按上面的顺序逐项排查。"
+        "在 while 循环同样先判 is.na，避免条件里出现 NA"
       ],
       "tags": [
         "r",
@@ -45079,8 +44928,7 @@
         "erlang",
         "badarith",
         "算术错误",
-        "异常",
-        "erlang"
+        "异常"
       ],
       "note": "badarith 属于 runtime error，看进程崩溃日志里的参数值能马上定位。"
     },
@@ -45200,13 +45048,13 @@
       "meaning": "begin/var 块里的语句或声明少了分号，或 end 前多/少标点，Free Pascal 报告语法错误。",
       "causes": [
         "语句末尾漏了分号",
-        "var / const 声明段每条缺",
-        ";程序头 / uses 段格式错误"
+        "var / const 声明段每条缺分号",
+        "程序头 / uses 段格式错误"
       ],
       "fixes": [
         "按报错的行号和 token 检查上一句结尾",
-        "注意 begin 前最后一条声明也要",
-        ";用 Lazarus / fpc 的编辑器重新格式化检查"
+        "注意 begin 前最后一条声明也要写分号",
+        "用 Lazarus / fpc 的编辑器重新格式化检查"
       ],
       "tags": [
         "pascal",
@@ -46016,9 +45864,9 @@
         "WAF / 网络设备拦截了请求"
       ],
       "fixes": [
-        "看服务端是否异常退出、是否有 OOM;检查代理 timeout / keepAlive 配置",
+        "看服务端是否异常退出、是否有 OOM，再检查代理 timeout / keepAlive 配置",
         "用 curl 对比同请求，确认是服务端还是链路问题",
-        "改完后重新运行命令 / 刷新页面确认报错消失；仍报错就按上面的顺序逐项排查。"
+        "在客户端记录请求 ID 与时间点，对照服务端日志确认是哪一次连接被重置"
       ],
       "tags": [
         "node",
@@ -46761,11 +46609,12 @@
     {
       "id": "node-openssl-legacy-provider",
       "category": "node",
-      "title": "Node.js：通过 NODE_OPTIONS 启用 OpenSSL legacy provider",
+      "title": "Node.js：用 NODE_OPTIONS=--openssl-legacy-provider 兼容旧构建工具（环境变量配置项）",
       "patterns": [
-        "node options=--openssl-legacy-provider"
+        "NODE_OPTIONS=--openssl-legacy-provider",
+        "openssl-legacy-provider"
       ],
-      "meaning": "在 Node 17+ 运行旧版 Webpack / Vue CLI 时需要把 NODE_OPTIONS 设为 --openssl-legacy-provider，否则启动或构建报错。",
+      "meaning": "这是配置项词条：Node 17+ 自带 OpenSSL 3，旧版 Webpack / Vue CLI 需要设置 NODE_OPTIONS=--openssl-legacy-provider 才能跑；对应报错见 node-openssl-digital-envelope。",
       "causes": [
         "构建工具版本旧依赖 OpenSSL 1.x 的哈希算法",
         "在 Windows 上环境变量语法设置错误（set / npx）",
@@ -46812,33 +46661,6 @@
         "崩溃"
       ],
       "note": "只要加 stream.on('error', handler) 并且处理掉，就不会让进程直接退出。"
-    },
-    {
-      "id": "node-enospc-device",
-      "category": "node",
-      "title": "Node.js：磁盘空间不足（ENOSPC: no space left on device）",
-      "patterns": [
-        "enospc: no space left on device"
-      ],
-      "meaning": "npm install / 构建 / 写文件时磁盘满或 inode 耗尽，Node 返回 ENOSPC。",
-      "causes": [
-        "磁盘剩余空间为 0",
-        "Linux inode 耗尽或 Docker 磁盘镜像占满",
-        "npm 缓存 / node_modules 体积过大"
-      ],
-      "fixes": [
-        "df -h 与 df -i 检查空间和 inode",
-        "清理 npm cache、旧 node_modules、Docker 镜像释放空间",
-        "增大磁盘或把缓存目录迁到大盘"
-      ],
-      "tags": [
-        "node",
-        "enospc",
-        "磁盘空间",
-        "disk",
-        "npm"
-      ],
-      "note": "no space left 不一定是磁盘总满，inode 用尽也会报 ENOSPC。"
     },
     {
       "id": "node-eperm-mkdir",
@@ -47488,7 +47310,7 @@
         "tensor",
         "cuda",
         "device",
-        "深度学"
+        "深度学习"
       ],
       "note": "报错会明确写 Input type ... 和 weight type ...，把两者对齐到同一 device 和 dtype。"
     },
@@ -47990,7 +47812,7 @@
         "安装对应开发包（带 -dev 后缀）",
         "设置 CMAKE_PREFIX_PATH 指向安装目录",
         "核对包名拼写",
-        "定位 xxxConfig.cmake 所在目录"
+        "找到 xxxConfig.cmake 所在目录，并把该目录加入 CMAKE_PREFIX_PATH"
       ],
       "tags": [
         "CMake",
@@ -48265,7 +48087,7 @@
         "wrong format",
         "编译"
       ],
-      "note": "先跑 file xxx.o 看目标文件架构，定位是哪一个混进来的。"
+      "note": "先对参与链接的目标文件跑 file 查看架构，定位是哪一个混进来的。"
     },
     {
       "id": "rust-result-expect-err",
@@ -49464,12 +49286,13 @@
     {
       "id": "arm-l6967e-thumb-entry",
       "category": "arm",
-      "title": "Keil armlink：入口点指向非 Thumb 指令（L6967E）",
+      "title": "Keil armlink：入口点指向 Thumb 指令但 Thumb 位置位无效（L6967E）",
       "patterns": [
         "L6967E",
-        "Entry Points to a Thumb Instruction"
+        "points to a Thumb instruction",
+        "not a valid Thumb code pointer"
       ],
-      "meaning": "Cortex-M 工程的入口点设置不符合 Thumb 指令要求。",
+      "meaning": "Cortex-M 入口点指向了 Thumb 指令，但入口地址的 Thumb 位（最低位）没有正确置位，armlink 判定它不是合法的 Thumb 代码指针。",
       "causes": [
         "入口符号地址没置位 Thumb 位",
         "启动文件入口模式错误",
@@ -51126,7 +50949,7 @@
       "title": "Windows：路径/卷标语法不正确（syntax is incorrect）",
       "patterns": [
         "filename, directory name, or volume label syntax is incorrect",
-        "语法不正确"
+        "文件名、目录名或卷标语法不正确"
       ],
       "meaning": "路径字符串含非法字符或写法不符合 Windows 规则。",
       "causes": [
@@ -51155,8 +50978,7 @@
       "category": "windows",
       "title": "Windows：目录名无效（The directory name is invalid）",
       "patterns": [
-        "The directory name is invalid",
-        "目录名无效"
+        "The directory name is invalid"
       ],
       "meaning": "命令指定的目录路径不合法或不存在。",
       "causes": [
@@ -51364,8 +51186,7 @@
       "category": "windows",
       "title": "CMD：命令语法错误（The syntax of the command is incorrect）",
       "patterns": [
-        "The syntax of the command is incorrect",
-        "命令语法不正确"
+        "The syntax of the command is incorrect"
       ],
       "meaning": "CMD 解析命令行时语法不合法。",
       "causes": [
@@ -52685,7 +52506,7 @@
       "patterns": [
         "No such object"
       ],
-      "meaning": "inspect、rm 等操作引用的对象不存在。",
+      "meaning": "docker inspect / rm 等操作引用的对象不存在（通用兜底）；容器、镜像、卷各自有专门词条时优先走专条。",
       "causes": [
         "容器或镜像 ID 写错",
         "对象已被删除",
@@ -52705,7 +52526,7 @@
         "镜像",
         "命令"
       ],
-      "note": "短 ID 要唯一能识别对象，复制时注意不要截断错位置。"
+      "note": "这是兜底条：报错里明确写出 container / image / volume / network 时，优先走对应专条；只有仅出现 No such object 时才落到这里。短 ID 要唯一能识别对象，复制时注意不要截断错位置。"
     },
     {
       "id": "docker-container-not-running",
@@ -52974,15 +52795,14 @@
         "Dockerfile",
         "构建"
       ],
-      "note": "阶段名来自 FROM xxx AS 后面的别名，大小写要一致。"
+      "note": "阶段名来自 FROM alpine AS builder 这类写法里 AS 后面的别名，--target 要和它大小写一致。"
     },
     {
       "id": "crypto-cert-unknown-authority",
       "category": "security",
       "title": "证书：签发机构不被信任（certificate signed by unknown authority）",
       "patterns": [
-        "signed by unknown authority",
-        "certificate signed by unknown authority"
+        "signed by unknown authority"
       ],
       "meaning": "证书链上的签发机构不在本机信任列表里。",
       "causes": [
@@ -53364,36 +53184,6 @@
         "命令行"
       ],
       "note": "ln -s 后面先写源再写链接名，顺序反了会建错链接。"
-    },
-    {
-      "id": "makefile-missing-separator",
-      "category": "makefile",
-      "title": "Makefile：缺少分隔符（missing separator）",
-      "patterns": [
-        "missing separator",
-        "makefile: .*: missing separator"
-      ],
-      "meaning": "make 解析规则行时找不到命令前的制表符或冒号，常见于命令行用了空格代替 Tab。",
-      "causes": [
-        "recipe 行用空格缩进而不是 Tab",
-        "冒号或分隔符漏写",
-        "文件被编辑器转成空格",
-        "行尾符号错误"
-      ],
-      "fixes": [
-        "把 recipe 行开头改成 Tab",
-        "核对规则行的冒号分隔",
-        "关闭编辑器把 Tab 转空格的设置",
-        "检查行尾与不可见字符"
-      ],
-      "tags": [
-        "Makefile",
-        "make",
-        "分隔符",
-        "Tab",
-        "构建"
-      ],
-      "note": "missing separator 十有八九是命令行缩进用了空格，Make 要求 recipe 用 Tab。"
     },
     {
       "id": "py-json-extra-data",
@@ -54022,8 +53812,7 @@
       "title": "pip：缺少预编译 wheel，本地编译失败（Building wheel for ... failed）",
       "patterns": [
         "Building wheel for",
-        "Building wheel for .* failed",
-        "error: [Errno 2] No such file or directory"
+        "Building wheel for .* failed"
       ],
       "meaning": "包没有提供预编译 wheel，需要本地编译工具链而编译失败。",
       "causes": [
@@ -55750,7 +55539,7 @@
         "SQLSyntaxErrorException",
         "java.sql.SQLSyntaxErrorException"
       ],
-      "meaning": "提交的 SQL 语句存在语法问题，数据库无法执行。",
+      "meaning": "通过 JDBC 直接提交的 SQL 被数据库以原生异常拒绝（SQLSyntaxErrorException），说明 SQL 文本本身有语法或对象名错误。",
       "causes": [
         "SQL 拼接后关键字或括号错误",
         "表名列名写错",
@@ -55759,7 +55548,7 @@
       "fixes": [
         "打印最终 SQL 单独核对",
         "检查表名、列名与拼写",
-        "使用预编译语句绑定参数"
+        "使用 PreparedStatement 占位符绑定参数"
       ],
       "tags": [
         "java",
@@ -55767,7 +55556,7 @@
         "sql",
         "语法"
       ],
-      "note": "先把拼接出的完整 SQL 放到数据库客户端执行，最容易定位。"
+      "note": "SQLSyntaxErrorException 是 JDBC 原生异常，调用栈里直接能看到数据库返回的原始错误。"
     },
     {
       "id": "java-sql-batch",
@@ -56098,7 +55887,7 @@
       "patterns": [
         "Application run failed"
       ],
-      "meaning": "Spring Boot 启动过程中断，上下文或Web 服务器没能就绪。",
+      "meaning": "Spring Boot 启动过程中断，上下文或 Web 服务器没能就绪。",
       "causes": [
         "Bean 创建或依赖注入失败",
         "配置文件缺失或错误",
@@ -56475,16 +56264,16 @@
         "BadSqlGrammarException",
         "bad sql grammar"
       ],
-      "meaning": "提交的 SQL 存在语法问题，数据库解析失败。",
+      "meaning": "Spring JDBC / MyBatis 等模板把数据库返回的语法错误包装成 BadSqlGrammarException，调用栈里能看到被包装的原生 SQL 异常。",
       "causes": [
-        "表名、列名写错",
-        "SQL 拼接后括号或关键字错误",
+        "Mapper XML 或 @Select 里的 SQL 写错",
+        "动态 SQL 拼接（<if> 等）后括号或关键字错误",
         "占位符与参数不匹配"
       ],
       "fixes": [
-        "打印完整 SQL 到客户端执行定位",
-        "检查表名列名拼写",
-        "使用预编译语句绑定参数"
+        "打开 SQL 日志打印最终执行的语句",
+        "把异常里的 SQL 复制到数据库客户端执行定位",
+        "检查表名列名拼写与动态 SQL 拼接结果"
       ],
       "tags": [
         "spring",
@@ -56492,7 +56281,7 @@
         "语法",
         "数据库"
       ],
-      "note": "先把生成的 SQL 单独跑一遍，是定位语法错误最快的方式。"
+      "note": "BadSqlGrammarException 通常包着 SQLSyntaxErrorException，先看 cause 里的原始数据库报错。"
     },
     {
       "id": "mysql-password-expired",
@@ -57994,7 +57783,7 @@
         "IllegalFormatException",
         "格式化"
       ],
-      "note": "该异常通常包装在 UnknownFormatConversionException 等子类中抛出。"
+      "note": "实际抛出的是 IllegalFormatConversionException、MissingFormatArgumentException 等 IllegalFormatException 子类，可按具体子类定位格式符/参数问题。"
     },
     {
       "id": "java-sql-timeout",
@@ -59099,7 +58888,7 @@
       "category": "frontend",
       "title": "JavaScript：不可配置属性被重复定义（Cannot redefine property）",
       "patterns": [
-        "Cannot redefine property: ",
+        "Cannot redefine property:",
         "Cannot redefine property: .*"
       ],
       "meaning": "对一个 non-configurable 的属性再次 defineProperty，或者在冻结对象上改属性。",
@@ -59397,7 +59186,7 @@
       "category": "typescript",
       "title": "TypeScript：参数个数对不上（TS2554 Expected arguments, but got）",
       "patterns": [
-        "Expected 1 arguments, but got 2",
+        "Expected .* arguments, but got .*",
         "TS2554: Expected"
       ],
       "meaning": "调用函数时传入的参数数量和签名声明的数量不一致。",
@@ -59663,7 +59452,7 @@
         "转译",
         "ERR_UNKNOWN_FILE_EXTENSION"
       ],
-      "note": "常见于直接 node xxx.ts 运行 TypeScript 源码。"
+      "note": "常见于直接 node demo.ts 运行 TypeScript 源码。"
     },
     {
       "id": "node-package-exports",
@@ -59811,7 +59600,7 @@
       "title": "Webpack：loader 编译阶段报错（Module build failed）",
       "patterns": [
         "Module build failed (from",
-        "Module build failed: "
+        "Module build failed:"
       ],
       "meaning": "文件找到了，但交给对应 loader 编译时出错，产物生成不出来。",
       "causes": [
@@ -59882,34 +59671,6 @@
         "依赖"
       ],
       "note": "配置里可省略 eslint-plugin- 前缀，但安装的包名不能省。"
-    },
-    {
-      "id": "rollup-resolve-import",
-      "category": "frontend",
-      "title": "Rollup/Vite：导入路径解析不到（Rollup failed to resolve import）",
-      "patterns": [
-        "Rollup failed to resolve import",
-        "failed to resolve import \""
-      ],
-      "meaning": "打包器在打包阶段找不到你 import 的模块文件或包。",
-      "causes": [
-        "依赖包未安装",
-        "导入路径写错或文件不存在",
-        "别名 alias 没有配置",
-        "文件扩展名缺失"
-      ],
-      "fixes": [
-        "安装缺失的依赖包",
-        "核对导入路径与文件名",
-        "检查 vite.config / rollup 配置里的 alias"
-      ],
-      "tags": [
-        "rollup",
-        "vite",
-        "模块解析",
-        "alias"
-      ],
-      "note": "多出现在生产构建，dev 模式可能掩盖掉这个问题。"
     },
     {
       "id": "node-out-of-range",
@@ -60186,8 +59947,7 @@
       "category": "frontend",
       "title": "React Router：没有匹配上任何路由（No routes matched）",
       "patterns": [
-        "No routes matched location",
-        "No route matched for this path"
+        "No routes matched location"
       ],
       "meaning": "当前 URL 在路由表里找不到对应路由，页面没有任何组件可渲染。",
       "causes": [
@@ -60606,10 +60366,10 @@
         "通过打包工具 DefinePlugin 注入变量"
       ],
       "tags": [
-        "react",
         "vite",
         "process",
-        "环境变量"
+        "环境变量",
+        "浏览器"
       ],
       "note": "浏览器没有 process，Vite 用 import.meta.env 代替。"
     },
@@ -60672,8 +60432,7 @@
       "category": "frontend",
       "title": "React：给函数组件传了 ref（Function components cannot be given refs）",
       "patterns": [
-        "Function components cannot be given refs",
-        "forwardRef"
+        "Function components cannot be given refs"
       ],
       "meaning": "函数组件默认不能接收 ref，直接挂 ref 会被 React 拒绝。",
       "causes": [
@@ -60726,8 +60485,8 @@
       "category": "frontend",
       "title": "Nuxt：组合式 API 未定义（useFetch/useAsyncData is not defined）",
       "patterns": [
-        "\"useFetch\" is not defined",
-        "\"useAsyncData\" is not defined"
+        "useFetch is not defined",
+        "useAsyncData is not defined"
       ],
       "meaning": "在非组件上下文或自动导入失效的环境里调用了 Nuxt 组合式函数。",
       "causes": [
@@ -60888,7 +60647,7 @@
       "category": "frontend",
       "title": "浏览器：Cookie 被拒绝（Cookie rejected / invalid attribute）",
       "patterns": [
-        "Cookie \"x\" was rejected",
+        "Cookie \".*\" was rejected",
         "was rejected because it has an invalid"
       ],
       "meaning": "浏览器拒绝写入这条 Cookie，通常是属性写法或名字不合法。",
@@ -61612,7 +61371,7 @@
         "注解"
       ],
       "note": "先清缓存 rebuild，再查布局写法。",
-      "meaning": "DataBinding 绑定类没有被注解处理器生成，代码里引用不到对应的 XxxBinding 类型。"
+      "meaning": "DataBinding 绑定类没有被注解处理器生成，代码里引用不到对应的绑定类（布局名 + Binding 后缀，如 activity_main.xml 对应 ActivityMainBinding）。"
     },
     {
       "id": "ios-build-input-missing",
@@ -61646,7 +61405,8 @@
       "category": "ios",
       "title": "iOS：描述文件不包含设备（Provisioning profile doesn't include device）",
       "patterns": [
-        "Provisioning profile \"x\" doesn't include",
+        "doesn't include the currently selected device",
+        "Provisioning profile \".*\" doesn't include",
         "doesn't include the device"
       ],
       "meaning": "当前测试设备的 UDID 不在签名描述文件允许的设备列表中。",
@@ -61913,7 +61673,8 @@
       "category": "dart",
       "title": "Dart：必填参数未提供（required parameter missing）",
       "patterns": [
-        "required parameter",
+        "The named parameter .* is required",
+        "required argument missing",
         "missing required argument"
       ],
       "causes": [
@@ -62067,35 +61828,6 @@
       ],
       "note": "状态名区分大小写和空格。",
       "meaning": "代码按名字切换的 Animator 状态在控制器状态机里不存在。"
-    },
-    {
-      "id": "unity-getcomponent-null",
-      "category": "unity",
-      "title": "Unity：取不到组件抛出异常（MissingComponentException / GetComponent 返回 null）",
-      "patterns": [
-        "MissingComponentException",
-        "There is no .* attached to the .* game object",
-        "GetComponent"
-      ],
-      "causes": [
-        "物体上没有挂载要找的组件",
-        "组件类型名写错或取成了父类类型",
-        "在 Awake 之前就取组件，或脚本执行顺序不对"
-      ],
-      "fixes": [
-        "在 Inspector 里给物体挂上对应组件",
-        "用 TryGetComponent 判断是否取到再继续",
-        "核对组件类型，必要时在 Awake 里缓存引用"
-      ],
-      "tags": [
-        "unity",
-        "GetComponent",
-        "组件",
-        "空引用",
-        "MissingComponentException"
-      ],
-      "note": "GetComponent 找不到时返回 null 而不报错，真正报错的是后面访问成员的那一行。",
-      "meaning": "脚本用 GetComponent 去取组件时，物体上没有挂这个类型的组件，拿到 null 后续访问就会报空引用。"
     },
     {
       "id": "unity-shader-compile-error",
@@ -62455,7 +62187,8 @@
       "title": "unittest：断言失败（AssertionError）",
       "patterns": [
         "FAIL: test",
-        "Ran .* tests"
+        "FAILED (failures=",
+        "FAILED (errors="
       ],
       "meaning": "断言条件不成立，实际值与预期值不一致，测试用例失败。",
       "causes": [
@@ -62562,7 +62295,6 @@
       "category": "test",
       "title": "Jest：覆盖率未达标（coverage threshold not met）",
       "patterns": [
-        "coverage threshold",
         "coverage thresholds not met"
       ],
       "causes": [
@@ -62753,7 +62485,8 @@
       "title": "Postman：测试断言失败（AssertionError / test case failed）",
       "patterns": [
         "expected .* to equal",
-        "AssertionFailure"
+        "expected .* to deeply equal",
+        "AssertionError: expected"
       ],
       "causes": [
         "响应状态码或字段不符合断言",
@@ -63667,7 +63400,8 @@
       "category": "general",
       "title": "程序：主动中止退出（Aborted / SIGABRT）",
       "patterns": [
-        "SIGABRT"
+        "SIGABRT",
+        "terminate called after throwing"
       ],
       "meaning": "进程收到 SIGABRT 主动中止，通常是库检测到致命错误或断言失败。",
       "causes": [
@@ -63938,8 +63672,8 @@
       "category": "general",
       "title": "数据结构/程序：内存分配失败（out of memory）",
       "patterns": [
-        "out of memory",
-        "failed to allocate memory"
+        "failed to allocate memory",
+        "^out of memory"
       ],
       "meaning": "申请堆内存时系统分配不出足够空间，分配请求失败。",
       "causes": [

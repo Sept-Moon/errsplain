@@ -232,7 +232,7 @@ def _list_body(state: BrowserState, p: PaletteLike, width: int) -> list[str]:
         selected = index == state.selected
         entry = match.entry
         right = _badge(entry.category.upper(), p.info, p.panel) + p.paint(
-            f"  {match.score:.0%}", _confidence_color(p, match.confidence)
+            f"  {match.confidence_score:.0%}", _confidence_color(p, match.confidence)
         )
         title = truncate(entry.title, max(12, width - 8 - disp_width(right)))
         marker = p.paint("▌", p.bold + p.accent_fg) if selected else " "
@@ -332,7 +332,7 @@ def _detail_meta(state: BrowserState, p: PaletteLike) -> str:
     match = state.current
     return (
         _badge(match.entry.category.upper(), p.info, p.panel)
-        + p.paint(f"  {match.score:.0%}", _confidence_color(p, match.confidence))
+        + p.paint(f"  {match.confidence_score:.0%}", _confidence_color(p, match.confidence))
     )
 
 
