@@ -157,6 +157,16 @@ class TestForceMode(unittest.TestCase):
         ), redirect_stderr(io.StringIO()):
             self.assertEqual(clipcmd.handle_clip_command(["--force"]), 2)
 
+    def test_force_empty_clipboard_message_consistent(self):
+        out = io.StringIO()
+        with patch("errsplain.clipcmd.clipboard.get_text", return_value="   "), \
+                patch("errsplain.clipcmd.clipboard.looks_like_error") as looks, \
+                redirect_stdout(out):
+            code = clipcmd.handle_clip_command(["--force"])
+        self.assertEqual(code, 1)
+        self.assertIn("剪贴板是空的", out.getvalue())
+        looks.assert_not_called()
+
 
 class TestWatchArguments(unittest.TestCase):
     def test_interval_below_minimum_rejected(self):
@@ -175,6 +185,63 @@ class TestWatchArguments(unittest.TestCase):
     def test_non_windows_rejected(self):
         with patch.object(clipcmd.clipboard, "IS_WINDOWS", False), redirect_stderr(io.StringIO()):
             self.assertEqual(clipcmd.handle_watch_command([]), 2)
+
+    def test_once_translates_current_clipboard_and_exits(self):
+        out = io.StringIO()
+        with patch.object(clipcmd.clipboard, "IS_WINDOWS", True), patch(
+            "errsplain.clipcmd.clipboard.get_text", return_value="ImportError: bad"
+        ), patch(
+            "errsplain.clipcmd.clipboard.looks_like_error", return_value=True
+        ), patch(
+            "errsplain.clipcmd.clipboard.translate", return_value="中文解释"
+        ), patch("errsplain.clipcmd.clipboard.set_text") as set_text, redirect_stdout(out):
+            code = clipcmd.handle_watch_command(["--once"])
+        self.assertEqual(code, 0)
+        set_text.assert_called_once_with("中文解释")
+        self.assertIn("中文解释", out.getvalue())
+
+
+class TestWatchTick(unittest.TestCase):
+    def test_same_clipboard_content_skips_retranslate(self):
+        with patch(
+            "errsplain.clipcmd.clipboard.get_text", return_value="ImportError: bad"
+        ), patch(
+            "errsplain.clipcmd.clipboard.looks_like_error", return_value=True
+        ) as looks, patch("errsplain.clipcmd.clipboard.translate", return_value="解释"):
+            first = clipcmd._watch_tick(None, diagnose=False, no_notify=True, no_write=True)
+            second = clipcmd._watch_tick(first, diagnose=False, no_notify=True, no_write=True)
+        self.assertEqual(first, second)
+        looks.assert_called_once()
+
+    def test_notify_failure_does_not_stop_processing(self):
+        err = io.StringIO()
+        with patch(
+            "errsplain.clipcmd.clipboard.get_text", return_value="ImportError: bad"
+        ), patch(
+            "errsplain.clipcmd.clipboard.looks_like_error", return_value=True
+        ), patch(
+            "errsplain.clipcmd.clipboard.translate", return_value="解释"
+        ), patch(
+            "errsplain.clipcmd.clipboard.notify", side_effect=RuntimeError("通知不可用")
+        ), patch("errsplain.clipcmd.clipboard.set_text") as set_text, redirect_stdout(
+            io.StringIO()
+        ), redirect_stderr(err):
+            new_hash = clipcmd._watch_tick(None, diagnose=False, no_notify=False, no_write=False)
+        set_text.assert_called_once_with("解释")
+        self.assertIsNotNone(new_hash)
+        self.assertIn("通知发送失败", err.getvalue())
+
+    def test_unexpected_error_is_contained(self):
+        err = io.StringIO()
+        with patch(
+            "errsplain.clipcmd.clipboard.get_text", return_value="ImportError: bad"
+        ), patch(
+            "errsplain.clipcmd.clipboard.looks_like_error",
+            side_effect=RuntimeError("boom"),
+        ), redirect_stderr(err):
+            result = clipcmd._watch_tick("old", diagnose=False, no_notify=True, no_write=True)
+        self.assertEqual(result, "old")
+        self.assertIn("本轮检查出错", err.getvalue())
 
 
 if __name__ == "__main__":

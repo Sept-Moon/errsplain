@@ -525,7 +525,7 @@ python -m esd
 ## 开发
 
 ```bash
-python -m unittest discover -s tests -v    # 共 520 项：默认 519 项运行，真实剪贴板集成测试按需开启
+python -m unittest discover -s tests -v    # 共 695 项（1 项真实剪贴板集成测试默认跳过，按需开启）
 python -m errsplain --validate             # 词库校验
 python -m ruff check errsplain desktop tests   # 静态检查（未用导入/变量等真错误）
 python -m mypy errsplain                        # 类型检查（桌面端暂不纳入）

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QFrame,
@@ -12,9 +14,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import engine, theme
+from .. import engine, ocr, theme
 from ..widgets import card, divider, dot, keycap, label, tag
 from .common import APP_VERSION, 透明, page_header
+
+
+def _rich_text(值: str) -> str:
+    """设置页值文本按富文本渲染；路径/错误信息里的 < & 必须转义，否则会被吞掉。"""
+    return html.escape(str(值))
 
 
 class SettingsPage(QWidget):
@@ -42,7 +49,7 @@ class SettingsPage(QWidget):
                     行布局.addWidget(keycap(键))
                 行布局.addSpacing(4)
             if 值 is not None:
-                值标签 = QLabel(值)
+                值标签 = QLabel(_rich_text(值))
                 值标签.setTextFormat(Qt.RichText)
                 值标签.setWordWrap(True)
                 值标签.setStyleSheet(f"{透明} color:{theme.TEXT_SOFT}; font-size:13px;")
@@ -119,13 +126,13 @@ class SettingsPage(QWidget):
         if not hotkey_ok:
             self.update_hotkey(False, hotkey_msg)
 
-    def _ocr_name(self) -> str:
-        try:
-            from winrt.windows.media.ocr import OcrEngine
-
-            return "、".join(l.language_tag for l in OcrEngine.available_recognizer_languages) or "无"
-        except Exception:
-            return "不可用"
+    @staticmethod
+    def _ocr_name() -> str:
+        """本机 OCR 语言名称（底层枚举结果已由 ocr.language_tags 缓存）。"""
+        tags = ocr.language_tags()
+        if not tags:
+            return "不可用" if not ocr.available() else "无"
+        return "、".join(tags)
 
     def mark_preview(self) -> None:
         """出图/自检模式：本进程没去注册全局热键，界面仍按正常状态显示。"""

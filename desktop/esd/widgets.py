@@ -17,7 +17,6 @@ from PySide6.QtCore import QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
-    QHBoxLayout,
     QLabel,
     QPlainTextEdit,
     QPushButton,
@@ -182,9 +181,9 @@ class AutoTextEdit(QPlainTextEdit):
 
     def __init__(self, min_height: int = 88, max_height: int = 168) -> None:
         super().__init__()
-        self._min_height = min_height
-        self._max_height = max_height
-        self.setFixedHeight(min_height)
+        self._min_height = max(20, min_height)
+        self._max_height = max(self._min_height, max_height)
+        self.setFixedHeight(self._min_height)
         self.textChanged.connect(self._fit_height)
 
     def _fit_height(self) -> None:
@@ -277,8 +276,17 @@ class ClickableFrame(QFrame):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setCursor(Qt.PointingHandCursor)
+        # 可被 Tab 聚焦并用 Enter/Space 激活，键盘用户/读屏用户也能打开历史条目
+        self.setFocusPolicy(Qt.StrongFocus)
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
         if event.button() == Qt.LeftButton:
             self.clicked.emit()
         super().mousePressEvent(event)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Space):
+            self.clicked.emit()
+            event.accept()
+            return
+        super().keyPressEvent(event)

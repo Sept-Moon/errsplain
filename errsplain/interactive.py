@@ -101,6 +101,10 @@ def _scroll(state: BrowserState, delta: int) -> None:
 
 def apply_key(state: BrowserState, key: str) -> str:
     """更新状态；返回 ``quit`` 或空字符串，不接触真实终端。"""
+    # raw 终端模式关闭了 ISIG，Ctrl+C 不再产生 SIGINT，而是作为 \x03 交给我们；
+    # Windows 的 getwch 同样返回 \x03。所有页面都必须把它当成退出。
+    if key in ("\x03", "ctrl+c", "ctrl-c", "\x04", "ctrl+d", "ctrl-d"):
+        return "quit"
     if len(key) == 1:
         key = key.lower()
 
@@ -122,9 +126,9 @@ def apply_key(state: BrowserState, key: str) -> str:
             state.go(DETAIL)
         elif key in ("d", "diagnosis"):
             _open_diagnosis(state)
-        elif key in ("up", "left"):
+        elif key in ("up", "left", "k"):
             _move(state, -1)
-        elif key in ("down", "right"):
+        elif key in ("down", "right", "j"):
             _move(state, 1)
         return ""
 
@@ -146,9 +150,9 @@ def apply_key(state: BrowserState, key: str) -> str:
             _move(state, -1)
         elif key == "right":
             _move(state, 1)
-        elif key == "up":
+        elif key in ("up", "k"):
             _scroll(state, -1)
-        elif key == "down":
+        elif key in ("down", "j"):
             _scroll(state, 1)
         elif key == "pgup":
             _scroll(state, -10)
@@ -165,9 +169,9 @@ def apply_key(state: BrowserState, key: str) -> str:
             return "quit"
         if key in ("esc", "d", "enter", "h", "backspace", "diagnosis"):
             state.go(LIST)
-        elif key == "up":
+        elif key in ("up", "k"):
             _scroll(state, -1)
-        elif key == "down":
+        elif key in ("down", "j"):
             _scroll(state, 1)
         elif key == "pgup":
             _scroll(state, -10)
@@ -609,6 +613,10 @@ class Keyboard:
             }.get(code, "")
         if char in ("\r", "\n"):
             return "enter"
+        if char == "\x03":
+            return "ctrl+c"
+        if char == "\x04":
+            return "ctrl+d"
         if char == "\x1b":
             return "esc"
         if char == "\t":
@@ -620,6 +628,10 @@ class Keyboard:
 
         assert self._fd is not None
         char = os.read(self._fd, 1).decode("utf-8", errors="ignore")
+        if char in ("", "\x04"):
+            return "ctrl+d"
+        if char == "\x03":
+            return "ctrl+c"
         if char in ("\r", "\n"):
             return "enter"
         if char == "\t":

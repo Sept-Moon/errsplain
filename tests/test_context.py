@@ -75,14 +75,70 @@ class TestDetectStack(unittest.TestCase):
     def test_empty_directory(self):
         self.assertEqual(context.detect_stack(self._dir(), parents=0), frozenset())
 
+    def test_more_project_markers_detected(self):
+        stack = context.detect_stack(
+            self._dir("Package.swift", "mix.exs", "build.sbt", "compile_commands.json"),
+            parents=0,
+        )
+        for name in ("swift", "ios", "elixir", "scala", "c", "cpp"):
+            self.assertIn(name, stack)
+
+    def test_scan_skips_entry_whose_is_file_raises(self):
+        class 坏项:
+            name = "bad.go"
+
+            def is_file(self):
+                raise OSError("权限不足")
+
+        class 好项:
+            def __init__(self, name):
+                self.name = name
+
+            def is_file(self):
+                return True
+
+        class 假扫描:
+            def __enter__(self):
+                return iter([坏项(), 好项("main.py"), 好项("util.py")])
+
+            def __exit__(self, *a):
+                return False
+
+        with patch.object(context.os, "scandir", return_value=假扫描()):
+            cats = context._detect(self._dir(), 0)
+        self.assertIn("python", cats)
+
     def test_missing_directory_returns_empty(self):
         gone = os.path.join(tempfile.gettempdir(), "errsplain-不存在的目录")
         self.assertEqual(context.detect_stack(gone, parents=0), frozenset())
 
     def test_env_switch_off(self):
-        with patch.dict(os.environ, {"ERRSPLAIN_NO_CONTEXT": "1"}):
-            stack = context.detect_stack(self._dir("package.json"), parents=0)
-        self.assertEqual(stack, frozenset())
+        for value in ("1", "true", "YES", "on"):
+            with self.subTest(value=value), patch.dict(
+                os.environ, {"ERRSPLAIN_NO_CONTEXT": value}
+            ):
+                stack = context.detect_stack(self._dir("package.json"), parents=0)
+                self.assertEqual(stack, frozenset())
+
+    def test_negative_parents_treated_as_zero(self):
+        root = self._dir("pom.xml", "src/notes.txt")
+        stack = context.detect_stack(os.path.join(root, "src"), parents=-5)
+        self.assertNotIn("maven", stack)
+
+    def test_huge_parents_is_clamped(self):
+        """超大 parents 不能一路扫到上层目录，且在 8 层处封顶。"""
+        层级 = [f"d{i}" for i in range(12)]
+        files = ["pom.xml", *[f"{'/'.join(层级[:i + 1])}/notes.txt" for i in range(12)]]
+        root = self._dir(*files)
+        leaf = os.path.join(root, *层级)
+        stack = context.detect_stack(leaf, parents=10**9)
+        self.assertNotIn("maven", stack)
+        self.assertEqual(stack, context.detect_stack(leaf, parents=context._MAX_PARENTS))
+
+    def test_non_numeric_parents_falls_back_to_default(self):
+        root = self._dir("pom.xml", "src/notes.txt")
+        stack = context.detect_stack(os.path.join(root, "src"), parents="bad")  # type: ignore[arg-type]
+        self.assertIn("maven", stack)
 
 
 class TestContextBoost(unittest.TestCase):
@@ -181,3 +237,14 @@ class TestCliFlag(unittest.TestCase):
     def test_default_is_context_on(self):
         args = build_parser().parse_args(["boom"])
         self.assertFalse(args.no_context)
+
+
+class TestParentsOverflow(unittest.TestCase):
+    def test_non_finite_parents_falls_back_to_default(self):
+        import shutil
+
+        dir_path = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, dir_path, True)
+        (dir_path / "package.json").write_text("{}", encoding="utf-8")
+        stack = context.detect_stack(dir_path, parents=float("inf"))
+        self.assertIn("node", stack)

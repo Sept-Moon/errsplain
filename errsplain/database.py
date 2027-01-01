@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from .models import Entry, validate_entry
@@ -11,6 +12,27 @@ _DEFAULT_DATA = Path(__file__).parent / "data" / "entries.json"
 
 # 用户自定义词库：~/.errsplain/entries.json，可直接往里加词条，无需改源码。
 _USER_DATA = Path.home() / ".errsplain" / "entries.json"
+
+
+def _user_data_path() -> Path:
+    """用户词库路径；设置 ERRSPLAIN_USER_DATA 时优先用指定文件（便于测试/便携版）。"""
+    override = os.environ.get("ERRSPLAIN_USER_DATA", "").strip()
+    if override:
+        try:
+            return Path(override).expanduser()
+        except (OSError, ValueError):
+            pass
+    return _USER_DATA
+
+
+def _user_data_disabled() -> bool:
+    """设置 ERRSPLAIN_NO_USER_DATA=1 时跳过用户词库（排查内置词库问题/可复现运行）。"""
+    return os.environ.get("ERRSPLAIN_NO_USER_DATA", "").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
 class DatasetError(Exception):
@@ -24,6 +46,10 @@ def _load_file(path: Path, *, required: bool) -> list[dict]:
                 raise DatasetError(f"词库文件不存在: {path}")
             return []
         text = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise DatasetError(
+            f"词库文件不是有效的 UTF-8 编码: {path}\n  {exc}"
+        ) from exc
     except OSError as exc:
         raise DatasetError(f"词库文件读取失败: {path}\n  {exc}") from exc
     try:
@@ -56,8 +82,8 @@ def load_entries_with_overrides(
     sources = [
         ("内置词库", _load_file(builtin or _DEFAULT_DATA, required=True), validate_builtin)
     ]
-    if include_user:
-        sources.append(("用户词库", _load_file(_USER_DATA, required=False), True))
+    if include_user and not _user_data_disabled():
+        sources.append(("用户词库", _load_file(_user_data_path(), required=False), True))
 
     problems: list[str] = []
     by_id: dict[str, Entry] = {}

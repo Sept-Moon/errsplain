@@ -93,6 +93,25 @@ _FILE_EXT = frozenset(
 # 尖括号占位：<包名>、<版本号>、URL 里的 <token>
 _ANGLE_PLACEHOLDER = re.compile(r"<[^<>\s]*>")
 
+# 终端 / REPL 提示符前缀：`$`、`#`、`>>>`、`PS>`、`PS C:\...>`、`C:\...>`
+_PROMPT_PREFIX = re.compile(
+    r"^(?:\$|#|>>>|PS(?:\s+[^>\n]*)?>|[A-Za-z]:\\[^>\n]*>)\s+",
+    re.IGNORECASE,
+)
+
+# 命令前的临时环境变量赋值，如 `NODE_OPTIONS=--openssl-legacy-provider npm run build`
+_ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+
+
+def _command_head(parts: list[str]) -> str:
+    """取命令真正的可执行文件名，跳过 `FOO=bar` 这类前置环境变量赋值。"""
+    index = 0
+    while index < len(parts) and _ENV_ASSIGN.match(parts[index]):
+        index += 1
+    if index >= len(parts):
+        return ""
+    return parts[index].lower().lstrip("./\\")
+
 
 def _has_placeholder(cmd: str) -> bool:
     """命令里是否带中文占位、尖括号占位或 xxx 这类跑不通的占位符。
@@ -123,7 +142,10 @@ def extract_commands(fixes: Sequence[str]) -> tuple[str, ...]:
     out: list[str] = []
     for line in fixes:
         for match in _CODE_SPAN.finditer(line):
-            cmd = match.group(1).strip()
+            # 文档/终端教程常把命令写成 `$ pip install ...`、`# apt ...`、
+            # `>>> pip install ...` 或 PowerShell 的 `PS C:\> ...`；
+            # 行首提示符不是命令的一部分，复制到终端会报 command not found。
+            cmd = _PROMPT_PREFIX.sub("", match.group(1).strip()).strip()
             if not cmd or len(cmd) > 200:
                 continue
             if _has_placeholder(cmd):
@@ -131,7 +153,7 @@ def extract_commands(fixes: Sequence[str]) -> tuple[str, ...]:
             parts = cmd.split()
             if len(parts) < 2:
                 continue
-            if parts[0].lower().lstrip("./\\") not in _COMMAND_HEADS:
+            if _command_head(parts) not in _COMMAND_HEADS:
                 continue
             if cmd not in out:
                 out.append(cmd)
@@ -159,9 +181,11 @@ def extract_commands(fixes: Sequence[str]) -> tuple[str, ...]:
 
 def _looks_runnable(cmd: str) -> bool:
     """命令本身是否完整：全是可见 ASCII、引号括号配平、结尾没被截断。"""
-    if not all(" " <= ch <= "~" for ch in cmd):
+    if not cmd or not all(" " <= ch <= "~" for ch in cmd):
         return False
     tokens = cmd.split()
+    if not tokens:
+        return False
     if "=" in tokens or any(t in _PLACEHOLDER_WORDS for t in tokens):
         return False
     head = tokens[0].lower().lstrip("./\\")
@@ -255,7 +279,7 @@ class Entry(NamedTuple):
             fixes=tuple(str(f) for f in raw.get("fixes", [])),
             tags=tuple(str(t) for t in raw.get("tags", [])),
             note=str(raw.get("note", "")),
-            commands=tuple(str(c) for c in raw.get("commands", [])),
+            commands=tuple(str(c).strip() for c in raw.get("commands", [])),
             aliases=tuple(str(a) for a in raw.get("aliases", [])),
         )
 
@@ -267,7 +291,18 @@ class Entry(NamedTuple):
         也不给一条跑不通的假命令。
         """
         if self.commands:
-            return self.commands
+            # 防御式处理：显式 commands 是给终端一键复制的，空串、多行文本、
+            # NUL 或重复项都不能混进来（正常加载的词库已经过 validate_entry）。
+            safe: list[str] = []
+            for item in self.commands:
+                if not isinstance(item, str):
+                    continue
+                cleaned = item.strip()
+                if not cleaned or any(ch in cleaned for ch in "\x00\r\n"):
+                    continue
+                if cleaned not in safe:
+                    safe.append(cleaned)
+            return tuple(safe)
         return extract_commands(self.fixes)
 
     def headline_pattern(self) -> str:
@@ -330,6 +365,9 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
             errors.append("commands 必须是数组")
         elif not all(isinstance(item, str) and item.strip() for item in items):
             errors.append("commands 的元素必须是非空字符串")
+        elif any("\x00" in item or "\r" in item or "\n" in item for item in items):
+            # 显式命令是要一键复制去终端执行的，换行/NUL 会让复制结果直接跑坏。
+            errors.append("commands 的元素必须是单行文本，不能包含换行或 NUL")
 
     if "patterns" in raw:
         items = raw["patterns"]
@@ -346,6 +384,9 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
             锚定太短 = False
             for item in items:
                 if not item.strip():
+                    空串 = True
+                    break
+                if "\x00" in item:
                     空串 = True
                     break
                 归一 = normalize(item)
@@ -392,9 +433,29 @@ def validate_entry(raw: dict[str, Any]) -> list[str]:
     return errors
 
 
+# 匹配前的 ANSI 控制序列清理：不只 SGR 颜色（ESC[...m），还包括清行/隐藏光标等
+# CSI、OSC 标题与超链接、以及 DCS/单字符 Fe 转义。真实终端里复制出的报错常带
+# `ESC[2K`、`ESC[?25l`、链接 OSC，留着会打断原文命中并污染显示宽度。
+_ANSI_RE = re.compile(
+    r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)"
+    r"|\x1b[P^_][^\x1b]*(?:\x1b\\)"
+    r"|\x1b\[[0-?]*[ -/]*[@-~]"
+    r"|\x1b[@-_]"
+)
+
+# 从网页、聊天软件复制报错时常混入的不可见格式字符：软连字符、零宽空格、
+# 方向控制、词连接符、不可见运算符与变体选择符。肉眼看不见，却会把
+# `ModuleNotFoundError` 劈成两段导致匹配失败。\s 不包含它们，需单独移除。
+_ZERO_WIDTH_RE = re.compile(
+    "[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e"
+    "\u2060-\u2064\u2066-\u206f\ufeff\ufe00-\ufe0f]"
+)
+
+
 def normalize(text: str) -> str:
-    """归一化文本，用于匹配：转小写、压空白、去 ANSI 颜色码。"""
-    text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    """归一化文本，用于匹配：去 ANSI 与零宽字符、转小写、压空白。"""
+    text = _ANSI_RE.sub("", text)
+    text = _ZERO_WIDTH_RE.sub("", text)
     text = text.lower()
     text = re.sub(r"\s+", " ", text)
     return text.strip()

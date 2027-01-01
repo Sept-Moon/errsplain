@@ -101,6 +101,18 @@ class TestSaveMode(unittest.TestCase):
                 theme.save_mode("light")
             self.assertTrue(路径.exists())
             self.assertEqual(json.loads(路径.read_text(encoding="utf-8"))["theme"], "light")
+            # 原子写完成后不应残留临时文件
+            self.assertEqual(list(pathlib.Path(目录).iterdir()), [路径])
+
+    def test_failed_replace_keeps_old_file_and_cleans_temp(self):
+        with tempfile.TemporaryDirectory() as 目录:
+            路径 = pathlib.Path(目录) / "settings.json"
+            路径.write_text('{"theme": "dark"}', encoding="utf-8")
+            with mock.patch.object(theme, "SETTINGS_FILE", 路径), \
+                 mock.patch.object(theme.os, "replace", side_effect=OSError("disk full")):
+                theme.save_mode("light")
+            self.assertEqual(json.loads(路径.read_text(encoding="utf-8"))["theme"], "dark")
+            self.assertEqual(list(pathlib.Path(目录).iterdir()), [路径])
 
 
 @unittest.skipUnless(widgets is not None, "缺少部件模块（PySide6）")
@@ -224,9 +236,80 @@ class TestCommandPlatform(unittest.TestCase):
             tagged = result_card.commands_for_platform([cmd], is_windows=is_win)
             self.assertEqual(tagged, [(cmd, expected)], cmd)
 
+    def test_powershell_env_syntax_is_windows_not_posix(self):
+        """$env:FOO 被 POSIX 的 $变量 规则误判过，Windows 上会被过滤掉。"""
+        cmds = [
+            "setx HTTPS_PROXY http://127.0.0.1:7890",
+            "$env:HTTPS_PROXY = 'http://127.0.0.1:7890'",
+            "echo $env:PATH",
+        ]
+        for cmd in cmds:
+            with self.subTest(cmd=cmd):
+                self.assertEqual(result_card._cmd_platform(cmd), "win")
+        self.assertEqual(result_card._cmd_platform("echo $HTTPS_PROXY"), "posix")
+        shown = [c for c, _ in result_card.commands_for_platform(cmds, is_windows=True)]
+        self.assertEqual(shown, cmds)
+
     def test_cross_platform_service_not_misclassified(self):
         tagged = result_card.commands_for_platform(["docker service ls"], is_windows=True)
         self.assertEqual(tagged, [("docker service ls", "")])
+
+    def test_blank_commands_filtered_out(self):
+        self.assertEqual(result_card.commands_for_platform(["", "   ", None], is_windows=True), [])  # type: ignore[list-item]
+        tagged = result_card.commands_for_platform(["  pip install x  ", ""], is_windows=True)
+        self.assertEqual(tagged, [("pip install x", "")])
+
+
+@unittest.skipUnless(result_card is not None, "缺少结果卡模块（PySide6）")
+class TestCopyFeedbackTimer(unittest.TestCase):
+    def test_flash_reset_timer_is_owned_by_button_and_restores_state(self):
+        class FakeSignal:
+            def __init__(self):
+                self.callback = None
+
+            def connect(self, callback):
+                self.callback = callback
+
+        class FakeTimer:
+            instances = []
+
+            def __init__(self, parent=None):
+                self.parent = parent
+                self.timeout = FakeSignal()
+                self.single_shot = False
+                self.delay = None
+                FakeTimer.instances.append(self)
+
+            def setSingleShot(self, value):  # noqa: N802
+                self.single_shot = value
+
+            def start(self, delay):
+                self.delay = delay
+
+        class DummyButton:
+            def __init__(self):
+                self.text = "✓"
+                self.enabled = False
+                self.style = "changed"
+
+            def setText(self, text):  # noqa: N802
+                self.text = text
+
+            def setEnabled(self, enabled):  # noqa: N802
+                self.enabled = enabled
+
+            def setStyleSheet(self, style):  # noqa: N802
+                self.style = style
+
+        button = DummyButton()
+        with mock.patch.object(result_card, "QTimer", FakeTimer):
+            result_card._flash_reset(button, "复制", "reset-style", 延迟毫秒=50)
+        timer = FakeTimer.instances[-1]
+        self.assertIs(timer.parent, button)
+        self.assertTrue(timer.single_shot)
+        self.assertEqual(timer.delay, 50)
+        timer.timeout.callback()
+        self.assertEqual((button.text, button.enabled, button.style), ("复制", True, "reset-style"))
 
 
 if __name__ == "__main__":

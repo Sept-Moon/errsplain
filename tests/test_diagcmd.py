@@ -43,6 +43,24 @@ class TestInputReading(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("读取文件失败", err.getvalue())
 
+    def test_file_dash_reads_stdin(self):
+        with patch("sys.stdin", io.StringIO("ModuleNotFoundError: flask")), patch(
+            "errsplain.diagcmd.diagnose", return_value=[]
+        ) as diag, patch("errsplain.diagcmd.has_checkable", return_value=False), redirect_stdout(
+            io.StringIO()
+        ):
+            code = diagcmd.handle_diagnose_command(["--file", "-"])
+        self.assertEqual(code, 1)
+        self.assertEqual(diag.call_args[0][0], "ModuleNotFoundError: flask")
+
+    def test_nul_path_returns_two_without_traceback(self):
+        err = io.StringIO()
+        with redirect_stderr(err):
+            code = diagcmd.handle_diagnose_command(["--file", "bad\0name.log"])
+        self.assertEqual(code, 2)
+        self.assertIn("读取文件失败", err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+
     def test_stdin_flag_reads_pipe(self):
         with patch("sys.stdin", io.StringIO("SyntaxError: boom")), patch(
             "errsplain.diagcmd.diagnose", return_value=[]
@@ -89,6 +107,39 @@ class TestDiagnoseOutput(unittest.TestCase):
         ), redirect_stdout(io.StringIO()):
             diagcmd.handle_diagnose_command(["--no-color", "some error"])
         调色板.assert_called_once_with(False)
+
+    def test_json_output_machine_readable(self):
+        import json
+
+        out = io.StringIO()
+        假结论 = [
+            Finding(title="端口 3000", value="被占用", hint="换端口", ok=False),
+            Finding(title="模块 flask", value="能找到", ok=True),
+        ]
+        with patch("errsplain.diagcmd.diagnose", return_value=假结论), redirect_stdout(out):
+            code = diagcmd.handle_diagnose_command(["--json", "listen EADDRINUSE :::3000"])
+        self.assertEqual(code, 0)
+        data = json.loads(out.getvalue())
+        self.assertEqual(len(data["findings"]), 2)
+        self.assertEqual(data["findings"][0]["title"], "端口 3000")
+        self.assertIs(data["findings"][0]["ok"], False)
+
+    def test_json_empty_findings_returns_one(self):
+        import json
+
+        out = io.StringIO()
+        with patch("errsplain.diagcmd.diagnose", return_value=[]), redirect_stdout(out):
+            code = diagcmd.handle_diagnose_command(["--json", "SyntaxError: x"])
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(out.getvalue()), {"findings": []})
+
+    def test_stdin_and_file_dash_conflict_rejected(self):
+        err = io.StringIO()
+        with redirect_stderr(err), patch("errsplain.diagcmd.diagnose") as diagnose_mock:
+            code = diagcmd.handle_diagnose_command(["--stdin", "--file", "-"])
+        self.assertEqual(code, 2)
+        self.assertIn("只保留其中一个", err.getvalue())
+        diagnose_mock.assert_not_called()
 
 
 if __name__ == "__main__":

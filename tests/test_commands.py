@@ -6,7 +6,7 @@
 
 import unittest
 
-from errsplain import cli
+from errsplain import cli, models
 from errsplain.database import load_entries
 from errsplain.matcher import Match
 from errsplain.models import Entry, extract_commands, validate_entry
@@ -155,6 +155,21 @@ class TestProseCommands(unittest.TestCase):
             ("mount -o remount,rw /",),
         )
 
+    def test_行首终端提示符被剥离(self):
+        self.assertEqual(
+            extract_commands(["在终端执行：`$ pip install requests`"]),
+            ("pip install requests",),
+        )
+        self.assertEqual(
+            extract_commands(["管理员执行：`# apt update`"]),
+            ("apt update",),
+        )
+
+    def test_模式里的_NUL_被拒绝(self):
+        bad = 原始()
+        bad["patterns"] = ["bad\x00pattern"]
+        self.assertIn("patterns 中不能有空字符串", validate_entry(bad))
+
 
 class TestEntryCommands(unittest.TestCase):
     def test_显式_commands_优先(self):
@@ -269,7 +284,101 @@ class TestBuiltinDataset(unittest.TestCase):
         )
 
 
+class TestPromptPrefixes(unittest.TestCase):
+    def test_multiline_or_nul_commands_rejected_by_validate(self):
+        raw = {
+            "id": "test-multiline-cmd",
+            "category": "general",
+            "title": "标题",
+            "patterns": ["some unique error text"],
+            "meaning": "解释",
+            "commands": ["pip install a\npip install b"],
+        }
+        errors = validate_entry(raw)
+        self.assertTrue(any("单行" in e for e in errors))
+        raw["commands"] = ["pip install a\x00b"]
+        self.assertTrue(any("单行" in e for e in validate_entry(raw)))
+
+    def test_from_dict_strips_command_whitespace(self):
+        entry = Entry.from_dict(
+            {
+                "id": "test-strip-cmd",
+                "category": "general",
+                "title": "标题",
+                "patterns": ["some unique error text"],
+                "meaning": "解释",
+                "commands": ["  pip install requests  "],
+            }
+        )
+        self.assertEqual(entry.runnable_commands(), ("pip install requests",))
+
+    def test_looks_runnable_rejects_empty_and_whitespace_only(self):
+        self.assertFalse(models._looks_runnable(""))
+        self.assertFalse(models._looks_runnable("   "))
+        self.assertTrue(models._looks_runnable("pip install requests"))
+
+    def test_runnable_commands_filters_unsafe_direct_values(self):
+        entry = Entry(
+            id="test-direct-cmd",
+            category="general",
+            title="标题",
+            patterns=("some unique error text",),
+            meaning="解释",
+            fixes=("运行 `pip install requests`",),
+            commands=("pip install a", "pip install a", "  ", "a\nb", "x\x00y", " pip install b "),
+        )
+        self.assertEqual(entry.runnable_commands(), ("pip install a", "pip install b"))
+
+    def test_leading_env_assignment_command_still_extracted(self):
+        cmds = extract_commands(
+            (
+                "运行 `NODE_OPTIONS=--openssl-legacy-provider npm run build` 重新打包",
+                "或者 `FOO=1 HTTPS_PROXY=http://127.0.0.1:7890 curl https://example.com`",
+                "纯赋值 `FOO=1 BAR=2` 不算命令",
+            )
+        )
+        self.assertEqual(
+            cmds,
+            (
+                "NODE_OPTIONS=--openssl-legacy-provider npm run build",
+                "FOO=1 HTTPS_PROXY=http://127.0.0.1:7890 curl https://example.com",
+            ),
+        )
+        self.assertEqual(models._command_head(["FOO=1", "BAR=2"]), "")
+        self.assertEqual(models._command_head(["FOO=1", "./npm", "run"]), "npm")
+
+    def test_powershell_and_repl_prompts_stripped(self):
+        fixes = (
+            "在 PowerShell 里执行 `PS C:\\Users\\demo> python -m pip install requests`",
+            "或者 `PS> pip list`",
+            "REPL 里 `>>> pip install flask`",
+            "CMD 里 `C:\\> python --version`",
+            "Linux 里 `$ df -h`",
+        )
+        self.assertEqual(
+            extract_commands(fixes),
+            (
+                "python -m pip install requests",
+                "pip list",
+                "pip install flask",
+                "python --version",
+                "df -h",
+            ),
+        )
+
+    def test_drive_path_argument_without_prompt_untouched(self):
+        commands = extract_commands(("直接运行 `python C:\\dir\\script.py`",))
+        self.assertEqual(commands, ("python C:\\dir\\script.py",))
+
+
 class TestCliRender(unittest.TestCase):
+    def test_to_dict_includes_runnable_commands(self):
+        m = Match(
+            entry=造词条(fixes=("在终端运行 `pip install requests`",)),
+            score=0.9,
+            reasons=(),
+        )
+        self.assertEqual(cli._to_dict(m)["commands"], ["pip install requests"])
     def test_四种版式都带命令(self):
         m = Match(entry=造词条(fixes=("看盘：`df -h`",)), score=0.9, reasons=())
         for style in cli.STYLES:

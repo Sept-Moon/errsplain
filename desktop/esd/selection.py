@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import ctypes
+import math
 import time
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -33,39 +34,91 @@ def _release_modifiers() -> None:
         _key(vk, up=True)
 
 
+def _snapshot_clipboard(clipboard):
+    """完整克隆当前剪贴板的 MIME 数据（文本/HTML/图片/文件列表都能还原）。"""
+    from PySide6.QtCore import QMimeData
+
+    mime = clipboard.mimeData()
+    if mime is None:
+        return None
+    snapshot = QMimeData()
+    for fmt in mime.formats():
+        if fmt == "application/x-qt-image":
+            # Qt 的内部图片格式用 data() 取出来是空字节，必须通过 setImageData
+            # 单独写入，否则复制图片后还原会得到一张空图。
+            continue
+        data = mime.data(fmt)
+        if data is not None and not data.isEmpty():
+            snapshot.setData(fmt, data)
+    try:
+        image = clipboard.image()
+        if image is not None and not image.isNull():
+            snapshot.setImageData(image.copy())
+    except Exception:
+        pass
+    return snapshot
+
+
+def _restore_clipboard(clipboard, snapshot, backup_text: str) -> None:
+    """还原 Ctrl+C 之前的剪贴板；备份为空时清空，而不是留下选中的文字。"""
+    try:
+        if snapshot is not None and snapshot.formats():
+            clipboard.setMimeData(snapshot)
+            return
+    except Exception:
+        pass
+    if backup_text:
+        clipboard.setText(backup_text)
+    else:
+        clipboard.clear()
+
+
+def _normalize_timeout(timeout: float) -> float:
+    """把等待超时规范化为非负有限秒数；非法值回退默认 0.45 秒。"""
+    try:
+        value = float(timeout)
+    except (TypeError, ValueError):
+        return 0.45
+    if not math.isfinite(value) or value < 0:
+        return 0.0
+    return value
+
+
 def copy_selection(timeout: float = 0.45) -> str:
     """模拟 Ctrl+C 取当前选中文字；没选中任何东西时返回空串。
 
-    返回值已经处理过：取到内容就还原原来的剪贴板文本。
+    无论是否取到内容，最后都完整还原原来的剪贴板（含文本/图片/文件）。
     """
     from PySide6.QtGui import QGuiApplication
 
+    timeout = _normalize_timeout(timeout)
     clipboard = QGuiApplication.clipboard()
+    backup = _snapshot_clipboard(clipboard)
     backup_text = clipboard.text()
-
-    _release_modifiers()
-    time.sleep(0.02)
-    # 先清空剪贴板：选中内容和原文相同时，文本比对识别不出新复制，
-    # 清空后只要取到非空就说明是这次选中的内容。
-    clipboard.clear()
-    _key(VK_CONTROL, up=False)
-    _key(VK_C, up=False)
-    time.sleep(0.01)
-    _key(VK_C, up=True)
-    _key(VK_CONTROL, up=True)
-
     got = ""
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        time.sleep(0.03)
-        text = clipboard.text()
-        if text:
-            got = text
-            break
+    try:
+        _release_modifiers()
+        time.sleep(0.02)
+        # 先清空剪贴板：选中内容和原文相同时，文本比对识别不出新复制，
+        # 清空后只要取到非空就说明是这次选中的内容。
+        clipboard.clear()
+        _key(VK_CONTROL, up=False)
+        _key(VK_C, up=False)
+        time.sleep(0.01)
+        _key(VK_C, up=True)
+        _key(VK_CONTROL, up=True)
 
-    # 没选中文字：把剪贴板还原，避免用户以为复制成功了
-    if backup_text:
-        clipboard.setText(backup_text)
+        deadline = time.perf_counter() + timeout
+        while time.perf_counter() < deadline:
+            time.sleep(0.03)
+            text = clipboard.text()
+            if text:
+                got = text
+                break
+    finally:
+        # 没选中文字时也要还原：之前只还原非空文本，原剪贴板为空时会把选中
+        # 文字留在剪贴板里；只存文本还会丢掉用户复制的图片/文件/HTML。
+        _restore_clipboard(clipboard, backup, backup_text)
     return got
 
 

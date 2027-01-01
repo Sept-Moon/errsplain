@@ -9,7 +9,7 @@ on:
       tag:
         description: "要创建的 Release tag，例如 v0.1.13（须与 pyproject.toml 版本一致）"
         required: true
-        default: "v0.1.13"
+        default: "v0.1.14"
 
 permissions:
   contents: write

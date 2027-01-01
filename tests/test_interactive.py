@@ -120,6 +120,21 @@ class TestPaging(unittest.TestCase):
         state2 = BrowserState(self.results)
         self.assertEqual(apply_key(state2, "esc"), "quit")
 
+    def test_ctrl_c_quits_from_every_page(self):
+        for page in (LIST, DETAIL, DIAGNOSIS, HELP):
+            with self.subTest(page=page):
+                state = BrowserState(self.results, page=page)
+                self.assertEqual(apply_key(state, "\x03"), "quit")
+                self.assertEqual(apply_key(state, "ctrl+c"), "quit")
+
+    def test_posix_keyboard_maps_ctrl_c(self):
+        from errsplain.interactive import Keyboard
+
+        kb = Keyboard()
+        kb._fd = 0
+        with patch("errsplain.interactive.os.read", return_value=b"\x03"):
+            self.assertEqual(kb._read_posix(), "ctrl+c")
+
     def test_page_switch_resets_scroll(self):
         state = BrowserState(self.results, page=DETAIL)
         apply_key(state, "end")
@@ -271,6 +286,42 @@ class TestWeakCandidates(unittest.TestCase):
         self.assertEqual(rc, 1)
         假交互.assert_called_once()
         self.assertTrue(假交互.call_args.kwargs.get("weak"))
+
+
+class TestExtraNavigation(unittest.TestCase):
+    def setUp(self):
+        self.results = [
+            Match(_entry("python-demo-one", "第一个错误解释"), 0.90, ()),
+            Match(_entry("python-demo-two", "第二个错误解释"), 0.60, ()),
+        ]
+
+    def test_ctrl_d_quits_from_any_page(self):
+        for page in (LIST, DETAIL, DIAGNOSIS, HELP):
+            with self.subTest(page=page):
+                state = BrowserState(self.results, page=page)
+                self.assertEqual(apply_key(state, "ctrl+d"), "quit")
+                self.assertEqual(apply_key(state, "\x04"), "quit")
+
+    def test_jk_moves_selection_in_list(self):
+        state = BrowserState(self.results)
+        apply_key(state, "j")
+        self.assertEqual(state.selected, 1)
+        apply_key(state, "k")
+        self.assertEqual(state.selected, 0)
+
+    def test_jk_scrolls_detail_and_diagnosis(self):
+        state = BrowserState(self.results, page=DETAIL)
+        apply_key(state, "j")
+        self.assertEqual(state.scroll, 1)
+        apply_key(state, "k")
+        self.assertEqual(state.scroll, 0)
+        state.go(DIAGNOSIS)
+        apply_key(state, "j")
+        self.assertEqual(state.scroll, 1)
+
+    def test_help_page_still_exits_on_q(self):
+        state = BrowserState(self.results, page=HELP)
+        self.assertEqual(apply_key(state, "q"), "quit")
 
 
 if __name__ == "__main__":

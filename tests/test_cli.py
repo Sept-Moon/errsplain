@@ -1,6 +1,7 @@
 """命令行参数边界测试。"""
 
 import io
+import json
 import os
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -16,6 +17,25 @@ from errsplain.cli import (
 )
 from errsplain.clipboard import ClipboardError
 from errsplain.layout import disp_width, strip_ansi
+
+
+class TestStyleArgument(unittest.TestCase):
+    def test_invalid_env_style_is_rejected(self):
+        with patch.dict(os.environ, {"ERRSPLAIN_STYLE": "zzz"}):
+            err = io.StringIO()
+            with redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+                build_parser().parse_args(["Error: boom"])
+        self.assertEqual(cm.exception.code, 2)
+        self.assertIn("--style", err.getvalue())
+
+    def test_env_style_normalized(self):
+        with patch.dict(os.environ, {"ERRSPLAIN_STYLE": " C "}):
+            args = build_parser().parse_args(["Error: boom"])
+        self.assertEqual(args.style, "c")
+
+    def test_cli_style_normalized(self):
+        args = build_parser().parse_args(["--style", "A", "Error: boom"])
+        self.assertEqual(args.style, "a")
 
 
 class TestThresholdArgument(unittest.TestCase):
@@ -181,6 +201,79 @@ class TestDiscoveryHints(unittest.TestCase):
         self.assertNotIn("--diagnose", text)
 
 
+class TestFileInputEdgeCases(unittest.TestCase):
+    def test_file_dash_reads_stdin(self):
+        args = build_parser().parse_args(["--file", "-"])
+        with patch("sys.stdin.read", return_value="ModuleNotFoundError: boom"):
+            self.assertEqual(_read_query(args), "ModuleNotFoundError: boom")
+
+    def test_file_nul_path_reports_clean_error(self):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(["--file", "bad\0name.log"])
+        self.assertEqual(code, 2)
+        self.assertIn("读取报错文件失败", err.getvalue())
+        self.assertNotIn("Traceback", err.getvalue())
+
+
+class TestHookConflictValidation(unittest.TestCase):
+    """--hook 配 JSON/交互/列表等模式时行为未定义，应明确报错退出 2。"""
+
+    def test_hook_rejects_conflicting_flags(self):
+        for extra in (
+            ["--json"],
+            ["--interactive"],
+            ["--list"],
+            ["--stats"],
+            ["--validate"],
+            ["--diagnose"],
+        ):
+            with self.subTest(extra=extra):
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    code = main(["--hook", *extra, "Error: boom"])
+                self.assertEqual(code, 2)
+                self.assertIn("--hook", err.getvalue())
+                self.assertEqual(out.getvalue(), "")
+
+
+class TestMachineReadableIntrospection(unittest.TestCase):
+    """--stats / --validate 配 --json 时应输出合法 JSON，而不是忽略 --json。"""
+
+    def _run_json(self, argv):
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(io.StringIO()):
+            code = main(argv)
+        self.assertEqual(code, 0)
+        return json.loads(out.getvalue())
+
+    def test_validate_json(self):
+        payload = self._run_json(["--validate", "--json"])
+        self.assertTrue(payload["ok"])
+        self.assertGreater(payload["entries"], 2000)
+        self.assertGreater(payload["categories"], 100)
+
+    def test_stats_json(self):
+        payload = self._run_json(["--stats", "--json"])
+        self.assertIsInstance(payload["categories"], dict)
+        self.assertEqual(payload["entries"], sum(payload["categories"].values()))
+        self.assertIn("python", payload["categories"])
+
+    def test_stats_json_filtered_by_category(self):
+        payload = self._run_json(["--stats", "--json", "--category", "python"])
+        self.assertEqual(list(payload["categories"]), ["python"])
+        self.assertGreater(payload["entries"], 0)
+        self.assertEqual(payload["entries"], payload["categories"]["python"])
+
+    def test_stats_with_unknown_category_errors(self):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(["--stats", "--category", "根本没有"])
+        self.assertEqual(code, 2)
+        self.assertIn("没有", err.getvalue())
+        self.assertEqual(out.getvalue(), "")
+
+
 class TestCategoryNameValidation(unittest.TestCase):
     """分类名打错时要说清是分类名错了，而不是「没找到匹配的词条」。
 
@@ -272,6 +365,44 @@ class TestNoMatchFallback(unittest.TestCase):
         text = _render_no_match(Palette(enabled=False))
         self.assertIn("没找到匹配的词条", text)
         self.assertNotIn("仅供参考", text)
+
+    def test_duplicate_stdin_sources_rejected(self):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = main(["--file", "-", "--stdin"])
+        self.assertEqual(code, 2)
+        self.assertIn("标准输入", err.getvalue())
+
+    def test_multiline_diagnose_uses_original_query(self):
+        from unittest.mock import patch
+
+        from errsplain import cli
+
+        calls = []
+        full = "2027-01-01 INFO 普通日志行\nModuleNotFoundError: No module named 'flask'"
+        with patch.object(cli, "_run_diagnosis", side_effect=lambda q: calls.append(q) or []):
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = main([full, "--diagnose", "--no-color"])
+        self.assertIn(code, (0, 1))
+        self.assertEqual(calls, [full])
+
+    def test_help_lists_subcommands_and_diagnose_example(self):
+        from errsplain.cli import build_parser
+
+        help_text = build_parser().format_help()
+        for token in ("--diagnose", "hook install", "clip", "watch", "diagnose", "cuowu"):
+            self.assertIn(token, help_text, token)
+
+    def test_term_width_falls_back_when_terminal_size_unavailable(self):
+        from errsplain import cli
+
+        with patch.object(cli.shutil, "get_terminal_size", side_effect=OSError("no tty")):
+            self.assertEqual(cli._term_width(), 100)
+        with patch.object(
+            cli.shutil, "get_terminal_size", return_value=type("S", (), {"columns": 10})()
+        ):
+            self.assertEqual(cli._term_width(), 46)
 
 
 if __name__ == "__main__":

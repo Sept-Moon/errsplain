@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from pathlib import Path
 
 # 用 "Microsoft YaHei" 而不是 "Microsoft YaHei UI"：
@@ -147,13 +148,29 @@ def load_mode() -> str:
 def save_mode(mode: str) -> None:
     if mode not in _PALETTES:
         return
+    tmp_name = ""
     try:
         SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
-        SETTINGS_FILE.write_text(
-            json.dumps({"theme": mode}, ensure_ascii=False, indent=1), encoding="utf-8"
+        # 先写同目录临时文件再原子替换：写到一半崩溃/断电不会留下半截 JSON，
+        # 把用户原本的主题设置弄丢。
+        fd, tmp_name = tempfile.mkstemp(
+            dir=str(SETTINGS_FILE.parent),
+            prefix=SETTINGS_FILE.name + ".",
+            suffix=".tmp",
         )
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump({"theme": mode}, fh, ensure_ascii=False, indent=1)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_name, SETTINGS_FILE)
+        tmp_name = ""
     except Exception:
-        pass  # 写不进去不影响主功能，下次仍按默认深色启动
+        if tmp_name:
+            try:
+                os.unlink(tmp_name)
+            except OSError:
+                pass
+        # 写不进去不影响主功能，下次仍按默认深色启动
 
 
 def mode() -> str:

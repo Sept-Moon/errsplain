@@ -4,6 +4,7 @@ import importlib.util
 import pathlib
 import sys
 import unittest
+from unittest.mock import patch
 
 _desk = pathlib.Path(__file__).resolve().parents[1] / "desktop"
 if str(_desk) not in sys.path:
@@ -60,6 +61,13 @@ class TestAnalyze(unittest.TestCase):
         fixed = engine.repair("Modu1eNotFoundError: NO module named")
         self.assertIn("ModuleNotFoundError", fixed)
 
+    def test_elapsed_uses_monotonic_perf_counter(self):
+        with patch.object(
+            engine.time, "perf_counter", side_effect=[100.0, 100.042]
+        ):
+            a = engine.analyze("ModuleNotFoundError: No module named 'requests'")
+        self.assertEqual(a.millis, 42)
+
 
 @unittest.skipUnless(hotkey is not None, "缺少桌面热键依赖（PySide6 / Windows）")
 class TestHotkeyParse(unittest.TestCase):
@@ -84,6 +92,39 @@ class TestHotkeyParse(unittest.TestCase):
     def test_empty_spec_raises(self):
         with self.assertRaises(ValueError):
             hotkey.parse("")
+
+    def test_malformed_plus_raises(self):
+        for spec in ("Ctrl+Alt+E+", "Ctrl++E", "+"):
+            with self.subTest(spec=spec):
+                with self.assertRaises(ValueError):
+                    hotkey.parse(spec)
+
+    def test_duplicate_modifier_raises(self):
+        for spec in ("Ctrl+Ctrl+E", "Alt+alt+E", "Shift+Ctrl+Shift+E"):
+            with self.subTest(spec=spec):
+                with self.assertRaises(ValueError):
+                    hotkey.parse(spec)
+
+    def test_spaces_around_parts_allowed(self):
+        mods, vk = hotkey.parse(" Ctrl + Alt + E ")
+        self.assertEqual(mods, hotkey.MOD_CONTROL | hotkey.MOD_ALT | hotkey.MOD_NOREPEAT)
+        self.assertEqual(vk, hotkey.VK["E"])
+
+    def test_cleanup_unregisters_every_hotkey_and_clears_names(self):
+        thread = hotkey.HotkeyThread({"translate": "Ctrl+Alt+E"})
+        thread._registered = [1, 2]
+        thread._names = {1: "translate", 2: "capture"}
+        with patch.object(hotkey.user32, "UnregisterHotKey") as unregister:
+            thread._cleanup()
+        self.assertEqual(unregister.call_count, 2)
+        self.assertEqual(thread._registered, [])
+        self.assertEqual(thread._names, {})
+
+    def test_stop_on_idle_thread_skips_post_message(self):
+        thread = hotkey.HotkeyThread({"translate": "Ctrl+Alt+E"})
+        with patch.object(hotkey.user32, "PostThreadMessageW") as post:
+            thread.stop()
+        post.assert_not_called()
 
 
 if __name__ == "__main__":

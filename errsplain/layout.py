@@ -11,7 +11,14 @@ from __future__ import annotations
 import re
 import unicodedata
 
-_ANSI_RE = re.compile(r"\033\[[0-9;]*m")
+# 与 models.normalize 保持一致：清行/隐藏光标 CSI、OSC 与 DCS 等终端控制序列
+# 同样是零宽度，不能按普通字符计入排版宽度。
+_ANSI_RE = re.compile(
+    r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)"
+    r"|\x1b[P^_][^\x1b]*(?:\x1b\\)"
+    r"|\x1b\[[0-?]*[ -/]*[@-~]"
+    r"|\x1b[@-_]"
+)
 
 # 行内代码里的空格换成不断行空格：折行时整段命令不会被从中间劈开，
 # 渲染前再换回普通空格。宽度同样是 1 列，不影响排版计算。
@@ -22,13 +29,21 @@ _NO_LINE_START = set("）】」』〕〉”’！？。，、；：…％·")
 
 
 def protect_code(text: str) -> str:
-    """把 `命令` 段内的空格替换成不断行空格，让整段命令成为不可分割的单元。"""
+    """把成对反引号内 `命令` 的空格替换成不断行空格，让整段命令不可分割。
+
+    奇数个反引号说明有一段没闭合：只保护前面完整的成对片段，最后那段按普通
+    文本处理，否则会把后面整段正文都当成不可断行的代码而撑破折行。
+    """
     if "`" not in text:
         return text
     parts = text.split("`")
-    return "`".join(
-        part.replace(" ", NBSP) if index % 2 else part for index, part in enumerate(parts)
-    )
+    pairs_complete = len(parts) % 2 == 1
+    out = [parts[0]]
+    for index in range(1, len(parts)):
+        is_code = index % 2 == 1 and (pairs_complete or index < len(parts) - 1)
+        out.append("`")
+        out.append(parts[index].replace(" ", NBSP) if is_code else parts[index])
+    return "".join(out)
 
 
 def strip_ansi(text: str) -> str:
@@ -47,6 +62,10 @@ def strip_note_prefix(note: str) -> str:
 def char_width(ch: str) -> int:
     if unicodedata.combining(ch):
         return 0
+    # 零宽连接符/方向控制等格式字符不占终端列；终端里常见于 emoji 序列、
+    # 从网页复制的文本，按 1 列算会让截断/折行提前。
+    if unicodedata.category(ch) == "Cf":
+        return 0
     if unicodedata.east_asian_width(ch) in ("F", "W"):
         return 2
     return 1
@@ -58,10 +77,19 @@ def disp_width(text: str) -> int:
 
 
 def truncate(text: str, width: int, ellipsis: str = "…") -> str:
-    """按显示宽度截断，超宽时以省略号结尾。"""
+    """按显示宽度截断，超宽时以省略号结尾。
+
+    width 是包含省略号在内的总宽度：width<=0 返回空串；宽度连省略号都放不下
+    时宁可返回空串，也不返回超出预算的字符串（例如 width=1 时 ``…`` 占 2 列）。
+    """
+    if width <= 0:
+        return ""
     if disp_width(text) <= width:
         return text
-    maxw = max(1, width - char_width(ellipsis))
+    ell_w = disp_width(ellipsis)
+    if ell_w >= width:
+        return ellipsis if ell_w == width else ""
+    maxw = width - ell_w
     out: list[str] = []
     w = 0
     for ch in strip_ansi(text):
@@ -102,6 +130,7 @@ def _atoms(text: str) -> list[tuple[str, str]]:
 
 def _split_to_width(token: str, width: int) -> list[str]:
     """把一个超长单元硬切到指定显示宽度。"""
+    width = max(1, width)
     chunks: list[str] = []
     buf = ""
     w = 0
@@ -130,8 +159,9 @@ def wrap(
     等宽（悬挂缩进）。已有换行符会被保留为独立断行。
     """
     width = max(width, 20)
-    # 制表符在终端里会跳到下一个 8 列制表位，按 1 列算会撑破行宽
-    text = text.expandtabs(8)
+    # 制表符在终端里会跳到下一个 8 列制表位，按 1 列算会撑破行宽；
+    # Windows 日志的 \r\n / 旧 Mac 的 \r 统一成 \n，避免续行尾多出控制字符。
+    text = text.replace("\r\n", "\n").replace("\r", "\n").expandtabs(8)
     lines: list[str] = []
     cur = first_prefix
     cur_w = disp_width(first_prefix)
@@ -146,7 +176,7 @@ def wrap(
 
     def place(tok: str, tw: int) -> None:
         nonlocal cur, cur_w, started
-        avail = width - cur_w
+        avail = max(1, width - cur_w)
         if not started:
             chunks = [tok] if tw <= avail else _split_to_width(tok, avail)
             cur += chunks[0]
@@ -156,6 +186,7 @@ def wrap(
                 flush()
                 cur += c
                 cur_w += disp_width(c)
+                started = True
         else:
             if cur_w + tw <= width:
                 cur += tok

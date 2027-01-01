@@ -95,13 +95,10 @@ class CapturePage(QWidget):
         self.set_ocr_state(ocr.available(), self._engine_name())
 
     def _engine_name(self) -> str:
-        try:
-            from winrt.windows.media.ocr import OcrEngine
-
-            tags = [lang.language_tag for lang in OcrEngine.available_recognizer_languages]
-            return "、".join(tags) if tags else "无"
-        except Exception:
-            return "不可用"
+        tags = ocr.language_tags()
+        if not tags:
+            return "不可用" if not ocr.available() else "无"
+        return "、".join(tags)
 
     def set_ocr_state(self, ok: bool, name: str) -> None:
         # 引擎正常时不显示这条状态条（少一行小字）；只有识别不可用才把原因摆出来。

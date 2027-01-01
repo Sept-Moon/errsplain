@@ -4,6 +4,7 @@ import io
 import os
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import patch
 
 from errsplain import clipboard
 from errsplain.clipboard import looks_like_error, translate
@@ -34,6 +35,11 @@ class TestLooksLikeError(unittest.TestCase):
     def test_too_long_rejected(self):
         self.assertFalse(looks_like_error("error " + "x" * 25_000))
 
+    def test_long_log_with_error_at_tail_is_recognized(self):
+        """超长构建日志的报错在末尾时仍应提示翻译，而不是被长度阈值直接拒掉。"""
+        text = "build log line\n" * 3000 + "fatal: refusing to merge unrelated histories"
+        self.assertTrue(looks_like_error(text))
+
 
 class TestTranslate(unittest.TestCase):
     def test_translates_known_error(self):
@@ -55,6 +61,133 @@ class TestTranslate(unittest.TestCase):
         result = translate(text)
         self.assertIsNotNone(result)
         self.assertIn("8080", result)
+
+    def test_oversized_text_is_truncated_to_tail(self):
+        """--force 等绕过 looks_like_error 的入口也不能把超大文本整段送入匹配。"""
+        captured: list[str] = []
+        tail = "fatal: refusing to merge unrelated histories"
+
+        def fake_pick(text, entries, **kwargs):
+            captured.append(text)
+            return None
+
+        with patch.object(clipboard, "load_entries", return_value=[]), \
+                patch.object(clipboard, "detect_stack", return_value=frozenset()), \
+                patch.object(clipboard, "pick_best_line", side_effect=fake_pick), \
+                patch.object(clipboard, "match", return_value=[]):
+            result = translate("x" * 30_000 + tail)
+        self.assertIsNone(result)
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(len(captured[0]), clipboard._MAX_CLIPBOARD_CHARS)
+        self.assertTrue(captured[0].endswith(tail))
+
+    def test_blank_text_returns_none_without_loading_entries(self):
+        with patch.object(clipboard, "load_entries", side_effect=AssertionError("不该加载")):
+            self.assertIsNone(translate("  \n\t "))
+
+
+class TestLooksLikeErrorChineseSignals(unittest.TestCase):
+    def test_common_chinese_problem_words_detected(self):
+        for text in (
+            "连接请求超时",
+            "栈空间溢出",
+            "端口已被占用",
+            "无法打开文件",
+            "参数非法",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(clipboard.looks_like_error(text))
+
+    def test_plain_chinese_still_ignored(self):
+        self.assertFalse(clipboard.looks_like_error("今天天气不错，去图书馆看书。"))
+
+
+class TestNotifyDelay(unittest.TestCase):
+    def test_valid_seconds_kept(self):
+        self.assertEqual(clipboard._notify_delay(2.5), 2.5)
+        self.assertEqual(clipboard._notify_delay(0.5), 0.5)
+
+    def test_invalid_seconds_fall_back_to_default(self):
+        for value in (True, False, None, "2", float("nan"), float("inf"), -1, 0.1):
+            with self.subTest(value=value):
+                self.assertEqual(clipboard._notify_delay(value), 6.0)  # type: ignore[arg-type]
+
+    @unittest.skipUnless(clipboard.IS_WINDOWS, "仅 Windows 通知弹窗")
+    def test_wait_and_close_polls_until_window_appears(self):
+        class FakeUser32:
+            def __init__(self):
+                self.find_calls = 0
+                self.posted = []
+
+            def FindWindowW(self, _cls, _title):
+                self.find_calls += 1
+                return 77 if self.find_calls >= 3 else 0
+
+            def PostMessageW(self, hwnd, msg, _w, _l):
+                self.posted.append((hwnd, msg))
+
+        fake = FakeUser32()
+        clock = [0.0]
+
+        def fake_sleep(seconds):
+            clock[0] += seconds
+
+        with patch.object(clipboard, "_u32", fake), patch.object(
+            clipboard.time, "monotonic", side_effect=lambda: clock[0]
+        ), patch.object(clipboard.time, "sleep", side_effect=fake_sleep):
+            clipboard._wait_and_close("errsplain · 提示", deadline=0.2)
+        self.assertEqual(fake.find_calls, 3)
+        self.assertEqual(fake.posted, [(77, clipboard._WM_CLOSE)])
+
+    @unittest.skipUnless(clipboard.IS_WINDOWS, "仅 Windows 通知弹窗")
+    def test_wait_and_close_gives_up_at_deadline(self):
+        class FakeUser32:
+            def __init__(self):
+                self.find_calls = 0
+                self.posted = []
+
+            def FindWindowW(self, _cls, _title):
+                self.find_calls += 1
+                return 0
+
+            def PostMessageW(self, *args):
+                self.posted.append(args)
+
+        fake = FakeUser32()
+        clock = [0.0]
+
+        def fake_sleep(seconds):
+            clock[0] += seconds
+
+        with patch.object(clipboard, "_u32", fake), patch.object(
+            clipboard.time, "monotonic", side_effect=lambda: clock[0]
+        ), patch.object(clipboard.time, "sleep", side_effect=fake_sleep):
+            clipboard._wait_and_close("errsplain · 提示", deadline=0.1)
+        self.assertEqual(fake.find_calls, 3)
+        self.assertEqual(fake.posted, [])
+
+
+    @unittest.skipUnless(clipboard.IS_WINDOWS, "仅 Windows 剪贴板")
+    def test_open_clipboard_retries_on_contention(self):
+        from unittest.mock import Mock
+
+        fake = Mock()
+        fake.OpenClipboard.side_effect = [0, 0, 1]
+        with patch.object(clipboard, "_u32", fake), patch.object(clipboard.time, "sleep") as sleep:
+            self.assertTrue(clipboard._open_clipboard_retry())
+        self.assertEqual(fake.OpenClipboard.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    @unittest.skipUnless(clipboard.IS_WINDOWS, "仅 Windows 剪贴板")
+    def test_open_clipboard_gives_up_after_retries(self):
+        from unittest.mock import Mock
+
+        fake = Mock()
+        fake.OpenClipboard.return_value = 0
+        with patch.object(clipboard, "_u32", fake), patch.object(clipboard.time, "sleep") as sleep:
+            self.assertFalse(clipboard._open_clipboard_retry())
+        self.assertEqual(fake.OpenClipboard.call_count, clipboard._OPEN_RETRIES)
+        self.assertEqual(sleep.call_count, clipboard._OPEN_RETRIES - 1)
 
 
 class TestClipCommands(unittest.TestCase):

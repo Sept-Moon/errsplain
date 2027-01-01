@@ -39,7 +39,7 @@ _WIN_CMD_RE = re.compile(
     r"|" + _CMD_START + r"reg\s+(?:add|query|delete)\b"
     r"|" + _CMD_START + r"py(?:\.exe)?(?:\s|$)"
     r"|\bnetstat\s+-ano\b|\\Scripts\\|\.bat\b|\.exe\b|[A-Za-z]:\\"
-    r"|%[A-Za-z_]\w*%",
+    r"|%[A-Za-z_]\w*%|\$env:[A-Za-z_]\w*",
     re.IGNORECASE,
 )
 _POSIX_CMD_RE = re.compile(
@@ -50,13 +50,39 @@ _POSIX_CMD_RE = re.compile(
     r"|" + _CMD_START + r"ps\s+(?:aux|-[a-z]*e[a-z]*)\b"
     r"|" + _CMD_START + r"netstat\s+-(?:tlnp|tulnp|lntp|tlpn)\b"
     r"|" + _CMD_START + r"kill\s+-"
-    r"|/bin/|venv/bin/|\.sh\b|~/|\$(?:\(|\{?[A-Za-z_])",
+    r"|/bin/|venv/bin/|\.sh\b|~/|\$(?!(?:env):)(?:\(|\{?[A-Za-z_])",
     re.IGNORECASE,
 )
 
 _PLATFORM_WIN = "win"
 _PLATFORM_POSIX = "posix"
 _平台标签 = {_PLATFORM_WIN: "Windows", _PLATFORM_POSIX: "macOS / Linux", "": ""}
+
+
+def _flash_reset(
+    按钮: QPushButton,
+    文字: str,
+    样式: str | None = None,
+    *,
+    延迟毫秒: int = 1200,
+) -> None:
+    """复制成功反馈：延迟后把按钮恢复原状。
+
+    定时器挂在按钮自己身上：1.2 秒内如果用户重新分析导致卡片被销毁，
+    定时器跟着销毁，不会再回调到已删除的 Qt 控件上（QTimer.singleShot
+    的 lambda 捕获已被 deleteLater 的按钮会抛 RuntimeError）。
+    """
+    timer = QTimer(按钮)
+    timer.setSingleShot(True)
+
+    def 恢复() -> None:
+        按钮.setText(文字)
+        按钮.setEnabled(True)
+        if 样式 is not None:
+            按钮.setStyleSheet(样式)
+
+    timer.timeout.connect(恢复)
+    timer.start(max(1, 延迟毫秒))
 
 
 def _cmd_platform(cmd: str) -> str:
@@ -96,7 +122,12 @@ def commands_for_platform(
     """
     if is_windows is None:
         is_windows = sys.platform == "win32"
-    return list(_commands_for_platform_cached(tuple(commands), is_windows))
+    有效命令 = tuple(
+        cmd.strip() for cmd in commands if isinstance(cmd, str) and cmd.strip()
+    )
+    if not 有效命令:
+        return []
+    return list(_commands_for_platform_cached(有效命令, is_windows))
 
 
 def _commands_of(entry) -> list[str]:
@@ -351,7 +382,7 @@ class ResultCard(QFrame):
         QGuiApplication.clipboard().setText(命令)
         按钮.setText("✓")
         按钮.setEnabled(False)
-        QTimer.singleShot(1200, lambda: (按钮.setText("复制"), 按钮.setEnabled(True)))
+        _flash_reset(按钮, "复制")
 
     def _copy(self) -> None:
         QGuiApplication.clipboard().setText(self.plain_text())
@@ -364,14 +395,7 @@ class ResultCard(QFrame):
             f"border:1px solid {theme.OK}; border-radius:8px; "
             f"padding:0 12px; font-size:12px; }}"
         )
-        QTimer.singleShot(
-            1200,
-            lambda: (
-                btn.setText("复制"),
-                btn.setEnabled(True),
-                btn.setStyleSheet(_小按钮样式()),
-            ),
-        )
+        _flash_reset(btn, "复制", _小按钮样式())
 
 
 class ResultList(QScrollArea):

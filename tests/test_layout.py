@@ -14,6 +14,12 @@ class TestDispWidth(unittest.TestCase):
     def test_ansi_codes_not_counted(self):
         self.assertEqual(disp_width("\033[1m中文\033[0m"), 4)
 
+    def test_non_sgr_ansi_codes_not_counted(self):
+        # 清行 / 隐藏光标 / 标题 OSC 都是零宽度，不能把排版宽度算胖
+        self.assertEqual(disp_width("\x1b[2K中文"), 4)
+        self.assertEqual(disp_width("\x1b[?25l中文\x1b[?25h"), 4)
+        self.assertEqual(disp_width("\x1b]0;标题\x07中文"), 4)
+
 
 class TestWrap(unittest.TestCase):
     def test_hanging_indent_alignment(self):
@@ -66,6 +72,42 @@ class TestWrap(unittest.TestCase):
         lines = wrap("中文内容测试" * 5, 20)
         self.assertTrue(lines)
 
+    def test_space_after_hard_split_is_kept(self):
+        # 超长单词被硬切后，紧跟的空格不能因为 started 状态没复位而被吃掉
+        lines = wrap("a" * 25 + " tail", 10)
+        self.assertTrue(any(" tail" in ln for ln in lines), lines)
+
+    def test_crlf_and_cr_are_normalized_to_newlines(self):
+        lines = wrap("第一行\r\n第二行\r第三行", 20)
+        self.assertEqual(lines, ["第一行", "第二行", "第三行"])
+        self.assertFalse(any("\r" in ln for ln in lines))
+
+    def test_zero_width_format_chars_count_as_zero_columns(self):
+        self.assertEqual(disp_width("a\u200db"), 2)
+        self.assertEqual(disp_width("\ufeff中文"), 4)
+
+    def test_prefix_wider_than_width_keeps_one_char_per_line(self):
+        # 前缀本身比总宽度还宽时，仍应保留每行至少一个正文字符，不能死循环或丢字
+        lines = wrap("abc", 20, first_prefix="甲" * 12, sub_prefix="乙" * 12)
+        self.assertEqual([ln[-1] for ln in lines], ["a", "b", "c"])
+        self.assertTrue(lines[0].startswith("甲" * 12))
+        self.assertTrue(all(ln.startswith("乙" * 12) for ln in lines[1:]))
+
+    def test_split_to_width_tolerates_non_positive_width(self):
+        from errsplain.layout import _split_to_width
+
+        self.assertEqual("".join(_split_to_width("中文", 0)), "中文")
+
+    def test_unmatched_backtick_does_not_protect_rest(self):
+        from errsplain.layout import NBSP, protect_code
+
+        text = "运行 `pip install requests 后面的中文没有闭合反引号"
+        self.assertEqual(protect_code(text), text)
+        pairs = "运行 `pip install requests` 后面的中文"
+        protected = protect_code(pairs)
+        self.assertIn(NBSP, protected)
+        self.assertNotIn(NBSP, protected.split("`")[2])
+
 
 class TestTruncate(unittest.TestCase):
     def test_short_passthrough(self):
@@ -75,3 +117,26 @@ class TestTruncate(unittest.TestCase):
         out = truncate("很长的中文内容" * 10, 20)
         self.assertLessEqual(disp_width(out), 20)
         self.assertTrue(out.endswith("…"))
+
+    def test_non_positive_width_returns_empty(self):
+        self.assertEqual(truncate("abc", 0), "")
+        self.assertEqual(truncate("中文", -3), "")
+
+    def test_narrow_width_never_exceeds_budget(self):
+        # 省略号在等宽字体里占 1 列：宽度 1 只放省略号，不能再拼一个字符超宽
+        out1 = truncate("abcdef", 1)
+        self.assertEqual(out1, "…")
+        self.assertLessEqual(disp_width(out1), 1)
+        out2 = truncate("abcdef", 2)
+        self.assertEqual(out2, "a…")
+        self.assertLessEqual(disp_width(out2), 2)
+
+    def test_wide_ellipsis_respects_budget(self):
+        # 自定义宽省略号（中文占 2 列）时也不能超宽
+        self.assertEqual(truncate("abcdef", 1, ellipsis="中"), "")
+        self.assertEqual(truncate("abcdef", 2, ellipsis="中"), "中")
+
+    def test_width_three_keeps_two_ascii_chars(self):
+        out = truncate("abcdef", 3)
+        self.assertEqual(out, "ab…")
+        self.assertLessEqual(disp_width(out), 3)

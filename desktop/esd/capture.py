@@ -46,8 +46,16 @@ class CaptureOverlay(QWidget):
 
         self._origin: QPoint | None = None
         self._current: QPoint | None = None
+        # 防止 selected / cancelled / closeEvent 重复发出结束信号（_ALIVE 要清一次）
+        self._finished = False
 
         self.setGeometry(self._virtual)
+
+    def _finish(self) -> bool:
+        if self._finished:
+            return False
+        self._finished = True
+        return True
 
     # ------------------------------------------------------------------
     def paintEvent(self, event) -> None:  # noqa: N802
@@ -125,15 +133,24 @@ class CaptureOverlay(QWidget):
             self._current = None
             self.update()
             return
+        if not self._finish():
+            return
         self.hide()
         self.selected.emit(self._crop(rect))
         self.close()
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
-        if event.key() == Qt.Key_Escape:
+        if event.key() == Qt.Key_Escape and self._finish():
             self.hide()
             self.cancelled.emit()
             self.close()
+
+    def closeEvent(self, event) -> None:  # noqa: N802
+        # 通过 Alt+F4 / 任务栏关闭 / 程序化 close 退出时也必须发 cancelled，
+        # 否则 _ALIVE 里留下已销毁的遮罩，之后永远无法再次框选截图。
+        if self._finish():
+            self.cancelled.emit()
+        super().closeEvent(event)
 
     # ------------------------------------------------------------------
     def _crop(self, rect: QRect) -> QPixmap:
@@ -172,16 +189,17 @@ def grab_region(callback) -> None:
         # 直接忽略这次重复触发。
         return
     overlay = CaptureOverlay()
-    _ALIVE.append(overlay)
-    overlay.show()
-    overlay.raise_()
-    overlay.activateWindow()
-    overlay.setFocus()
 
     def _done(pixmap: QPixmap | None) -> None:
         if overlay in _ALIVE:
             _ALIVE.remove(overlay)
         callback(pixmap)
 
+    # 先接好信号再显示：避免刚显示就被关闭时 _done 还没连上、_ALIVE 卡住。
     overlay.selected.connect(_done)
     overlay.cancelled.connect(lambda: _done(None))
+    _ALIVE.append(overlay)
+    overlay.show()
+    overlay.raise_()
+    overlay.activateWindow()
+    overlay.setFocus()

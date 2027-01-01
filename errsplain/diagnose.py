@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import csv
 import importlib.util
 import locale
 import os
@@ -20,6 +21,7 @@ import subprocess
 import sys
 import threading
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import cast
 
@@ -54,7 +56,7 @@ _MODULE_RE = re.compile(
 )
 _PORT_RE = re.compile(
     r"(?:"
-    r"port\s+(\d{2,5})"                 # "port 8080"
+    r"port\s*[=:]?\s*(\d{2,5})"          # "port 8080" / "port=5432" / "port:3000"
     r"|:\s*(\d{2,5})\b"                 # ":3000" / ":::3000"
     r"|localhost[:：](\d{2,5})"          # localhost:5432
     r"|127\.0\.0\.1[:：](\d{2,5})"       # 127.0.0.1:5432
@@ -81,7 +83,11 @@ _COMMAND_RE = re.compile(
     r"'([\w.-]+)'.*(?:无法识别|找不到))",
     re.IGNORECASE,
 )
-_HOST_RE = re.compile(r"(?:Could not resolve host|UnknownHostException|Name or service not known)[:\s]+([\w.-]+\.[A-Za-z]{2,})")
+_HOST_RE = re.compile(
+    r"(?:Could not resolve host|UnknownHostException|Name or service not known|"
+    r"getaddrinfo\s+(?:EAI_AGAIN|ENOTFOUND|EAI_NONAME|EAI_NODATA)|lookup)\s*:?\s*([\w.-]+\.[A-Za-z]{2,})",
+    re.IGNORECASE,
+)
 
 # 环境变量名：只在明确的「未设置」语境里抽取，避免把普通大写词当变量
 _ENV_RE = re.compile(
@@ -135,7 +141,21 @@ def extract_port(text: str) -> int | None:
 
 
 def extract_path(text: str) -> str | None:
-    # 先找绝对路径（最明确）
+    # 带引号的路径优先：`"C:\Program Files\App\app.exe"` 含空格，普通正则
+    # 会在空格处截成 `C:\Program`，把诊断指向一个不存在的目录。
+    quoted = re.search(
+        r"""['"]((?:[A-Za-z]:[\\/]|\\\\|/)[^'"\r\n]{2,})['"]""", text
+    )
+    if quoted:
+        cand = quoted.group(1).rstrip(".,;:")
+        if (
+            not cand.startswith(("http", "//", "/dev/"))
+            and len(cand) >= 4
+            and re.search(r"[A-Za-z\u4e00-\u9fff]", cand)
+        ):
+            return cand
+
+    # 再找未加引号的绝对路径（最明确）
     for m in _PATH_RE.finditer(text):
         cand = m.group(1).rstrip(".,;:")
         # 过滤误抽：URL 片段、纯符号、看起来像时间/版本的东西
@@ -303,6 +323,8 @@ def check_path(target: str) -> Finding:
 
 def check_port(port: int) -> Finding:
     """端口有没有服务在听；能不能连上。"""
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 < port < 65536:
+        return Finding(f"端口 {port}", "无法检测：端口号必须在 1～65535 之间")
     host = "127.0.0.1"
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(0.8)
@@ -328,6 +350,8 @@ def check_port(port: int) -> Finding:
 
 def check_port_owner(port: int) -> Finding:
     """谁占着这个端口。"""
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 < port < 65536:
+        return Finding(f"占用端口 {port} 的进程", "无法检测：端口号必须在 1～65535 之间")
     try:
         if IS_WINDOWS:
             r = subprocess.run(
@@ -337,24 +361,32 @@ def check_port_owner(port: int) -> Finding:
             for line in r.stdout.splitlines():
                 parts = line.split()
                 if len(parts) >= 5 and parts[0].upper().startswith("TCP"):
+                    # 只看 LISTENING 行：监听使用的本地端口才是真正「被占用」的端口，
+                    # 否则一条连到该端口上的 ESTABLISHED 连接会被误当成占用者。
+                    if parts[3].upper() != "LISTENING":
+                        continue
                     if parts[1].rsplit(":", 1)[-1] == str(port) and parts[-1].isdigit():
                         pid = parts[-1]
                         name = _win_proc_name(pid)
                         return Finding(
                             f"占用端口 {port} 的进程",
                             f"PID {pid}{f'（{name}）' if name else ''}，状态 {parts[3]}",
-                            f"结束它：taskkill /PID {pid} /F" if parts[3].upper() == "LISTENING" else "",
+                            f"结束它：taskkill /PID {pid} /F",
                         )
             return Finding(f"占用端口 {port} 的进程", "未发现占用")
-        # 类 Unix
+        # 类 Unix：lsof 本身带端口过滤；ss -tlnp 是全部监听，必须自己按端口筛选，
+        # 否则会拿最后一行别的端口监听冒充占用者。
+        port_re = re.compile(rf":{port}(?!\d)")
         for cmd in (["lsof", "-nP", f"-i:{port}", "-sTCP:LISTEN"], ["ss", "-tlnp"]):
             try:
                 r = subprocess.run(cmd, capture_output=True, text=True, timeout=_TIMEOUT)
             except FileNotFoundError:
                 continue
-            if r.returncode == 0 and r.stdout.strip():
-                tail = r.stdout.strip().splitlines()[-1][:140]
-                return Finding(f"占用端口 {port} 的进程", tail)
+            if r.returncode != 0 or not r.stdout.strip():
+                continue
+            matched = [line.strip() for line in r.stdout.splitlines() if port_re.search(line)]
+            if matched:
+                return Finding(f"占用端口 {port} 的进程", matched[-1][:140])
         return Finding(f"占用端口 {port} 的进程", "未发现（或系统缺 lsof/ss）")
     except (subprocess.TimeoutExpired, OSError) as exc:
         return Finding(f"占用端口 {port} 的进程", f"查询失败：{exc}")
@@ -367,9 +399,14 @@ def _win_proc_name(pid: str) -> str:
             capture_output=True, text=True, timeout=_TIMEOUT,
             encoding=_console_encoding(), errors="replace",
         )
-        first = r.stdout.strip().splitlines()[0] if r.stdout.strip() else ""
-        return first.split(",")[0].strip('"') if first else ""
-    except (subprocess.TimeoutExpired, OSError, IndexError):
+        lines = [line for line in r.stdout.splitlines() if line.strip()]
+        if not lines or not lines[0].lstrip().startswith('"'):
+            # 没有匹配进程时 tasklist 输出「信息: 没有运行的任务...」，
+            # 不能把提示语当成进程名展示给用户。
+            return ""
+        row = next(csv.reader([lines[0]]), [])
+        return row[0].strip() if row else ""
+    except (subprocess.TimeoutExpired, OSError, IndexError, csv.Error):
         return ""
 
 
@@ -377,8 +414,22 @@ def check_disk(path: str | None = None) -> Finding:
     """磁盘余量——No space left 的根因。"""
     target = path or (os.getcwd())
     try:
-        root = Path(target).anchor or ("C:\\" if IS_WINDOWS else "/")
+        try:
+            base = Path(target).expanduser()
+        except (OSError, RuntimeError) as exc:
+            # expanduser 在找不到用户主目录时会抛 RuntimeError（不是 OSError）
+            return Finding("磁盘", f"无法检测：{exc}")
+        try:
+            base = base.resolve()
+        except (OSError, RuntimeError):
+            pass
+        # 相对路径（如 build.log）的 Path.anchor 是空串，原逻辑会误查进程盘根；
+        # 先解析成绝对路径再取 anchor。
+        root = base.anchor or ("C:\\" if IS_WINDOWS else "/")
         usage = shutil.disk_usage(root)
+        if usage.total <= 0:
+            # 某些虚拟盘/挂载点会报告总容量 0，直接相除会抛 ZeroDivisionError
+            return Finding(f"磁盘 {root}", "无法检测：系统报告磁盘总容量为 0")
         free_gb = usage.free / (1024 ** 3)
         total_gb = usage.total / (1024 ** 3)
         pct = usage.free / usage.total * 100
@@ -389,7 +440,7 @@ def check_disk(path: str | None = None) -> Finding:
             "" if ok else "磁盘快满了，清理后再试（也别忘查 inode：df -i）",
             ok=ok,
         )
-    except OSError as exc:
+    except (OSError, RuntimeError) as exc:
         return Finding("磁盘", f"无法检测：{exc}")
 
 
@@ -427,11 +478,25 @@ def check_dns(host: str) -> Finding:
 
 
 
+def _parse_cert_expiry(not_after: str) -> datetime | None:
+    """解析证书 notAfter；格式异常返回 None，不让诊断本身抛 ValueError。"""
+    try:
+        return datetime.strptime(not_after, "%b %d %H:%M:%S %Y %Z").replace(
+            tzinfo=timezone.utc
+        )
+    except (TypeError, ValueError):
+        return None
+
+
 def check_certificate(host: str, port: int = 443) -> Finding:
     """证书有效期——证书过期是「突然全站不通」的经典原因。"""
     import ssl
-    from datetime import datetime, timezone
 
+    host = (host or "").strip()
+    if not host:
+        return Finding("证书", "无法检测：域名不能为空")
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 < port < 65536:
+        return Finding(f"证书 {host}", "无法检测：端口号必须在 1～65535 之间")
     ctx = ssl.create_default_context()
     try:
         with socket.create_connection((host, port), timeout=_TIMEOUT) as sock:
@@ -442,7 +507,12 @@ def check_certificate(host: str, port: int = 443) -> Finding:
         not_after = str(cert.get("notAfter", ""))
         if not not_after:
             return Finding(f"证书 {host}", "已连接，但拿不到有效期信息")
-        exp = datetime.strptime(not_after, "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+        exp = _parse_cert_expiry(not_after)
+        if exp is None:
+            return Finding(
+                f"证书 {host}",
+                f"无法检测：证书有效期格式异常（{not_after[:40]}）",
+            )
         days = (exp - datetime.now(timezone.utc)).days
         ok = days > 7
         hint = "" if ok else "证书即将/已经过期，尽快续期（certbot renew）"
@@ -563,8 +633,23 @@ def check_git_state() -> Finding:
         return Finding("Git 状态", "无法检测（git 不可用）")
 
 
+def _safe_npm_package(pkg: str) -> bool:
+    """包名是否安全到可以拼进 node_modules/<pkg> 路径（拒绝路径穿越/绝对路径）。"""
+    return bool(
+        pkg
+        and "\x00" not in pkg
+        and not pkg.startswith(("/", "\\"))
+        and not re.match(r"^[A-Za-z]:", pkg)
+        and not Path(pkg).is_absolute()
+        and ".." not in pkg.replace("\\", "/").split("/")
+    )
+
+
 def check_node_modules(pkg: str) -> Finding:
     """Node 项目里这个包到底装了没。"""
+    # 诊断对象来自报错文本，包名里出现路径穿越时不能顺着去 stat 仓库外的目录。
+    if not _safe_npm_package(pkg):
+        return Finding(f"node_modules/{pkg}", "❌ 包名不合法，无法检查安装状态", ok=False)
     nm = Path("node_modules") / pkg
     if nm.exists():
         return Finding(f"node_modules/{pkg}", f"✅ 已安装：{nm.resolve()}", ok=True)
@@ -586,9 +671,23 @@ def _mask(value: str) -> str:
     return f"{v[:2]}***（已设置，长度 {len(v)}）"
 
 
+_SECRET_QUERY_RE = re.compile(
+    r"(?i)([?&;])"
+    r"((?:access[_-]?token|client[_-]?secret|authorization|api[_-]?key|apikey|"
+    r"signature|credential|password|passwd|token|secret|auth|pwd|key|sig)=)"
+    r"([^&#;\s]*)"
+)
+
+
 def _mask_url_creds(value: str) -> str:
-    """把 URL 里的 用户名:密码 打码。"""
-    return re.sub(r"//[^/@\s]+@", "//***@", value)
+    """把 URL 里的账号密码、查询参数中的 token/key/password 等统一打码。
+
+    账号部分只在 authority 内匹配（遇到 ``/ ? #`` 就停），避免把
+    ``https://example.com?email=a@b.com`` 里的邮箱误当 userinfo；查询参数按
+    参数名大小写不敏感脱敏，其余参数原样保留。
+    """
+    masked = re.sub(r"//[^/?#\s]+@", "//***@", value)
+    return _SECRET_QUERY_RE.sub(lambda m: f"{m.group(1)}{m.group(2)}***", masked)
 
 
 def check_env_var(name: str) -> Finding:
@@ -666,6 +765,9 @@ def check_docker() -> list[Finding]:
         r = subprocess.run(["docker", "ps", "--format", "{{.Names}}\t{{.Ports}}\t{{.Status}}"],
                            capture_output=True, text=True, timeout=3,
                            encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            findings.append(Finding("运行中的容器", "无法查询（docker ps 返回非零）"))
+            return findings
         lines = [l for l in r.stdout.splitlines() if l.strip()]
         findings.append(Finding("运行中的容器", f"{len(lines)} 个" + (f"：{'; '.join(lines[:3])}" if lines else "")))
     except (subprocess.TimeoutExpired, OSError):
@@ -675,6 +777,8 @@ def check_docker() -> list[Finding]:
 
 def check_docker_port(port: int) -> Finding:
     """有没有容器占用这个端口映射。"""
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 < port < 65536:
+        return Finding(f"Docker 是否占用 {port}", "无法检测：端口号必须在 1～65535 之间")
     try:
         r = subprocess.run(
             ["docker", "ps", "--format", "{{.Names}}\t{{.Ports}}"],
@@ -713,29 +817,40 @@ def check_pip_package(name: str) -> Finding:
         return Finding(f"Python 包 {name}", f"无法检测：{exc}")
 
 
+def _read_json_object(path: Path) -> dict | None:
+    """读 JSON 对象；兼容 Windows 记事本/PowerShell 写出的 UTF-8 BOM。"""
+    try:
+        import json as _json
+
+        data = _json.loads(path.read_text(encoding="utf-8-sig"))
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
 def check_npm_package(name: str) -> Finding:
     """Node 包：已装版本 vs package.json 声明版本。"""
+    if not _safe_npm_package(name):
+        return Finding(f"Node 包 {name}", "❌ 包名不合法，无法检查安装状态", ok=False)
     installed = None
     pkg_json = Path("node_modules") / name / "package.json"
     if pkg_json.exists():
-        try:
-            import json as _json
-
-            installed = _json.loads(pkg_json.read_text(encoding="utf-8")).get("version")
-        except (OSError, ValueError):
-            installed = None
+        data = _read_json_object(pkg_json)
+        if data is not None:
+            version = data.get("version")
+            installed = version if isinstance(version, str) and version else None
 
     declared = None
     root = Path("package.json")
     if root.exists():
-        try:
-            import json as _json
-
-            data = _json.loads(root.read_text(encoding="utf-8"))
-            declared = (data.get("dependencies", {}).get(name)
-                        or data.get("devDependencies", {}).get(name))
-        except (OSError, ValueError):
-            declared = None
+        data = _read_json_object(root)
+        if data is not None:
+            for field in ("dependencies", "devDependencies"):
+                deps = data.get(field)
+                value = deps.get(name) if isinstance(deps, dict) else None
+                if isinstance(value, str) and value:
+                    declared = value
+                    break
 
     if installed and declared:
         return Finding(f"Node 包 {name}", f"已装 {installed}，package.json 要求 {declared}", ok=True)
@@ -781,7 +896,15 @@ def check_inode(path: str | None = None) -> Finding:
     if IS_WINDOWS:
         return Finding("inode 使用率", "Windows 无 inode 概念，可忽略此因素")
     try:
-        target = Path(path or os.getcwd()).anchor or "/"
+        try:
+            base = Path(path or os.getcwd()).expanduser()
+        except (OSError, RuntimeError) as exc:
+            return Finding("inode 使用率", f"无法检测：{exc}")
+        try:
+            base = base.resolve()
+        except (OSError, RuntimeError):
+            pass
+        target = base.anchor or "/"
         st = os.statvfs(target)  # type: ignore[attr-defined]
         total = st.f_files
         free = st.f_ffree
@@ -795,7 +918,7 @@ def check_inode(path: str | None = None) -> Finding:
             "" if ok else "inode 耗尽：删小文件多的目录（缓存/session/日志碎片）",
             ok=ok,
         )
-    except (OSError, AttributeError) as exc:
+    except (OSError, AttributeError, RuntimeError) as exc:
         return Finding("inode 使用率", f"无法检测：{exc}")
 
 

@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import asyncio
 import io
+import time
 from dataclasses import dataclass
+from functools import lru_cache
 
 from PIL import Image
 
@@ -33,17 +35,23 @@ class OcrResult:
     millis: int
 
 
-def _has_engine() -> bool:
+@lru_cache(maxsize=1)
+def language_tags() -> tuple[str, ...]:
+    """本机 OCR 引擎支持的语言标签（只枚举一次，供设置页/截图页复用）。"""
     try:
         from winrt.windows.media.ocr import OcrEngine
+
+        return tuple(lang.language_tag for lang in OcrEngine.available_recognizer_languages)
     except Exception:
-        return False
-    return bool(OcrEngine.available_recognizer_languages)
+        return ()
+
+
+@lru_cache(maxsize=1)
+def _has_engine() -> bool:
+    return bool(language_tags())
 
 
 async def _recognize_async(png: bytes, keywords: set[str]) -> OcrResult:
-    import time
-
     from winrt.windows.graphics.imaging import BitmapDecoder
     from winrt.windows.media.ocr import OcrEngine
     from winrt.windows.storage.streams import DataWriter, InMemoryRandomAccessStream
@@ -62,9 +70,9 @@ async def _recognize_async(png: bytes, keywords: set[str]) -> OcrResult:
     decoder = await BitmapDecoder.create_async(stream)
     bitmap = await decoder.get_software_bitmap_async()
 
-    started = time.time()
+    started = time.perf_counter()
     result = await engine.recognize_async(bitmap)
-    millis = int((time.time() - started) * 1000)
+    millis = int((time.perf_counter() - started) * 1000)
 
     raw = "\n".join(line.text for line in result.lines)
     return OcrResult(
@@ -78,6 +86,8 @@ async def _recognize_async(png: bytes, keywords: set[str]) -> OcrResult:
 
 def recognize(image: Image.Image, keywords: set[str] | None = None) -> OcrResult:
     """同步接口：传一张 PIL 图片，拿回识别结果。"""
+    if getattr(image, "width", 0) <= 0 or getattr(image, "height", 0) <= 0:
+        raise OcrUnavailable("图片尺寸为空，无法识别")
     if image.mode not in ("RGB", "L"):
         image = image.convert("RGB")
     # 小图放大一点精度更好，但超过 2 倍没有收益，只会变慢

@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from datetime import datetime
 from pathlib import Path
@@ -49,6 +50,46 @@ from .result_card import plain_text
 from .widgets import inline_html, label, make_icon
 
 HISTORY_FILE = Path.home() / ".errsplain" / "desktop_history.json"
+_HISTORY_QUERY_MAX = 20_000
+
+
+def _clean_history(raw) -> list[dict]:
+    """把磁盘/内存里的历史记录清洗成界面可安全使用的结构。
+
+    历史 JSON 可能被手工改坏、旧版本字段类型不同，或含超长粘贴文本；
+    直接信任会在 `query[:60]`、`setPlainText(query)` 或 JSON 序列化时崩。
+    """
+    if not isinstance(raw, list):
+        return []
+    cleaned: list[dict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        query = item.get("query", "")
+        if not isinstance(query, str) or not query.strip():
+            continue
+        if len(query) > _HISTORY_QUERY_MAX:
+            query = query[-_HISTORY_QUERY_MAX:]
+
+        def 文本字段(键: str) -> str:
+            值 = item.get(键, "")
+            return 值 if isinstance(值, str) else ""
+
+        score = item.get("score", 0.0)
+        if not isinstance(score, (int, float)) or isinstance(score, bool) or not math.isfinite(score):
+            score = 0.0
+        cleaned.append(
+            {
+                "date": 文本字段("date"),
+                "time": 文本字段("time"),
+                "source": 文本字段("source"),
+                "query": query,
+                "title": 文本字段("title"),
+                "entry": 文本字段("entry"),
+                "score": round(float(score), 2),
+            }
+        )
+    return cleaned
 
 
 def _atomic_write_text(path: Path, 文本: str) -> None:
@@ -82,6 +123,8 @@ class MainWindow(QWidget):
         self._hotkey_ok = False
         self._hotkey_msg = ""
         self._floating: FloatingCard | None = None
+        self._worker: Worker | None = None
+        self._ocr_pending = False
         self._page_index = 0
 
         self._outer = QHBoxLayout(self)
@@ -275,13 +318,16 @@ class MainWindow(QWidget):
 
     def _remember(self, analysis: engine.Analysis) -> None:
         best = analysis.best
+        query = analysis.query
+        if len(query) > _HISTORY_QUERY_MAX:
+            query = query[-_HISTORY_QUERY_MAX:]
         self.history.insert(
             0,
             {
                 "date": datetime.now().strftime("%Y-%m-%d"),
                 "time": datetime.now().strftime("%H:%M"),
                 "source": analysis.source,
-                "query": analysis.query,
+                "query": query,
                 "title": best.entry.title if best else "",
                 "entry": best.entry.id if best else "",
                 "score": round(best.score, 2) if best else 0.0,
@@ -293,10 +339,10 @@ class MainWindow(QWidget):
     def _load_history(self) -> None:
         try:
             raw = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
-            if isinstance(raw, list):
-                self.history = [item for item in raw if isinstance(item, dict)][:30]
         except Exception:
             self.history = []
+            return
+        self.history = _clean_history(raw)[:30]
 
     def _save_history(self) -> None:
         try:
@@ -322,10 +368,16 @@ class MainWindow(QWidget):
             if not silent:
                 self.switch_page(1)
             return
+        # OCR 还在跑时忽略重复触发：否则会叠新遮罩并覆盖 self._worker，
+        # 上一个 QThread 失去引用后可能在运行中被销毁，直接崩溃。
+        if self._worker is not None and self._worker.isRunning():
+            return
         capture.grab_region(self._on_region)
 
     def _on_region(self, pixmap) -> None:
         if pixmap is None:
+            return
+        if self._worker is not None and self._worker.isRunning():
             return
         self.switch_page(1)
         from PySide6.QtGui import QImage
@@ -346,26 +398,50 @@ class MainWindow(QWidget):
 
         self.capture_page.btn.setEnabled(False)
         self.capture_page.btn.setText("识别中…")
-        self._worker = Worker(_work)
-        self._worker.done.connect(self._on_ocr_done)
-        self._worker.failed.connect(self._on_ocr_failed)
-        self._worker.start()
+        self._ocr_pending = True
+        worker = Worker(_work)
+        self._worker = worker
+        worker.done.connect(self._on_ocr_done)
+        worker.failed.connect(self._on_ocr_failed)
+        worker.finished.connect(self._on_worker_finished)
+        worker.start()
+
+    def _reset_capture_button(self) -> None:
+        self.capture_page.btn.setEnabled(True)
+        self.capture_page.btn.setText("框选屏幕区域")
 
     def _on_ocr_done(self, payload) -> None:
         result, analysis = payload
-        self.capture_page.btn.setEnabled(True)
-        self.capture_page.btn.setText("框选屏幕区域")
+        self._ocr_pending = False
+        self._reset_capture_button()
         self.capture_page.show_captured(analysis, result.repaired, result.millis)
         self._remember(analysis)
 
     def _on_ocr_failed(self, message: str) -> None:
-        self.capture_page.btn.setEnabled(True)
-        self.capture_page.btn.setText("框选屏幕区域")
+        self._ocr_pending = False
+        self._reset_capture_button()
+        self._show_ocr_failure(message)
+
+    def _show_ocr_failure(self, message: str) -> None:
         self.capture_page.last_payload = None
         self.capture_page.ocr_text.setText(
             f'<span style="color:{theme.DANGER};">识别失败：{inline_html(message)}</span>'
         )
         self.capture_page.ocr_card.show()
+
+    def _on_worker_finished(self) -> None:
+        """线程对象收尾：正常/异常结束都释放引用，并兜底恢复按钮。"""
+        worker = self.sender()
+        if worker is self._worker:
+            self._worker = None
+        if self._ocr_pending:
+            # Worker 只捕获 Exception；若线程因更底层异常中途退出，按钮不能永远
+            # 卡在禁用的「识别中…」。
+            self._ocr_pending = False
+            self._reset_capture_button()
+            self._show_ocr_failure("识别线程异常退出，请重试。")
+        if isinstance(worker, Worker):
+            worker.deleteLater()
 
     # ------------------------------------------------------------------ 热键
     def _start_hotkeys(self) -> None:
@@ -445,8 +521,14 @@ class MainWindow(QWidget):
         self.activateWindow()
 
     def _quit(self) -> None:
-        self._hotkeys.stop()
-        self.tray.hide()
+        if self._worker is not None and self._worker.isRunning():
+            # 退出时别让仍在运行的 QThread 被析构；给 OCR 一点收尾时间
+            self._worker.requestInterruption()
+            self._worker.wait(1500)
+        if self._hotkeys is not None:
+            self._hotkeys.stop()
+        if self.tray is not None:
+            self.tray.hide()
         QApplication.quit()
 
     # ------------------------------------------------------------------ 事件

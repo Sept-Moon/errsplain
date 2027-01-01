@@ -31,7 +31,11 @@ def _diagnose_text(text: str) -> str:
 
 
 def _translate_clipboard(
-    *, write_back: bool = True, quiet: bool = False, with_diagnose: bool = False
+    *,
+    write_back: bool = True,
+    quiet: bool = False,
+    with_diagnose: bool = False,
+    force: bool = False,
 ) -> int:
     """读剪贴板 → 判断是否报错 → 翻译 → 可选写回。返回退出码。"""
     try:
@@ -43,7 +47,7 @@ def _translate_clipboard(
         if not quiet:
             print("剪贴板是空的。")
         return 1
-    if not clipboard.looks_like_error(text):
+    if not force and not clipboard.looks_like_error(text):
         if not quiet:
             print("剪贴板内容看起来不像报错，未翻译。")
         return 1
@@ -89,31 +93,68 @@ def handle_clip_command(args: list[str]) -> int:
     )
     opts = parser.parse_args(args)
 
-    if opts.force:
-        # 强制模式跳过「像不像报错」的判断
+    # --force 与普通模式走同一条翻译/写回/报错路径：空剪贴板、无匹配、写回失败
+    # 的提示与退出码保持一致，不再维护一份重复实现。
+    return _translate_clipboard(
+        write_back=not opts.no_write,
+        with_diagnose=opts.diagnose,
+        force=opts.force,
+    )
+
+
+def _watch_tick(
+    last_hash: str | None,
+    *,
+    diagnose: bool,
+    no_notify: bool,
+    no_write: bool,
+) -> str | None:
+    """执行一轮剪贴板检查，返回更新后的内容哈希。
+
+    单轮里的任何非退出异常都只影响本轮（打印一行警告后继续），不能让常驻
+    监听因为一次剪贴板被其他程序占用、通知失败等问题整体退出。
+    """
+    try:
         try:
             text = clipboard.get_text()
-        except clipboard.ClipboardError as exc:
-            return _handle_clipboard_error(exc)
+        except clipboard.ClipboardError:
+            return last_hash
+
+        current = hashlib.md5(text.encode("utf-8", "replace")).hexdigest()
+        if not text.strip() or current == last_hash:
+            return last_hash
+
+        if not clipboard.looks_like_error(text):
+            return current
         result = clipboard.translate(text)
-        diag = _diagnose_text(text) if opts.diagnose else ""
+        diag = _diagnose_text(text) if diagnose else ""
         combined = result or ""
         if diag:
             combined = f"{combined}\n{diag}" if combined else diag
         if not combined:
-            print("没有匹配的词条，也没有可检查的对象。")
-            return 1
-        if not opts.no_write:
+            return current
+
+        # 走到这里说明本轮已成功处理；此后单步失败也不应导致同一条内容被反复翻译。
+        last_hash = current
+        print(f"\n{combined}\n", flush=True)
+        if not no_notify:
+            try:
+                clipboard.notify("报错翻译", combined)
+            except Exception as exc:  # pragma: no cover - 取决于系统通知实现
+                print(f"（通知发送失败：{exc}）", file=sys.stderr, flush=True)
+        if not no_write:
             try:
                 clipboard.set_text(combined)
-            except clipboard.ClipboardError as exc:
-                return _handle_clipboard_error(exc)
-        print(combined)
-        if not opts.no_write:
-            print("\n（结果已写回剪贴板）")
-        return 0
-
-    return _translate_clipboard(write_back=not opts.no_write, with_diagnose=opts.diagnose)
+                # 写回后更新 hash，避免把自己写回的结果再翻译一遍
+                last_hash = hashlib.md5(
+                    combined.encode("utf-8", "replace")
+                ).hexdigest()
+            except clipboard.ClipboardError:
+                pass
+        return last_hash
+    except Exception as exc:  # pragma: no cover - 兜底保护常驻循环
+        print(f"（本轮检查出错，已跳过：{exc}）", file=sys.stderr, flush=True)
+        return last_hash
 
 
 def handle_watch_command(args: list[str]) -> int:
@@ -134,6 +175,9 @@ def handle_watch_command(args: list[str]) -> int:
     parser.add_argument(
         "--diagnose", action="store_true", help="同时做现场诊断（检查模块/端口/路径真实状态）"
     )
+    parser.add_argument(
+        "--once", action="store_true", help="只检查当前剪贴板一次后退出（适合脚本调用）"
+    )
     opts = parser.parse_args(args)
 
     if not math.isfinite(opts.interval) or opts.interval < 0.2:
@@ -144,6 +188,12 @@ def handle_watch_command(args: list[str]) -> int:
         print("watch 目前仅支持 Windows。", file=sys.stderr)
         return 2
 
+    if opts.once:
+        return _translate_clipboard(
+            write_back=not opts.no_write,
+            with_diagnose=opts.diagnose,
+        )
+
     print("errsplain watch 已启动：复制报错即自动翻译。Ctrl+C 退出。", flush=True)
     write_state = "否" if opts.no_write else "是"
     print(f"  轮询间隔 {opts.interval}s；写回剪贴板：{write_state}", flush=True)
@@ -151,42 +201,12 @@ def handle_watch_command(args: list[str]) -> int:
     last_hash: str | None = None
     try:
         while True:
-            try:
-                text = clipboard.get_text()
-            except clipboard.ClipboardError:
-                time.sleep(opts.interval)
-                continue
-
-            current = hashlib.md5(text.encode("utf-8", "replace")).hexdigest()
-            if not text.strip() or current == last_hash:
-                time.sleep(opts.interval)
-                continue
-            last_hash = current
-
-            if not clipboard.looks_like_error(text):
-                time.sleep(opts.interval)
-                continue
-            result = clipboard.translate(text)
-            diag = _diagnose_text(text) if opts.diagnose else ""
-            combined = result or ""
-            if diag:
-                combined = f"{combined}\n{diag}" if combined else diag
-            if not combined:
-                time.sleep(opts.interval)
-                continue
-
-            print(f"\n{combined}\n", flush=True)
-            if not opts.no_notify:
-                clipboard.notify("报错翻译", combined)
-            if not opts.no_write:
-                try:
-                    clipboard.set_text(combined)
-                    # 写回后更新 hash，避免把自己写回的结果再翻译一遍
-                    last_hash = hashlib.md5(
-                        combined.encode("utf-8", "replace")
-                    ).hexdigest()
-                except clipboard.ClipboardError:
-                    pass
+            last_hash = _watch_tick(
+                last_hash,
+                diagnose=opts.diagnose,
+                no_notify=opts.no_notify,
+                no_write=opts.no_write,
+            )
             time.sleep(opts.interval)
     except KeyboardInterrupt:
         print("\nwatch 已停止。")

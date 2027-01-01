@@ -4,6 +4,46 @@
 
 ## [Unreleased]
 
+## [0.1.14] - 2027-01-01
+
+### 修复
+
+- 文本编码兜底：Linux/UTF-8 locale 下 GBK 日志不再整段变成替换字符，优先按 GB18030 严格解码后再回退（`textio.py`）
+- 匹配与归一化：ANSI 清理覆盖清行、隐藏光标、OSC/DCS/PM/APC 与 Fe 转义；`_clean_patterns` 先去噪声/归一化再判断 `^` 锚定；`match`/`pick_best_line` 对非正 `top_k`/`limit` 与 NaN 阈值返回空或明确 `ValueError`（`models.py`、`layout.py`、`matcher.py`）
+- 上下文与 hooks：`detect_stack` 的 `parents` 限制为 0–8 并容错非数字；hook 写入统一换行样式（BOM/CRLF/LF）、仅剩托管块时卸载清理 BOM、备份重名追加序号（`context.py`、`hooks.py`）
+- 环境诊断：端口进程匹配按完整端口号过滤；磁盘总容量为 0 不再除零；证书过期时间解析容错；URL 凭据脱敏修复查询参数里的邮箱误伤并脱敏敏感查询参数；`package.json` 使用 `utf-8-sig` 读取并校验依赖字段类型（`diagnose.py`）
+- CLI / 诊断命令：`--style` 严格校验取值（含环境变量默认值）；`--file -` 在 `errsplain` 与 `--diagnose` 中都读取标准输入；非法路径（含 NUL）返回退出码 2；`--hook` 与 `--json`/`--interactive`/`--list`/`--stats`/`--validate`/`--diagnose` 冲突提前报错（`cli.py`、`diagcmd.py`）
+- 剪贴板 / 交互与控制台：剪贴板空白文本跳过加载、超长文本保留尾部 20k 字符；`clip --force` 复用统一翻译/写回/错误路径；交互模式各页面 Ctrl+C 退出；控制台提取拒绝非正上限（`clipboard.py`、`clipcmd.py`、`interactive.py`、`console_capture.py`）
+- 桌面端：主题设置原子写入；截图选区结束信号去重且关闭窗口也发送 cancelled；划词复制完整备份/恢复文本、HTML、图片与空剪贴板；PowerShell `$env:` 命令归属 Windows；热键解析拒绝空片段与重复修饰键；OCR 并发防抖与异常/退出兜底；历史加载清洗脏数据与超长 query；历史页容错非字符串字段；历史行键盘可访问、搜索清除按钮与空状态（`desktop/esd/`）
+
+### 改进
+
+- `--validate --json` 与 `--stats --json` 输出稳定机器可读结构
+- 在线 Demo 本地模板对齐 Python 的 ANSI 归一化与锚定 pattern 过滤规则，并补充 parity 校验
+- 打包元数据补齐 Python 3.14 classifier；新增项目元数据一致性测试
+- 新增离屏 Qt 桌面端测试（截图、划词剪贴板、主窗口/历史页/可访问性）与多项边界回归测试，全量 520 → 592 tests
+
+### 文档
+
+- 新增 `docs/optimization-iterations-2027-01-01.md`，记录 2027-01-01 本地优化迭代 1–35 的目标、改动、验证与遗留
+- README 测试数量从 520 更新为当前 592 项（保持原有 CRLF 换行）
+
+### 第二轮本地优化（2027-01-01）
+
+- 匹配与归一化：清理不可见格式字符（Cf/软连字符/变体选择符）；折行前统一 CRLF/CR；阈值参数拒绝 bool/NaN/inf；错误行识别补充 assert/segfault/access violation 与中文崩溃信号（`models.py`、`layout.py`、`matcher.py`）
+- 输入与词库：无 BOM UTF-16 探测；`--file -` 冲突校验；词库可设 `ERRSPLAIN_NO_USER_DATA=1` 禁用用户词库；非法 UTF-8 返回可读 `DatasetError`；`commands` 单行校验并剥离提示符/环境变量赋值前缀（`textio.py`、`database.py`、`models.py`、`cli.py`）
+- CLI / 交互 / 诊断：`--stats` 支持 `--category`；`diagnose --json`；交互模式支持 Ctrl+D 与 j/k 导航；端口占用只认 LISTENING；npm 包检查防路径穿越；`--file` 读取错误处理（`cli.py`、`interactive.py`、`diagnose.py`、`diagcmd.py`）
+- hooks / 剪贴板 / 监控：hook 块要求 BEGIN/END 成对有序并正确卸载 BOM 文件；剪贴板监听单轮异常隔离与 `watch --once`；通知延迟校验与自动关闭轮询；控制台读取窗口边界裁剪（`hooks.py`、`clipcmd.py`、`clipboard.py`、`console_capture.py`）
+- 桌面端：复制反馈定时器归属按钮；设置页值文本转义并缓存 OCR 语言枚举；历史页过滤非 dict 容错；翻译页空输入提示与 Ctrl+Enter；热键线程退出清理；引擎计时改单调时钟；OCR 归一化补 NFKC（`desktop/esd/`）
+- 测试：全量 592 → 665 tests（新增 `test_database.py` 与桌面/引擎/主题等回归），ruff / mypy / `--validate` / 全量 unittest 通过；新增 `docs/optimization-iterations-round2-2027-01-01.md` 记录 36–85 轮
+
+### 第三轮本地优化（2027-01-01）
+
+- 核心输入与匹配：超大日志只读尾部并避开 UTF-8 续字节；未闭合反引号不再保护后续正文；命令校验与 `runnable_commands` 过滤空/多行/重复项；端口/域名/磁盘/inode/Docker/证书诊断补齐边界与异常兜底（`textio.py`、`layout.py`、`models.py`、`diagnose.py`、`clipboard.py`、`context.py`）
+- CLI 与交互：多行日志 `--diagnose` 使用完整原文；帮助补充子命令与诊断示例；终端宽度/输出重配置异常兜底；剪贴板被占用短暂重试（`cli.py`、`clipboard.py`）
+- 桌面端：OCR 引擎检测与语言标签统一缓存、无效图片尺寸拒绝、耗时改单调时钟；悬浮卡定位/摘要边界修复；OCR 中文行合并按语境补空格；翻译页粘贴记录「剪贴板」来源；历史搜索包含来源；自适应输入框高度规范化（`desktop/esd/`）
+- 测试与文档：全量 665 → 695 tests；新增 `docs/optimization-iterations-round3-2027-01-01.md` 记录 86–115 轮；ruff / mypy / `--validate` / 词库审计 / 桌面离屏 selftest 通过
+
 ## [0.1.13] - 2026-12-23
 
 ### 新增

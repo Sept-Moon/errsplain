@@ -3,8 +3,8 @@
 import unittest
 
 from errsplain.database import load_entries
-from errsplain.matcher import match, suggest
-from errsplain.models import normalize
+from errsplain.matcher import match, pick_best_line, suggest
+from errsplain.models import Entry, normalize
 
 
 class TestNormalize(unittest.TestCase):
@@ -13,6 +13,21 @@ class TestNormalize(unittest.TestCase):
 
     def test_strips_ansi(self):
         self.assertEqual(normalize("\x1b[31mError\x1b[0m"), "error")
+
+    def test_strips_non_sgr_csi_sequences(self):
+        # 清行 / 隐藏光标 / 光标移动等 CSI 不是颜色码，也同样要去掉
+        self.assertEqual(normalize("\x1b[2KError: boom\x1b[?25l"), "error: boom")
+        self.assertEqual(normalize("\x1b[1;1H\x1b[2JFailed"), "failed")
+
+    def test_strips_osc_and_other_escapes(self):
+        text = "\x1b]8;;https://example.com\x07Error: boom\x1b]8;;\x07"
+        self.assertEqual(normalize(text), "error: boom")
+        self.assertEqual(normalize("\x1b]0;窗口标题\x1b\\Failed"), "failed")
+        self.assertEqual(normalize("\x1bMFailed"), "failed")
+
+    def test_strips_zero_width_characters(self):
+        text = "Module\u200bNotFound\ufeffError:\u2060 No module"
+        self.assertEqual(normalize(text), "modulenotfounderror: no module")
 
 
 class TestMatch(unittest.TestCase):
@@ -61,6 +76,56 @@ class TestMatch(unittest.TestCase):
     def test_top_k(self):
         results = match("Permission denied", self.entries, top_k=1)
         self.assertLessEqual(len(results), 1)
+
+    def test_non_positive_top_k_returns_empty(self):
+        # Python 切片 [: -1] 会返回「除最后一条外的全部」，负数 top_k 必须显式返回空
+        self.assertEqual(match("Permission denied", self.entries, top_k=0), [])
+        self.assertEqual(match("Permission denied", self.entries, top_k=-1), [])
+
+    def test_nan_threshold_rejected(self):
+        with self.assertRaises(ValueError):
+            match("zzzz qqqq xxxx random nonsense", self.entries, threshold=float("nan"))
+
+    def test_infinite_threshold_rejected(self):
+        for value in (float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                match("zzzz qqqq xxxx random nonsense", self.entries, threshold=value)
+
+    def test_non_integer_top_k_returns_empty(self):
+        for value in (True, 1.5, "2"):
+            with self.subTest(value=value):
+                self.assertEqual(match("Permission denied", self.entries, top_k=value), [])
+
+    def test_pick_best_line_non_integer_limit(self):
+        log = "第一步 INFO 启动中\nModuleNotFoundError: No module named 'flask'\n"
+        self.assertIsNone(pick_best_line(log, self.entries, limit=1.5))
+
+    def test_pick_best_line_infinite_min_score_rejected(self):
+        log = "第一步 INFO 启动中\nModuleNotFoundError: No module named 'flask'\n"
+        with self.assertRaises(ValueError):
+            pick_best_line(log, self.entries, min_score=float("inf"))
+
+    def test_pick_best_line_non_positive_limit(self):
+        log = "第一步 INFO 启动中\nModuleNotFoundError: No module named 'flask'\n"
+        self.assertEqual(pick_best_line(log, self.entries, limit=0), None)
+        self.assertEqual(pick_best_line(log, self.entries, limit=-1), None)
+
+    def test_pick_best_line_nan_min_score_rejected(self):
+        log = "第一步 INFO 启动中\nModuleNotFoundError: No module named 'flask'\n"
+        with self.assertRaises(ValueError):
+            pick_best_line(log, self.entries, min_score=float("nan"))
+
+    def test_anchored_pattern_with_leading_space_not_fuzzy(self):
+        from errsplain.matcher import _clean_patterns
+
+        entry = Entry(
+            id="tmp-anchor",
+            category="general",
+            title="临时测试",
+            patterns=(" ^端口被占用", "^整句锚定", "普通模式"),
+            meaning="只用于测试锚定 pattern 的归一化判断。",
+        )
+        self.assertEqual(_clean_patterns(entry), ("普通模式",))
 
 
 class TestPatternSpecificity(unittest.TestCase):
@@ -209,3 +274,38 @@ class TestDeadlockRouting(unittest.TestCase):
     def test_lock_wait_timeout_not_deadlock(self):
         r = match("Lock wait timeout exceeded; try restarting transaction", self.entries)
         self.assertEqual(r[0].entry.id, "sql-lock-wait-timeout")
+
+
+class TestParameterTypesAndSignals(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.entries = load_entries()
+
+    def test_bool_and_non_numeric_threshold_rejected(self):
+        for value in (True, False, "0.2", None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                match("Permission denied", self.entries, threshold=value)  # type: ignore[arg-type]
+
+    def test_bool_and_non_numeric_min_score_rejected(self):
+        log = "第一步 INFO 启动中\nModuleNotFoundError: No module named 'flask'\n"
+        for value in (True, False, "0.2", None):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                pick_best_line(log, self.entries, min_score=value)  # type: ignore[arg-type]
+
+    def test_pick_best_line_recognizes_native_crash_signals(self):
+        import errsplain.matcher as matcher
+
+        for line in (
+            "Segmentation fault (core dumped)",
+            "Aborted (core dumped)",
+            "stack overflow detected",
+            "Unhandled exception at 0x00007FF",
+            "运行时检测到栈溢出",
+            "空指针访问越界",
+        ):
+            with self.subTest(line=line):
+                self.assertIsNotNone(matcher._ERROR_LINE_RE.search(line))
+
+    def test_extra_zero_width_and_variation_chars_normalized(self):
+        raw = "Modu\u00adle\u2063Not\u2060Found\u2066Error\ufe0f"
+        self.assertEqual(normalize(raw), "modulenotfounderror")

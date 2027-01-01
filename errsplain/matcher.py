@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from difflib import SequenceMatcher
 from functools import lru_cache
@@ -240,13 +241,14 @@ def _norm_aliases(entry: Entry) -> tuple[str, ...]:
 def _clean_patterns(entry: Entry) -> tuple[str, ...]:
     # 锚定 pattern（`^` 开头，见 `_ANCHOR`）只做整句比较，不参与模糊比对：
     # 拿「端口被占用」这类短语去和别的词条做序列比对，会凭空造出一堆相似分。
-    return tuple(
-        pn
-        for pn in (
-            normalize(_strip_noise(p)) for p in entry.patterns if not p.startswith(_ANCHOR)
-        )
-        if pn
-    )
+    # 判断必须用 normalize 之后的文本，和 `_patterns_index` 保持一致：词库里
+    # 若有带前导空白的「 ^短语」，归一化后同样应按锚定处理，不能漏进模糊比对。
+    out: list[str] = []
+    for p in entry.patterns:
+        pn = normalize(_strip_noise(p))
+        if pn and not pn.startswith(_ANCHOR):
+            out.append(pn)
+    return tuple(out)
 
 
 @lru_cache(maxsize=4096)
@@ -460,6 +462,15 @@ def _score_entry(
 _MAX_QUERY_CHARS = 20_000
 
 
+def _is_finite_number(value: object) -> bool:
+    """阈值参数必须是真正的有限数字（排除 bool / NaN / ±inf / 字符串）。"""
+    return (
+        not isinstance(value, bool)
+        and isinstance(value, (int, float))
+        and math.isfinite(value)
+    )
+
+
 def match(
     query: str,
     entries: list[Entry],
@@ -479,6 +490,14 @@ def match(
     """
     if not query or not query.strip():
         return []
+    # bool 是 int 子类；True/False 或浮点数误传时切片/比较行为会出人意料，
+    # 这里统一按「没有合法条数」返回空列表，不把异常抛给上层。
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0:
+        return []
+    if not _is_finite_number(threshold):
+        # NaN 比较恒假会放行所有弱候选，±inf 也让门槛失去意义；bool 是 int
+        # 子类却没有任何阈值语义。直接拒绝而不是静默返回错误结果。
+        raise ValueError("threshold 必须是有限数字")
 
     # 超长输入只保留尾部：报错几乎总在日志最后，而头部往往是噪声
     if len(query) > _MAX_QUERY_CHARS:
@@ -556,10 +575,13 @@ _MAX_CANDIDATE_LINES = 200
 # 筛完通常只剩个位数行，耗时降到几毫秒。一条报错标记行都没有时返回 None，
 # 由调用方按整段原样处理，不拿噪声行顶替报错行。
 _ERROR_LINE_RE = re.compile(
-    r"error|fail|fatal|exception|traceback|panic|warn|"
+    r"error|fail|fatal|exception|traceback|panic|warn|abort|"
+    r"segmentation fault|segfault|core dumped|stack overflow|"
+    r"access violation|unhandled|assertion|"
     r"cannot|can't|can’t|unable|invalid|denied|refused|forbidden|"
     r"timeout|timed out|not found|no such|missing|oom|out of memory|"
-    r"失败|错误|异常|无法|不能|拒绝|占用|超时|溢出|不足|找不到|不存在|崩溃|报错|非法",
+    r"失败|错误|异常|无法|不能|拒绝|占用|超时|溢出|不足|找不到|不存在|崩溃|报错|非法|"
+    r"段错误|空指针|越界",
     re.IGNORECASE,
 )
 
@@ -584,6 +606,12 @@ def pick_best_line(
     全是 `INFO 服务启动` 这类进度行、或没有任何报错标记行时，返回 None，
     调用方按整段原样处理，不要凭空挑一行出来。候选行只取尾部 `limit` 行。
     """
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0:
+        # 切片 [-(-1):] 会变成取除首行外的全部，和「只看尾部 N 行」的语义相反；
+        # 非整数 limit 也提前拒绝，避免 len(lines)[-1.5:] 抛 TypeError。
+        return None
+    if not _is_finite_number(min_score):
+        raise ValueError("min_score 必须是有限数字")
     lines = [ln.strip() for ln in text.splitlines()]
     lines = [ln for ln in lines if len(ln) >= 4][-limit:]
     if len(lines) < 2:

@@ -35,6 +35,71 @@ class TestHookHelpers(unittest.TestCase):
         out = hooks._replace_block(b"", hooks.SCRIPTS["bash"])
         self.assertIn(hooks.BEGIN, out.decode("utf-8"))
 
+    def test_bom_crlf_append_keeps_crlf_only(self):
+        """UTF-8 BOM + CRLF 配置追加块时，不能混入裸 LF。"""
+        profile = "# 我的配置\r\n$env:FOO = '1'\r\n"
+        raw = b"\xef\xbb\xbf" + profile.encode("utf-8")
+        out = hooks._replace_block(raw, hooks.SCRIPTS["powershell"])
+        self.assertTrue(out.startswith(b"\xef\xbb\xbf"))
+        text = out[3:].decode("utf-8")
+        self.assertIn("# 我的配置", text)
+        self.assertIn(hooks.BEGIN, text)
+        self.assertEqual(text.replace("\r\n", "").count("\n"), 0, "出现裸 LF")
+
+    def test_utf16_crlf_append_keeps_crlf_only(self):
+        raw = b"\xff\xfe" + "我的配置\r\n".encode("utf-16-le")
+        out = hooks._replace_block(raw, hooks.SCRIPTS["powershell"])
+        text = out[2:].decode("utf-16-le")
+        self.assertIn("我的配置", text)
+        self.assertEqual(text.replace("\r\n", "").count("\n"), 0)
+
+    def test_ansi_crlf_append_keeps_crlf_only(self):
+        raw = b"# cfg\r\nexport FOO=1\r\n"
+        out = hooks._replace_block(raw, hooks.SCRIPTS["bash"])
+        self.assertEqual(out.replace(b"\r\n", b"").count(b"\n"), 0)
+
+    def test_remove_block_leaves_no_bom_only_file(self):
+        raw = b"\xef\xbb\xbf" + hooks.SCRIPTS["powershell"].encode("utf-8")
+        self.assertEqual(hooks._remove_block(raw), b"")
+        raw16 = b"\xff\xfe" + hooks.SCRIPTS["bash"].encode("utf-16-le")
+        self.assertEqual(hooks._remove_block(raw16), b"")
+
+    def test_reversed_markers_are_not_treated_as_installed_block(self):
+        raw = b"\xef\xbb\xbf" + (hooks.END + "\n原本配置\n" + hooks.BEGIN).encode("utf-8")
+        self.assertFalse(hooks._has_block(raw))
+        self.assertEqual(hooks._remove_block(raw), raw)
+        replaced = hooks._replace_block(raw, hooks.SCRIPTS["powershell"])
+        text = replaced[3:].decode("utf-8")
+        self.assertIn("原本配置", text)
+
+    def test_partial_block_without_end_not_counted(self):
+        raw = b"\xef\xbb\xbf" + (hooks.BEGIN + "\n旧片段\n").encode("utf-8")
+        self.assertFalse(hooks._has_block(raw))
+        replaced = hooks._replace_block(raw, hooks.SCRIPTS["powershell"])
+        self.assertTrue(hooks._has_block(replaced))
+
+    def test_status_partial_block_reports_not_installed(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / ".bashrc"
+            target.write_text(hooks.BEGIN + "\n旧片段\n", encoding="utf-8")
+            self.assertIn("未安装", hooks.status("bash", target=target))
+
+    def test_backup_same_second_does_not_overwrite(self):
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / ".bashrc"
+            target.write_text("first", encoding="utf-8")
+            fake_now = SimpleNamespace(strftime=lambda _fmt: "20270101-120000")
+            with patch.object(hooks, "datetime") as dt:
+                dt.now.return_value = fake_now
+                first = hooks._backup(target)
+                target.write_text("second", encoding="utf-8")
+                second = hooks._backup(target)
+            self.assertIsNotNone(first)
+            self.assertIsNotNone(second)
+            self.assertNotEqual(first, second)
+            self.assertEqual(first.read_bytes(), b"first")
+            self.assertEqual(second.read_bytes(), b"second")
+
     def test_detect_shell(self):
         with patch.dict(os.environ, {"ZSH_VERSION": "5.9"}):
             self.assertEqual(hooks.detect_shell(), "zsh")
@@ -243,6 +308,13 @@ class TestHookCli(unittest.TestCase):
         with redirect_stderr(err):
             rc = main(["hook", "install", "fish"])
         self.assertEqual(rc, 2)
+
+    def test_block_span_rejects_reversed_or_overlapping_markers(self):
+        from errsplain.hooks import BEGIN, END, _block_span
+
+        self.assertIsNone(_block_span(END + "\n" + BEGIN))
+        self.assertEqual(_block_span(BEGIN + END), (0, len(BEGIN) + len(END)))
+        self.assertEqual(_block_span("前\n" + BEGIN + "\n后\n" + END + "\n尾")[0], 2)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ IDE（VS Code / PyCharm / IDEA / Rider …）点「运行」后的报错走的�
 
 from __future__ import annotations
 
+import math
 import re
 import sys
 import threading
@@ -31,7 +32,7 @@ _ERROR_MARKERS = re.compile(
     r"denied|not found|undefined|unresolved|invalid|timeout|refused|"
     r"warning|npm err|module not found|segmentation|core dumped|"
     r"assignable|mismatch|no such|out of range|index out of)\b"
-    r"|报错|错误|失败|异常|找不到|拒绝|不存在"  # 中文无单词边界，单独匹配
+    r"|报错|错误|失败|异常|找不到|拒绝|不存在|超时|溢出|占用|无法|不能|非法"  # 中文无单词边界，单独匹配
     r"|"
     r"\b[a-z]{2,8}\d{2,6}\b"        # 错误码：TS2322 / CS1061 / E2025 / PG...
     r"|\b\w*(error|exception)\b"    # ModuleNotFoundError / NullPointerException
@@ -75,10 +76,21 @@ if IS_WINDOWS:
     _k32.GlobalFree.argtypes = [wintypes.HGLOBAL]
     _k32.GlobalFree.restype = wintypes.HGLOBAL
     _GMEM_MOVEABLE = 0x0002
+    _OPEN_RETRIES = 3
+    _OPEN_RETRY_DELAY = 0.05
+
+    def _open_clipboard_retry() -> bool:
+        """剪贴板常被输入法/截图工具短暂占用：重试几次再报错，减少误报。"""
+        for attempt in range(_OPEN_RETRIES):
+            if _u32.OpenClipboard(None):
+                return True
+            if attempt + 1 < _OPEN_RETRIES:
+                time.sleep(_OPEN_RETRY_DELAY)
+        return False
 
     def get_text() -> str:
         """读取剪贴板文本；失败抛 ClipboardError。"""
-        if not _u32.OpenClipboard(None):
+        if not _open_clipboard_retry():
             raise ClipboardError("无法打开剪贴板（可能被其他程序占用）")
         try:
             handle = _u32.GetClipboardData(_CF_UNICODETEXT)
@@ -96,7 +108,7 @@ if IS_WINDOWS:
 
     def set_text(text: str) -> None:
         """把文本写入剪贴板；失败路径也释放已分配的全局内存。"""
-        if not _u32.OpenClipboard(None):
+        if not _open_clipboard_retry():
             raise ClipboardError("无法打开剪贴板（可能被其他程序占用）")
         handle = None
         try:
@@ -136,8 +148,12 @@ else:  # 非 Windows：给出清晰的降级，不假装能用
 def looks_like_error(text: str) -> bool:
     """这段文本值不值得翻译？避免复制普通代码/文字也弹窗打扰。"""
     s = text.strip()
-    if not s or len(s) > 20_000:
+    if not s:
         return False
+    # 超长日志（几十 KB 的构建输出）报错几乎都在末尾：只截尾部判断，
+    # 不要因为总长度超标就把整段报错当成「普通文本」拒掉。
+    if len(s) > _MAX_CLIPBOARD_CHARS:
+        s = s[-_MAX_CLIPBOARD_CHARS:]
     if not _ERROR_MARKERS.search(s):
         return False
     if _CODE_HINT.search(s) and len(s.splitlines()) > 3:
@@ -145,8 +161,17 @@ def looks_like_error(text: str) -> bool:
     return True
 
 
+# 剪贴板翻译的文本上限：和 matcher.match 的超长截断保持同一口径。超长日志的
+# 报错通常在末尾，只保留尾部，避免 --force 或裸跑把几十万字符整段送去逐行打分。
+_MAX_CLIPBOARD_CHARS = 20_000
+
+
 def translate(text: str) -> str | None:
     """把报错文本翻译成精简人话；没匹配到返回 None。"""
+    if not text or not text.strip():
+        return None
+    if len(text) > _MAX_CLIPBOARD_CHARS:
+        text = text[-_MAX_CLIPBOARD_CHARS:]
     try:
         entries = load_entries()
     except DatasetError:
@@ -170,6 +195,18 @@ def translate(text: str) -> str | None:
 
 # ------------------------------------------------------------------ 通知弹窗
 
+def _notify_delay(seconds: float) -> float:
+    """通知自动关闭的等待秒数：非有限值、bool、过短都回退到默认 6 秒。"""
+    if (
+        not isinstance(seconds, bool)
+        and isinstance(seconds, (int, float))
+        and math.isfinite(seconds)
+        and seconds >= 0.5
+    ):
+        return float(seconds)
+    return 6.0
+
+
 if IS_WINDOWS:
     _u32.MessageBoxW.argtypes = [
         wintypes.HWND, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.UINT
@@ -183,19 +220,32 @@ if IS_WINDOWS:
     _MB_ICONINFORMATION = 0x40
     _MB_TOPMOST = 0x00040000
     _WM_CLOSE = 0x0010
+    # 自动关闭线程等待弹窗窗口出现的上限（秒），避免弹窗慢启动时漏关
+    _NOTIFY_CLOSE_WAIT = 2.0
+
+    def _wait_and_close(shown: str, deadline: float) -> None:
+        while True:
+            hwnd = _u32.FindWindowW(None, shown)
+            if hwnd:
+                _u32.PostMessageW(hwnd, _WM_CLOSE, 0, 0)
+                return
+            if time.monotonic() >= deadline:
+                return
+            time.sleep(0.05)
 
     def notify(title: str, body: str, seconds: float = 6.0) -> None:
         """弹一个置顶通知，seconds 秒后自动关闭，不阻塞主线程。"""
+        delay = _notify_delay(seconds)
         shown = "errsplain · " + title
 
         def _popup() -> None:
             _u32.MessageBoxW(None, body, shown, _MB_ICONINFORMATION | _MB_TOPMOST)
 
         def _auto_close() -> None:
-            time.sleep(seconds)
-            hwnd = _u32.FindWindowW(None, shown)
-            if hwnd:
-                _u32.PostMessageW(hwnd, _WM_CLOSE, 0, 0)
+            time.sleep(delay)
+            # 弹窗线程可能在延时结束后才把对话框真正显示出来；只找一次会漏掉，
+            # 通知就永远留在屏幕上。在有限时间内轮询，找到后发关闭消息即退出。
+            _wait_and_close(shown, time.monotonic() + _NOTIFY_CLOSE_WAIT)
 
         threading.Thread(target=_popup, daemon=True).start()
         threading.Thread(target=_auto_close, daemon=True).start()

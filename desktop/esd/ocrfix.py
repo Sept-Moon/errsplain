@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
 # 只在「含字母的混排词」内部做替换，避免把 8080 这种端口/行号改坏。
@@ -161,15 +162,46 @@ _PUNCT = str.maketrans(
 )
 
 
+# OCR 还可能把英文/数字识别成全角字母，或夹带软连字符、方向控制等不可见字符；
+# 这些字符肉眼看不出区别，却会让精确匹配整条落空。
+_INVISIBLE_RE = re.compile(
+    "[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e"
+    "\u2060-\u2064\u2066-\u206f\ufeff\ufe00-\ufe0f]"
+)
+
+
 def normalize_punct(text: str) -> str:
-    """全角标点还原成半角，并去掉 OCR 爱塞的零宽字符。"""
-    text = text.translate(_PUNCT)
-    return text.replace("\u200b", "").replace("\ufeff", "")
+    """全角标点/字母数字还原成半角，并去掉 OCR 爱塞的不可见字符。"""
+    # NFKC 会把全角字母数字（Ｍｏｄｕｌｅ）、全角标点等统一成半角；
+    # 随后保留少量 NFKC 不处理的 OCR 常见符号映射。
+    text = unicodedata.normalize("NFKC", text).translate(_PUNCT)
+    return _INVISIBLE_RE.sub("", text)
+
+
+_CJK_CHAR = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
+_CJK_PUNCT = frozenset("，。、；：！？（）【】《》“”‘’…")
+
+
+def _join_pair(left: str, right: str) -> str:
+    """按语境拼接相邻 OCR 行：中文之间不补空格，其余（英文/数字）补一个。"""
+    if not left:
+        return right
+    if not right:
+        return left
+    if left[-1] in _CJK_PUNCT or right[0] in _CJK_PUNCT:
+        return left + right
+    if _CJK_CHAR.match(left[-1]) and _CJK_CHAR.match(right[0]):
+        return left + right
+    return left + " " + right
 
 
 def join_lines(text: str) -> str:
     """把多行拼成一行。OCR 的换行是按图上的位置切出来的，不代表语义分行。"""
-    return " ".join(part for part in (ln.strip() for ln in text.splitlines()) if part)
+    out = ""
+    for part in (ln.strip() for ln in text.splitlines()):
+        if part:
+            out = _join_pair(out, part)
+    return out
 
 
 def prepare(text: str, keywords: set[str] | None = None) -> str:

@@ -93,7 +93,7 @@ def analyze(
     joined=True 用于 OCR 结果：那时换行是图上位置切出来的，不代表语义分行，
     挑行反而会把一句报错拆成互不相干的两半，所以直接把整段当一行用。
     """
-    started = time.time()
+    started = time.perf_counter()
     pool = entries()
     cleaned = text.strip()
     if not cleaned:
@@ -118,7 +118,7 @@ def analyze(
         query=text,
         used_line=used_line.strip(),
         matches=hits,
-        millis=int((time.time() - started) * 1000),
+        millis=int((time.perf_counter() - started) * 1000),
         source=source,
         raw_lines=len([ln for ln in text.splitlines() if ln.strip()]),
         weak=weak,

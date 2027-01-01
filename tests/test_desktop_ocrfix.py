@@ -23,6 +23,11 @@ if sys.platform == "win32":
 else:
     selection = None
 
+try:
+    from esd import ocr
+except Exception:
+    ocr = None
+
 
 @unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
 class TestFixDigitsInWord(unittest.TestCase):
@@ -100,6 +105,18 @@ class TestNormalizePunct(unittest.TestCase):
     def test_zero_width_removed(self):
         self.assertEqual(ocrfix.normalize_punct("a\u200bb"), "ab")
 
+    def test_fullwidth_letters_and_digits_normalized(self):
+        self.assertEqual(
+            ocrfix.normalize_punct("ＭｏｄｕｌｅＮｏｔＦｏｕｎｄＥｒｒｏｒ：２０２７"),
+            "ModuleNotFoundError:2027",
+        )
+
+    def test_invisible_format_chars_removed(self):
+        self.assertEqual(
+            ocrfix.normalize_punct("Modu\u00adle\u2060Error\ufe0f"),
+            "ModuleError",
+        )
+
     def test_fullwidth_space(self):
         self.assertEqual(ocrfix.normalize_punct("a　b"), "a b")
 
@@ -153,6 +170,41 @@ class TestLooksLikeError(unittest.TestCase):
 
     def test_plain_sentence_not_error(self):
         self.assertFalse(selection.looks_like_error("今天天气不错，出去走走"))
+
+
+@unittest.skipUnless(ocr is not None, "缺少 OCR 封装模块")
+class TestOcrGuards(unittest.TestCase):
+    def test_empty_image_dimensions_raise_unavailable(self):
+        with self.assertRaises(ocr.OcrUnavailable):
+            ocr.recognize(types.SimpleNamespace(width=0, height=10))
+        with self.assertRaises(ocr.OcrUnavailable):
+            ocr.recognize(types.SimpleNamespace(width=10, height=0))
+
+    def test_has_engine_is_cached(self):
+        ocr._has_engine.cache_clear()
+        first = ocr._has_engine()
+        second = ocr._has_engine()
+        self.assertIsInstance(first, bool)
+        self.assertEqual(first, second)
+        self.assertEqual(ocr._has_engine.cache_info().maxsize, 1)
+
+    def test_language_tags_is_cached_tuple(self):
+        ocr.language_tags.cache_clear()
+        tags = ocr.language_tags()
+        self.assertIsInstance(tags, tuple)
+        self.assertEqual(tags, ocr.language_tags())
+        self.assertEqual(ocr.language_tags.cache_info().maxsize, 1)
+
+
+@unittest.skipUnless(ocrfix is not None, "缺少 OCR 纠错模块")
+class TestJoinLinesContext(unittest.TestCase):
+    def test_chinese_lines_join_without_extra_space(self):
+        self.assertEqual(ocrfix.join_lines("端口被\n占用"), "端口被占用")
+        self.assertEqual(ocrfix.join_lines("程序启动失败\n无法连接数据库"), "程序启动失败无法连接数据库")
+        self.assertEqual(ocrfix.join_lines("错误：\nModuleNotFoundError"), "错误：ModuleNotFoundError")
+
+    def test_english_lines_keep_space(self):
+        self.assertEqual(ocrfix.join_lines("ModuleNotFoundError\nNo module named"), "ModuleNotFoundError No module named")
 
 
 if __name__ == "__main__":

@@ -44,16 +44,24 @@ MOD_NAME = {"CTRL": MOD_CONTROL, "ALT": MOD_ALT, "SHIFT": MOD_SHIFT, "WIN": MOD_
 
 def parse(spec: str) -> tuple[int, int]:
     """'Ctrl+Alt+E' -> (修饰键掩码, 虚拟键码)。"""
-    parts = [p.strip().upper() for p in spec.split("+") if p.strip()]
-    if not parts:
+    if not spec or not spec.strip():
         raise ValueError(f"热键写法不对：{spec}")
+    原始片段 = spec.split("+")
+    if any(not part.strip() for part in 原始片段):
+        # 末尾多写一个 +、连续两个 +（如 Ctrl++E）都属于写错，静默忽略会让人以为生效
+        raise ValueError(f"热键写法不对：{spec}")
+    parts = [p.strip().upper() for p in 原始片段]
     key = parts[-1]
     if key not in VK:
         raise ValueError(f"不认识的按键：{key}")
     mods = 0
+    seen: set[str] = set()
     for part in parts[:-1]:
         if part not in MOD_NAME:
             raise ValueError(f"不认识的修饰键：{part}")
+        if part in seen:
+            raise ValueError(f"重复的修饰键：{part}")
+        seen.add(part)
         mods |= MOD_NAME[part]
     return mods | MOD_NOREPEAT, VK[key]
 
@@ -75,40 +83,47 @@ class HotkeyThread(QThread):
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         self._thread_id = kernel32.GetCurrentThreadId()
 
-        for hotkey_id, (name, spec) in enumerate(self._bindings.items(), start=1):
-            try:
-                mods, vk = parse(spec)
-            except ValueError as exc:
-                self.failed.emit(str(exc))
-                continue
-            if user32.RegisterHotKey(None, hotkey_id, mods, vk):
-                self._registered.append(hotkey_id)
-                self._names[hotkey_id] = name
-            else:
-                err = ctypes.get_last_error()
-                self.failed.emit(f"{spec} 被其他程序占用了（错误码 {err}）")
+        try:
+            for hotkey_id, (name, spec) in enumerate(self._bindings.items(), start=1):
+                try:
+                    mods, vk = parse(spec)
+                except ValueError as exc:
+                    self.failed.emit(str(exc))
+                    continue
+                if user32.RegisterHotKey(None, hotkey_id, mods, vk):
+                    self._registered.append(hotkey_id)
+                    self._names[hotkey_id] = name
+                else:
+                    err = ctypes.get_last_error()
+                    self.failed.emit(f"{spec} 被其他程序占用了（错误码 {err}）")
 
-        if not self._registered:
-            return
+            if not self._registered:
+                return
 
-        msg = wintypes.MSG()
-        while True:
-            got = user32.GetMessageW(ctypes.byref(msg), None, 0, 0)
-            if got == 0 or got == -1:
-                break
-            if msg.message == WM_HOTKEY:
-                name = self._names.get(int(msg.wParam))
-                if name:
-                    self.triggered.emit(name)
-
-        self._cleanup()
+            msg = wintypes.MSG()
+            while True:
+                got = user32.GetMessageW(ctypes.byref(msg), None, 0, 0)
+                if got == 0 or got == -1:
+                    break
+                if msg.message == WM_HOTKEY:
+                    name = self._names.get(int(msg.wParam))
+                    if name:
+                        self.triggered.emit(name)
+        finally:
+            # 无论是正常退出还是循环里抛出异常，都不能把已经注册的全局热键
+            # 留在系统里（否则其他程序会一直提示热键被占用）。
+            self._cleanup()
 
     def _cleanup(self) -> None:
         for hotkey_id in self._registered:
             user32.UnregisterHotKey(None, hotkey_id)
         self._registered.clear()
+        self._names.clear()
 
     def stop(self) -> None:
+        if not self.isRunning():
+            self._cleanup()
+            return
         if self._thread_id:
             user32.PostThreadMessageW(self._thread_id, WM_QUIT, 0, 0)
         self.wait(1500)

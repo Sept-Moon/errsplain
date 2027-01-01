@@ -20,10 +20,14 @@ def handle_diagnose_command(args: list[str]) -> int:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("error", nargs="*", help="要诊断的报错文本")
-    parser.add_argument("--file", "-f", help="从文件读取报错")
+    parser.add_argument("--file", "-f", help="从文件读取报错（传 - 表示从标准输入读取）")
     parser.add_argument("--stdin", action="store_true", help="强制从标准输入读取")
     parser.add_argument("--no-color", action="store_true", help="禁用颜色输出")
+    parser.add_argument("--json", action="store_true", help="以 JSON 输出诊断结果，方便脚本处理")
     opts = parser.parse_args(args)
+    if opts.stdin and opts.file == "-":
+        print("--stdin 与 --file - 都在读取标准输入，请只保留其中一个。", file=sys.stderr)
+        return 2
     use_color = (
         not getattr(opts, "no_color", False)
         and sys.stdout.isatty()
@@ -37,13 +41,18 @@ def handle_diagnose_command(args: list[str]) -> int:
     if opts.error:
         parts.append(" ".join(opts.error))
     if opts.file:
-        from .textio import read_report_file
+        if opts.file == "-":
+            # 与主命令 --file - 保持一致
+            parts.append(sys.stdin.read())
+        else:
+            from .textio import read_report_file
 
-        try:
-            parts.append(read_report_file(opts.file))
-        except OSError as exc:
-            print(f"读取文件失败：{exc}", file=sys.stderr)
-            return 2
+            try:
+                parts.append(read_report_file(opts.file))
+            except (OSError, ValueError) as exc:
+                # ValueError：路径含 NUL 字节等非法路径
+                print(f"读取文件失败：{exc}", file=sys.stderr)
+                return 2
     if opts.stdin:
         parts.append(sys.stdin.read())
     if not parts and not sys.stdin.isatty():
@@ -56,6 +65,21 @@ def handle_diagnose_command(args: list[str]) -> int:
         return 1
 
     findings = diagnose(text)
+    if opts.json:
+        import json
+
+        reconfigure = getattr(sys.stdout, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+        payload = [
+            {"title": f.title, "value": f.value, "hint": f.hint, "ok": f.ok}
+            for f in findings
+        ]
+        print(json.dumps({"findings": payload}, ensure_ascii=False, indent=2))
+        return 0 if findings else 1
     if not findings:
         print("这段报错里没有可实地检查的具体对象（模块名 / 端口 / 路径 / 命令 / 域名）。")
         if not has_checkable(text):

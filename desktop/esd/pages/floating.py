@@ -23,13 +23,38 @@ from .common import 透明
 def _shorten(text: str, limit: int) -> str:
     """悬浮卡空间小，只留最靠前的一句：到第一个句号/分号就收，太长再硬截。"""
     text = text.strip()
+    if limit <= 0 or not text:
+        return ""
     for mark in ("。", "；", "; "):
         cut = text.find(mark)
-        if 0 < cut <= limit:
+        # cut 是标点下标；cut + 1 才是含标点的长度，必须不超过 limit
+        if 0 < cut < limit:
             return text[: cut + 1]
     if len(text) <= limit:
         return text
     return text[:limit].rstrip("，,、 ") + "…"
+
+
+def _place_near_cursor(
+    pos: tuple[int, int],
+    size: tuple[int, int],
+    area: tuple[int, int, int, int],
+    *,
+    margin: int = 8,
+) -> tuple[int, int]:
+    """把悬浮卡摆在鼠标附近，并保证完整落在屏幕可用区域内。"""
+    px, py = pos
+    width, height = size
+    left, top, right, bottom = area
+    max_x = max(left + margin, right - width - margin)
+    x = min(max(left + margin, px + 18), max_x)
+    y = py + 20
+    if y + height > bottom - margin:
+        y = py - height - 20
+    min_y = top + margin
+    max_y = max(min_y, bottom - height - margin)
+    y = min(max(min_y, y), max_y)
+    return x, y
 
 
 class FloatingCard(QWidget):
@@ -169,11 +194,11 @@ class FloatingCard(QWidget):
         pos = QCursor.pos()
         screen = QApplication.screenAt(pos) or QApplication.primaryScreen()
         area = screen.availableGeometry()
-        width, height = self.width(), self.height()
-        x = min(max(area.left() + 8, pos.x() + 18), area.right() - width - 8)
-        y = pos.y() + 20
-        if y + height > area.bottom():
-            y = pos.y() - height - 20
+        x, y = _place_near_cursor(
+            (pos.x(), pos.y()),
+            (self.width(), self.height()),
+            (area.left(), area.top(), area.right(), area.bottom()),
+        )
         self.move(x, y)
         self.show()
         if self._timer is not None:

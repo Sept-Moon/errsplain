@@ -33,20 +33,36 @@ _MARKERS: dict[str, tuple[str, ...]] = {
     "build.gradle.kts": ("java", "gradle", "spring", "kotlin"),
     # Python
     "requirements.txt": ("python",),
+    "requirements-dev.txt": ("python",),
     "pyproject.toml": ("python", "poetry"),
+    "poetry.lock": ("python", "poetry"),
+    "uv.lock": ("python",),
+    "pipfile": ("python",),
+    "pipfile.lock": ("python", "pipenv"),
     "setup.py": ("python",),
     "setup.cfg": ("python",),
-    "pipfile": ("python",),
     "environment.yml": ("python", "conda"),
     "manage.py": ("python", "django"),
     # 其它语言
     "go.mod": ("go",),
+    "go.sum": ("go",),
     "cargo.toml": ("rust",),
+    "cargo.lock": ("rust",),
     "gemfile": ("ruby",),
     "composer.json": ("php",),
     "pubspec.yaml": ("dart", "mobile"),
+    "pubspec.lock": ("dart", "mobile"),
+    "package.swift": ("swift", "ios"),
+    "podfile": ("swift", "ios"),
+    "mix.exs": ("elixir",),
+    "build.sbt": ("scala",),
+    "project.clj": ("clojure",),
+    "cabal.project": ("haskell",),
+    "stack.yaml": ("haskell",),
     # C / C++ / 嵌入式
     "cmakelists.txt": ("c", "cpp"),
+    "cmakepresets.json": ("c", "cpp"),
+    "compile_commands.json": ("c", "cpp"),
     "makefile": ("c", "cpp"),
     "meson.build": ("c", "cpp", "meson"),
     "conanfile.txt": ("c", "cpp", "conan"),
@@ -123,6 +139,10 @@ _EXTENSIONS: dict[str, tuple[str, ...]] = {
 # 往上找几层父目录的标记文件：在子目录里跑命令时也能认出项目类型。
 _PARENTS = 2
 
+# 再往上找的层数上限：调用方传超大的 parents 时不能一路扫到盘符根目录，
+# 缓存键也会被规范化，避免 10/100/1000 各自占一份缓存。
+_MAX_PARENTS = 8
+
 # 目录里最多扫多少个条目：家目录、下载目录动辄几千个文件，扫完纯属浪费。
 _MAX_SCAN = 400
 
@@ -143,6 +163,7 @@ def _enabled() -> bool:
         "1",
         "true",
         "yes",
+        "on",
     )
 
 
@@ -173,7 +194,11 @@ def _detect(path: str, parents: int) -> frozenset[str]:
             for index, item in enumerate(it):
                 if index >= _MAX_SCAN:
                     break
-                if not item.is_file():
+                try:
+                    is_file = item.is_file()
+                except OSError:
+                    continue
+                if not is_file:
                     continue
                 ext = os.path.splitext(item.name)[1].lower()
                 if ext in _EXTENSIONS:
@@ -193,13 +218,19 @@ def detect_stack(
     """返回当前目录暗示的分类集合；探测不到、被关掉或出错都返回空集。
 
     ``parents`` 是往上找几层父目录的标记文件：默认 2 层，在子目录里跑命令也能
-    认出项目类型；传 0 则只看当前目录这一层。
+    认出项目类型；传 0 则只看当前目录这一层。负数按 0 处理，超过 8 层按 8
+    层封顶，避免一次误传就扫描整条祖先链。
     """
     if not _enabled():
         return frozenset()
     try:
         target = os.fspath(cwd) if cwd is not None else os.getcwd()
-        return _detect(os.path.abspath(target), parents)
+        try:
+            层数 = int(parents)
+        except (TypeError, ValueError, OverflowError):
+            层数 = _PARENTS
+        层数 = max(0, min(层数, _MAX_PARENTS))
+        return _detect(os.path.abspath(target), 层数)
     except (OSError, ValueError):
         return frozenset()
 

@@ -61,7 +61,7 @@ class TranslatePage(QWidget):
         行.setSpacing(8)
         self.btn_analyze = primary_button("分析")
         self.btn_analyze.setToolTip("Ctrl+Enter")
-        self.btn_analyze.clicked.connect(self._submit)
+        self.btn_analyze.clicked.connect(lambda: self._submit())
         行.addWidget(self.btn_analyze)
         self.btn_paste = ghost_button("粘贴剪贴板")
         self.btn_paste.clicked.connect(self._paste)
@@ -88,24 +88,35 @@ class TranslatePage(QWidget):
         layout.addWidget(self.result_list, 1)
 
         shortcut = QShortcut(QKeySequence("Ctrl+Return"), self.input)
-        shortcut.activated.connect(self._submit)
+        shortcut.activated.connect(lambda: self._submit())
+        enter_shortcut = QShortcut(QKeySequence("Ctrl+Enter"), self.input)
+        enter_shortcut.activated.connect(lambda: self._submit())
 
     # ------------------------------------------------------------------
-    def _submit(self) -> None:
+    def _hint(self, message: str) -> None:
+        """在信息条里给出即时反馈，避免点了按钮却没有任何响应。"""
+        self.meta.setText(message)
+        self.meta.show()
+
+    def _submit(self, source: str = "输入") -> None:
         text = self.input.toPlainText().strip()
         if not text:
+            self._hint("先粘贴或输入一段报错原文，再按 Ctrl+Enter 分析。")
+            self.input.setFocus()
             return
-        self.analyze_requested.emit(text, "输入")
+        self.analyze_requested.emit(text, source)
 
     def _paste(self) -> None:
         text = QApplication.clipboard().text().strip()
         if not text:
+            self._hint("剪贴板里没有可粘贴的文本。")
             return
         self.input.setPlainText(text)
-        self._submit()
+        self._submit("剪贴板")
 
     def _clear(self) -> None:
         self.input.clear()
+        self.input.setFocus()
         self.result_list.clear()
         self.meta.hide()
         self.last_analysis = None

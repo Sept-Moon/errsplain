@@ -80,7 +80,10 @@ class Palette:
 
 def _term_width() -> int:
     """终端宽度；过窄时保底，避免排版炸裂。"""
-    cols = shutil.get_terminal_size(fallback=(100, 24)).columns
+    try:
+        cols = int(shutil.get_terminal_size(fallback=(100, 24)).columns or 100)
+    except (OSError, ValueError, TypeError):
+        cols = 100
     return max(cols, 46)
 
 
@@ -518,6 +521,7 @@ def _to_dict(m: Match) -> dict:
         "meaning": e.meaning,
         "causes": list(e.causes),
         "fixes": list(e.fixes),
+        "commands": list(e.runnable_commands()),
         "tags": list(e.tags),
         "note": e.note,
     }
@@ -530,8 +534,12 @@ def _read_query(args: argparse.Namespace) -> str:
     if args.clip:
         parts.append(get_text())
     if args.file:
-        from .textio import read_report_file
-        parts.append(read_report_file(args.file))
+        if args.file == "-":
+            # 常见 Unix 约定：--file - 表示从标准输入读
+            parts.append(sys.stdin.read())
+        else:
+            from .textio import read_report_file
+            parts.append(read_report_file(args.file))
     if args.stdin:
         parts.append(sys.stdin.read())
     text = "\n".join(parts).strip()
@@ -568,6 +576,16 @@ def _ratio(value: str) -> float:
     return number
 
 
+def _style(value: str) -> str:
+    """输出样式：去掉空白、忽略大小写；非法值直接报错而不是悄悄回退。"""
+    样式 = value.strip().lower()
+    if 样式 not in STYLES:
+        raise argparse.ArgumentTypeError(
+            f"不支持的输出样式：{value!r}（可选: {', '.join(STYLES)}）"
+        )
+    return 样式
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="errsplain",
@@ -575,11 +593,13 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="示例:\n  errsplain 'fatal: refusing to merge unrelated histories'\n"
         "  errsplain -i 'ModuleNotFoundError: No module named flask'\n"
         "  git push 2>&1 | errsplain\n"
-        "  errsplain --file build.log --category npm",
+        "  errsplain --file build.log --category npm\n"
+        "  errsplain --diagnose 'ModuleNotFoundError: No module named flask'\n"
+        "子命令: errsplain hook install | clip | watch | diagnose | cuowu",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("error", nargs="*", help="要翻译的报错文本")
-    parser.add_argument("--file", "-f", help="从文件读取报错")
+    parser.add_argument("--file", "-f", help="从文件读取报错（传 - 表示从标准输入读取）")
     parser.add_argument(
         "--clip",
         action="store_true",
@@ -610,8 +630,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--style",
         choices=STYLES,
+        type=_style,
         default=os.environ.get("ERRSPLAIN_STYLE", "b"),
-        help="输出样式：a=纯缩进 b=编辑器 c=徽章 d=细轨（默认 b）",
+        help="输出样式：a=纯缩进 b=编辑器 c=徽章 d=细轨（默认 b，可用 ERRSPLAIN_STYLE 固定）",
     )
     parser.add_argument("--stats", action="store_true", help="显示词库统计")
     parser.add_argument("--validate", action="store_true", help="校验词库并返回状态码")
@@ -678,7 +699,7 @@ def _safe_output() -> None:
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.reconfigure(errors="replace")  # type: ignore[union-attr]
-        except (AttributeError, OSError):
+        except (AttributeError, OSError, ValueError):
             pass
 
 
@@ -738,6 +759,30 @@ def main(argv: list[str] | None = None) -> int:
     if args.interactive and args.json:
         print(p.paint("--interactive 不能与 --json 同时使用。", p.red), file=sys.stderr)
         return 2
+    if args.stdin and args.file == "-":
+        print(
+            p.paint("--stdin 与 --file - 都在读取标准输入，请只保留其中一个。", p.red),
+            file=sys.stderr,
+        )
+        return 2
+
+    if args.hook:
+        冲突 = [
+            名称 for 名称, 开启 in (
+                ("--json", args.json),
+                ("--interactive", args.interactive),
+                ("--list", args.list),
+                ("--stats", args.stats),
+                ("--validate", args.validate),
+                ("--diagnose", args.diagnose),
+            ) if 开启
+        ]
+        if 冲突:
+            print(
+                p.paint(f"--hook 不能与 {' / '.join(冲突)} 同时使用。", p.red),
+                file=sys.stderr,
+            )
+            return 2
 
     try:
         entries, overrides = load_entries_with_overrides(validate_builtin=args.validate)
@@ -754,20 +799,9 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
 
-    if args.validate:
-        print(f"OK: {len(entries)} 条词条校验通过")
-        return 0
-
-    if args.stats:
-        counts = categories(entries)
-        print(f"共 {len(entries)} 条词条，{len(counts)} 个分类：")
-        for cat, n in counts.items():
-            print(f"  {cat:<12} {n}")
-        return 0
-
     # 分类名写错时当场说清楚。不校验的话会一路走到「没找到匹配的词条」，
     # 用户会以为是词库没收录，其实只是 -c 拼错了，白白怀疑工具。
-    # 放在 --list 之前：列表也要按分类过滤，同样需要这个前提成立。
+    # 放在 --validate / --stats / --list 之前：统计和列表也要按分类过滤。
     if category:
         已知分类 = {e.category for e in entries}
         if category not in 已知分类:
@@ -778,6 +812,38 @@ def main(argv: list[str] | None = None) -> int:
                 print("  相近的分类：" + " / ".join(相近), file=sys.stderr)
             print(f"  全部 {len(已知分类)} 个分类用 errsplain --stats 查看。", file=sys.stderr)
             return 2
+
+    if args.validate:
+        counts = categories(entries)
+        if args.json:
+            import json
+            _force_json_utf8()
+            print(json.dumps(
+                {"ok": True, "entries": len(entries), "categories": len(counts)},
+                ensure_ascii=False,
+            ))
+        else:
+            print(f"OK: {len(entries)} 条词条校验通过")
+        return 0
+
+    if args.stats:
+        统计对象 = [e for e in entries if not category or e.category == category]
+        counts = categories(统计对象)
+        if args.json:
+            import json
+            _force_json_utf8()
+            print(json.dumps(
+                {"entries": len(统计对象), "categories": counts},
+                ensure_ascii=False,
+                indent=2,
+            ))
+        elif category:
+            print(f"分类 {category} 下共 {len(统计对象)} 条词条。")
+        else:
+            print(f"共 {len(统计对象)} 条词条，{len(counts)} 个分类：")
+            for cat, n in counts.items():
+                print(f"  {cat:<12} {n}")
+        return 0
 
     if args.list:
         列出的 = [e for e in entries if not category or e.category == category]
@@ -799,7 +865,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         query = _read_query(args)
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
+        # ValueError：路径里含 NUL 字节等非法路径参数
         print(p.paint(f"读取报错文件失败：{exc}", p.red), file=sys.stderr)
         return 2
     except Exception as exc:
@@ -823,6 +890,9 @@ def main(argv: list[str] | None = None) -> int:
     # 上下文感知：看当前目录像什么项目，命中词条的分类对得上就加一点分。
     # 只调序、不改门槛；--no-context 或环境变量 ERRSPLAIN_NO_CONTEXT=1 可关掉。
     boost: frozenset[str] = frozenset() if args.no_context else detect_stack()
+    # 诊断要基于用户给的完整原文（多行日志里的模块名/端口/路径可能不在被挑中的
+    # 那一行），先留一份，后面 pick_best_line 会改写 query。
+    原始查询 = query
 
     # 整段日志/堆栈贴进来时，先挑出最像报错的那一行再匹配：时间戳和 INFO 行
     # 会把重合度稀释到门槛之下（hook 模式于是完全静默）。单行输入不走这一步。
@@ -876,7 +946,7 @@ def main(argv: list[str] | None = None) -> int:
                         "hint": f.hint,
                         "ok": f.ok,
                     }
-                    for f in _run_diagnosis(query)
+                    for f in _run_diagnosis(原始查询)
                 ],
             }
         print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -908,7 +978,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print(_render_no_match(p, 弱候选))
         if args.diagnose:
-            _print_diagnosis(query, p)
+            _print_diagnosis(原始查询, p)
         return 1
 
     if args.interactive:
@@ -939,7 +1009,7 @@ def main(argv: list[str] | None = None) -> int:
             print()
             print(_render_collapsed(results[1:], p, start=2, style=args.style))
     if args.diagnose:
-        _print_diagnosis(query, p)
+        _print_diagnosis(原始查询, p)
     # 只在真终端里提示，管道/重定向出去不该多这两行字
     if sys.stdout.isatty():
         print()

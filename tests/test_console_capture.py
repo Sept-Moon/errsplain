@@ -46,6 +46,36 @@ class TestExtractRecentText(unittest.TestCase):
         text = cc.extract_recent_text(["a" * 100, "b" * 100], max_chars=10)
         self.assertEqual(text, "b" * 10)
 
+    def test_nul_bytes_from_console_buffer_are_removed(self):
+        text = cc.extract_recent_text(["ValueError: boom\x00\x00", "next\x00"])
+        self.assertEqual(text, "ValueError: boom\nnext")
+
+    def test_non_positive_limits_return_empty(self):
+        lines = ["error line", "another error"]
+        for kwargs in (
+            {"max_lines": 0},
+            {"max_lines": -1},
+            {"max_chars": 0},
+            {"max_chars": -10},
+        ):
+            with self.subTest(kwargs=kwargs):
+                self.assertEqual(cc.extract_recent_text(lines, **kwargs), "")
+
+
+class TestWindowBounds(unittest.TestCase):
+    def test_normal_window_unchanged(self):
+        self.assertEqual(cc._visible_window_bounds(0, 0, 79, 24), (0, 0, 80, 25))
+
+    def test_negative_origin_clamped_and_size_capped(self):
+        left, top, width, height = cc._visible_window_bounds(-10, -5, 5000, 5000)
+        self.assertEqual((left, top), (0, 0))
+        self.assertEqual(width, cc._MAX_COLS)
+        self.assertEqual(height, cc._MAX_ROWS)
+
+    def test_degenerate_rect_never_negative(self):
+        left, top, width, height = cc._visible_window_bounds(5, 10, 2, 3)
+        self.assertEqual((left, top, width, height), (5, 10, 1, 0))
+
 
 class TestCaptureScreen(unittest.TestCase):
     def test_non_windows_returns_empty(self):
